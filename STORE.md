@@ -8,6 +8,8 @@ Everything the stores ask for is prepared in this repo. This guide walks through
 | Screenshots: iPhone 6.9″ (1290×2796) | `store/screenshots/ios-iphone-6.9/` |
 | Screenshots: iPad 13″ (2064×2752) | `store/screenshots/ios-ipad-13/` |
 | Screenshots: Android phone (1080×1920) | `store/screenshots/android-phone/` |
+| Screenshots: Android 7″ tablet (1200×1920) | `store/screenshots/android-tablet-7/` |
+| Screenshots: Android 10″ tablet (1600×2560) | `store/screenshots/android-tablet-10/` |
 | Google Play icon 512×512 and feature graphic 1024×500 | `store/graphics/` |
 | App Store icon 1024×1024 (already in the Xcode project as well) | `store/graphics/app-store-icon-1024.png` |
 | Privacy policy page | [`privacy.html`](privacy.html) (also linked from the app's Settings) |
@@ -16,7 +18,7 @@ Everything the stores ask for is prepared in this repo. This guide walks through
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Automatic builds: test APK, Play bundle, TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
-To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
+To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
 **Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Four Tongues: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 220 (the Tea colours) is the live closed-test release. Build 228 (ready-made themes and more looks) was uploaded automatically and sent for review on 28 November; the Tea store screenshots were sent to replace the listing's on 28 November. The App Store (section 3) is on hold.
 
@@ -75,7 +77,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    - Short and full description from `store/listing.md`
    - App icon: `store/graphics/play-icon-512.png`
    - Feature graphic: `store/graphics/play-feature-graphic-1024x500.png`
-   - Phone screenshots: `store/screenshots/android-phone/*`
+   - Phone screenshots: `store/screenshots/android-phone/*`; tablets: `android-tablet-7/*` and `android-tablet-10/*`
    - Category: Education
    - Contact email: yours
 3. **App content** (Policy → App content). Answer:
