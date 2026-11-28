@@ -84,7 +84,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   asks `motionOff()` from `js/ui.js`, which covers the app's setting and the device's.
 - Ready-made themes are `PRESETS` in `js/themes.js`; a test keeps each one's colour 60 degrees of
   hue from the wrong-answer magenta, which is why Rose and Purple are swatches but not presets.
-  Me → Looks opens `#/settings/display`.
+  The settings panel's Display group (`#/settings/display`) holds them; Me has no Looks row.
 - Settings are a side panel (`js/panel.js`), not a page. `#/settings[/<group>]` means "panel
   open over the screen that was showing": `render()` in `app.js` opens it without touching the
   view, any other address closes it and redraws that screen where it was scrolled. Closing goes
@@ -137,8 +137,14 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   (`graphics` as an argument for only the latter; it needs `LISAN_URL` when the app is not served
   on port 8000). Android uses the foreground without an inset, a colour background and a
   monochrome layer.
-- The owner's rule for store text: no em or en dashes. `store/listing.md` and the screenshot
-  captions follow it. In-app copy still has them; changing that is a separate job, only on request.
+- The owner's rule: plain hyphens, no em or en dashes, in store text and (since PR #2, open on 28
+  November) in the app, docs and comments. Course text in the four languages keeps the dialogue
+  dashes those languages use (Ukrainian, Arabic and Turkish `tr` fields, the first line of each
+  `ex` pair, `ar/readings.js`). `tests/dashes.test.js` guards it; code that must recognise a dash
+  in course text writes `\u2014` or `\u2013`. CLAUDE.md, the workflows and `.gitignore` were left
+  for the owner to decide.
+- Writing an escape like `\u2014` through a tool call can arrive as the real character (the call
+  is JSON). Write escapes into files from Python with `chr(92)`, then grep for the character.
 
 ## Store launch (in progress)
 
@@ -148,13 +154,12 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
   permission. Production needs 12 testers for 14 days (new personal account). The App Store is
   on hold (no budget for the programme yet).
-- On Play (28 November): build 220 (Tea, magenta errors, the new motion; commit 21a0634) is the
-  live closed-test release. Build 228 (ready-made themes, headings, corners, Animations switch;
-  commit e40903f), the first upload in the new format, was sent for review on the owner's word
-  on 28 November; testers get it once Google approves. "app" reports Google's result. On 28
-  November the owner had "app" swap the listing's phone screenshots for the Tea ones in
-  `store/screenshots/android-phone/` (confirmation pending). A new
-  release does not restart the 14-day tester clock (it counts opted-in testers, not releases).
+- On Play (28 November): build 228 (themes, headings, corners, Animations switch; commit
+  e40903f) is approved and live on the closed test. PR #1 (settings panel, start screen, eight
+  screenshots per set with tablet sets) merged that evening; its bundle is build 240 (commit
+  9ad14fa), which the desktop session began uploading with the new screenshots (saved, not sent
+  for review; confirm in Play Console). A new release does not restart the 14-day tester clock
+  (it counts opted-in testers, not releases).
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
   "app" session's uploader takes the newest main-branch `lisan-play-store-bundle`). So a push to
   `main` that changes the app is on its way to testers: run the full checks first. The Android
@@ -191,7 +196,8 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 
 ## Working with the owner's other sessions
 
-- The owner runs a desktop session ("app") that drives Chrome for the store consoles and GitHub
+- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived)
+  that drives Chrome for the store consoles and GitHub
   settings. It can be messaged from here once the owner has allowed this session to reach their
   devices; look it up with the session list, since its id changes when it restarts. It is a
   Claude Code session on the owner's computer, reached through Remote Control; send to it with
@@ -233,6 +239,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: twelve testers for 14 days on the closed test (1 opted in on 25 November).
-7. Whether the in-app text should lose its em and en dashes too, and whether the test APK's file
-   name should change from `Lisan-…`.
+7. Merging PR #2 (plain hyphens), whether its 338 kept dialogue dashes stay, whether CLAUDE.md,
+   the workflows and `.gitignore` follow, and whether the test APK's file name should change from
+   `Lisan-…`.
 8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
