@@ -173,6 +173,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
   the run number, so it always rises; versionName stays 1.0.0.
+- Work the owner wants to review before it reaches testers goes on the working branch only, with
+  a pull request into `main`; the owner (through "app") says when it merges. Until then `main`
+  stays behind. Otherwise:
 - `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
