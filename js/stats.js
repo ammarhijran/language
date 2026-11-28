@@ -13,8 +13,8 @@ export function dueWords(ctx, now = Date.now()) {
 }
 
 // Study modes, for when only one way of practising is possible (Settings → Lessons, or the switch
-// on the Practice screen): 'listen' — headphones in, no talking, no typing: every question is
-// heard and answered with a tap; 'speak' — every question is answered aloud.
+// on the Practice screen): 'listen' - headphones in, no talking, no typing: every question is
+// heard and answered with a tap; 'speak' - every question is answered aloud.
 export const STUDY_MODES = [
   { id: 'all', name: 'Everything', short: 'Everything', emoji: '🔀', hint: 'Listening, reading, typing and speaking, mixed.' },
   { id: 'listen', name: 'Listening only', short: 'Listening', emoji: '🎧', hint: 'For when you can’t talk: every question is heard and answered with a tap. No speaking, no typing.' },
@@ -35,7 +35,7 @@ export function typeInMode(type, mode, { recognition = recognitionSupported() } 
 }
 
 /**
- * Words that come up for review by the end of tomorrow, soonest first — for
+ * Words that come up for review by the end of tomorrow, soonest first - for
  * reviewing ahead (before a day without time). Same shape as dueWords().
  */
 export function dueSoonWords(ctx, now = Date.now()) {
@@ -255,7 +255,7 @@ function formsOf(lang) {
 
 /**
  * Other one-word entries that look or sound almost like `word`: the same
- * form (a homonym) or one letter away — kuş / kış, おばさん / おばあさん.
+ * form (a homonym) or one letter away - kuş / kış, おばさん / おばあさん.
  * Compared in the form the language is read in (kana for Japanese, the
  * transliteration for Arabic). Words of fewer than three letters have too
  * many neighbours to be worth listing.
@@ -274,9 +274,9 @@ export function lookalikes(lang, word, max = 4) {
 }
 
 /**
- * Pairs of the course's own words that are one sound apart — the same length,
+ * Pairs of the course's own words that are one sound apart - the same length,
  * one letter different (kış / kuş); in Japanese also one beat longer (a long
- * vowel, っ, ん) — for ear training: [{ a, b, contrast }],
+ * vowel, っ, ん) - for ear training: [{ a, b, contrast }],
  * `contrast` being the two letters ("ı / u"). Pairs the learner has learned
  * (`cards`) come first, then pairs with one learned word, then the rest; in
  * course order within each, and no word in more than two pairs. Words read
@@ -302,13 +302,13 @@ export function coursePairs(lang, cards = {}, max = 12) {
         out.push({ a: x.w, b: y.w, contrast: `${xs[at]} / ${ys[at]}`, known, telling });
         continue;
       }
-      // Japanese only: one beat more — a long vowel, a small っ or ん (おばさん / おばあさん, きて / きって).
+      // Japanese only: one beat more - a long vowel, a small っ or ん (おばさん / おばあさん, きて / きって).
       const [short, long, a, b] = x.n < y.n ? [xs, ys, x.w, y.w] : [ys, xs, y.w, x.w];
       const at = long.findIndex((c, k) => c !== short[k]);
       const extra = long[at];
       // (a vowel only after another kana: at the start it is a different word, not a longer sound)
       if (!/^[っッんンー]$/.test(extra) && !(at > 0 && /^[あいうえおアイウエオ]$/.test(extra))) continue;
-      out.push({ a, b, contrast: `– / ${extra}`, known, telling: 1 });
+      out.push({ a, b, contrast: `- / ${extra}`, known, telling: 1 });
     }
   }
   out.sort((p, q) => q.known - p.known || q.telling - p.telling);
@@ -337,7 +337,7 @@ export function clozable(lang, w) {
 }
 
 /**
- * When the next reviews fall due, once nothing is due now: { n, days, text } —
+ * When the next reviews fall due, once nothing is due now: { n, days, text } -
  * `n` words on the first day that has any, `days` from today (0 = later
  * today), and `text` such as "7 words tomorrow". null when no word is waiting.
  */

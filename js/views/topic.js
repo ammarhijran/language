@@ -83,7 +83,7 @@ export default function topic(ctx, catId) {
         // The topic as text, one entry a line: for a notes app, or paper.
         h('button', {
           type: 'button', class: 'pill', id: 'topic-copy', title: 'Copy the list as text',
-          onclick: async () => ctx.toast(await copyText(`${cat.name}\n${listText(ctx.lang, words)}`) ? `Copied ${words.length} — paste them into a note or a document` : 'Couldn’t copy the list.'),
+          onclick: async () => ctx.toast(await copyText(`${cat.name}\n${listText(ctx.lang, words)}`) ? `Copied ${words.length} - paste them into a note or a document` : 'Couldn’t copy the list.'),
         }, 'Copy'))),
     list,
   );

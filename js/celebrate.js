@@ -22,8 +22,8 @@ export function initCelebrations(ctx) {
     if (!BIG.has(r.kind)) return;
     // With game features off, still mark the core habit moments with a toast.
     if (!on) {
-      if (r.kind === 'goal') ctx.toast('🎉 Daily goal reached — great work!');
-      if (r.kind === 'repair') ctx.toast(`🔧 Streak saved — ${r.streak} days!`);
+      if (r.kind === 'goal') ctx.toast('🎉 Daily goal reached - great work!');
+      if (r.kind === 'repair') ctx.toast(`🔧 Streak saved - ${r.streak} days!`);
       return;
     }
     queue.push(r);
@@ -58,12 +58,12 @@ function bumpChip(chip, amount) {
 
 function content(r) {
   switch (r.kind) {
-    case 'level': return { emoji: '⭐', title: `Level ${r.level}!`, text: game.newTitleAt(r.level) ? `New title unlocked: ${r.title}.` : 'Every answer counts — keep going!' };
+    case 'level': return { emoji: '⭐', title: `Level ${r.level}!`, text: game.newTitleAt(r.level) ? `New title unlocked: ${r.title}.` : 'Every answer counts - keep going!' };
     case 'achievement': return { emoji: r.achievement.icon, title: r.achievement.title, text: r.achievement.desc, kicker: 'Achievement unlocked', link: true };
     case 'challenge': return { emoji: r.challenge.icon, title: 'Weekly challenge complete!', text: r.challenge.title, xp: r.xp };
-    case 'goal': return { emoji: '🎯', title: 'Daily goal reached!', text: 'That’s how habits are built — see you tomorrow.', xp: r.xp };
+    case 'goal': return { emoji: '🎯', title: 'Daily goal reached!', text: 'That’s how habits are built - see you tomorrow.', xp: r.xp };
     case 'repair': return { emoji: '🔧', title: 'Streak saved!', text: `Your streak is back: ${r.streak} days.` };
-    case 'personal-goal': return { emoji: '🏁', title: 'Goal achieved!', text: `You learned ${r.words} words — time to set a new goal.`, xp: r.xp, link: true };
+    case 'personal-goal': return { emoji: '🏁', title: 'Goal achieved!', text: `You learned ${r.words} words - time to set a new goal.`, xp: r.xp, link: true };
     case 'flawless': return { emoji: '✨', title: 'Flawless!', text: `${r.answered} answers, every one right first time.`, xp: 25 };
     default: return { emoji: '🎉', title: 'Nice!', text: '' };
   }

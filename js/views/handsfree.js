@@ -8,10 +8,10 @@ import { keepScreenOn } from '../native.js';
 const COUNT = 20;
 const PREFS_KEY = 'lisan:handsfree';
 const STEPS = {
-  ask: 'How do you say…', recall: 'Your turn — say the word', listen: 'Listen…', repeat: 'Your turn — say it out loud', again: 'Once more…', meaning: 'It means…',
-  example: 'In a sentence…', exampleRepeat: 'Your turn — say the sentence', exampleMeaning: 'The sentence means…',
+  ask: 'How do you say…', recall: 'Your turn - say the word', listen: 'Listen…', repeat: 'Your turn - say it out loud', again: 'Once more…', meaning: 'It means…',
+  example: 'In a sentence…', exampleRepeat: 'Your turn - say the sentence', exampleMeaning: 'The sentence means…',
 };
-// Keep going: the next round starts by itself — at most this many in a row, so a forgotten phone stops.
+// Keep going: the next round starts by itself - at most this many in a row, so a forgotten phone stops.
 export const ROUNDS_MAX = 8;
 let autoRounds = 0; // rounds started by themselves since the learner last pressed play
 let autoStart = false;

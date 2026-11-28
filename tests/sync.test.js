@@ -304,7 +304,7 @@ test('game merge: per-device XP is added up, never double counted', () => {
   const b = { dev: { A: { xp: 300, xpBy: { tr: 300 }, c: { answers: 30, bestCombo: 4 } }, B: { xp: 200, xpBy: { ja: 200 }, c: { answers: 20, bestCombo: 12 } } }, unlocked: { 'first-lesson': 50, 'words-10': 80 } };
   const m = mergeGame(a, b);
   const sum = Object.values(m.dev).reduce((s, d) => s + d.xp, 0);
-  assert.equal(sum, 700, "A's own newer total (500) + B's 200 — B's stale copy of A (300) is not added");
+  assert.equal(sum, 700, "A's own newer total (500) + B's 200 - B's stale copy of A (300) is not added");
   assert.equal(m.dev.B.c.bestCombo, 12);
   assert.equal(m.unlocked['first-lesson'], 50, 'earliest unlock date');
   assert.deepEqual(m.unseen, ['words-10'], 'achievements that arrived are new here');

@@ -9,7 +9,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "Letters that join",
-        "body": "Arabic is written and read **right to left**, and the letters of a word are joined, like handwriting. Most letters connect on both sides, but six — **ا د ذ ر ز و** — never join to the letter after them, which leaves small gaps inside words: in **وَرْدَة** (warda, rose) no two letters are joined at all. A letter can have up to four shapes (alone, at the start, in the middle, at the end of a word), but its core shape stays recognisable.\n\nIn newspapers, signs and text messages the short vowels are left out — readers simply know the words. Four Tongues shows them everywhere so you can pronounce everything you read."
+        "body": "Arabic is written and read **right to left**, and the letters of a word are joined, like handwriting. Most letters connect on both sides, but six - **ا د ذ ر ز و** - never join to the letter after them, which leaves small gaps inside words: in **وَرْدَة** (warda, rose) no two letters are joined at all. A letter can have up to four shapes (alone, at the start, in the middle, at the end of a word), but its core shape stays recognisable.\n\nIn newspapers, signs and text messages the short vowels are left out - readers simply know the words. Four Tongues shows them everywhere so you can pronounce everything you read."
       },
       {
         "heading": "Short vowels and other marks",
@@ -26,50 +26,50 @@ export const lessons = [
               "بَ",
               "**fatḥa** (stroke above)",
               "ba",
-              "قَلَم — qalam, pen"
+              "قَلَم - qalam, pen"
             ],
             [
               "بِ",
               "**kasra** (stroke below)",
               "bi",
-              "بِنْت — bint, girl"
+              "بِنْت - bint, girl"
             ],
             [
               "بُ",
               "**ḍamma** (little و above)",
               "bu",
-              "خُبْز — khubz, bread"
+              "خُبْز - khubz, bread"
             ],
             [
               "بْ",
               "**sukūn** (small circle)",
               "b with no vowel",
-              "شَمْس — shams, sun"
+              "شَمْس - shams, sun"
             ],
             [
               "بَّ",
               "**shadda** (small w shape)",
               "bba: the consonant is doubled",
-              "سُكَّر — sukkar, sugar"
+              "سُكَّر - sukkar, sugar"
             ],
             [
               "بٌ بًا بٍ",
               "**tanwīn** (doubled vowel mark)",
               "bun, ban, bin",
-              "شُكْرًا — shukran, thanks"
+              "شُكْرًا - shukran, thanks"
             ],
             [
               "بَا بِي بُو",
               "**long vowels**",
               "bā, bī, bū",
-              "كَبِير — kabīr, big"
+              "كَبِير - kabīr, big"
             ]
           ]
         }
       },
       {
         "heading": "The article al- and sun letters",
-        "body": "Arabic has one word for “the”: **الـ (al-)**, written joined to the front of the noun. There is no word for “a/an” — a noun on its own is indefinite, and in careful Arabic it usually ends in **tanwīn**: كِتَابٌ (kitābun) = a book, الْكِتَابُ (al-kitābu) = the book. Some words never take tanwīn: many names (أَحْمَدُ, سَارَةُ) and some plurals and adjectives, such as شَوَارِعُ (streets) and أَزْرَقُ (blue).\n\nThe l of al- is pronounced only before the 14 **moon letters**. Before the 14 **sun letters** — the ones made with the tip of the tongue — the l is silent and the next consonant is doubled instead, so it carries a shadda: الشَّمْس is **ash-shams**, not al-shams. The l is still written.",
+        "body": "Arabic has one word for “the”: **الـ (al-)**, written joined to the front of the noun. There is no word for “a/an” - a noun on its own is indefinite, and in careful Arabic it usually ends in **tanwīn**: كِتَابٌ (kitābun) = a book, الْكِتَابُ (al-kitābu) = the book. Some words never take tanwīn: many names (أَحْمَدُ, سَارَةُ) and some plurals and adjectives, such as شَوَارِعُ (streets) and أَزْرَقُ (blue).\n\nThe l of al- is pronounced only before the 14 **moon letters**. Before the 14 **sun letters** - the ones made with the tip of the tongue - the l is silent and the next consonant is doubled instead, so it carries a shadda: الشَّمْس is **ash-shams**, not al-shams. The l is still written.",
         "table": {
           "head": [
             "Group",
@@ -80,12 +80,12 @@ export const lessons = [
             [
               "**Moon letters** (l is pronounced)",
               "ا ب ج ح خ ع غ ف ق ك م ه و ي",
-              "الْقَمَر — al-qamar, the moon"
+              "الْقَمَر - al-qamar, the moon"
             ],
             [
               "**Sun letters** (l assimilates)",
               "ت ث د ذ ر ز س ش ص ض ط ظ ل ن",
-              "الشَّمْس — ash-shams, the sun"
+              "الشَّمْس - ash-shams, the sun"
             ]
           ]
         },
@@ -184,7 +184,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "Spotting feminine nouns",
-        "body": "Arabic nouns are either **masculine** or **feminine** — there is no neuter “it”. Most feminine nouns end in **ة (tā marbūṭa)**, a “tied t” that is pronounced -a at the end of a phrase: مَدْرَسَة (madrasa, school), سَيَّارَة (sayyāra, car).\n\nA few feminine nouns have no ة: words for female people (أُمّ, mother; بِنْت, girl), most countries and cities (مِصْر, Egypt), and some everyday words such as شَمْس (sun), يَد (hand) and عَيْن (eye). Many words for people, and most adjectives, form the feminine just by adding ة:",
+        "body": "Arabic nouns are either **masculine** or **feminine** - there is no neuter “it”. Most feminine nouns end in **ة (tā marbūṭa)**, a “tied t” that is pronounced -a at the end of a phrase: مَدْرَسَة (madrasa, school), سَيَّارَة (sayyāra, car).\n\nA few feminine nouns have no ة: words for female people (أُمّ, mother; بِنْت, girl), most countries and cities (مِصْر, Egypt), and some everyday words such as شَمْس (sun), يَد (hand) and عَيْن (eye). Many words for people, and most adjectives, form the feminine just by adding ة:",
         "table": {
           "head": [
             "Masculine",
@@ -193,28 +193,28 @@ export const lessons = [
           ],
           "rows": [
             [
-              "طَالِب — ṭālib",
-              "طَالِبَة — ṭāliba",
+              "طَالِب - ṭālib",
+              "طَالِبَة - ṭāliba",
               "student"
             ],
             [
-              "مُعَلِّم — muʿallim",
-              "مُعَلِّمَة — muʿallima",
+              "مُعَلِّم - muʿallim",
+              "مُعَلِّمَة - muʿallima",
               "teacher"
             ],
             [
-              "صَدِيق — ṣadīq",
-              "صَدِيقَة — ṣadīqa",
+              "صَدِيق - ṣadīq",
+              "صَدِيقَة - ṣadīqa",
               "friend"
             ],
             [
-              "كَبِير — kabīr",
-              "كَبِيرَة — kabīra",
+              "كَبِير - kabīr",
+              "كَبِيرَة - kabīra",
               "big"
             ],
             [
-              "جَدِيد — jadīd",
-              "جَدِيدَة — jadīda",
+              "جَدِيد - jadīd",
+              "جَدِيدَة - jadīda",
               "new"
             ]
           ]
@@ -326,7 +326,7 @@ export const lessons = [
     "id": "pronouns-and-sentences",
     "title": "Pronouns & sentences without “is”",
     "level": "A1",
-    "summary": "Learn the words for I, you, he and she, and build sentences like “I am a student” — Arabic needs no “am / is / are” in the present.",
+    "summary": "Learn the words for I, you, he and she, and build sentences like “I am a student” - Arabic needs no “am / is / are” in the present.",
     "sections": [
       {
         "heading": "Personal pronouns",
@@ -403,7 +403,7 @@ export const lessons = [
       },
       {
         "heading": "No “is” in the present",
-        "body": "To say “X is Y” in the present, just put the two side by side: **أَنَا طَالِبٌ** = “I (am) a student”. This is a **nominal sentence** — a sentence with no verb. The subject usually comes first and is definite (a pronoun, a name or a noun with al-); the description after it has **no al-**. That is the whole difference between الْبَيْتُ كَبِيرٌ (the house is big) and الْبَيْتُ الْكَبِيرُ (the big house). The description still agrees in gender: الْغُرْفَةُ كَبِيرَةٌ.\n\nThe past does need a verb — كَانَ (was) — which you’ll meet in the past tense lesson.",
+        "body": "To say “X is Y” in the present, just put the two side by side: **أَنَا طَالِبٌ** = “I (am) a student”. This is a **nominal sentence** - a sentence with no verb. The subject usually comes first and is definite (a pronoun, a name or a noun with al-); the description after it has **no al-**. That is the whole difference between الْبَيْتُ كَبِيرٌ (the house is big) and الْبَيْتُ الْكَبِيرُ (the big house). The description still agrees in gender: الْغُرْفَةُ كَبِيرَةٌ.\n\nThe past does need a verb - كَانَ (was) - which you’ll meet in the past tense lesson.",
         "examples": [
           {
             "tr": "أَنَا طَالِبٌ فِي الْجَامِعَةِ.",
@@ -507,7 +507,7 @@ export const lessons = [
     "id": "attached-pronouns",
     "title": "My, your, his: attached pronouns",
     "level": "A1",
-    "summary": "“My”, “your” and “his” are endings glued to the noun — and the same endings on a preposition give you “I have”.",
+    "summary": "“My”, “your” and “his” are endings glued to the noun - and the same endings on a preposition give you “I have”.",
     "sections": [
       {
         "heading": "Possessive endings",
@@ -603,7 +603,7 @@ export const lessons = [
       },
       {
         "heading": "“I have”: عِنْدِي",
-        "body": "Arabic has no verb “to have”. Instead it says “at me (there is)”: the preposition **عِنْدَ (ʿinda, at)** plus an ending — **عِنْدِي** (I have), **عِنْدَكَ / عِنْدَكِ** (you have), **عِنْدَهُ** (he has), **عِنْدَهَا** (she has), **عِنْدَنَا** (we have). The same endings attach to other prepositions: **لِي** (for me, mine), **مَعِي** (with me), **مِنْكَ** (from you).",
+        "body": "Arabic has no verb “to have”. Instead it says “at me (there is)”: the preposition **عِنْدَ (ʿinda, at)** plus an ending - **عِنْدِي** (I have), **عِنْدَكَ / عِنْدَكِ** (you have), **عِنْدَهُ** (he has), **عِنْدَهَا** (she has), **عِنْدَنَا** (we have). The same endings attach to other prepositions: **لِي** (for me, mine), **مَعِي** (with me), **مِنْكَ** (from you).",
         "examples": [
           {
             "tr": "عِنْدِي فِكْرَةٌ.",
@@ -683,7 +683,7 @@ export const lessons = [
     "id": "present-tense",
     "title": "Present tense: verb prefixes",
     "level": "A1",
-    "summary": "Present-tense verbs change mainly at the front — أَ for I, تَ for you, يَ for he, نَ for we — and سَـ makes the future.",
+    "summary": "Present-tense verbs change mainly at the front - أَ for I, تَ for you, يَ for he, نَ for we - and سَـ makes the future.",
     "sections": [
       {
         "heading": "The prefixes أ ت ي ن",
@@ -854,7 +854,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "Yes/no questions with هَلْ",
-        "body": "To make a yes/no question, put **هَلْ (hal)** in front of a statement — nothing else changes. In speech, a rising voice alone also works. Answer with **نَعَمْ (naʿam, yes)** or **لَا (lā, no)**.",
+        "body": "To make a yes/no question, put **هَلْ (hal)** in front of a statement - nothing else changes. In speech, a rising voice alone also works. Answer with **نَعَمْ (naʿam, yes)** or **لَا (lā, no)**.",
         "examples": [
           {
             "tr": "هَلْ أَنْتَ مِنْ مِصْرَ؟",
@@ -1002,7 +1002,7 @@ export const lessons = [
         "explain": "هَلْ goes at the start: هَلْ أَنْتَ طَالِبٌ؟ (Are you a student?)"
       },
       {
-        "q": "“What do you want?” — which word for “what” goes before the verb تُرِيدُ?",
+        "q": "“What do you want?” - which word for “what” goes before the verb تُرِيدُ?",
         "options": [
           "مَاذَا",
           "مَتَى",
@@ -1040,7 +1040,7 @@ export const lessons = [
     "id": "idafa",
     "title": "“The X of Y”: the iḍāfa",
     "level": "A2",
-    "summary": "Put two nouns side by side to say “the door of the house” or “a cup of coffee” — the possessive construction called iḍāfa.",
+    "summary": "Put two nouns side by side to say “the door of the house” or “a cup of coffee” - the possessive construction called iḍāfa.",
     "sections": [
       {
         "heading": "Two nouns side by side",
@@ -1098,7 +1098,7 @@ export const lessons = [
       },
       {
         "heading": "Everyday iḍāfas",
-        "body": "Many everyday expressions are iḍāfas — including one you already know, صَبَاحُ الْخَيْرِ.",
+        "body": "Many everyday expressions are iḍāfas - including one you already know, صَبَاحُ الْخَيْرِ.",
         "table": {
           "head": [
             "Arabic",
@@ -1229,24 +1229,24 @@ export const lessons = [
           ],
           "rows": [
             [
-              "مُعَلِّم — muʿallim (male teacher)",
-              "مُعَلِّمَانِ — muʿallimān",
-              "مُعَلِّمُونَ — muʿallimūn"
+              "مُعَلِّم - muʿallim (male teacher)",
+              "مُعَلِّمَانِ - muʿallimān",
+              "مُعَلِّمُونَ - muʿallimūn"
             ],
             [
-              "مُهَنْدِس — muhandis (engineer)",
-              "مُهَنْدِسَانِ — muhandisān",
-              "مُهَنْدِسُونَ — muhandisūn"
+              "مُهَنْدِس - muhandis (engineer)",
+              "مُهَنْدِسَانِ - muhandisān",
+              "مُهَنْدِسُونَ - muhandisūn"
             ],
             [
-              "مُعَلِّمَة — muʿallima (female teacher)",
-              "مُعَلِّمَتَانِ — muʿallimatān",
-              "مُعَلِّمَات — muʿallimāt"
+              "مُعَلِّمَة - muʿallima (female teacher)",
+              "مُعَلِّمَتَانِ - muʿallimatān",
+              "مُعَلِّمَات - muʿallimāt"
             ],
             [
-              "سَيَّارَة — sayyāra (car)",
-              "سَيَّارَتَانِ — sayyāratān",
-              "سَيَّارَات — sayyārāt"
+              "سَيَّارَة - sayyāra (car)",
+              "سَيَّارَتَانِ - sayyāratān",
+              "سَيَّارَات - sayyārāt"
             ]
           ]
         },
@@ -1267,7 +1267,7 @@ export const lessons = [
       },
       {
         "heading": "Broken plurals",
-        "body": "Most other nouns — including most words for things — have a **broken plural**: the root consonants stay, but the vowels around them change, a bit like English man → men. There are common patterns, but at first it’s best to learn each plural with its word.\n\nOne important rule: plurals of **things and animals** are treated as **feminine singular** — they take هِيَ, هَذِهِ and a feminine singular adjective: هَذِهِ الْكُتُبُ جَدِيدَةٌ. Plurals of people take plural agreement.",
+        "body": "Most other nouns - including most words for things - have a **broken plural**: the root consonants stay, but the vowels around them change, a bit like English man → men. There are common patterns, but at first it’s best to learn each plural with its word.\n\nOne important rule: plurals of **things and animals** are treated as **feminine singular** - they take هِيَ, هَذِهِ and a feminine singular adjective: هَذِهِ الْكُتُبُ جَدِيدَةٌ. Plurals of people take plural agreement.",
         "table": {
           "head": [
             "Singular",
@@ -1276,43 +1276,43 @@ export const lessons = [
           ],
           "rows": [
             [
-              "كِتَاب — kitāb",
-              "كُتُب — kutub",
+              "كِتَاب - kitāb",
+              "كُتُب - kutub",
               "book → books"
             ],
             [
-              "بَيْت — bayt",
-              "بُيُوت — buyūt",
+              "بَيْت - bayt",
+              "بُيُوت - buyūt",
               "house → houses"
             ],
             [
-              "وَلَد — walad",
-              "أَوْلَاد — ʾawlād",
+              "وَلَد - walad",
+              "أَوْلَاد - ʾawlād",
               "boy → boys, children"
             ],
             [
-              "رَجُل — rajul",
-              "رِجَال — rijāl",
+              "رَجُل - rajul",
+              "رِجَال - rijāl",
               "man → men"
             ],
             [
-              "قَلَم — qalam",
-              "أَقْلَام — ʾaqlām",
+              "قَلَم - qalam",
+              "أَقْلَام - ʾaqlām",
               "pen → pens"
             ],
             [
-              "صَدِيق — ṣadīq",
-              "أَصْدِقَاء — ʾaṣdiqāʾ",
+              "صَدِيق - ṣadīq",
+              "أَصْدِقَاء - ʾaṣdiqāʾ",
               "friend → friends"
             ],
             [
-              "مَدِينَة — madīna",
-              "مُدُن — mudun",
+              "مَدِينَة - madīna",
+              "مُدُن - mudun",
               "city → cities"
             ],
             [
-              "شَارِع — shāriʿ",
-              "شَوَارِع — shawāriʿ",
+              "شَارِع - shāriʿ",
+              "شَوَارِع - shawāriʿ",
               "street → streets"
             ]
           ]
@@ -1394,7 +1394,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "Past tense endings",
-        "body": "The basic past form is the **he** form, such as **كَتَبَ (kataba, he wrote)** — this is also how Arabic dictionaries list verbs. For the other persons you add an **ending**; there are no prefixes. Watch the small differences at the end: katabtu (I), katabta (you, man), katabti (you, woman). The alif at the end of كَتَبُوا (they wrote) is silent.",
+        "body": "The basic past form is the **he** form, such as **كَتَبَ (kataba, he wrote)** - this is also how Arabic dictionaries list verbs. For the other persons you add an **ending**; there are no prefixes. Watch the small differences at the end: katabtu (I), katabta (you, man), katabti (you, woman). The alif at the end of كَتَبُوا (they wrote) is silent.",
         "table": {
           "head": [
             "Person",
@@ -1541,7 +1541,7 @@ export const lessons = [
     "id": "negation",
     "title": "Saying “not”: لا، لم، لن، ليس",
     "level": "A2",
-    "summary": "Arabic has several words for “not” — which one you need depends on the tense and on whether the sentence has a verb.",
+    "summary": "Arabic has several words for “not” - which one you need depends on the tense and on whether the sentence has a verb.",
     "sections": [
       {
         "heading": "Which “not” when?",
@@ -1555,37 +1555,37 @@ export const lessons = [
           ],
           "rows": [
             [
-              "**لَا** — lā",
+              "**لَا** - lā",
               "the present",
               "لَا أَعْرِفُ",
               "I don’t know"
             ],
             [
-              "**لَمْ** — lam",
+              "**لَمْ** - lam",
               "the past (+ present form, final vowel dropped)",
               "لَمْ أَذْهَبْ",
               "I didn’t go"
             ],
             [
-              "**مَا** — mā",
+              "**مَا** - mā",
               "the past (+ past form)",
               "مَا ذَهَبْتُ",
               "I didn’t go"
             ],
             [
-              "**لَنْ** — lan",
+              "**لَنْ** - lan",
               "the future (+ present form ending in -a)",
               "لَنْ أَذْهَبَ",
               "I won’t go"
             ],
             [
-              "**لَا** — lā",
+              "**لَا** - lā",
               "“don’t!” (+ present form, final vowel dropped)",
               "لَا تَذْهَبْ",
               "Don’t go! (to a man)"
             ],
             [
-              "**لَيْسَ** — laysa",
+              "**لَيْسَ** - laysa",
               "sentences with no verb",
               "لَيْسَ هُنَا",
               "He isn’t here"
@@ -1620,8 +1620,8 @@ export const lessons = [
         ]
       },
       {
-        "heading": "لَيْسَ — “is not”",
-        "body": "Sentences without a verb (“I am a student”) are negated with **لَيْسَ**. It means “is not” in the present, but it takes endings like a past-tense verb. A description after it usually takes the ending -an: لَسْتُ طَالِبًا (I’m not a student). In everyday speech many Arabs use a different word altogether — see the lesson on spoken Arabic.",
+        "heading": "لَيْسَ - “is not”",
+        "body": "Sentences without a verb (“I am a student”) are negated with **لَيْسَ**. It means “is not” in the present, but it takes endings like a past-tense verb. A description after it usually takes the ending -an: لَسْتُ طَالِبًا (I’m not a student). In everyday speech many Arabs use a different word altogether - see the lesson on spoken Arabic.",
         "table": {
           "head": [
             "Person",
@@ -1739,7 +1739,7 @@ export const lessons = [
     "id": "polite-and-formal",
     "title": "Polite & formal Arabic",
     "level": "A2",
-    "summary": "Greetings, thanks and requests that fit the situation — and how Arabic shows respect without a special polite “you”.",
+    "summary": "Greetings, thanks and requests that fit the situation - and how Arabic shows respect without a special polite “you”.",
     "sections": [
       {
         "heading": "Respect without a polite “you”",
@@ -1753,33 +1753,33 @@ export const lessons = [
           "rows": [
             [
               "hello",
-              "السَّلَامُ عَلَيْكُمْ — as-salāmu ʿalaykum",
-              "أَهْلًا — ʾahlan"
+              "السَّلَامُ عَلَيْكُمْ - as-salāmu ʿalaykum",
+              "أَهْلًا - ʾahlan"
             ],
             [
               "how are you?",
-              "كَيْفَ حَالُ حَضْرَتِكَ؟ — kayfa ḥālu ḥaḍratik",
-              "كَيْفَ الْحَالُ؟ — kayfa l-ḥāl"
+              "كَيْفَ حَالُ حَضْرَتِكَ؟ - kayfa ḥālu ḥaḍratik",
+              "كَيْفَ الْحَالُ؟ - kayfa l-ḥāl"
             ],
             [
               "I’d like…",
-              "أَوَدُّ… — ʾawaddu",
-              "أُرِيدُ… — ʾurīdu"
+              "أَوَدُّ… - ʾawaddu",
+              "أُرِيدُ… - ʾurīdu"
             ],
             [
               "thank you",
-              "أَشْكُرُكَ جَزِيلَ الشُّكْرِ — ʾashkuruka jazīla sh-shukr",
-              "شُكْرًا — shukran"
+              "أَشْكُرُكَ جَزِيلَ الشُّكْرِ - ʾashkuruka jazīla sh-shukr",
+              "شُكْرًا - shukran"
             ],
             [
               "sorry",
-              "أَعْتَذِرُ — ʾaʿtadhir (I apologise)",
-              "آسِف / آسِفَة — ʾāsif / ʾāsifa"
+              "أَعْتَذِرُ - ʾaʿtadhir (I apologise)",
+              "آسِف / آسِفَة - ʾāsif / ʾāsifa"
             ],
             [
               "goodbye",
-              "إِلَى اللِّقَاءِ — ʾilā l-liqāʾ",
-              "مَعَ السَّلَامَةِ — maʿa s-salāma"
+              "إِلَى اللِّقَاءِ - ʾilā l-liqāʾ",
+              "مَعَ السَّلَامَةِ - maʿa s-salāma"
             ]
           ]
         },
@@ -1839,39 +1839,39 @@ export const lessons = [
           ],
           "rows": [
             [
-              "السَّلَامُ عَلَيْكُمْ — as-salāmu ʿalaykum",
+              "السَّلَامُ عَلَيْكُمْ - as-salāmu ʿalaykum",
               "peace be upon you (greeting)",
-              "وَعَلَيْكُمُ السَّلَامُ — wa-ʿalaykumu s-salām"
+              "وَعَلَيْكُمُ السَّلَامُ - wa-ʿalaykumu s-salām"
             ],
             [
-              "صَبَاحُ الْخَيْرِ — ṣabāḥu l-khayr",
+              "صَبَاحُ الْخَيْرِ - ṣabāḥu l-khayr",
               "good morning",
-              "صَبَاحُ النُّورِ — ṣabāḥu n-nūr"
+              "صَبَاحُ النُّورِ - ṣabāḥu n-nūr"
             ],
             [
-              "شُكْرًا — shukran",
+              "شُكْرًا - shukran",
               "thank you",
-              "عَفْوًا — ʿafwan"
+              "عَفْوًا - ʿafwan"
             ],
             [
-              "تَشَرَّفْنَا — tasharrafnā",
+              "تَشَرَّفْنَا - tasharrafnā",
               "nice to meet you",
-              "الشَّرَفُ لِي — ash-sharafu lī (the honour is mine)"
+              "الشَّرَفُ لِي - ash-sharafu lī (the honour is mine)"
             ],
             [
-              "مَعَ السَّلَامَةِ — maʿa s-salāma",
+              "مَعَ السَّلَامَةِ - maʿa s-salāma",
               "goodbye",
-              "فِي أَمَانِ اللَّهِ — fī ʾamāni llāh"
+              "فِي أَمَانِ اللَّهِ - fī ʾamāni llāh"
             ],
             [
-              "إِنْ شَاءَ اللَّهُ — ʾin shāʾa llāh",
+              "إِنْ شَاءَ اللَّهُ - ʾin shāʾa llāh",
               "God willing: said about any future plan",
-              "—"
+              "-"
             ],
             [
-              "الْحَمْدُ لِلَّهِ — al-ḥamdu lillāh",
+              "الْحَمْدُ لِلَّهِ - al-ḥamdu lillāh",
               "thank God: “I’m fine”, or after a meal",
-              "—"
+              "-"
             ]
           ]
         }
@@ -1883,7 +1883,7 @@ export const lessons = [
         "options": [
           "Yes: أَنْتِ",
           "Yes: هُوَ",
-          "No — respect is shown with titles like حَضْرَتُكَ and polite phrases.",
+          "No - respect is shown with titles like حَضْرَتُكَ and polite phrases.",
           "Only in writing"
         ],
         "answer": 2,
@@ -2031,7 +2031,7 @@ export const lessons = [
       },
       {
         "heading": "Must and can: يَجِبُ أَنْ، يُمْكِنُ أَنْ",
-        "body": "Two more words work with أَنْ. **يَجِبُ أَنْ (yajibu ʾan)** means “it is necessary that…” — must, have to. **يُمْكِنُ أَنْ (yumkinu ʾan)** means “it is possible that…” — can, may. Both keep this one form whoever you are talking about; only the verb after أَنْ changes: يَجِبُ أَنْ أَذْهَبَ (I must go), يَجِبُ أَنْ نَذْهَبَ (we must go).\n\nTo make clear who “can”, add an attached pronoun to يُمْكِنُ: **يُمْكِنُنِي** (yumkinunī, I can), **يُمْكِنُكَ / يُمْكِنُكِ** (you can), **يُمْكِنُنَا** (we can). “Can’t” is simply لَا يُمْكِنُ.",
+        "body": "Two more words work with أَنْ. **يَجِبُ أَنْ (yajibu ʾan)** means “it is necessary that…” - must, have to. **يُمْكِنُ أَنْ (yumkinu ʾan)** means “it is possible that…” - can, may. Both keep this one form whoever you are talking about; only the verb after أَنْ changes: يَجِبُ أَنْ أَذْهَبَ (I must go), يَجِبُ أَنْ نَذْهَبَ (we must go).\n\nTo make clear who “can”, add an attached pronoun to يُمْكِنُ: **يُمْكِنُنِي** (yumkinunī, I can), **يُمْكِنُكَ / يُمْكِنُكِ** (you can), **يُمْكِنُنَا** (we can). “Can’t” is simply لَا يُمْكِنُ.",
         "examples": [
           {
             "tr": "يَجِبُ أَنْ أَذْهَبَ الْآنَ.",
@@ -2067,7 +2067,7 @@ export const lessons = [
       },
       {
         "heading": "In everyday Egyptian",
-        "body": "Spoken Egyptian is simpler here: there is no أَنْ and no change of ending — the second verb is just the bare present. The future prefix is **هَـ (ha-)**, which you will also hear and see as حَـ (ḥa-): هَسَافِر (hasāfir, I’ll travel). “Want” is not a verb but a describing word that agrees, like an adjective, with the person who wants: **عَايِز** (ʿāyiz, a man), **عَايْزَة** (ʿayza, a woman), **عَايْزِين** (ʿayzīn, several people). “Must” is **لَازِم (lāzim)** and “can / may” is **مُمْكِن (mumkin)**; neither ever changes.",
+        "body": "Spoken Egyptian is simpler here: there is no أَنْ and no change of ending - the second verb is just the bare present. The future prefix is **هَـ (ha-)**, which you will also hear and see as حَـ (ḥa-): هَسَافِر (hasāfir, I’ll travel). “Want” is not a verb but a describing word that agrees, like an adjective, with the person who wants: **عَايِز** (ʿāyiz, a man), **عَايْزَة** (ʿayza, a woman), **عَايْزِين** (ʿayzīn, several people). “Must” is **لَازِم (lāzim)** and “can / may” is **مُمْكِن (mumkin)**; neither ever changes.",
         "examples": [
           {
             "tr": "هَشُوفَكْ بُكْرَة.",
@@ -2151,11 +2151,11 @@ export const lessons = [
     "id": "commands-and-requests",
     "title": "Commands & requests",
     "level": "A2",
-    "summary": "Tell someone to do something — or not to — with the right form for a man, a woman or a group, and soften it with “please”.",
+    "summary": "Tell someone to do something - or not to - with the right form for a man, a woman or a group, and soften it with “please”.",
     "sections": [
       {
         "heading": "Forming the command",
-        "body": "A command is made from the “you” form of the present tense. Take off the prefix تَـ and the final vowel: تَكْتُبُ → كْتُب. An Arabic word can’t begin with two consonants, so a helping **alif** is added in front. It is read **u** if the vowel inside the verb is u — **اُكْتُبْ** (uktub, write!) — and **i** otherwise: **اِجْلِسْ** (ijlis, sit!), **اِذْهَبْ** (idhhab, go!). To a woman add **-ī**, to a group **-ū** (written with a silent alif).\n\nIf what is left already starts with a consonant and a vowel, no alif is needed: تَتَكَلَّمُ → **تَكَلَّمْ** (takallam, speak!), تَتَفَضَّلُ → **تَفَضَّلْ** (tafaḍḍal).",
+        "body": "A command is made from the “you” form of the present tense. Take off the prefix تَـ and the final vowel: تَكْتُبُ → كْتُب. An Arabic word can’t begin with two consonants, so a helping **alif** is added in front. It is read **u** if the vowel inside the verb is u - **اُكْتُبْ** (uktub, write!) - and **i** otherwise: **اِجْلِسْ** (ijlis, sit!), **اِذْهَبْ** (idhhab, go!). To a woman add **-ī**, to a group **-ū** (written with a silent alif).\n\nIf what is left already starts with a consonant and a vowel, no alif is needed: تَتَكَلَّمُ → **تَكَلَّمْ** (takallam, speak!), تَتَفَضَّلُ → **تَفَضَّلْ** (tafaḍḍal).",
         "table": {
           "head": [
             "Meaning",
@@ -2166,27 +2166,27 @@ export const lessons = [
           "rows": [
             [
               "write!",
-              "اُكْتُبْ — uktub",
-              "اُكْتُبِي — uktubī",
-              "اُكْتُبُوا — uktubū"
+              "اُكْتُبْ - uktub",
+              "اُكْتُبِي - uktubī",
+              "اُكْتُبُوا - uktubū"
             ],
             [
               "sit!",
-              "اِجْلِسْ — ijlis",
-              "اِجْلِسِي — ijlisī",
-              "اِجْلِسُوا — ijlisū"
+              "اِجْلِسْ - ijlis",
+              "اِجْلِسِي - ijlisī",
+              "اِجْلِسُوا - ijlisū"
             ],
             [
               "go!",
-              "اِذْهَبْ — idhhab",
-              "اِذْهَبِي — idhhabī",
-              "اِذْهَبُوا — idhhabū"
+              "اِذْهَبْ - idhhab",
+              "اِذْهَبِي - idhhabī",
+              "اِذْهَبُوا - idhhabū"
             ],
             [
               "go ahead, here you are",
-              "تَفَضَّلْ — tafaḍḍal",
-              "تَفَضَّلِي — tafaḍḍalī",
-              "تَفَضَّلُوا — tafaḍḍalū"
+              "تَفَضَّلْ - tafaḍḍal",
+              "تَفَضَّلِي - tafaḍḍalī",
+              "تَفَضَّلُوا - tafaḍḍalū"
             ]
           ]
         },
@@ -2236,21 +2236,21 @@ export const lessons = [
           "rows": [
             [
               "take!",
-              "خُذْ — khudh",
-              "خُذِي — khudhī",
-              "خُذُوا — khudhū"
+              "خُذْ - khudh",
+              "خُذِي - khudhī",
+              "خُذُوا - khudhū"
             ],
             [
               "eat!",
-              "كُلْ — kul",
-              "كُلِي — kulī",
-              "كُلُوا — kulū"
+              "كُلْ - kul",
+              "كُلِي - kulī",
+              "كُلُوا - kulū"
             ],
             [
               "come!",
-              "تَعَالَ — taʿāla",
-              "تَعَالَيْ — taʿālay",
-              "تَعَالَوْا — taʿālaw"
+              "تَعَالَ - taʿāla",
+              "تَعَالَيْ - taʿālay",
+              "تَعَالَوْا - taʿālaw"
             ]
           ]
         },
@@ -2283,7 +2283,7 @@ export const lessons = [
       },
       {
         "heading": "“Don’t!” and “please”",
-        "body": "For “don’t”, Arabic does not use the command form. It uses **لَا** + the “you” form of the present with its **final vowel dropped** — the short form you met after لَمْ, which grammars call the **jussive**: **لَا تَذْهَبْ** (to a man), **لَا تَذْهَبِي** (to a woman), **لَا تَذْهَبُوا** (to a group). The prefix تَـ stays.\n\nA bare command can sound abrupt, so add a softener. Like the command, it changes with the person: **مِنْ فَضْلِكَ / مِنْ فَضْلِكِ / مِنْ فَضْلِكُمْ** (min faḍlika / faḍliki / faḍlikum, please) or **لَوْ سَمَحْتَ / لَوْ سَمَحْتِ / لَوْ سَمَحْتُمْ** (law samaḥta / samaḥti / samaḥtum, if you allow).",
+        "body": "For “don’t”, Arabic does not use the command form. It uses **لَا** + the “you” form of the present with its **final vowel dropped** - the short form you met after لَمْ, which grammars call the **jussive**: **لَا تَذْهَبْ** (to a man), **لَا تَذْهَبِي** (to a woman), **لَا تَذْهَبُوا** (to a group). The prefix تَـ stays.\n\nA bare command can sound abrupt, so add a softener. Like the command, it changes with the person: **مِنْ فَضْلِكَ / مِنْ فَضْلِكِ / مِنْ فَضْلِكُمْ** (min faḍlika / faḍliki / faḍlikum, please) or **لَوْ سَمَحْتَ / لَوْ سَمَحْتِ / لَوْ سَمَحْتُمْ** (law samaḥta / samaḥti / samaḥtum, if you allow).",
         "examples": [
           {
             "tr": "لَا تَشْرَبْ هَذَا الْمَاءَ.",
@@ -2397,11 +2397,11 @@ export const lessons = [
     "id": "was-and-had",
     "title": "Was, had & used to: كَانَ",
     "level": "A2",
-    "summary": "Use كَانَ to say “was / were”, “I had” and “I used to” — and see why the word after it ends in -an.",
+    "summary": "Use كَانَ to say “was / were”, “I had” and “I used to” - and see why the word after it ends in -an.",
     "sections": [
       {
-        "heading": "كَانَ — was / were",
-        "body": "The present needs no “is”, but the past does: the verb **كَانَ (kāna)**. It takes the normal past endings, with one twist: before an ending that starts with a consonant, the long ā shrinks to a short **u** — **كُنْتُ** (kuntu, I was), not “kāntu”.\n\nA noun or adjective that describes the subject after كَانَ takes the ending **-an** (or -a with al-), exactly as after لَيْسَ: الْجَوُّ جَمِيلٌ (the weather is beautiful) → كَانَ الْجَوُّ **جَمِيلًا** (the weather was beautiful). Grammars call this the **accusative**. On a word ending in ة it is written ةً, with no extra alif. A phrase with a preposition doesn’t change: كُنْتُ فِي الْبَيْتِ (I was at home). For “was not”, put **مَا** in front: مَا كُنْتُ…",
+        "heading": "كَانَ - was / were",
+        "body": "The present needs no “is”, but the past does: the verb **كَانَ (kāna)**. It takes the normal past endings, with one twist: before an ending that starts with a consonant, the long ā shrinks to a short **u** - **كُنْتُ** (kuntu, I was), not “kāntu”.\n\nA noun or adjective that describes the subject after كَانَ takes the ending **-an** (or -a with al-), exactly as after لَيْسَ: الْجَوُّ جَمِيلٌ (the weather is beautiful) → كَانَ الْجَوُّ **جَمِيلًا** (the weather was beautiful). Grammars call this the **accusative**. On a word ending in ة it is written ةً, with no extra alif. A phrase with a preposition doesn’t change: كُنْتُ فِي الْبَيْتِ (I was at home). For “was not”, put **مَا** in front: مَا كُنْتُ…",
         "table": {
           "head": [
             "Person",
@@ -2486,7 +2486,7 @@ export const lessons = [
       },
       {
         "heading": "“I had”: كَانَ عِنْدِي",
-        "body": "“I have” is عِنْدِي — “at me (there is)”. For “I had”, simply put كَانَ in front: **كَانَ عِنْدِي** (kāna ʿindī), literally “there was at me”. To change the person, change the ending on عِنْدَ, not the verb: كَانَ عِنْدَكَ (you had), كَانَ عِنْدَهَا (she had), كَانَ عِنْدَنَا (we had).\n\nThe thing you had is the subject of كَانَ, so it keeps its ordinary ending **-un** — and when it is feminine, كَانَ usually becomes **كَانَتْ**: كَانَتْ عِنْدِي سَيَّارَةٌ (I had a car).",
+        "body": "“I have” is عِنْدِي - “at me (there is)”. For “I had”, simply put كَانَ in front: **كَانَ عِنْدِي** (kāna ʿindī), literally “there was at me”. To change the person, change the ending on عِنْدَ, not the verb: كَانَ عِنْدَكَ (you had), كَانَ عِنْدَهَا (she had), كَانَ عِنْدَنَا (we had).\n\nThe thing you had is the subject of كَانَ, so it keeps its ordinary ending **-un** - and when it is feminine, كَانَ usually becomes **كَانَتْ**: كَانَتْ عِنْدِي سَيَّارَةٌ (I had a car).",
         "examples": [
           {
             "tr": "كَانَ عِنْدِي كَلْبٌ صَغِيرٌ.",
@@ -2606,7 +2606,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "Bigger than: the pattern أَفْعَل",
-        "body": "To compare, Arabic recasts the adjective in the pattern **أَفْعَل (ʾafʿal)**: put **أَ** in front of its three root consonants and an **a** before the last one — كَبِير (k-b-r) → **أَكْبَر** (ʾakbar, bigger). “Than” is **مِنْ**. This form stays the same for masculine, feminine and plural, and it never takes tanwīn: أَكْبَرُ, not “ʾakbarun”.\n\nTwo small variations: when the last two consonants are the same they merge, as in قَلِيل → **أَقَلّ** (ʾaqall, less); and adjectives ending in a weak letter end in -ā, as in غَالٍ (expensive) → **أَغْلَى** (ʾaghlā). “Better” is **أَحْسَن** (ʾaḥsan) or **أَفْضَل** (ʾafḍal).",
+        "body": "To compare, Arabic recasts the adjective in the pattern **أَفْعَل (ʾafʿal)**: put **أَ** in front of its three root consonants and an **a** before the last one - كَبِير (k-b-r) → **أَكْبَر** (ʾakbar, bigger). “Than” is **مِنْ**. This form stays the same for masculine, feminine and plural, and it never takes tanwīn: أَكْبَرُ, not “ʾakbarun”.\n\nTwo small variations: when the last two consonants are the same they merge, as in قَلِيل → **أَقَلّ** (ʾaqall, less); and adjectives ending in a weak letter end in -ā, as in غَالٍ (expensive) → **أَغْلَى** (ʾaghlā). “Better” is **أَحْسَن** (ʾaḥsan) or **أَفْضَل** (ʾafḍal).",
         "table": {
           "head": [
             "Adjective",
@@ -2615,38 +2615,38 @@ export const lessons = [
           ],
           "rows": [
             [
-              "كَبِير — kabīr",
-              "أَكْبَر — ʾakbar",
+              "كَبِير - kabīr",
+              "أَكْبَر - ʾakbar",
               "bigger, older"
             ],
             [
-              "صَغِير — ṣaghīr",
-              "أَصْغَر — ʾaṣghar",
+              "صَغِير - ṣaghīr",
+              "أَصْغَر - ʾaṣghar",
               "smaller, younger"
             ],
             [
-              "جَمِيل — jamīl",
-              "أَجْمَل — ʾajmal",
+              "جَمِيل - jamīl",
+              "أَجْمَل - ʾajmal",
               "more beautiful"
             ],
             [
-              "طَوِيل — ṭawīl",
-              "أَطْوَل — ʾaṭwal",
+              "طَوِيل - ṭawīl",
+              "أَطْوَل - ʾaṭwal",
               "longer, taller"
             ],
             [
-              "قَرِيب — qarīb",
-              "أَقْرَب — ʾaqrab",
+              "قَرِيب - qarīb",
+              "أَقْرَب - ʾaqrab",
               "nearer"
             ],
             [
-              "كَثِير — kathīr",
-              "أَكْثَر — ʾakthar",
+              "كَثِير - kathīr",
+              "أَكْثَر - ʾakthar",
               "more"
             ],
             [
-              "قَلِيل — qalīl",
-              "أَقَلّ — ʾaqall",
+              "قَلِيل - qalīl",
+              "أَقَلّ - ʾaqall",
               "less, fewer"
             ]
           ]
@@ -2686,7 +2686,7 @@ export const lessons = [
       },
       {
         "heading": "The biggest: superlatives",
-        "body": "The same word also means “the biggest”. The usual way is to put it **in front of a singular noun with no al-**, as an iḍāfa: **أَكْبَرُ مَدِينَةٍ** (ʾakbaru madīna) = the biggest city. The noun takes the ending -in, and although nothing has al-, the meaning is definite. Before a plural noun with al- it means “the biggest of…”: أَكْبَرُ الْمُدُنِ (the biggest of the cities).\n\nWith al-, **الْأَكْبَر** follows a definite noun like an ordinary adjective, or stands alone: أَخِي الْأَكْبَرُ (my eldest brother), هُوَ الْأَكْبَرُ (he is the biggest / the eldest). In this use a few common words have a feminine form — **الْكُبْرَى** (al-kubrā) and **الصُّغْرَى** (aṣ-ṣughrā): أُخْتِي الْكُبْرَى (my eldest sister).",
+        "body": "The same word also means “the biggest”. The usual way is to put it **in front of a singular noun with no al-**, as an iḍāfa: **أَكْبَرُ مَدِينَةٍ** (ʾakbaru madīna) = the biggest city. The noun takes the ending -in, and although nothing has al-, the meaning is definite. Before a plural noun with al- it means “the biggest of…”: أَكْبَرُ الْمُدُنِ (the biggest of the cities).\n\nWith al-, **الْأَكْبَر** follows a definite noun like an ordinary adjective, or stands alone: أَخِي الْأَكْبَرُ (my eldest brother), هُوَ الْأَكْبَرُ (he is the biggest / the eldest). In this use a few common words have a feminine form - **الْكُبْرَى** (al-kubrā) and **الصُّغْرَى** (aṣ-ṣughrā): أُخْتِي الْكُبْرَى (my eldest sister).",
         "examples": [
           {
             "tr": "الْقَاهِرَةُ أَكْبَرُ مَدِينَةٍ فِي مِصْرَ.",
@@ -2722,7 +2722,7 @@ export const lessons = [
       },
       {
         "heading": "More and less: أَكْثَر، أَقَلّ",
-        "body": "Not every adjective fits the pattern — long ones such as مُفِيد (useful) or مُزْدَحِم (crowded) don’t — and the pattern cannot say “less”. Instead, use **أَكْثَر** (more) or **أَقَلّ** (less) followed by a noun for the quality, ending in **-an**: **أَكْثَرُ فَائِدَةً** (ʾaktharu fāʾidatan, “more in usefulness” = more useful), **أَقَلُّ أَهَمِّيَّةً** (ʾaqallu ʾahammiyyatan, less important).\n\nFor more or less **of something**, put أَكْثَر / أَقَلّ after the noun, like an adjective: وَقْتٌ أَكْثَرُ (more time), سُكَّرٌ أَقَلُّ (less sugar). Before a number or an amount, say **أَكْثَرُ مِنْ** (more than) or **أَقَلُّ مِنْ** (less than).",
+        "body": "Not every adjective fits the pattern - long ones such as مُفِيد (useful) or مُزْدَحِم (crowded) don’t - and the pattern cannot say “less”. Instead, use **أَكْثَر** (more) or **أَقَلّ** (less) followed by a noun for the quality, ending in **-an**: **أَكْثَرُ فَائِدَةً** (ʾaktharu fāʾidatan, “more in usefulness” = more useful), **أَقَلُّ أَهَمِّيَّةً** (ʾaqallu ʾahammiyyatan, less important).\n\nFor more or less **of something**, put أَكْثَر / أَقَلّ after the noun, like an adjective: وَقْتٌ أَكْثَرُ (more time), سُكَّرٌ أَقَلُّ (less sugar). Before a number or an amount, say **أَكْثَرُ مِنْ** (more than) or **أَقَلُّ مِنْ** (less than).",
         "examples": [
           {
             "tr": "الْقَرْيَةُ أَكْثَرُ هُدُوءًا مِنَ الْمَدِينَةِ.",
@@ -2835,11 +2835,11 @@ export const lessons = [
     "id": "msa-vs-egyptian",
     "title": "Spoken Arabic: MSA vs Egyptian",
     "level": "B1",
-    "summary": "What you hear on the street in Cairo differs from the written standard — here are the key differences, side by side.",
+    "summary": "What you hear on the street in Cairo differs from the written standard - here are the key differences, side by side.",
     "sections": [
       {
         "heading": "Standard and spoken Arabic",
-        "body": "Arabs read, write and hear the news in **Modern Standard Arabic (MSA, fuṣḥā)** — the Arabic of this course. At home and on the street everyone speaks a local **dialect** (ʿāmmiyya). **Egyptian Arabic** is the most widely understood, thanks to Egyptian films, TV and music. Dialects drop the case endings, simplify the grammar and use some different everyday words — but MSA is understood everywhere.\n\nIn Cairo **ق** is usually a glottal stop (قَلْب qalb → **ʾalb**, heart), **ج** is a hard g (جَمِيل jamīl → **gamīl**, beautiful), and **ث** often becomes t (ثَلَاثَة thalātha → **talāta**, three). The article is pronounced **il-**: il-bēt, the house.",
+        "body": "Arabs read, write and hear the news in **Modern Standard Arabic (MSA, fuṣḥā)** - the Arabic of this course. At home and on the street everyone speaks a local **dialect** (ʿāmmiyya). **Egyptian Arabic** is the most widely understood, thanks to Egyptian films, TV and music. Dialects drop the case endings, simplify the grammar and use some different everyday words - but MSA is understood everywhere.\n\nIn Cairo **ق** is usually a glottal stop (قَلْب qalb → **ʾalb**, heart), **ج** is a hard g (جَمِيل jamīl → **gamīl**, beautiful), and **ث** often becomes t (ثَلَاثَة thalātha → **talāta**, three). The article is pronounced **il-**: il-bēt, the house.",
         "table": {
           "head": [
             "English",
@@ -2849,43 +2849,43 @@ export const lessons = [
           "rows": [
             [
               "I",
-              "أَنَا — ʾanā",
-              "أَنَا — ʾana"
+              "أَنَا - ʾanā",
+              "أَنَا - ʾana"
             ],
             [
               "you (man)",
-              "أَنْتَ — ʾanta",
-              "إِنْتَ — ʾinta"
+              "أَنْتَ - ʾanta",
+              "إِنْتَ - ʾinta"
             ],
             [
               "you (woman)",
-              "أَنْتِ — ʾanti",
-              "إِنْتِي — ʾinti"
+              "أَنْتِ - ʾanti",
+              "إِنْتِي - ʾinti"
             ],
             [
               "he",
-              "هُوَ — huwa",
-              "هُوَّ — huwwa"
+              "هُوَ - huwa",
+              "هُوَّ - huwwa"
             ],
             [
               "she",
-              "هِيَ — hiya",
-              "هِيَّ — hiyya"
+              "هِيَ - hiya",
+              "هِيَّ - hiyya"
             ],
             [
               "we",
-              "نَحْنُ — naḥnu",
-              "إِحْنَا — ʾiḥna"
+              "نَحْنُ - naḥnu",
+              "إِحْنَا - ʾiḥna"
             ],
             [
               "you (plural)",
-              "أَنْتُمْ — ʾantum",
-              "إِنْتُوا — ʾintu"
+              "أَنْتُمْ - ʾantum",
+              "إِنْتُوا - ʾintu"
             ],
             [
               "they",
-              "هُمْ — hum",
-              "هُمَّ — humma"
+              "هُمْ - hum",
+              "هُمَّ - humma"
             ]
           ]
         },
@@ -2905,7 +2905,7 @@ export const lessons = [
         ]
       },
       {
-        "heading": "Question words — often at the end",
+        "heading": "Question words - often at the end",
         "body": "Egyptian question words are different, and they often sit at the **end** of the sentence, where the answer would go: “the station where?”, “you want what?”. Egyptians also say **عَايِز / عَايْزَة** (ʿāyiz / ʿayza, wanting, for a man / woman) instead of a verb for “want”.",
         "table": {
           "head": [
@@ -2916,48 +2916,48 @@ export const lessons = [
           "rows": [
             [
               "what?",
-              "مَاذَا / مَا — mādhā / mā",
-              "إِيه — ʾēh"
+              "مَاذَا / مَا - mādhā / mā",
+              "إِيه - ʾēh"
             ],
             [
               "how?",
-              "كَيْفَ — kayfa",
-              "إِزَّاي — ʾizzāy"
+              "كَيْفَ - kayfa",
+              "إِزَّاي - ʾizzāy"
             ],
             [
               "where?",
-              "أَيْنَ — ʾayna",
-              "فِين — fēn"
+              "أَيْنَ - ʾayna",
+              "فِين - fēn"
             ],
             [
               "when?",
-              "مَتَى — matā",
-              "إِمْتَى — ʾimta"
+              "مَتَى - matā",
+              "إِمْتَى - ʾimta"
             ],
             [
               "why?",
-              "لِمَاذَا — limādhā",
-              "لِيه — lēh"
+              "لِمَاذَا - limādhā",
+              "لِيه - lēh"
             ],
             [
               "who?",
-              "مَنْ — man",
-              "مِين — mīn"
+              "مَنْ - man",
+              "مِين - mīn"
             ],
             [
               "how much? (price)",
-              "بِكَمْ — bikam",
-              "بِكَام — bikām"
+              "بِكَمْ - bikam",
+              "بِكَام - bikām"
             ],
             [
               "now",
-              "الْآنَ — al-ʾān",
-              "دِلْوَقْتِي — dilwaʾti"
+              "الْآنَ - al-ʾān",
+              "دِلْوَقْتِي - dilwaʾti"
             ],
             [
               "there is",
-              "يُوجَدُ — yūjad",
-              "فِيه — fīh"
+              "يُوجَدُ - yūjad",
+              "فِيه - fīh"
             ]
           ]
         },
@@ -2990,7 +2990,7 @@ export const lessons = [
       },
       {
         "heading": "Verbs: b- for now, ḥa- for later",
-        "body": "Egyptian verbs drop the final short vowel of MSA, shorten -īna / -ūna to -i / -u (tiktibi, you write, to a woman; yiktibu, they write), and often use i instead of a in the prefix (yiktib for yaktubu). For something happening now or regularly, add **b-**: **baktib**, I write / I’m writing. For the future, add **ḥa-** instead of sa-: **ḥaktib**, I’ll write — it is also said and written **ha-** (هـ). Without b- or ḥa-, the plain verb follows words like “want”: ʿāyiz ʾaktib, I want to write.",
+        "body": "Egyptian verbs drop the final short vowel of MSA, shorten -īna / -ūna to -i / -u (tiktibi, you write, to a woman; yiktibu, they write), and often use i instead of a in the prefix (yiktib for yaktubu). For something happening now or regularly, add **b-**: **baktib**, I write / I’m writing. For the future, add **ḥa-** instead of sa-: **ḥaktib**, I’ll write - it is also said and written **ha-** (هـ). Without b- or ḥa-, the plain verb follows words like “want”: ʿāyiz ʾaktib, I want to write.",
         "table": {
           "head": [
             "English",
@@ -3000,28 +3000,28 @@ export const lessons = [
           "rows": [
             [
               "I write",
-              "أَكْتُبُ — ʾaktubu",
-              "بَكْتِبْ — baktib"
+              "أَكْتُبُ - ʾaktubu",
+              "بَكْتِبْ - baktib"
             ],
             [
               "you write (man)",
-              "تَكْتُبُ — taktubu",
-              "بِتِكْتِبْ — bitiktib"
+              "تَكْتُبُ - taktubu",
+              "بِتِكْتِبْ - bitiktib"
             ],
             [
               "he writes",
-              "يَكْتُبُ — yaktubu",
-              "بِيِكْتِبْ — biyiktib"
+              "يَكْتُبُ - yaktubu",
+              "بِيِكْتِبْ - biyiktib"
             ],
             [
               "we write",
-              "نَكْتُبُ — naktubu",
-              "بِنِكْتِبْ — biniktib"
+              "نَكْتُبُ - naktubu",
+              "بِنِكْتِبْ - biniktib"
             ],
             [
               "I will write",
-              "سَأَكْتُبُ — sa-ʾaktubu",
-              "حَكْتِبْ — ḥaktib"
+              "سَأَكْتُبُ - sa-ʾaktubu",
+              "حَكْتِبْ - ḥaktib"
             ]
           ]
         },
@@ -3054,7 +3054,7 @@ export const lessons = [
       },
       {
         "heading": "“Not”: mish and ma-…-sh",
-        "body": "Egyptian replaces لَا، لَمْ، لَنْ and لَيْسَ with two patterns. **مِشْ (mish)** goes before adjectives, nouns, participles and the future: **mish fāhim** (I don’t understand — literally “not understanding”), **mish ḥaʾdar** (I won’t be able to). Ordinary present and past verbs are wrapped in **ma-…-sh**: **maʿrafsh** (I don’t know), **mafhimtish** (I didn’t understand).",
+        "body": "Egyptian replaces لَا، لَمْ، لَنْ and لَيْسَ with two patterns. **مِشْ (mish)** goes before adjectives, nouns, participles and the future: **mish fāhim** (I don’t understand - literally “not understanding”), **mish ḥaʾdar** (I won’t be able to). Ordinary present and past verbs are wrapped in **ma-…-sh**: **maʿrafsh** (I don’t know), **mafhimtish** (I didn’t understand).",
         "examples": [
           {
             "tr": "لَا أَفْهَمُ السُّؤَالَ.",

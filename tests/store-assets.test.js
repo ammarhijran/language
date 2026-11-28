@@ -16,7 +16,7 @@ test('store screenshots: 6 to 8, short headlines, one short subline, no dashes, 
   for (const s of shots) {
     assert.ok(s.title.split(/\s+/).length <= 6, `${s.id}: “${s.title}” has more than six words`);
     assert.ok(s.sub.length <= 70, `${s.id}: the subline is one short sentence`);
-    assert.doesNotMatch(s.title + s.sub, /[–—]/, `${s.id}: no em or en dashes`);
+    assert.doesNotMatch(s.title + s.sub, /[\u2013\u2014]/, `${s.id}: no em or en dashes`);
   }
   assert.ok(shots.filter((s) => s.dark).length <= 1, 'at most one dark-mode shot');
 });

@@ -3,9 +3,9 @@
 // Entry format: [arabic with full vowel marks, transliteration, english, options]
 //   The transliteration drives syllables, stress and IPA. A plain form (no
 //   vowel marks) is derived automatically for matching answers and speech.
-//   s  – stress override (rarely needed: MSA stress is predictable)
-//   n  – numeric value (numbers)
-//   ex, note, alt, id – as in other packs
+//   s  - stress override (rarely needed: MSA stress is predictable)
+//   n  - numeric value (numbers)
+//   ex, note, alt, id - as in other packs
 
 export const categories = [
   { id: 'essentials', name: 'Essentials', native: 'عِبَارَات أَسَاسِيَّة', emoji: '👋' },
@@ -46,7 +46,7 @@ const data = {
   ],
 
   numbers: [
-    ['صِفْر', 'ṣifr', 'zero', { n: 0, note: 'Arabic digits: ٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ — numbers are written left to right.' }],
+    ['صِفْر', 'ṣifr', 'zero', { n: 0, note: 'Arabic digits: ٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ - numbers are written left to right.' }],
     ['وَاحِد', 'wāḥid', 'one', { n: 1 }],
     ['اِثْنَان', 'ithnān', 'two', { n: 2 }],
     ['ثَلَاثَة', 'thalātha', 'three', { n: 3 }],
@@ -72,7 +72,7 @@ const data = {
     ['وَلَد', 'walad', 'boy; child'],
     ['عَائِلَة', 'ʿāʾila', 'family', { ex: ['عَائِلَتِي كَبِيرَة.', 'My family is big.'] }],
     ['صَدِيق', 'ṣadīq', 'friend', { note: 'A female friend: صَدِيقَة (ṣadīqa).' }],
-    ['رَجُل', 'rajul', 'man', { id: 'rajul', note: 'Written like رِجْل (rijl, leg) — only the vowel marks tell them apart.' }],
+    ['رَجُل', 'rajul', 'man', { id: 'rajul', note: 'Written like رِجْل (rijl, leg) - only the vowel marks tell them apart.' }],
     ['اِمْرَأَة', 'imraʾa', 'woman'],
     ['مُعَلِّم', 'muʿallim', 'teacher'],
     ['طَالِب', 'ṭālib', 'student', { ex: ['أَنَا طَالِب.', 'I am a student.'] }],

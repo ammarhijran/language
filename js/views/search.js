@@ -16,7 +16,7 @@ const formsCache = new WeakMap(); // lang → Map(word id → { main, mainStarts
 const LEADING = /^(?:to|the|a|an)\s+/;
 /** The English glosses of a meaning: "to eat; a meal (food)" → ['eat', 'meal']. */
 export function glossesOf(en) {
-  return String(en || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[;,/]|\s[-–—]\s/)
+  return String(en || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[;,/]|\s[-\u2013\u2014]\s/)
     .map((g) => g.trim().replace(/[.!?…"“”]+/g, '').replace(LEADING, '').trim())
     .filter(Boolean);
 }
@@ -218,7 +218,7 @@ export function searchLines(lang, texts, query, limit = 8) {
 
 /** Topics whose name (English or in the language) contains the query. */
 /**
- * Entries whose note — the learner's own (`notes`: id → text) — contains the
+ * Entries whose note - the learner's own (`notes`: id → text) - contains the
  * query (two letters or more, any case), in course order, without the
  * entries in `skip`: [{ word, note }].
  */
@@ -300,7 +300,7 @@ export default function search(ctx, initial = '') {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
           }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
         : null,
-      h('p', { class: 'hint' }, `Type a word in ${lang.name} — in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} — or in English.`),
+      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in English.`),
       h('div', { class: 'button-row' },
         h('a', { class: 'btn small', href: '#/phrases' }, 'Browse the phrasebook'),
         h('a', { class: 'btn small', href: '#/learn' }, 'All topics')),
@@ -343,7 +343,7 @@ export default function search(ctx, initial = '') {
           h('ul', { class: 'link-list' }, noted.map(({ word, note }) => h('li', null, h('a', { href: `#/word/${encodeURIComponent(word.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📝'),
             h('span', { class: 'll-text' },
-              h('b', null, h('span', { lang: lang.code }, word.tr), ` — ${word.en}`),
+              h('b', null, h('span', { lang: lang.code }, word.tr), ` - ${word.en}`),
               h('small', null, note)))))))
         : null,
       lessons.length

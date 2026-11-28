@@ -92,14 +92,14 @@ export default function sync(ctx) {
   const { store } = ctx;
 
   // ---------- Send ----------
-  const sendPass = passField('send-pass', 'Passphrase', `Optional — at least ${MIN_PASSPHRASE} characters`);
+  const sendPass = passField('send-pass', 'Passphrase', `Optional - at least ${MIN_PASSPHRASE} characters`);
   const passHint = h('p', { class: 'hint', id: 'send-pass-hint', 'aria-live': 'polite' });
   sendPass.input.setAttribute('aria-describedby', 'send-pass-hint');
   const sendOut = h('div', { class: 'sync-out', hidden: true });
   const createBtn = h('button', { type: 'button', class: 'btn primary wide', onclick: create }, icon('repeat', 18), 'Create sync code');
 
   // A short passphrase is easy to guess offline, so it can't make a code "encrypted".
-  const HINT = `A passphrase encrypts the code so a chat app or cloud drive can’t read it. Use at least ${MIN_PASSPHRASE} characters — a few unrelated words work well — and the same one on the other device.`;
+  const HINT = `A passphrase encrypts the code so a chat app or cloud drive can’t read it. Use at least ${MIN_PASSPHRASE} characters - a few unrelated words work well - and the same one on the other device.`;
   function showPassHint(error = false) {
     const p = sendPass.input.value;
     const left = MIN_PASSPHRASE - [...p.trim()].length;
@@ -125,18 +125,18 @@ export default function sync(ctx) {
       const code = await encode({ device: store.deviceId(), at: Date.now(), ...store.syncData() }, { passphrase });
       const box = h('textarea', { class: 'code-box', readonly: true, rows: 4, 'aria-label': 'Your sync code', onfocus: (e) => e.target.select() }, code);
       const status = h('p', { class: 'hint', 'aria-live': 'polite' },
-        `${kb(code)} · `, passphrase ? h('b', null, '🔒 encrypted') : 'not encrypted — anyone who sees it can read your progress, your notes and the words you added');
+        `${kb(code)} · `, passphrase ? h('b', null, '🔒 encrypted') : 'not encrypted - anyone who sees it can read your progress, your notes and the words you added');
       set(sendOut,
         box, status,
         h('div', { class: 'button-row' },
           h('button', { type: 'button', class: 'btn primary', onclick: async () => { await copy(code, box); ctx.toast('Sync code copied'); } }, 'Copy'),
           canShare() ? h('button', {
             type: 'button', class: 'btn',
-            onclick: () => shareText(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t open the share sheet — use Copy instead.'); }),
+            onclick: () => shareText(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t open the share sheet - use Copy instead.'); }),
           }, 'Share…') : null,
           h('button', {
             type: 'button', class: 'btn',
-            onclick: () => saveFile(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file — use Copy instead.'); }),
+            onclick: () => saveFile(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file - use Copy instead.'); }),
           }, 'Save as file')),
         h('p', { class: 'hint' }, 'Next: on your other device open ', h('b', null, 'Settings → Sync between devices'), ', paste this code (or open the file) and merge.'));
       sendOut.hidden = false;
@@ -206,8 +206,8 @@ export default function sync(ctx) {
         ownChanges(merged.summary.own) ? h('p', null, '📝 My words: ', ownChanges(merged.summary.own)) : null,
         lvAfter > lvBefore ? h('p', null, `⭐ You’ll go from level ${lvBefore} to level ${lvAfter}.`) : null,
         nothing ? h('p', { class: 'hint' }, skipped
-          ? 'Nothing new — the rest of this code is from before you reset progress on this device.'
-          : 'Nothing new — this device already has everything in this code.') : null,
+          ? 'Nothing new - the rest of this code is from before you reset progress on this device.'
+          : 'Nothing new - this device already has everything in this code.') : null,
         h('div', { class: 'button-row' },
           h('button', {
             type: 'button', class: 'btn primary', disabled: nothing,
@@ -256,8 +256,8 @@ export default function sync(ctx) {
     h('section', { class: 'card how' },
       h('ol', { class: 'steps' },
         h('li', null, h('b', null, 'Create a code'), ' on the device with the progress you want to copy.'),
-        h('li', null, h('b', null, 'Move it yourself'), ' — copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.'),
-        h('li', null, h('b', null, 'Paste it and merge'), ' on the other device. Progress from both is combined — nothing is overwritten.')),
+        h('li', null, h('b', null, 'Move it yourself'), ' - copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.'),
+        h('li', null, h('b', null, 'Paste it and merge'), ' on the other device. Progress from both is combined - nothing is overwritten.')),
       h('p', { class: 'privacy-note' }, '🔒 No account and no server: Four Tongues never uploads your progress. The code only exists where you put it.')),
     sendCard,
     h('section', { class: 'card form' },

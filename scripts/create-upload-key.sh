@@ -13,7 +13,7 @@ KEYSTORE="${1:-lisan-upload.keystore}"
 ALIAS="lisan-upload"
 
 if [ -e "$KEYSTORE" ]; then
-  echo "$KEYSTORE already exists — not overwriting it." >&2
+  echo "$KEYSTORE already exists - not overwriting it." >&2
   exit 1
 fi
 

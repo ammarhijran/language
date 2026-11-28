@@ -1,12 +1,12 @@
 // Turkish vocabulary.
 //
 // Entry format: [turkish, english, options]
-//   s   – stressed syllable (1-based). Omitted = regular final stress.
+//   s   - stressed syllable (1-based). Omitted = regular final stress.
 //         0 = don't mark stress (phrases, or words whose stress varies).
-//   ex  – [turkish example, english translation]
-//   note – usage note
-//   alt – other spellings accepted when typing
-//   id  – explicit id (only needed for homographs)
+//   ex  - [turkish example, english translation]
+//   note - usage note
+//   alt - other spellings accepted when typing
+//   id  - explicit id (only needed for homographs)
 
 export const categories = [
   { id: 'essentials', name: 'Essentials', native: 'Temel İfadeler', emoji: '👋' },
@@ -31,7 +31,7 @@ const data = {
     ['iyi akşamlar', 'good evening', { s: 0 }],
     ['iyi geceler', 'good night', { s: 0, ex: ['İyi geceler, yarın görüşürüz.', 'Good night, see you tomorrow.'] }],
     ['hoşça kal', 'goodbye (said by the one leaving)', { s: 0, note: "Said by the person who is leaving. The person staying answers “güle güle”." }],
-    ['güle güle', 'goodbye (said to the one leaving)', { s: 0, note: 'Literally “smiling, smiling” — said to someone who is leaving.' }],
+    ['güle güle', 'goodbye (said to the one leaving)', { s: 0, note: 'Literally “smiling, smiling” - said to someone who is leaving.' }],
     ['görüşürüz', 'see you', { s: 3 }],
     ['nasılsın', 'how are you? (informal)', { s: 1, ex: ['Merhaba Ali, nasılsın?', 'Hello Ali, how are you?'], note: 'Formal or plural: “nasılsınız”.' }],
     ['iyiyim', "I'm fine", { s: 2, ex: ['İyiyim, teşekkürler. Sen?', "I'm fine, thanks. You?"] }],
@@ -45,7 +45,7 @@ const data = {
     ['affedersiniz', 'excuse me', { s: 3, ex: ['Affedersiniz, tuvalet nerede?', 'Excuse me, where is the toilet?'] }],
     ['hoş geldiniz', 'welcome', { s: 0, note: 'The traditional reply is “hoş bulduk”.' }],
     ['afiyet olsun', 'enjoy your meal', { s: 0 }],
-    ['kolay gelsin', 'may it be easy (said to someone working)', { s: 0, note: 'Literally “may it come easy” — a kind thing to say to anyone at work.' }],
+    ['kolay gelsin', 'may it be easy (said to someone working)', { s: 0, note: 'Literally “may it come easy” - a kind thing to say to anyone at work.' }],
     ['adın ne', "what's your name? (informal)", { s: 0, ex: ['Benim adım Can. Senin adın ne?', "My name is Can. What's your name?"] }],
     ['memnun oldum', 'nice to meet you', { s: 0 }],
     ['bir şey değil', "you're welcome", { s: 0, note: 'Literally “it is nothing”.' }],
@@ -323,7 +323,7 @@ const data = {
     ['hangi', 'which', { s: 1 }],
     ['ben', 'I'],
     ['sen', 'you (informal)'],
-    ['o', 'he; she; it; that', { note: 'Turkish has no grammatical gender — “o” covers he, she and it.' }],
+    ['o', 'he; she; it; that', { note: 'Turkish has no grammatical gender - “o” covers he, she and it.' }],
     ['biz', 'we'],
     ['siz', 'you (formal / plural)'],
     ['onlar', 'they'],

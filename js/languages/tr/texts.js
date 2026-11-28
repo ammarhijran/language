@@ -159,7 +159,7 @@ export const texts = [
           "Her family is unpacking for her"
         ],
         "answer": 2,
-        "explain": "She says 'Henüz değil, her şey hâlâ kutularda' – not yet, everything is still in boxes."
+        "explain": "She says 'Henüz değil, her şey hâlâ kutularda' - not yet, everything is still in boxes."
       },
       {
         "q": "Which phrase does Nermin use because Selin is busy with her move?",
@@ -302,7 +302,7 @@ export const texts = [
           "Four"
         ],
         "answer": 1,
-        "explain": "Can says 'İki kişiyiz' – there are two of us."
+        "explain": "Can says 'İki kişiyiz' - there are two of us."
       },
       {
         "q": "How does Can want his Turkish coffee?",
@@ -324,7 +324,7 @@ export const texts = [
           "Another customer"
         ],
         "answer": 1,
-        "explain": "Elif asks 'Bir de kurabiye alalım mı?' – shall we get some cookies too?"
+        "explain": "Elif asks 'Bir de kurabiye alalım mı?' - shall we get some cookies too?"
       },
       {
         "q": "Why does Can say 'Bakar mısınız?'",
@@ -482,7 +482,7 @@ export const texts = [
           "A free shirt"
         ],
         "answer": 2,
-        "explain": "'Bir beden büyüğüyle değiştirmek ister misiniz?' – would you like to exchange it for one size up?"
+        "explain": "'Bir beden büyüğüyle değiştirmek ister misiniz?' - would you like to exchange it for one size up?"
       },
       {
         "q": "How long do customers have to return items?",
@@ -493,7 +493,7 @@ export const texts = [
           "Three days"
         ],
         "answer": 1,
-        "explain": "'On dört gün içinde iade kabul ediyoruz' – we accept returns within fourteen days."
+        "explain": "'On dört gün içinde iade kabul ediyoruz' - we accept returns within fourteen days."
       },
       {
         "q": "How will the customer get her money back?",
@@ -504,7 +504,7 @@ export const texts = [
           "By bank transfer next month"
         ],
         "answer": 2,
-        "explain": "She paid by card, so the money is refunded to her card 'birkaç gün içinde' – within a few days."
+        "explain": "She paid by card, so the money is refunded to her card 'birkaç gün içinde' - within a few days."
       }
     ]
   },
@@ -625,7 +625,7 @@ export const texts = [
           "A hotel"
         ],
         "answer": 1,
-        "explain": "'Metro istasyonu nerede acaba?' – where is the metro station?"
+        "explain": "'Metro istasyonu nerede acaba?' - where is the metro station?"
       },
       {
         "q": "How far is it on foot?",
@@ -636,7 +636,7 @@ export const texts = [
           "One minute"
         ],
         "answer": 0,
-        "explain": "'Yürüyerek beş dakika' – five minutes on foot."
+        "explain": "'Yürüyerek beş dakika' - five minutes on foot."
       },
       {
         "q": "Where should the visitor turn right?",
@@ -647,7 +647,7 @@ export const texts = [
           "At the end of the street"
         ],
         "answer": 2,
-        "explain": "'İkinci ışıklardan sağa dönün' – turn right at the second lights."
+        "explain": "'İkinci ışıklardan sağa dönün' - turn right at the second lights."
       },
       {
         "q": "What is right next to the station?",
@@ -658,7 +658,7 @@ export const texts = [
           "A pharmacy"
         ],
         "answer": 3,
-        "explain": "'Eczanenin hemen yanında' – right next to the pharmacy."
+        "explain": "'Eczanenin hemen yanında' - right next to the pharmacy."
       }
     ]
   },
@@ -805,7 +805,7 @@ export const texts = [
           "He doesn't like breakfast"
         ],
         "answer": 2,
-        "explain": "'Cuma akşamı iş yemeğim var, geç yatacağım' – he has a work dinner and will go to bed late."
+        "explain": "'Cuma akşamı iş yemeğim var, geç yatacağım' - he has a work dinner and will go to bed late."
       },
       {
         "q": "What time will they meet?",
@@ -827,7 +827,7 @@ export const texts = [
           "She's going to her mum's"
         ],
         "answer": 3,
-        "explain": "'Annemlere gideceğim' – I'm going to my mum's place."
+        "explain": "'Annemlere gideceğim' - I'm going to my mum's place."
       }
     ]
   },
@@ -958,7 +958,7 @@ export const texts = [
           "A toothache"
         ],
         "answer": 1,
-        "explain": "'Boğazım ağrıyor' and 'biraz da öksürüğüm var' – a sore throat and a bit of a cough; no fever."
+        "explain": "'Boğazım ağrıyor' and 'biraz da öksürüğüm var' - a sore throat and a bit of a cough; no fever."
       },
       {
         "q": "How often should the customer take the syrup?",
@@ -969,7 +969,7 @@ export const texts = [
           "Every hour"
         ],
         "answer": 2,
-        "explain": "'Günde üç kez, yemeklerden sonra' – three times a day, after meals."
+        "explain": "'Günde üç kez, yemeklerden sonra' - three times a day, after meals."
       },
       {
         "q": "When should the customer see a doctor?",
@@ -1105,7 +1105,7 @@ export const texts = [
           "Nine"
         ],
         "answer": 1,
-        "explain": "'Saat yedide uyandım' – I woke up at seven."
+        "explain": "'Saat yedide uyandım' - I woke up at seven."
       },
       {
         "q": "What did the narrator drink with breakfast?",
@@ -1116,7 +1116,7 @@ export const texts = [
           "Milk"
         ],
         "answer": 2,
-        "explain": "'Büyük bir bardak çay içtim' – a big glass of tea."
+        "explain": "'Büyük bir bardak çay içtim' - a big glass of tea."
       },
       {
         "q": "What was the weather like?",
@@ -1256,7 +1256,7 @@ export const texts = [
           "By train"
         ],
         "answer": 1,
-        "explain": "'İstanbul'dan gece otobüsüne bindik' – they took the night bus."
+        "explain": "'İstanbul'dan gece otobüsüne bindik' - they took the night bus."
       },
       {
         "q": "What was special about their room?",
@@ -1267,7 +1267,7 @@ export const texts = [
           "It was a tent"
         ],
         "answer": 0,
-        "explain": "'Odamız bir mağaranın içindeydi!' – our room was inside a cave."
+        "explain": "'Odamız bir mağaranın içindeydi!' - our room was inside a cave."
       },
       {
         "q": "Why didn't they take a balloon ride?",
@@ -1278,7 +1278,7 @@ export const texts = [
           "The tickets were too expensive"
         ],
         "answer": 3,
-        "explain": "'Biletler çok pahalıydı' – the tickets were very expensive."
+        "explain": "'Biletler çok pahalıydı' - the tickets were very expensive."
       },
       {
         "q": "What did they eat for dinner?",
@@ -1418,7 +1418,7 @@ export const texts = [
           "Searched the train himself"
         ],
         "answer": 2,
-        "explain": "'Kayıp eşya bürosunu aradı' – he called the lost property office."
+        "explain": "'Kayıp eşya bürosunu aradı' - he called the lost property office."
       },
       {
         "q": "How did the narrator find out where the phone was?",
@@ -1429,7 +1429,7 @@ export const texts = [
           "They found it in their bag"
         ],
         "answer": 1,
-        "explain": "'Bilgisayarımdan telefonumun konumuna baktım' – they checked the location on their computer."
+        "explain": "'Bilgisayarımdan telefonumun konumuna baktım' - they checked the location on their computer."
       },
       {
         "q": "What did the narrator bring the man to thank him?",
@@ -1440,7 +1440,7 @@ export const texts = [
           "A box of baklava"
         ],
         "answer": 3,
-        "explain": "'Bir kutu baklava götürdüm' – I brought a box of baklava."
+        "explain": "'Bir kutu baklava götürdüm' - I brought a box of baklava."
       }
     ]
   },
@@ -1554,7 +1554,7 @@ export const texts = [
           "Forty"
         ],
         "answer": 2,
-        "explain": "It was her 'otuzuncu doğum günü' – her thirtieth birthday."
+        "explain": "It was her 'otuzuncu doğum günü' - her thirtieth birthday."
       },
       {
         "q": "Why did nobody call Ece that morning?",
@@ -1565,7 +1565,7 @@ export const texts = [
           "She was travelling"
         ],
         "answer": 1,
-        "explain": "'Şüphelenmemesi için doğum gününü unutmuş gibi yaptık' – they pretended to forget so she wouldn't suspect."
+        "explain": "'Şüphelenmemesi için doğum gününü unutmuş gibi yaptık' - they pretended to forget so she wouldn't suspect."
       },
       {
         "q": "How did Ece's sister get her to the narrator's flat?",
@@ -1576,7 +1576,7 @@ export const texts = [
           "She told her about the party"
         ],
         "answer": 0,
-        "explain": "'Ceketini bende unuttuğunu söyledi' – she said she had left her jacket at the narrator's place."
+        "explain": "'Ceketini bende unuttuğunu söyledi' - she said she had left her jacket at the narrator's place."
       },
       {
         "q": "How did Ece react to the surprise?",
@@ -1713,7 +1713,7 @@ export const texts = [
           "On the bus"
         ],
         "answer": 2,
-        "explain": "'Hâlâ işteyim' – I'm still at work."
+        "explain": "'Hâlâ işteyim' - I'm still at work."
       },
       {
         "q": "What does Zeynep ask Ali to buy?",
@@ -1735,7 +1735,7 @@ export const texts = [
           "He forgot about them"
         ],
         "answer": 1,
-        "explain": "'Var, dün aldım' – we have some, I bought them yesterday."
+        "explain": "'Var, dün aldım' - we have some, I bought them yesterday."
       },
       {
         "q": "When will Ali be home?",
@@ -1746,7 +1746,7 @@ export const texts = [
           "In twenty minutes"
         ],
         "answer": 3,
-        "explain": "'Yirmi dakikaya oradayım' – I'll be there in twenty minutes."
+        "explain": "'Yirmi dakikaya oradayım' - I'll be there in twenty minutes."
       }
     ]
   },
@@ -1860,7 +1860,7 @@ export const texts = [
           "The lift is being cleaned"
         ],
         "answer": 0,
-        "explain": "'Asansör arızalıdır' – the lift is out of order."
+        "explain": "'Asansör arızalıdır' - the lift is out of order."
       },
       {
         "q": "On which day is the shop closed?",
@@ -1871,7 +1871,7 @@ export const texts = [
           "Friday"
         ],
         "answer": 2,
-        "explain": "'Mağazamız pazar günleri kapalıdır' – closed on Sundays; it is open on weekdays and Saturdays."
+        "explain": "'Mağazamız pazar günleri kapalıdır' - closed on Sundays; it is open on weekdays and Saturdays."
       },
       {
         "q": "What does 'Evcil hayvan giremez' mean?",
@@ -1893,7 +1893,7 @@ export const texts = [
           "There will be no water"
         ],
         "answer": 3,
-        "explain": "'Su kesintisi olacaktır' – there will be a water cut."
+        "explain": "'Su kesintisi olacaktır' - there will be a water cut."
       }
     ]
   },
@@ -2040,7 +2040,7 @@ export const texts = [
           "Weak"
         ],
         "answer": 3,
-        "explain": "'Açık olsun' – weak (light) tea; 'demli' would be strong."
+        "explain": "'Açık olsun' - weak (light) tea; 'demli' would be strong."
       },
       {
         "q": "How much is the bill?",
@@ -2176,7 +2176,7 @@ export const texts = [
           "He's giving a big presentation"
         ],
         "answer": 1,
-        "explain": "'Bugün bu ekipteki ilk günüm' – today is my first day on this team."
+        "explain": "'Bugün bu ekipteki ilk günüm' - today is my first day on this team."
       },
       {
         "q": "What did he study at university?",
@@ -2209,7 +2209,7 @@ export const texts = [
           "He has just moved to Istanbul"
         ],
         "answer": 3,
-        "explain": "'İstanbul'a yeni taşındım' – I've just moved to Istanbul."
+        "explain": "'İstanbul'a yeni taşındım' - I've just moved to Istanbul."
       }
     ]
   },
@@ -2323,7 +2323,7 @@ export const texts = [
           "Since childhood, thirty years"
         ],
         "answer": 2,
-        "explain": "'On beş yıldır tanıyorum' and 'lise yıllarından beri' – fifteen years, since high school."
+        "explain": "'On beş yıldır tanıyorum' and 'lise yıllarından beri' - fifteen years, since high school."
       },
       {
         "q": "Why didn't Kaan believe Emre at first?",
@@ -2334,7 +2334,7 @@ export const texts = [
           "Emre was obviously joking"
         ],
         "answer": 0,
-        "explain": "'Emre biraz abartmayı sever' – Emre likes to exaggerate a bit."
+        "explain": "'Emre biraz abartmayı sever' - Emre likes to exaggerate a bit."
       },
       {
         "q": "What does Kaan joke about?",
@@ -2474,7 +2474,7 @@ export const texts = [
           "On the Mediterranean in the south-east"
         ],
         "answer": 1,
-        "explain": "'Türkiye'nin batısında, Ege Denizi kıyısında' – in the west of Turkey, on the Aegean coast."
+        "explain": "'Türkiye'nin batısında, Ege Denizi kıyısında' - in the west of Turkey, on the Aegean coast."
       },
       {
         "q": "What is the symbol of the city?",
@@ -2485,7 +2485,7 @@ export const texts = [
           "The harbour"
         ],
         "answer": 0,
-        "explain": "'Şehrin sembolü olan Saat Kulesi' – the Clock Tower in Konak Square."
+        "explain": "'Şehrin sembolü olan Saat Kulesi' - the Clock Tower in Konak Square."
       },
       {
         "q": "What is a traditional Izmir breakfast, according to the speaker?",
@@ -2507,7 +2507,7 @@ export const texts = [
           "About an hour"
         ],
         "answer": 3,
-        "explain": "'Şehre yaklaşık bir saat uzaklıktaki Efes Antik Kenti' – about an hour away."
+        "explain": "'Şehre yaklaşık bir saat uzaklıktaki Efes Antik Kenti' - about an hour away."
       }
     ]
   },
@@ -2693,7 +2693,7 @@ export const texts = [
           "Some money"
         ],
         "answer": 1,
-        "explain": "'İçine küçük bir tencere koyup geri götürmüş' – he put a small pot inside it and took it back."
+        "explain": "'İçine küçük bir tencere koyup geri götürmüş' - he put a small pot inside it and took it back."
       },
       {
         "q": "Why did the neighbour say nothing when he heard that his cauldron had 'given birth'?",
@@ -2704,7 +2704,7 @@ export const texts = [
           "It suited him, because he got an extra pot"
         ],
         "answer": 3,
-        "explain": "'Buna hiç inanmamış ama işine geldiği için sesini çıkarmamış' – he didn't believe it, but it suited him, so he kept quiet."
+        "explain": "'Buna hiç inanmamış ama işine geldiği için sesini çıkarmamış' - he didn't believe it, but it suited him, so he kept quiet."
       },
       {
         "q": "What did the Hoca say when the neighbour finally came to ask for his cauldron?",
@@ -2715,7 +2715,7 @@ export const texts = [
           "That the cauldron had given birth again"
         ],
         "answer": 0,
-        "explain": "'Başın sağ olsun komşu, kazanın öldü' – my condolences, neighbour, your cauldron has died."
+        "explain": "'Başın sağ olsun komşu, kazanın öldü' - my condolences, neighbour, your cauldron has died."
       },
       {
         "q": "What is the point of the Hoca's last answer?",
@@ -2726,7 +2726,7 @@ export const texts = [
           "It is rude to ask for your things back"
         ],
         "answer": 2,
-        "explain": "'Kazanın doğurduğuna inandın da öldüğüne neden inanmıyorsun?' – you believed it gave birth, so why not that it died?"
+        "explain": "'Kazanın doğurduğuna inandın da öldüğüne neden inanmıyorsun?' - you believed it gave birth, so why not that it died?"
       }
     ]
   },
@@ -2931,7 +2931,7 @@ export const texts = [
           "The pronunciation of 'r'"
         ],
         "answer": 0,
-        "explain": "'Beni en çok ekler zorladı' – the suffixes were the hardest thing for me."
+        "explain": "'Beni en çok ekler zorladı' - the suffixes were the hardest thing for me."
       },
       {
         "q": "What did Alex say to the waiter by mistake?",
@@ -3627,7 +3627,7 @@ export const texts = [
           "Ten years"
         ],
         "answer": 1,
-        "explain": "“Buraya üç yıl önce geldiğimde…” — when I came here three years ago."
+        "explain": "“Buraya üç yıl önce geldiğimde…” - when I came here three years ago."
       },
       {
         "q": "What happened in the speaker’s first meeting?",
@@ -3638,7 +3638,7 @@ export const texts = [
           "They met the manager’s family"
         ],
         "answer": 2,
-        "explain": "“…söylenenlerin yarısını bile anlamamıştım” — I didn’t understand even half of what was said."
+        "explain": "“…söylenenlerin yarısını bile anlamamıştım” - I didn’t understand even half of what was said."
       },
       {
         "q": "What will the speaker miss?",
@@ -4576,7 +4576,7 @@ export const texts = [
           "Green peppers"
         ],
         "answer": 0,
-        "explain": "'Menemen soğanlı mı olur, soğansız mı?' – with onion or without – is the never-ending debate."
+        "explain": "'Menemen soğanlı mı olur, soğansız mı?' - with onion or without - is the never-ending debate."
       },
       {
         "q": "What goes into the pan after the peppers have softened?",
@@ -4608,7 +4608,7 @@ export const texts = [
     "level": "B1",
     "title": "Tongue Twisters",
     "titleNative": "Tekerlemeler",
-    "summary": "Eight classic Turkish tongue twisters. Say each one slowly first, then faster — every one trains a particular pair of sounds.",
+    "summary": "Eight classic Turkish tongue twisters. Say each one slowly first, then faster - every one trains a particular pair of sounds.",
     "lines": [
       {
         "tr": "Bir berber bir berbere gel beraber bir berber dükkânı açalım demiş.",
@@ -4695,7 +4695,7 @@ export const texts = [
           "Learn a new trade"
         ],
         "answer": 1,
-        "explain": "«gel beraber bir berber dükkânı açalım» — “come, let’s open a barber’s shop together”."
+        "explain": "«gel beraber bir berber dükkânı açalım» - “come, let’s open a barber’s shop together”."
       },
       {
         "q": "What stands in the middle, between the summer corner and the winter corner?",
@@ -4706,7 +4706,7 @@ export const texts = [
           "A branch"
         ],
         "answer": 0,
-        "explain": "«ortada su şişesi» — “in the middle, a water bottle”."
+        "explain": "«ortada su şişesi» - “in the middle, a water bottle”."
       },
       {
         "q": "What is wrong with the forty jars?",
@@ -4724,7 +4724,7 @@ export const texts = [
         "options": [
           "A kind of bread",
           "A beating",
-          "A right — what someone is owed",
+          "A right - what someone is owed",
           "A shop"
         ],
         "answer": 2,
@@ -4743,7 +4743,7 @@ export const texts = [
       {
         "tr": "Damlaya damlaya göl olur.",
         "en": "Drop by drop, a lake forms.",
-        "note": "Small amounts add up — said about saving money or learning a little every day."
+        "note": "Small amounts add up - said about saving money or learning a little every day."
       },
       {
         "tr": "Bir elin nesi var, iki elin sesi var.",
@@ -4778,7 +4778,7 @@ export const texts = [
       {
         "tr": "Bir fincan kahvenin kırk yıl hatırı vardır.",
         "en": "A cup of coffee is remembered for forty years.",
-        "note": "A small kindness is not forgotten — often said when offering or accepting a coffee."
+        "note": "A small kindness is not forgotten - often said when offering or accepting a coffee."
       },
       {
         "tr": "Üzüm üzüme baka baka kararır.",
@@ -4798,7 +4798,7 @@ export const texts = [
       {
         "tr": "Sakla samanı, gelir zamanı.",
         "en": "Keep the straw; its time will come.",
-        "note": "Don’t throw things away — they will be useful one day."
+        "note": "Don’t throw things away - they will be useful one day."
       }
     ],
     "glossary": [
@@ -4856,7 +4856,7 @@ export const texts = [
           "Sakla samanı, gelir zamanı."
         ],
         "answer": 0,
-        "explain": "The devil gets mixed up in hurried work — haste makes waste."
+        "explain": "The devil gets mixed up in hurried work - haste makes waste."
       },
       {
         "q": "What does «Dost kara günde belli olur» mean?",

@@ -493,7 +493,7 @@ export function gapItems(lang, text, { max = 10, random = Math.random } = {}) {
 export const SHADOW_ROUNDS = [
   { id: 'full', title: 'Full text', hint: 'Read along and speak with the voice.' },
   { id: 'hints', title: 'First letters', hint: 'Only the first letter of each word is left.' },
-  { id: 'hidden', title: 'No text', hint: 'From memory — just follow the voice.' },
+  { id: 'hidden', title: 'No text', hint: 'From memory - just follow the voice.' },
 ];
 
 // The Arabic article, alone or after و/ف/ب/ك (and لل = لِ + الْ).
@@ -544,7 +544,7 @@ function cutLong(sentence) {
   while ([...rest].length > LINE_MAX) {
     const head = [...rest].slice(0, LINE_MAX).join('');
     // the last comma (any script) in the second half, else the last space, else a hard cut
-    const comma = Math.max(...[',', '،', '、', ';', '؛', '，', ':', '—'].map((c) => head.lastIndexOf(c)));
+    const comma = Math.max(...[',', '،', '、', ';', '؛', '，', ':', '\u2014'].map((c) => head.lastIndexOf(c)));
     const at = comma > LINE_MAX / 2 ? comma + 1 : head.lastIndexOf(' ') > LINE_MAX / 2 ? head.lastIndexOf(' ') : head.length;
     out.push(rest.slice(0, at).trim());
     rest = rest.slice(at).trim();
@@ -640,7 +640,7 @@ export function createPlayer({ count, say, onLine, onState, onEnd, onFail, gap =
     play(from = index < 0 || ended ? 0 : index) { if (count) run(Math.max(0, Math.min(count - 1, from))); },
     pause() { gen++; setPlaying(false); speech.cancelSpeech(); },
     toggle() { if (playing) api.pause(); else api.play(); },
-    /** Line i alone, or — while playing all — carry on from line i. */
+    /** Line i alone, or - while playing all - carry on from line i. */
     jump(i) {
       if (i < 0 || i >= count) return;
       if (playing) { run(i); return; }
@@ -714,7 +714,7 @@ export const NEW_WORDS_MAX = 60;
 /**
  * The words of a text that are in none of the learner's word lists as
  * written (the course's entries and their own words), in the order they
- * first appear and each once — what could be added to My words. Only for
+ * first appear and each once - what could be added to My words. Only for
  * languages that put spaces between words; inflected forms of course words
  * count as new, because only the written form is compared.
  */

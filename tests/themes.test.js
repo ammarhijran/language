@@ -1,7 +1,7 @@
 // Themes (js/themes.js): light / dark / same as device, the colour of buttons
 // and links, and the page background.
 // - Every background keeps the contrast the stylesheets are tested for, and
-//   every colour — the presets and any hue of "your own" — reads on all of them.
+//   every colour - the presets and any hue of "your own" - reads on all of them.
 // - The standard look sets nothing on the page; other looks set only what differs.
 // - The page applies the choice before the first paint (the inline script in
 //   index.html) and the app applies it again, the same way.

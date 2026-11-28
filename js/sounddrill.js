@@ -5,7 +5,7 @@
 
 const TR_CONSONANT = 'bcçdfgğhjklmnprsştvyz';
 // Japanese: an i or u between voiceless consonants is whispered (すき, した, ひと).
-// (は is left out of the second set: as a particle — こんにちは — it is “wa”.)
+// (は is left out of the second set: as a particle - こんにちは - it is “wa”.)
 const JA_WHISPER = /[きしちひぴくすつふぷ][かきくけこさしすせそたちつてとひふへほぱぴぷぺぽっ]|(です|ます)$/;
 // Japanese long vowels as kana write them (a final う on a verb is its ending, not length: see below).
 const JA_LONG = /ー|[おこそとのほもよろごぞどぼぽょ][うお]|[うくすつぬふむゆるぐずづぶぷゅ]う|[あかさたなはまやらわ]あ|[いきしちにひみり]い|[えけせてねへめれ]い|ねえ/;

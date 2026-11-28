@@ -34,7 +34,7 @@ export function repairBanner(ctx) {
   if (!offer) return null;
   return h('div', { class: 'banner repair', role: 'note' },
     h('b', null, `🔧 Save your ${offer.lost}-day streak! `),
-    `You missed yesterday — do ${offer.target} exercises today (double your goal) to repair it. `,
+    `You missed yesterday - do ${offer.target} exercises today (double your goal) to repair it. `,
     h('span', { class: 'repair-progress' }, `${offer.done}/${offer.target}`),
     meter(offer.done, offer.target));
 }
@@ -94,7 +94,7 @@ function dailyGoalCard(ctx) {
       h('span', null, done >= goal ? icon('check', 22) : h('b', null, String(done)), h('small', null, done >= goal ? 'goal met' : `of ${goal}`))),
     h('div', { class: 'daily-body' },
       h('h2', { class: 'card-title' }, 'Today'),
-      h('p', { class: 'hint' }, done >= goal ? 'Daily goal met — every extra exercise is a bonus.' : `${goal - done} more exercise${goal - done === 1 ? '' : 's'} to reach your daily goal.`)),
+      h('p', { class: 'hint' }, done >= goal ? 'Daily goal met - every extra exercise is a bonus.' : `${goal - done} more exercise${goal - done === 1 ? '' : 's'} to reach your daily goal.`)),
     h('select', {
       class: 'select', 'aria-label': 'Daily goal',
       onchange: (e) => { ctx.store.updateSettings({ dailyGoal: Number(e.target.value) }); ctx.rerender(); },
@@ -113,8 +113,8 @@ function badgeSheet(ctx, a, fresh, from) {
       h('h2', null, a.title),
       h('p', null, a.desc),
       a.unlocked
-        ? h('p', { class: 'hint' }, fresh.has(a.id) ? '✨ New — unlocked ' : 'Unlocked ', fmtDate(new Date(a.at)), '.')
-        : [meter(a.value, a.target), h('p', { class: 'hint' }, `${a.value} of ${a.target} — ${a.target - a.value} to go.`)],
+        ? h('p', { class: 'hint' }, fresh.has(a.id) ? '✨ New - unlocked ' : 'Unlocked ', fmtDate(new Date(a.at)), '.')
+        : [meter(a.value, a.target), h('p', { class: 'hint' }, `${a.value} of ${a.target} - ${a.target - a.value} to go.`)],
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn wide sheet-focus', onclick: close }, 'Close')),
     ],
   });
@@ -132,8 +132,8 @@ function achievementGrid(ctx, fresh) {
     return h('li', null, h('button', {
       type: 'button', class: `medal${a.unlocked ? ' unlocked' : ' locked'}${fresh.has(a.id) ? ' fresh' : ''}`, 'aria-haspopup': 'dialog',
       'aria-label': a.unlocked
-        ? `${a.title} — ${a.desc}. Unlocked ${fmtDate(new Date(a.at))}.`
-        : `Locked: ${a.title} — ${a.desc}. ${a.value} of ${a.target}.`,
+        ? `${a.title} - ${a.desc}. Unlocked ${fmtDate(new Date(a.at))}.`
+        : `Locked: ${a.title} - ${a.desc}. ${a.value} of ${a.target}.`,
       onclick: (e) => badgeSheet(ctx, a, fresh, e.currentTarget),
     },
       h('span', { class: 'medal-ring', style: { '--pct': pct }, 'aria-hidden': 'true' }, h('span', null, a.icon)),

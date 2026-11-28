@@ -2,7 +2,7 @@
 //
 // Each word is stored as vowelled Arabic (what the learner sees and the voice
 // reads) plus a transliteration (which drives syllables, stress and IPA). A
-// plain form without vowel marks is derived for matching answers and speech —
+// plain form without vowel marks is derived for matching answers and speech -
 // everyday Arabic, and speech recognisers, leave the short vowels out.
 import { categories as baseCategories, vocab as baseVocab } from './vocab.js';
 import { categories as moreCategories, vocab as moreVocab } from './more.js';
@@ -140,7 +140,7 @@ const NON_JOINING = new Set('ادذرزو');
 const JOINED_SHAPES = alphabet.filter((l) => l.upper !== 'ء').flatMap((l) => [
   ...(NON_JOINING.has(l.upper) ? [] : [['at the start of a word', l.upper + TATWEEL], ['in the middle of a word', TATWEEL + l.upper + TATWEEL]]),
   ['at the end of a word', TATWEEL + l.upper],
-].map(([where, shape]) => ({ ...l, shape, hint: `${l.lower} ${where} — ${l.hint}` })));
+].map(([where, shape]) => ({ ...l, shape, hint: `${l.lower} ${where} - ${l.hint}` })));
 
 export default makePack({
   displayUnits: (text) => writtenUnits(text, /[a-z]/i.test(text) ? arabiziUnit : normalize),
@@ -168,11 +168,11 @@ export default makePack({
     let why = null;
     try { why = analyzeTranslit(word.tl, word.s, word.dialect).words[0]?.stressWhy; } catch { why = null; }
     return {
-      final: 'The last syllable is extra heavy — a long vowel followed by a consonant, or two consonants at the end — so it takes the stress.',
-      penult: 'The second-to-last syllable is heavy — it has a long vowel or ends in a consonant — so it takes the stress.',
+      final: 'The last syllable is extra heavy - a long vowel followed by a consonant, or two consonants at the end - so it takes the stress.',
+      penult: 'The second-to-last syllable is heavy - it has a long vowel or ends in a consonant - so it takes the stress.',
       two: 'Two syllables and no extra-heavy ending: the first one is stressed.',
       antepenult: 'The ending is not extra heavy and the second-to-last syllable is light (a short vowel, nothing after it), so the stress moves back to the third syllable from the end.',
-      'cairo-penult': 'Egyptian stress: the second-to-last syllable is light but stressed all the same — Egyptian counts the light syllables before it, where Standard Arabic would go back to the third from the end.',
+      'cairo-penult': 'Egyptian stress: the second-to-last syllable is light but stressed all the same - Egyptian counts the light syllables before it, where Standard Arabic would go back to the third from the end.',
       'cairo-antepenult': 'Egyptian stress: the second-to-last syllable is light, and counting the light syllables before it puts the stress on the third from the end.',
       clitic: 'The article (al-) and one-letter words joined to the front never take the stress: it stays on the word itself.',
     }[why] || null;
@@ -181,7 +181,7 @@ export default makePack({
   // Feedback: Arabic words (none addressed to “you”, so no gender) with an English gloss.
   praise: [['صَحِيح!', 'Correct.'], ['رَائِع!', 'Great.'], ['جَيِّد!', 'Good.'], ['جَمِيل!', 'Nice.']],
   scoreTitles: { excellent: ['مُمْتَاز!', 'Excellent.'], close: ['جَيِّد جِدًّا!', 'Very good.'] },
-  alphabetIntro: 'Arabic is written right to left with 28 letters that join together — most change shape depending on their position in a word. Short vowels are small marks, shown on every word in Four Tongues. Tap a letter to hear an example word.',
+  alphabetIntro: 'Arabic is written right to left with 28 letters that join together - most change shape depending on their position in a word. Short vowels are small marks, shown on every word in Four Tongues. Tap a letter to hear an example word.',
   pronHint: (a) => (a.stressMarked
     ? 'Syllables are shown in transliteration; the highlighted one is stressed. Tap a syllable to hear the word slowly.'
     : 'Syllables are shown in transliteration. Tap one to hear the word slowly.'),
@@ -193,7 +193,7 @@ export default makePack({
   letterName: (l) => l.lower,
   // The fourteen sun letters: before them the l of the article al- is not said (ash-shams); before the others it is (al-qamar).
   sunLetters: 'تثدذرزسشصضطظلن',
-  // A second quiz: the letters as they look joined to their neighbours — at the start, in the middle and at the end of a word.
+  // A second quiz: the letters as they look joined to their neighbours - at the start, in the middle and at the end of a word.
   letterSets: [
     { id: 'letters', name: 'Letters', glyph: (l) => l.upper },
     { id: 'shapes', name: 'Shapes in a word', glyph: (l) => l.shape, letters: JOINED_SHAPES },

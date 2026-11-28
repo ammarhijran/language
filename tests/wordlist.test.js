@@ -1,5 +1,5 @@
 // Exporting: the word list as CSV, and how a file reaches the learner in the
-// apps (the share sheet — a WebView has no downloads).
+// apps (the share sheet - a WebView has no downloads).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -97,9 +97,9 @@ test('a forced theme sets the phone’s status-bar icons to match, where the pag
 test('sharing a word uses the Share plugin in the apps, and says how it ended', async () => {
   calls.length = 0;
   assert.equal(canShareText(), true);
-  assert.equal(await shareText('merhaba — hello', { title: 'Turkish: merhaba', dialogTitle: 'Share this word' }), 'shared');
+  assert.equal(await shareText('merhaba - hello', { title: 'Turkish: merhaba', dialogTitle: 'Share this word' }), 'shared');
   assert.deepEqual(calls.map((c) => `${c.plugin}.${c.method}`), ['Share.share']);
-  assert.deepEqual(calls[0].options, { title: 'Turkish: merhaba', text: 'merhaba — hello', dialogTitle: 'Share this word' });
+  assert.deepEqual(calls[0].options, { title: 'Turkish: merhaba', text: 'merhaba - hello', dialogTitle: 'Share this word' });
   const real = window.Capacitor.nativePromise;
   window.Capacitor.nativePromise = () => Promise.reject(new Error('Share canceled'));
   assert.equal(await shareText('x'), 'cancelled', 'closing the sheet is not an error');
@@ -114,8 +114,8 @@ test('a list as plain text: one entry a line, with its reading where the script 
   const { tr, ja } = languages;
   assert.equal(listText(tr, [tr.byId('merhaba'), tr.byId('selam')]).split('\n').length, 2);
   assert.ok(listText(tr, [tr.byId('merhaba')]).startsWith('merhaba'));
-  assert.ok(listText(tr, [tr.byId('merhaba')]).includes(` — ${tr.byId('merhaba').en}`));
+  assert.ok(listText(tr, [tr.byId('merhaba')]).includes(` - ${tr.byId('merhaba').en}`));
   const kyou = ja.words.find((w) => w.tr === '今日');
-  assert.equal(listText(ja, [kyou]), `今日 (${ja.fullReading(kyou)}) — ${kyou.en}`);
+  assert.equal(listText(ja, [kyou]), `今日 (${ja.fullReading(kyou)}) - ${kyou.en}`);
   assert.equal(listText(ja, []), '');
 });

@@ -1,7 +1,7 @@
 // Skills: which kinds of question go well, and which do not. Every answer in
 // a lesson, review or practice round is filed under the skill its exercise
 // trains; the store keeps the last answers of each (store.logSkill), and
-// Progress shows them side by side — with a way to practise the weakest.
+// Progress shows them side by side - with a way to practise the weakest.
 
 export const SKILLS = [
   { id: 'listening', name: 'Listening', emoji: '👂', hint: 'hear it, know what it means', types: ['listen'], mode: 'listen' },
@@ -40,8 +40,8 @@ export const SKILL_MIN = 8;
  * { rows: [{ id, name, emoji, hint, right, total, pct, mode, href }], weakest }
  * (`href`: where to practise it when that is not a practice mode).
  * `tallies`: { id: { right, total } } (store.getSkills). `weakest` is the id
- * of the row to practise — the lowest, when there are two or more to compare
- * and it is both under 90 % and clearly below the best — or null.
+ * of the row to practise - the lowest, when there are two or more to compare
+ * and it is both under 90 % and clearly below the best - or null.
  */
 export function skillSummary(tallies, lang = null) {
   const rows = [];

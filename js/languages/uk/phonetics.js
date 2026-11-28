@@ -36,7 +36,7 @@ const TRANSLIT_EASY = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' };
 export const isVowel = (ch) => VOWELS.has(lower(ch));
 
 export function splitWords(text) {
-  return text.split(/[\s\-–—]+/).map((w) => w.replace(/[^\p{Script=Cyrillic}'’ʼ]/gu, '')).filter(Boolean);
+  return text.split(/[\s\-\u2013\u2014]+/).map((w) => w.replace(/[^\p{Script=Cyrillic}'’ʼ]/gu, '')).filter(Boolean);
 }
 
 export function transliterate(text, { easy = false } = {}) {
@@ -103,7 +103,7 @@ function phones(word) {
     }
     if (IPA_VOW[ch]) return [IPA_VOW[ch], RESP_VOW[ch]];
     if (ch === 'в') {
-      // Before a consonant or at the end, в sounds like w/u̯ — after a vowel
+      // Before a consonant or at the end, в sounds like w/u̯ - after a vowel
       // (вовк, Київ) and also at the start of a word (вчора, вчитель). Before a
       // vowel (вода, твій) it stays [ʋ].
       const nextReal = next === 'ь' ? c[i + 2] : next;
@@ -159,7 +159,7 @@ export function analyze(text, stress) {
  * `text` with an acute accent on the stressed vowel of each word whose stress
  * is known (`stress` as for analyze): молоко + 3 → молоко́. Words without a
  * known stress, and everything between the words, are left as they are.
- * This is how dictionaries print stress — and what some voices read it from.
+ * This is how dictionaries print stress - and what some voices read it from.
  */
 export function withStressMarks(text, stress) {
   let out = '';

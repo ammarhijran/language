@@ -40,7 +40,7 @@ export function plugin(name) {
 
 /**
  * Hand a text file to the learner: in the apps through the share sheet (save
- * to Files or Drive, send to oneself) — a WebView has no downloads — and on
+ * to Files or Drive, send to oneself) - a WebView has no downloads - and on
  * the web as a download.
  */
 export async function saveTextFile(name, text, { type = 'text/plain', dialogTitle = 'Save the file' } = {}) {
@@ -103,7 +103,7 @@ let webLock = null;
 /**
  * Keep the screen on while something plays by itself (hands-free listening,
  * Play all, shadowing): the KeepAwake plugin in the apps, the Screen Wake
- * Lock API on the web. It never throws — at worst the screen dims as usual.
+ * Lock API on the web. It never throws - at worst the screen dims as usual.
  */
 export async function keepScreenOn(on) {
   try {
@@ -121,7 +121,7 @@ let barsStyle = 'DEFAULT'; // what the bars are set to: the device's own style u
 /**
  * Match the system bars (clock and battery icons, the gesture bar) to the app
  * when Settings → Display → Theme is Light or Dark while the phone is the
- * other way round — otherwise the icons would be dark on a dark page, or
+ * other way round - otherwise the icons would be dark on a dark page, or
  * light on a light one. 'system' hands them back to the device.
  *
  * Capacitor's own SystemBars plugin does it. On Android the page is only

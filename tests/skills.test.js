@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { SKILLS, SKILL_MIN, skillOf, skillMode, skillSummary } from '../js/skills.js';
 import { EXERCISES } from '../js/exercises.js';
 
-test('every exercise is filed under one skill — except the new-word card', () => {
+test('every exercise is filed under one skill - except the new-word card', () => {
   const ids = SKILLS.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => /^[a-z]{3,12}$/.test(id)), 'ids the store accepts');

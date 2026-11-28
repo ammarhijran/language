@@ -163,7 +163,7 @@ function shell() {
     h('header', { class: 'topbar' },
       h('a', { href: '#/', class: 'brand', 'aria-label': 'Four Tongues home' },
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Four Tongues')),
-      h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} — change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
+      h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
       h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings' }, icon('settings'))),
     h('main', { id: 'view', tabindex: '-1' }),
@@ -420,7 +420,7 @@ function render() {
 function onBack({ canGoBack }) {
   const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not(.leaving)');
   const { name, params } = parse();
-  // Welcome steps 2–4: back means the previous step, not leaving the app.
+  // Welcome steps 2-4: back means the previous step, not leaving the app.
   const step = name === 'welcome' && !dialog ? WELCOME_STEPS.indexOf(params[0]) : -1;
   if (step > 0) { location.replace(`#/welcome${step > 1 ? `/${WELCOME_STEPS[step - 1]}` : ''}`); return; }
   const action = backAction({ dialogOpen: !!dialog, atRoot: name === '' || name === 'welcome', canGoBack });

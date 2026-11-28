@@ -109,7 +109,7 @@ export const hueOf = (s = {}) => (Number.isFinite(Number(s.accentHue)) && s.acce
 export const backgroundName = (key, mode) => { const b = BACKGROUNDS[backgroundKey({ background: key })]; return (mode === 'dark' && b.darkName) || b.name; };
 
 /**
- * [--action, --action-hover, --action-ink] for a hue (0–359). The lightness is
+ * [--action, --action-hover, --action-ink] for a hue (0-359). The lightness is
  * moved until the colour reads (4.5:1 or better) as text on every surface of
  * `mode`, on its own tint, and under its own ink.
  */

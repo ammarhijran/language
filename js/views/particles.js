@@ -1,7 +1,7 @@
 // Speak → Kana → "は: ha or wa?" (Japanese). The kana は and へ are read ha
 // and he inside a word, but wa and e when they stand alone as particles (the
 // topic marker and "to"). The questions are the course's own example
-// sentences, whose readings are written word by word — so a は on its own is
+// sentences, whose readings are written word by word - so a は on its own is
 // the particle, and one inside a word is not.
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
@@ -12,7 +12,7 @@ const READ = { は: { particle: 'wa', word: 'ha', role: 'the topic particle' }, 
 const LONE_WORDS = /[歯葉派]/;
 
 /**
- * What can be asked: one は or へ per example sentence —
+ * What can be asked: one は or へ per example sentence -
  * { example, word, tokens, token, at, kana, particle }. `tokens`: the
  * reading word by word; `token`/`at`: which word and which kana in it.
  */
@@ -129,7 +129,7 @@ export default function particles(ctx) {
           ? [h('p', { class: 'muted' }, 'Worth another look:'),
             h('ul', { class: 'link-list particle-missed' }, unique.map((q) => h('li', null, h('span', { lang: lang.code }, marked(q)))))]
           : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'As particles — standing on their own after a word — は is read wa and へ is read e. Inside a word they are ha and he. (The particle を is always o.)'),
+        h('p', { class: 'hint' }, 'As particles - standing on their own after a word - は is read wa and へ is read e. Inside a word they are ha and he. (The particle を is always o.)'),
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));

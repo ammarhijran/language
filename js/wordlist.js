@@ -27,13 +27,13 @@ export function wordsCsv(lang, cards, notes = {}) {
 }
 
 /**
- * Entries as plain text, one a line — "水 (みず · mizu) — water" — for the
+ * Entries as plain text, one a line - "水 (みず · mizu) - water" - for the
  * clipboard or the share sheet: a saved-phrases list to keep in a notes app
  * or to print before a trip.
  */
 export function listText(lang, words) {
   return words.map((w) => {
     const reading = lang.fullReading?.(w);
-    return `${w.tr}${reading ? ` (${reading})` : ''} — ${w.en}`;
+    return `${w.tr}${reading ? ` (${reading})` : ''} - ${w.en}`;
   }).join('\n');
 }

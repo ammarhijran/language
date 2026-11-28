@@ -62,7 +62,7 @@ const voice = { stress: false };
 // How each letter is usually written in Latin letters (the official romanisation).
 const LETTER_NAMES = {
   а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ye', ж: 'zh', з: 'z',
-  и: 'y — “i” in “sit”', і: 'i', ї: 'yi', й: 'y — “y” in “boy”', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p',
+  и: 'y - “i” in “sit”', і: 'i', ї: 'yi', й: 'y - “y” in “boy”', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p',
   р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: 'soft sign', ю: 'yu', я: 'ya',
 };
 
@@ -70,7 +70,7 @@ export default makePack({
   extraExamples,
   feminine,
   code: 'uk',
-  // A word the learner adds: its stress, when they marked it — the stressed
+  // A word the learner adds: its stress, when they marked it - the stressed
   // syllable of each word, counted from 1 (0 = not marked), as "2" or "1 0 3".
   ownReading: (o) => {
     const s = /^\d+(?: \d+)*$/.test(o.read || '') ? o.read.split(' ').map(Number) : [];
@@ -107,7 +107,7 @@ export default makePack({
   // Feedback: Ukrainian words with an English gloss.
   praise: [['Правильно!', 'Correct.'], ['Чудово!', 'Great.'], ['Молодець!', 'Well done.'], ['Супер!', 'Nice.']],
   scoreTitles: { excellent: ['Відмінно!', 'Excellent.'], close: ['Дуже добре!', 'Very good.'] },
-  alphabetIntro: 'Ukrainian uses the Cyrillic alphabet — 33 letters, read almost exactly as they are written. Tap a letter to hear an example word. Highlighted letters are the ones English speakers usually find surprising.',
+  alphabetIntro: 'Ukrainian uses the Cyrillic alphabet - 33 letters, read almost exactly as they are written. Tap a letter to hear an example word. Highlighted letters are the ones English speakers usually find surprising.',
   pronHint: (a) => (a.stressMarked
     ? 'Highlighted syllable = stress. Ukrainian stress can fall on any syllable, so learn it with the word. Tap a syllable to hear it.'
     : 'Tap a syllable to hear it slowly.'),

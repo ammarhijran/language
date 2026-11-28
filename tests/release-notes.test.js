@@ -14,6 +14,6 @@ test('Play release notes: one en-US block, at most 500 characters, no dashes', (
   const notes = m[1];
   assert.ok(notes.trim().length > 20, 'there are notes');
   assert.ok([...notes].length <= 500, `${[...notes].length} characters; Play allows 500`);
-  assert.doesNotMatch(notes, /[–—]/, 'no em or en dashes in store text');
+  assert.doesNotMatch(notes, /[\u2013\u2014]/, 'no em or en dashes in store text');
   assert.doesNotMatch(notes, /[<>]/, 'no markup inside the notes');
 });

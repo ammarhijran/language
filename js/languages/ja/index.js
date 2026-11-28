@@ -79,7 +79,7 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A pattern for the kana a transcript could be read as: kana as written,
- * known kanji as their readings, unknown kanji as 1–3 kana each.
+ * known kanji as their readings, unknown kanji as 1-3 kana each.
  * → { re, wild (unknown kanji), fixed (kana the pattern pins down) }
  */
 function readingPattern(heard, readings) {
@@ -110,7 +110,7 @@ function readingPattern(heard, readings) {
  * The transcript is the word's sound written another way: a homophone
  * (花 for 鼻, 気 for 木), or kanji for a word the course writes in kana
  * (沢山, 子ども…) read back with the course's own readings (0.95). For a word
- * of 3+ beats, kanji the course doesn't know may stand for 1–3 kana each
+ * of 3+ beats, kanji the course doesn't know may stand for 1-3 kana each
  * when the kana around them match (0.9).
  */
 let readings = null; // built on first use
@@ -138,14 +138,14 @@ const toKatakana = (s) => [...s].map((ch) => String.fromCharCode(ch.charCodeAt(0
 const COMBINED_KANA = [...'きしちにひみりぎじびぴ'].flatMap((k) => [...'ゃゅょ'].map((y) => ({
   upper: k + y,
   lower: toKatakana(k + y),
-  hint: `${k} with a small ${y}: one beat, read together — not ${k} and then ${{ ゃ: 'や', ゅ: 'ゆ', ょ: 'よ' }[y]}`,
+  hint: `${k} with a small ${y}: one beat, read together - not ${k} and then ${{ ゃ: 'や', ゅ: 'ゆ', ょ: 'よ' }[y]}`,
 })));
 
 // が…ぽ with their katakana, for the letter quiz. ぢ and づ sound like じ and ず.
 const VOICED_KANA = [...'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'].map((k) => ({
   upper: k,
   lower: String.fromCharCode(k.charCodeAt(0) + 0x60),
-  hint: { ぢ: 'rare — it sounds the same as じ', づ: 'rare — it sounds the same as ず' }[k]
+  hint: { ぢ: 'rare - it sounds the same as じ', づ: 'rare - it sounds the same as ず' }[k]
     || ('ぱぴぷぺぽ'.includes(k) ? 'the small circle ゜ turns h into p' : 'the two strokes ゛ make the sound voiced: k → g, s → z, t → d, h → b'),
 }));
 
@@ -154,7 +154,7 @@ const pack = makePack({
   exampleReadings,
   exampleReadingKey: 'kana',
   code: 'ja',
-  // Rhythm: every beat (mora) takes the same time — Practice → Count the beats.
+  // Rhythm: every beat (mora) takes the same time - Practice → Count the beats.
   beatPractice: true,
   // Settings → Audio → “Read words from their kana” (see speech() below).
   voiceOption: {
@@ -164,7 +164,7 @@ const pack = makePack({
     sample: '今日',
     set: (on) => { voice.kana = !!on; },
   },
-  // A word the learner adds: its reading in kana, as typed — or the word
+  // A word the learner adds: its reading in kana, as typed - or the word
   // itself when it is written in kana. Kanji without a reading get none.
   ownReading: (o) => {
     const kana = /^[\p{Script=Hiragana}\p{Script=Katakana}ー\s]+$/u;
@@ -186,7 +186,7 @@ const pack = makePack({
   praise: [['正解！', 'Correct.'], ['すごい！', 'Great.'], ['よくできました！', 'Well done.'], ['いいね！', 'Nice.']],
   scoreTitles: { excellent: ['すばらしい！', 'Excellent.'], close: ['とてもいい！', 'Very good.'] },
   alphabetIntro: 'Japanese is written with hiragana (below), katakana for foreign words (shown beside each one) and kanji. Every kana is one beat and always sounds the same. Tap a kana to hear an example word.',
-  pronHint: () => 'Each box is one beat (mora). Give every beat the same length — a long vowel like ō counts as two. Tap a beat to hear it.',
+  pronHint: () => 'Each box is one beat (mora). Give every beat the same length - a long vowel like ō counts as two. Tap a beat to hear it.',
   categories: [...baseCategories, ...moreCategories],
   vocab: [...baseVocab, ...moreVocab],
   grammar: lessons,
@@ -196,7 +196,7 @@ const pack = makePack({
   letterSets: [
     { id: 'hiragana', name: 'Hiragana', glyph: (l) => l.upper },
     { id: 'katakana', name: 'Katakana', glyph: (l) => l.lower },
-    // The two scripts against each other: a katakana is shown, its hiragana is picked — and the other way round.
+    // The two scripts against each other: a katakana is shown, its hiragana is picked - and the other way round.
     { id: 'match', name: 'Hiragana ↔ katakana', glyph: (l) => l.lower, label: (l) => l.upper, asks: ['Which hiragana is it?', 'Which katakana is it?'] },
     // The kana with ゛ and ゜ (が, ぱ…): not in the chart, shown in both scripts at once.
     { id: 'voiced', name: 'Voiced kana', glyph: (l) => `${l.upper} ${l.lower}`, letters: VOICED_KANA },
@@ -278,7 +278,7 @@ const pack = makePack({
   // kana reading where there is one), and slow playback pauses between phrases.
   // With “Read words from their kana” on, every single word is sent in kana,
   // not only the ambiguous ones: the reading is then always the course's.
-  // Phrases and sentences stay as written — without kanji a voice loses where
+  // Phrases and sentences stay as written - without kanji a voice loses where
   // the words end and how the particles は and へ are read.
   speech(e, said) {
     // A one-kana word (歯 は, 目 め) stays as written too: alone, は and へ can be

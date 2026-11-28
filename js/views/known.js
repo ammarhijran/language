@@ -40,7 +40,7 @@ export default function known(ctx, catId) {
     const busy = inProgress(w);
     const box = h('input', {
       type: 'checkbox', checked: selected.has(w.id), disabled: busy,
-      'aria-label': `${w.tr} — ${w.en}`,
+      'aria-label': `${w.tr} - ${w.en}`,
       onchange: (e) => { if (e.target.checked) selected.add(w.id); else selected.delete(w.id); refresh(); },
     });
     return h('li', { class: busy ? 'busy' : '' },
@@ -78,7 +78,7 @@ export default function known(ctx, catId) {
       icon('target', 22),
       h('span', null, h('b', null, 'Not sure what you know?'), h('small', null, 'Take a quick placement check instead of ticking words')),
       icon('arrow', 18)),
-    h('p', { class: 'muted' }, 'Tick the words you already know. Lessons will skip them, and they’ll only come back for a quick check in about a month — if you get one wrong then, it goes back into normal practice.'),
+    h('p', { class: 'muted' }, 'Tick the words you already know. Lessons will skip them, and they’ll only come back for a quick check in about a month - if you get one wrong then, it goes back into normal practice.'),
     h('label', { class: 'field' }, h('span', null, 'Topic'),
       h('select', { class: 'select', onchange: (e) => (ctx.replace ? ctx.replace(`/known/${e.target.value}`) : ctx.go(`/known/${e.target.value}`)) },
         lang.categories.map((c) => h('option', { value: c.id, selected: c.id === cat.id }, `${c.emoji} ${c.name}`)))),

@@ -608,7 +608,7 @@ export const vocab = [
       "Вона завжди дає мені добрі поради.",
       "She always gives me good advice."
     ],
-    "note": "Present: даю, даєш. One-time ‘give’: дати — hence Дайте, будь ласка… (Give me…, please). Давай! = Come on! / Let’s!"
+    "note": "Present: даю, даєш. One-time ‘give’: дати - hence Дайте, будь ласка… (Give me…, please). Давай! = Come on! / Let’s!"
   },
   {
     "tr": "брати",
@@ -652,7 +652,7 @@ export const vocab = [
       "Приходь до нас у суботу!",
       "Come over on Saturday!"
     ],
-    "note": "Present: приходжу, приходиш. One-time: прийти — Коли ти прийдеш? (When will you come?)"
+    "note": "Present: приходжу, приходиш. One-time: прийти - Коли ти прийдеш? (When will you come?)"
   },
   {
     "tr": "сидіти",
@@ -728,7 +728,7 @@ export const vocab = [
       "Я допомагаю мамі на кухні.",
       "I help my mom in the kitchen."
     ],
-    "note": "Takes the dative: допомагати мамі. One-time: допомогти — Допоможіть мені, будь ласка."
+    "note": "Takes the dative: допомагати мамі. One-time: допомогти - Допоможіть мені, будь ласка."
   },
   {
     "tr": "починати",
@@ -774,7 +774,7 @@ export const vocab = [
       "Я завжди забуваю ключі.",
       "I always forget my keys."
     ],
-    "note": "One-time: забути — Я забув (m) / Я забула (f) = I forgot. Не забудь! = Don’t forget!"
+    "note": "One-time: забути - Я забув (m) / Я забула (f) = I forgot. Не забудь! = Don’t forget!"
   },
   {
     "tr": "дзвонити",
@@ -785,7 +785,7 @@ export const vocab = [
       "Мама дзвонить мені щодня.",
       "Mom calls me every day."
     ],
-    "note": "Call someone = дзвонити + dative: дзвонити мамі. One-time: подзвонити — Я тобі подзвоню (I’ll call you)."
+    "note": "Call someone = дзвонити + dative: дзвонити мамі. One-time: подзвонити - Я тобі подзвоню (I’ll call you)."
   },
   {
     "tr": "будильник",
@@ -806,7 +806,7 @@ export const vocab = [
       "Я прокидаюся о шостій.",
       "I wake up at six."
     ],
-    "note": "Present: прокидаюся, прокидаєшся. One-time: прокинутися — Я прокинувся (m) / прокинулася (f)."
+    "note": "Present: прокидаюся, прокидаєшся. One-time: прокинутися - Я прокинувся (m) / прокинулася (f)."
   },
   {
     "tr": "вставати",
@@ -1202,7 +1202,7 @@ export const vocab = [
       "Звичайно, я тобі допоможу.",
       "Of course I’ll help you."
     ],
-    "note": "Also звісно — same meaning, a little more casual."
+    "note": "Also звісно - same meaning, a little more casual."
   },
   {
     "tr": "чудово",
@@ -1279,7 +1279,7 @@ export const vocab = [
       "Я щодня купую хліб.",
       "I buy bread every day."
     ],
-    "note": "Present: купую, купуєш. One-time: купити — Я купив (m) / купила (f) = I bought."
+    "note": "Present: купую, купуєш. One-time: купити - Я купив (m) / купила (f) = I bought."
   },
   {
     "tr": "платити",
@@ -1322,7 +1322,7 @@ export const vocab = [
       "Це коштує сто гривень.",
       "It costs a hundred hryvnias."
     ],
-    "note": "Symbol ₴, code UAH. 1 гривня, 2–4 гривні, 5 and more гривень."
+    "note": "Symbol ₴, code UAH. 1 гривня, 2-4 гривні, 5 and more гривень."
   },
   {
     "tr": "готівка",
@@ -1530,7 +1530,7 @@ export const vocab = [
       "Іноді я працюю вдома.",
       "Sometimes I work from home."
     ],
-    "note": "Also інколи — same meaning."
+    "note": "Also інколи - same meaning."
   },
   {
     "tr": "ніколи",
@@ -1599,7 +1599,7 @@ export const vocab = [
       "У мене тільки сто гривень.",
       "I only have a hundred hryvnias."
     ],
-    "note": "Also лише — a bit more formal."
+    "note": "Also лише - a bit more formal."
   },
   {
     "tr": "разом",
@@ -1735,7 +1735,7 @@ export const vocab = [
       "Я шукав скрізь.",
       "I looked everywhere."
     ],
-    "note": "Also всюди — same meaning."
+    "note": "Also всюди - same meaning."
   },
   {
     "tr": "дуже",
@@ -1995,7 +1995,7 @@ export const vocab = [
     ],
     "ex": [
       "— Звідки ви? — Я з Канади.",
-      "— Where are you from? — I’m from Canada."
+      "- Where are you from? - I’m from Canada."
     ],
     "note": "Answer with з + the country: з Англії, з Канади, зі Штатів.",
     "reg": "polite",
@@ -2019,7 +2019,7 @@ export const vocab = [
     ],
     "ex": [
       "— Чим ви займаєтеся? — Я лікар.",
-      "— What do you do? — I’m a doctor."
+      "- What do you do? - I’m a doctor."
     ],
     "note": "Asks about your job or what keeps you busy. About work only: Ким ви працюєте?",
     "reg": "polite",
@@ -2086,7 +2086,7 @@ export const vocab = [
       "Привіт! Як минув день?",
       "Hi! How was your day?"
     ],
-    "note": "You’ll also hear Як пройшов день? — both are fine.",
+    "note": "You’ll also hear Як пройшов день? - both are fine.",
     "pair": {
       "tr": "Ну як день?",
       "reg": "casual",
@@ -2129,7 +2129,7 @@ export const vocab = [
     ],
     "ex": [
       "— Ви тут уперше? — Так, я турист.",
-      "— Is this your first time here? — Yes, I’m a tourist."
+      "- Is this your first time here? - Yes, I’m a tourist."
     ],
     "note": "After a vowel it becomes вперше: Ти вперше в Києві?",
     "reg": "polite",
@@ -2178,7 +2178,7 @@ export const vocab = [
       "Я вивчаю українську, але ще погано говорю.",
       "I’m learning Ukrainian, but I don’t speak it well yet."
     ],
-    "note": "Short for українську мову. Locals love hearing it — expect a smile."
+    "note": "Short for українську мову. Locals love hearing it - expect a smile."
   },
   {
     "tr": "Ви давно тут живете?",
@@ -2192,7 +2192,7 @@ export const vocab = [
     ],
     "ex": [
       "— Ви давно тут живете? — Уже три роки.",
-      "— Have you lived here long? — Three years now."
+      "- Have you lived here long? - Three years now."
     ],
     "reg": "polite",
     "pair": {
@@ -2298,9 +2298,9 @@ export const vocab = [
     ],
     "ex": [
       "— Тут чи з собою? — З собою, будь ласка.",
-      "— For here or to go? — To go, please."
+      "- For here or to go? - To go, please."
     ],
-    "note": "Baristas will ask Тут чи з собою? — for here or to go?"
+    "note": "Baristas will ask Тут чи з собою? - for here or to go?"
   },
   {
     "tr": "У вас є вегетаріанські страви?",
@@ -2359,7 +2359,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "Literally ‘count us up, please’ — the usual way to ask for the bill in a café. You’ll also hear Розрахуйте нас.",
+    "note": "Literally ‘count us up, please’ - the usual way to ask for the bill in a café. You’ll also hear Розрахуйте нас.",
     "reg": "polite",
     "pair": {
       "tr": "Можна рахунок?",
@@ -2398,7 +2398,7 @@ export const vocab = [
     ],
     "ex": [
       "— Вам щось підказати? — Ні, я просто дивлюся, дякую.",
-      "— Can I help you? — No, I’m just looking, thanks."
+      "- Can I help you? - No, I’m just looking, thanks."
     ],
     "reg": "polite",
     "alt": [
@@ -2467,7 +2467,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "Literally ‘how much from me?’ — what you ask at the till, at the market or in a taxi."
+    "note": "Literally ‘how much from me?’ - what you ask at the till, at the market or in a taxi."
   },
   {
     "tr": "У вас є знижки?",
@@ -2594,7 +2594,7 @@ export const vocab = [
     ],
     "ex": [
       "— Це далеко? — Ні, п’ять хвилин пішки.",
-      "— Is it far? — No, five minutes on foot."
+      "- Is it far? - No, five minutes on foot."
     ]
   },
   {
@@ -2655,7 +2655,7 @@ export const vocab = [
       0,
       2
     ],
-    "note": "Asked in a crowded bus or metro when you need to get to the door — very typical.",
+    "note": "Asked in a crowded bus or metro when you need to get to the door - very typical.",
     "reg": "polite"
   },
   {
@@ -2697,7 +2697,7 @@ export const vocab = [
     ],
     "ex": [
       "— Скільки їхати до аеропорту? — Приблизно сорок хвилин.",
-      "— How long to the airport? — About forty minutes."
+      "- How long to the airport? - About forty minutes."
     ]
   },
   {
@@ -2775,7 +2775,7 @@ export const vocab = [
     ],
     "ex": [
       "— О котрій? — Може, о сьомій?",
-      "— What time? — How about seven?"
+      "- What time? - How about seven?"
     ]
   },
   {
@@ -2788,7 +2788,7 @@ export const vocab = [
     ],
     "ex": [
       "— Де зустрінемося? — Біля метро.",
-      "— Where shall we meet? — By the metro."
+      "- Where shall we meet? - By the metro."
     ],
     "alt": [
       "Де зустрінемось?"
@@ -2804,7 +2804,7 @@ export const vocab = [
     ],
     "ex": [
       "— Завтра о шостій? — Мені підходить.",
-      "— Tomorrow at six? — Works for me."
+      "- Tomorrow at six? - Works for me."
     ],
     "pair": {
       "tr": "Мені норм.",
@@ -2850,7 +2850,7 @@ export const vocab = [
     ],
     "ex": [
       "Вибач, я трохи запізнюся — хвилин на десять.",
-      "Sorry, I’ll be a bit late — about ten minutes."
+      "Sorry, I’ll be a bit late - about ten minutes."
     ],
     "alt": [
       "Я трохи запізнюсь."
@@ -2894,7 +2894,7 @@ export const vocab = [
     "s": 1,
     "ex": [
       "— Я переїжджаю до Львова. — Справді?",
-      "— I’m moving to Lviv. — Really?"
+      "- I’m moving to Lviv. - Really?"
     ],
     "pair": {
       "tr": "Серйозно?",
@@ -2978,7 +2978,7 @@ export const vocab = [
     ],
     "ex": [
       "— Вибачте, я запізнився. — Нічого страшного.",
-      "— Sorry I’m late. — That’s all right."
+      "- Sorry I’m late. - That’s all right."
     ],
     "note": "The kind reply when someone apologises. Literally ‘nothing terrible’.",
     "pair": {
@@ -3248,7 +3248,7 @@ export const vocab = [
       0,
       5
     ],
-    "note": "Чи не могли б ви…? is the most polite ‘could you…?’ — perfect for strangers.",
+    "note": "Чи не могли б ви…? is the most polite ‘could you…?’ - perfect for strangers.",
     "reg": "polite",
     "pair": {
       "tr": "Сфоткаєш нас?",
@@ -3273,7 +3273,7 @@ export const vocab = [
       "Перепрошую, що турбую, ви не знаєте, котра година?",
       "Sorry to bother you, do you know what time it is?"
     ],
-    "note": "Перепрошую is the politest ‘excuse me’ — to get attention, squeeze past or apologise.",
+    "note": "Перепрошую is the politest ‘excuse me’ - to get attention, squeeze past or apologise.",
     "reg": "polite"
   },
   {
@@ -3394,7 +3394,7 @@ export const vocab = [
     ],
     "ex": [
       "— Дякую! — Радий допомогти!",
-      "— Thank you! — Glad to help!"
+      "- Thank you! - Glad to help!"
     ],
     "note": "Most people say Нема за що; some style guides call it a calque and prefer будь ласка or прошу.",
     "reg": "polite",
@@ -3422,9 +3422,9 @@ export const vocab = [
     ],
     "ex": [
       "— Дякую за обід! — На здоров’я!",
-      "— Thanks for lunch! — You’re welcome!"
+      "- Thanks for lunch! - You’re welcome!"
     ],
-    "note": "Literally ‘to your health’ — the reply when someone thanks you for food, drink or a treat."
+    "note": "Literally ‘to your health’ - the reply when someone thanks you for food, drink or a treat."
   },
   {
     "tr": "шо",
@@ -3470,7 +3470,7 @@ export const vocab = [
       "Коротше, ми не встигли на потяг.",
       "Long story short, we missed the train."
     ],
-    "note": "Filler for summing up a story. Many say короче — that’s Russian; the Ukrainian form is коротше.",
+    "note": "Filler for summing up a story. Many say короче - that’s Russian; the Ukrainian form is коротше.",
     "reg": "casual",
     "pair": {
       "tr": "одним словом",
@@ -3524,9 +3524,9 @@ export const vocab = [
     "s": 2,
     "ex": [
       "— Ти прийдеш? — Ага.",
-      "— Are you coming? — Yep."
+      "- Are you coming? - Yep."
     ],
-    "note": "Casual yes. Neutral: так. Avoid «да» — that’s Russian, not Ukrainian.",
+    "note": "Casual yes. Neutral: так. Avoid «да» - that’s Russian, not Ukrainian.",
     "reg": "casual",
     "pair": {
       "tr": "так",
@@ -3542,7 +3542,7 @@ export const vocab = [
     "s": 1,
     "ex": [
       "— Зустрічаємось о шостій. — Ясно.",
-      "— We’re meeting at six. — Got it."
+      "- We’re meeting at six. - Got it."
     ],
     "note": "Casual ‘got it’. Ага, ясно = uh-huh, I see. More formal: зрозуміло.",
     "reg": "casual",
@@ -3563,7 +3563,7 @@ export const vocab = [
     ],
     "ex": [
       "— Ти втомився? — Та ні, все добре.",
-      "— Are you tired? — Nah, I’m fine."
+      "- Are you tired? - Nah, I’m fine."
     ],
     "note": "A soft, friendly no. Та is a casual intensifier: та ні, та звісно, та ну.",
     "reg": "casual",
@@ -3613,7 +3613,7 @@ export const vocab = [
     ],
     "ex": [
       "— Як справи? — Та нічого, потихеньку.",
-      "— How’s it going? — Not bad, getting by."
+      "- How’s it going? - Not bad, getting by."
     ],
     "note": "The typical modest answer to Як справи? Here нічого means ‘not bad’, not ‘nothing’.",
     "reg": "casual",
@@ -3634,9 +3634,9 @@ export const vocab = [
     "s": 3,
     "ex": [
       "— Як справи на роботі? — Помаленьку.",
-      "— How’s work? — Getting there."
+      "- How’s work? - Getting there."
     ],
-    "note": "Lit. ‘little by little’ — a very Ukrainian, modest answer to ‘how are you?’",
+    "note": "Lit. ‘little by little’ - a very Ukrainian, modest answer to ‘how are you?’",
     "reg": "casual",
     "pair": {
       "tr": "Непогано, дякую.",
@@ -3703,7 +3703,7 @@ export const vocab = [
       "Пішли в кіно!",
       "Let’s go to the cinema!"
     ],
-    "note": "A past-tense form used as ‘let’s go!’ — extremely common. The standard form is ходімо.",
+    "note": "A past-tense form used as ‘let’s go!’ - extremely common. The standard form is ходімо.",
     "reg": "casual",
     "pair": {
       "tr": "Ходімо!",
@@ -3723,7 +3723,7 @@ export const vocab = [
       "Ну все, я побіг, бувай!",
       "Right, I’m off, bye!"
     ],
-    "note": "Lit. ‘I ran off’ — past tense for leaving right now. A woman says Я побігла.",
+    "note": "Lit. ‘I ran off’ - past tense for leaving right now. A woman says Я побігла.",
     "reg": "casual",
     "alt": [
       "Я побігла!"
@@ -3750,9 +3750,9 @@ export const vocab = [
     ],
     "ex": [
       "— Ми вже на місці! — Вже біжу!",
-      "— We’re already here! — On my way!"
+      "- We’re already here! - On my way!"
     ],
-    "note": "Lit. ‘already running’ — said even if you’ve only just left home.",
+    "note": "Lit. ‘already running’ - said even if you’ve only just left home.",
     "reg": "casual",
     "pair": {
       "tr": "Я вже в дорозі.",
@@ -3821,7 +3821,7 @@ export const vocab = [
       "Тримай, це тобі.",
       "Here you go, this is for you."
     ],
-    "note": "Lit. ‘hold!’ — said when handing something over. Polite: Ось, будь ласка or Прошу.",
+    "note": "Lit. ‘hold!’ - said when handing something over. Polite: Ось, будь ласка or Прошу.",
     "reg": "casual",
     "pair": {
       "tr": "Ось, будь ласка.",
@@ -3892,7 +3892,7 @@ export const vocab = [
     ],
     "ex": [
       "— Допоможеш? — Без проблем!",
-      "— Will you help? — No problem!"
+      "- Will you help? - No problem!"
     ],
     "note": "An easy-going yes to a favour. Warmer and more polite: Із задоволенням! (with pleasure).",
     "reg": "casual",
@@ -3916,7 +3916,7 @@ export const vocab = [
     ],
     "ex": [
       "— Чай чи кава? — Без різниці.",
-      "— Tea or coffee? — Doesn’t matter."
+      "- Tea or coffee? - Doesn’t matter."
     ],
     "note": "Casual ‘I don’t mind’. It can sound offhand; more polite: Мені однаково.",
     "reg": "casual",
@@ -3941,7 +3941,7 @@ export const vocab = [
     ],
     "ex": [
       "— Де Олег? — Гадки не маю.",
-      "— Where’s Oleh? — No idea."
+      "- Where’s Oleh? - No idea."
     ],
     "note": "Lit. ‘I don’t have a thought’. Casual but not rude. Neutral: Я не знаю.",
     "reg": "casual",
@@ -3988,7 +3988,7 @@ export const vocab = [
     "s": 0,
     "ex": [
       "— Як справи? — Норм.",
-      "— How’s it going? — Fine."
+      "- How’s it going? - Fine."
     ],
     "note": "Clipped нормально. Everywhere among young people, in speech and in texts.",
     "reg": "slang",
@@ -4123,7 +4123,7 @@ export const vocab = [
     ],
     "ex": [
       "— Як фільм? — Ну таке…",
-      "— How was the film? — Meh…"
+      "- How was the film? - Meh…"
     ],
     "note": "Hugely popular way to say something isn’t great without being harsh.",
     "reg": "slang",
@@ -4147,9 +4147,9 @@ export const vocab = [
     ],
     "ex": [
       "— Я виграв! — Та ну!",
-      "— I won! — No way!"
+      "- I won! - No way!"
     ],
-    "note": "Disbelief or ‘oh, come on’. Avoid «та ладно» — that’s Russian.",
+    "note": "Disbelief or ‘oh, come on’. Avoid «та ладно» - that’s Russian.",
     "reg": "casual",
     "pair": {
       "tr": "Невже?",
@@ -4218,7 +4218,7 @@ export const vocab = [
     ],
     "ex": [
       "— Підеш з нами? — Ясне діло!",
-      "— Coming with us? — Sure thing!"
+      "- Coming with us? - Sure thing!"
     ],
     "note": "Folksy, friendly ‘of course’. Neutral: звичайно or звісно.",
     "reg": "casual",
@@ -4240,9 +4240,9 @@ export const vocab = [
     ],
     "ex": [
       "— Тобі сподобалось? — Ще б пак!",
-      "— Did you like it? — You bet!"
+      "- Did you like it? - You bet!"
     ],
-    "note": "An enthusiastic yes — a classic Ukrainian expression, friendly and a bit playful.",
+    "note": "An enthusiastic yes - a classic Ukrainian expression, friendly and a bit playful.",
     "reg": "casual",
     "pair": {
       "tr": "Безперечно!",
@@ -4304,7 +4304,7 @@ export const vocab = [
       "Ну й халепа, я забув ключі!",
       "What a pickle, I forgot my keys!"
     ],
-    "note": "Халепа (trouble, a fix) is a genuinely Ukrainian word — it sounds homely and a bit humorous.",
+    "note": "Халепа (trouble, a fix) is a genuinely Ukrainian word - it sounds homely and a bit humorous.",
     "reg": "casual",
     "pair": {
       "tr": "Неприємна ситуація.",
@@ -4625,7 +4625,7 @@ export const vocab = [
       "Наступного тижня я у відпустці.",
       "Next week I’m on holiday."
     ],
-    "note": "Next week = наступного тижня, next year = наступного року — no preposition needed."
+    "note": "Next week = наступного тижня, next year = наступного року - no preposition needed."
   },
   {
     "tr": "минулий",
@@ -4664,7 +4664,7 @@ export const vocab = [
       "Мої батьки живуть у селі.",
       "My parents live in a village."
     ],
-    "note": "Means ‘parents’ — it’s the plural of батько (father)."
+    "note": "Means ‘parents’ - it’s the plural of батько (father)."
   },
   {
     "tr": "батько",
@@ -4881,7 +4881,7 @@ export const vocab = [
       "Яка гарна сукня!",
       "What a beautiful dress!"
     ],
-    "note": "Also плаття — same meaning, a bit more colloquial."
+    "note": "Also плаття - same meaning, a bit more colloquial."
   },
   {
     "tr": "спідниця",
@@ -5597,7 +5597,7 @@ export const vocab = [
       "Яка сьогодні спека!",
       "It’s so hot today!"
     ],
-    "note": "It’s hot = спекотно. Don’t use гарячий for weather — that’s for hot food and drinks."
+    "note": "It’s hot = спекотно. Don’t use гарячий for weather - that’s for hot food and drinks."
   },
   {
     "tr": "мороз",
@@ -5959,7 +5959,7 @@ export const vocab = [
       "Борщ подають зі сметаною.",
       "Borscht is served with sour cream."
     ],
-    "note": "Thick sour cream — a must with borscht and varenyky."
+    "note": "Thick sour cream - a must with borscht and varenyky."
   },
   {
     "tr": "свіжий",
@@ -6409,7 +6409,7 @@ export const vocab = [
       "Яким застосунком ти користуєшся?",
       "Which app do you use?"
     ],
-    "note": "Also called додаток — both words are common."
+    "note": "Also called додаток - both words are common."
   },
   {
     "tr": "акаунт",
@@ -6729,7 +6729,7 @@ export const vocab = [
       "Де велика сковорідка?",
       "Where’s the big frying pan?"
     ],
-    "note": "Also сковорода — same meaning."
+    "note": "Also сковорода - same meaning."
   },
   {
     "tr": "плита",
@@ -7166,7 +7166,7 @@ export const vocab = [
     ],
     "ex": [
       "— Мене звати Кейт. — Як це пишеться?",
-      "— My name is Kate. — How do you spell that?"
+      "- My name is Kate. - How do you spell that?"
     ],
     "note": "Ukrainian is written much as it sounds, so you’ll mostly need this for names and foreign words."
   },
@@ -7269,7 +7269,7 @@ export const vocab = [
     ],
     "ex": [
       "«Паляниця» — я правильно вимовляю?",
-      "“Palianytsia” — am I saying it right?"
+      "“Palianytsia” - am I saying it right?"
     ],
     "note": "A great way to get a native speaker to check your stress and sounds."
   },
@@ -7355,9 +7355,9 @@ export const vocab = [
     ],
     "ex": [
       "— Як вас звати? — Мене звати Марта.",
-      "— What’s your name? — My name is Marta."
+      "- What’s your name? - My name is Marta."
     ],
-    "note": "Literally ‘how do they call you?’. Answer with Мене звати… or simply Я — Марта.",
+    "note": "Literally ‘how do they call you?’. Answer with Мене звати… or simply Я - Марта.",
     "reg": "polite",
     "pair": {
       "tr": "А тебе як звати?",
@@ -7437,7 +7437,7 @@ export const vocab = [
     ],
     "ex": [
       "— Дуже приємно! — Мені теж дуже приємно.",
-      "— Nice to meet you! — Nice to meet you too."
+      "- Nice to meet you! - Nice to meet you too."
     ],
     "reg": "polite",
     "pair": {
@@ -7458,7 +7458,7 @@ export const vocab = [
     ],
     "ex": [
       "— Звідки ви? — Я з Англії, з Манчестера.",
-      "— Where are you from? — I’m from England, from Manchester."
+      "- Where are you from? - I’m from England, from Manchester."
     ],
     "note": "з + genitive: з Америки (or зі Штатів), з Канади, з Австралії, з Ірландії."
   },
@@ -7488,7 +7488,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "в or у + locative: в Одесі, у Львові. Ukrainian alternates в/у for a smoother sound — both are correct."
+    "note": "в or у + locative: в Одесі, у Львові. Ukrainian alternates в/у for a smoother sound - both are correct."
   },
   {
     "tr": "Я за фахом інженер.",
@@ -7572,7 +7572,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "What a host says at the door. Superstition: don’t shake hands across the threshold — step inside first.",
+    "note": "What a host says at the door. Superstition: don’t shake hands across the threshold - step inside first.",
     "reg": "polite",
     "pair": {
       "tr": "Заходь!",
@@ -7591,7 +7591,7 @@ export const vocab = [
     ],
     "ex": [
       "— Мені роззутися? — Так, ось вам капці.",
-      "— Should I take my shoes off? — Yes, here are some slippers."
+      "- Should I take my shoes off? - Yes, here are some slippers."
     ],
     "note": "Ukrainians take off street shoes at home, and hosts often offer капці (slippers).",
     "alt": [
@@ -7608,9 +7608,9 @@ export const vocab = [
     ],
     "ex": [
       "Це вам — невеличкий подарунок.",
-      "This is for you — a little gift."
+      "This is for you - a little gift."
     ],
-    "note": "When handing over a gift. Give flowers in odd numbers — even numbers are for funerals.",
+    "note": "When handing over a gift. Give flowers in odd numbers - even numbers are for funerals.",
     "reg": "polite",
     "pair": {
       "tr": "Це тобі.",
@@ -7691,7 +7691,7 @@ export const vocab = [
       1,
       1
     ],
-    "note": "Praising the food matters a lot to Ukrainian hosts — say it often.",
+    "note": "Praising the food matters a lot to Ukrainian hosts - say it often.",
     "alt": [
       "Все дуже смачно!"
     ],
@@ -7715,7 +7715,7 @@ export const vocab = [
       0,
       2
     ],
-    "note": "A woman says наїлася. Hosts usually insist once or twice more — that’s part of the ritual.",
+    "note": "A woman says наїлася. Hosts usually insist once or twice more - that’s part of the ritual.",
     "alt": [
       "Дякую, я вже наїлася."
     ]
@@ -8047,7 +8047,7 @@ export const vocab = [
     ],
     "ex": [
       "— Відколи це у вас? — Це почалося три дні тому.",
-      "— Since when have you had this? — It started three days ago."
+      "- Since when have you had this? - It started three days ago."
     ],
     "note": "‘Ago’ is тому after the time: тиждень тому (a week ago), годину тому (an hour ago)."
   },
@@ -8535,7 +8535,7 @@ export const vocab = [
     "en": "Help! (someone is in danger)",
     "cat": "p-emergency",
     "s": 2,
-    "note": "Shout this when someone is in real danger — stronger than Допоможіть!"
+    "note": "Shout this when someone is in real danger - stronger than Допоможіть!"
   },
   {
     "tr": "Обережно!",
@@ -8754,7 +8754,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "One-way: в один бік. A travel ticket is квиток — avoid the Russianism ‘білет’.",
+    "note": "One-way: в один бік. A travel ticket is квиток - avoid the Russianism ‘білет’.",
     "reg": "polite",
     "alt": [
       "Квиток туди і назад, будь ласка."
@@ -8907,7 +8907,7 @@ export const vocab = [
       0,
       2
     ],
-    "note": "Literally ‘may I have you for a minute?’ — to a colleague or your boss.",
+    "note": "Literally ‘may I have you for a minute?’ - to a colleague or your boss.",
     "reg": "polite",
     "pair": {
       "tr": "Є хвилинка?",
@@ -9115,7 +9115,7 @@ export const vocab = [
     ],
     "ex": [
       "— Хто виграє? — Важко сказати.",
-      "— Who’s going to win? — Hard to say."
+      "- Who’s going to win? - Hard to say."
     ],
     "note": "When you’re not sure or don’t want to commit. Add: Треба подумати (I need to think about it).",
     "pair": {
@@ -9232,7 +9232,7 @@ export const vocab = [
       1,
       1
     ],
-    "note": "Literally ‘you have reason’ — the most natural Ukrainian way to say you’re right.",
+    "note": "Literally ‘you have reason’ - the most natural Ukrainian way to say you’re right.",
     "reg": "polite",
     "pair": {
       "tr": "Твоя правда.",
@@ -9403,7 +9403,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "Ukrainians usually mean it — an invitation to visit is sincere.",
+    "note": "Ukrainians usually mean it - an invitation to visit is sincere.",
     "reg": "casual",
     "alt": [
       "Приходь в гості!"
@@ -9532,7 +9532,7 @@ export const vocab = [
     "en": "Hugs!",
     "cat": "p-social",
     "s": 3,
-    "note": "Literally ‘I hug you!’ — a warm sign-off on the phone or in messages.",
+    "note": "Literally ‘I hug you!’ - a warm sign-off on the phone or in messages.",
     "reg": "casual"
   },
   {
@@ -9564,7 +9564,7 @@ export const vocab = [
       0,
       3
     ],
-    "note": "Literally ‘don’t disappear’ — keep in touch!",
+    "note": "Literally ‘don’t disappear’ - keep in touch!",
     "reg": "casual"
   },
   {
@@ -9598,7 +9598,7 @@ export const vocab = [
       "Корова дає нам молоко.",
       "The cow gives us milk."
     ],
-    "note": "Beef is яловичина — not built from корова. A calf: теля."
+    "note": "Beef is яловичина - not built from корова. A calf: теля."
   },
   {
     "tr": "свиня",
@@ -9763,7 +9763,7 @@ export const vocab = [
       "Я годую кота двічі на день.",
       "I feed the cat twice a day."
     ],
-    "note": "Я годую, ти годуєш. One-off: нагодувати — Ти нагодував собаку? (Have you fed the dog?)"
+    "note": "Я годую, ти годуєш. One-off: нагодувати - Ти нагодував собаку? (Have you fed the dog?)"
   },
   {
     "tr": "учень",
@@ -9884,7 +9884,7 @@ export const vocab = [
       "У цьому слові є помилка.",
       "There’s a mistake in this word."
     ],
-    "note": "Зробити помилку = to make a mistake. To be wrong: помилятися — Я помилився / помилилася."
+    "note": "Зробити помилку = to make a mistake. To be wrong: помилятися - Я помилився / помилилася."
   },
   {
     "tr": "правило",
@@ -9895,7 +9895,7 @@ export const vocab = [
       "Це правило легко запам’ятати.",
       "This rule is easy to remember."
     ],
-    "note": "Plural: правила — правила гри (the rules of the game). Don’t mix it up with правильно (correctly)."
+    "note": "Plural: правила - правила гри (the rules of the game). Don’t mix it up with правильно (correctly)."
   },
   {
     "tr": "вправа",
@@ -9948,7 +9948,7 @@ export const vocab = [
       "Учителька добре пояснює нові слова.",
       "The teacher explains new words well."
     ],
-    "note": "One-off: пояснити — Поясніть, будь ласка, ще раз (Please explain once more). An explanation: пояснення."
+    "note": "One-off: пояснити - Поясніть, будь ласка, ще раз (Please explain once more). An explanation: пояснення."
   },
   {
     "tr": "повторювати",
@@ -9959,7 +9959,7 @@ export const vocab = [
       "Перед іспитом я повторюю всі слова.",
       "Before the exam I revise all the words."
     ],
-    "note": "Both ‘to say again’ and ‘to go over what you’ve learned’. One-off: повторити — Повторіть за мною (Repeat after me)."
+    "note": "Both ‘to say again’ and ‘to go over what you’ve learned’. One-off: повторити - Повторіть за мною (Repeat after me)."
   },
   {
     "tr": "складати іспит",
@@ -10172,7 +10172,7 @@ export const vocab = [
       "Я завжди знімаю гроші в цьому банкоматі.",
       "I always withdraw money at this ATM."
     ],
-    "note": "Lit. ‘to take money off’ (the card). One-off: зняти — Мені треба зняти готівку. To pay money in: покласти гроші на рахунок."
+    "note": "Lit. ‘to take money off’ (the card). One-off: зняти - Мені треба зняти готівку. To pay money in: покласти гроші на рахунок."
   },
   {
     "tr": "відкрити рахунок",
@@ -10307,7 +10307,7 @@ export const vocab = [
       "У вас є вільний столик?",
       "Do you have a free table?"
     ],
-    "note": "A small table — the usual word when eating out (at home it’s стіл). Столик на двох = a table for two."
+    "note": "A small table - the usual word when eating out (at home it’s стіл). Столик на двох = a table for two."
   },
   {
     "tr": "порція",
@@ -10318,7 +10318,7 @@ export const vocab = [
       "Тут дуже великі порції.",
       "The portions here are very big."
     ],
-    "note": "Половина порції = a half portion — handy for children or a light lunch."
+    "note": "Половина порції = a half portion - handy for children or a light lunch."
   },
   {
     "tr": "замовляти",
@@ -10329,7 +10329,7 @@ export const vocab = [
       "Я завжди замовляю тут каву.",
       "I always order coffee here."
     ],
-    "note": "One-off: замовити — Ми вже замовили. An order is замовлення. Avoid the Russianism ‘заказувати’."
+    "note": "One-off: замовити - Ми вже замовили. An order is замовлення. Avoid the Russianism ‘заказувати’."
   },
   {
     "tr": "забронювати столик",
@@ -10354,7 +10354,7 @@ export const vocab = [
       "Я люблю куштувати нові страви.",
       "I love trying new dishes."
     ],
-    "note": "To try food or drink. One-off: скуштувати — Скуштуй, це дуже смачно! (Спробувати works too.)"
+    "note": "To try food or drink. One-off: скуштувати - Скуштуй, це дуже смачно! (Спробувати works too.)"
   },
   {
     "tr": "солодкий",
@@ -10478,7 +10478,7 @@ export const vocab = [
       "Наша команда часто виграє.",
       "Our team often wins."
     ],
-    "note": "Careful: виграє́ = wins (regularly), but ви́грає = will win — only the stress differs. One-off: виграти — Ми виграли!"
+    "note": "Careful: виграє́ = wins (regularly), but ви́грає = will win - only the stress differs. One-off: виграти - Ми виграли!"
   },
   {
     "tr": "програвати",
@@ -10489,7 +10489,7 @@ export const vocab = [
       "Я не люблю програвати.",
       "I don’t like losing."
     ],
-    "note": "One-off: програти — Ми програли 1:2. To lose a thing is губити, not програвати."
+    "note": "One-off: програти - Ми програли 1:2. To lose a thing is губити, not програвати."
   },
   {
     "tr": "перемога",
@@ -10625,7 +10625,7 @@ export const vocab = [
       "Ми йдемо в театр на нову виставу.",
       "We’re going to the theatre to see a new play."
     ],
-    "note": "A theatre performance. Don’t mix it up with ви́ставка (exhibition) — different stress, different thing!"
+    "note": "A theatre performance. Don’t mix it up with ви́ставка (exhibition) - different stress, different thing!"
   },
   {
     "tr": "виставка",
@@ -10702,7 +10702,7 @@ export const vocab = [
       "Я читаю цікавий роман про кохання.",
       "I’m reading an interesting novel about love."
     ],
-    "note": "A novel — nothing to do with Romans. Also a love affair: у них роман. A short story is оповідання."
+    "note": "A novel - nothing to do with Romans. Also a love affair: у них роман. A short story is оповідання."
   },
   {
     "tr": "вірш",
@@ -10895,7 +10895,7 @@ export const vocab = [
       "Мій кіт дуже ледачий: він цілий день спить.",
       "My cat is very lazy: he sleeps all day."
     ],
-    "note": "Also лінивий — same meaning. ‘I can’t be bothered’ is мені ліньки: Мені ліньки готувати."
+    "note": "Also лінивий - same meaning. ‘I can’t be bothered’ is мені ліньки: Мені ліньки готувати."
   },
   {
     "tr": "працьовитий",
@@ -10917,7 +10917,7 @@ export const vocab = [
       "Офіціант був дуже ввічливий.",
       "The waiter was very polite."
     ],
-    "note": "Polite in manners. Also чемний — often said of children: чемна дитина. Rude is нечемний.",
+    "note": "Polite in manners. Also чемний - often said of children: чемна дитина. Rude is нечемний.",
     "alt": [
       "увічливий"
     ]
@@ -10967,7 +10967,7 @@ export const vocab = [
       "Твоя донька дуже розумна.",
       "Your daughter is very smart."
     ],
-    "note": "From розум (mind) — the same root as розуміти. Also for devices: розумний годинник = a smartwatch."
+    "note": "From розум (mind) - the same root as розуміти. Also for devices: розумний годинник = a smartwatch."
   },
   {
     "tr": "спокійний",
@@ -11011,7 +11011,7 @@ export const vocab = [
       "У цьому кафе дуже привітний персонал.",
       "The staff in this café are very friendly."
     ],
-    "note": "Warm and welcoming — the same root as привіт. Sociable, outgoing is товариський."
+    "note": "Warm and welcoming - the same root as привіт. Sociable, outgoing is товариський."
   },
   {
     "tr": "пробувати",
@@ -11022,7 +11022,7 @@ export const vocab = [
       "Я пробую говорити тільки українською.",
       "I try to speak only Ukrainian."
     ],
-    "note": "Я пробую, ти пробуєш. One-off: спробувати — Спробуй ще раз! (Try again!) For food you can also say куштувати."
+    "note": "Я пробую, ти пробуєш. One-off: спробувати - Спробуй ще раз! (Try again!) For food you can also say куштувати."
   },
   {
     "tr": "вибирати",
@@ -11033,7 +11033,7 @@ export const vocab = [
       "Я завжди довго вибираю подарунки.",
       "I always take a long time choosing presents."
     ],
-    "note": "One-off: вибрати — Ви вже вибрали? (Have you chosen? — a waiter’s question). Also обирати; a choice is вибір."
+    "note": "One-off: вибрати - Ви вже вибрали? (Have you chosen? - a waiter’s question). Also обирати; a choice is вибір."
   },
   {
     "tr": "вирішувати",
@@ -11044,7 +11044,7 @@ export const vocab = [
       "Це вирішуєш ти, а не я.",
       "It’s you who decides, not me."
     ],
-    "note": "Both ‘to decide’ and ‘to solve’: вирішувати проблему. One-off: вирішити — Ми вирішили поїхати до Львова."
+    "note": "Both ‘to decide’ and ‘to solve’: вирішувати проблему. One-off: вирішити - Ми вирішили поїхати до Львова."
   },
   {
     "tr": "змінювати",
@@ -11055,7 +11055,7 @@ export const vocab = [
       "Я не хочу змінювати свої плани.",
       "I don’t want to change my plans."
     ],
-    "note": "One-off: змінити — змінити пароль, змінити роботу. With -ся things change by themselves: Погода змінюється."
+    "note": "One-off: змінити - змінити пароль, змінити роботу. With -ся things change by themselves: Погода змінюється."
   },
   {
     "tr": "отримувати",
@@ -11066,7 +11066,7 @@ export const vocab = [
       "Я отримую багато листів щодня.",
       "I get a lot of letters every day."
     ],
-    "note": "One-off: отримати — Ти отримав моє повідомлення? A more formal synonym is одержувати."
+    "note": "One-off: отримати - Ти отримав моє повідомлення? A more formal synonym is одержувати."
   },
   {
     "tr": "позичати",
@@ -11077,7 +11077,7 @@ export const vocab = [
       "Я не люблю позичати гроші.",
       "I don’t like lending or borrowing money."
     ],
-    "note": "Works both ways: позичати комусь = to lend to someone; позичати в когось = to borrow from someone. One-off: позичити — Позич мені ручку."
+    "note": "Works both ways: позичати комусь = to lend to someone; позичати в когось = to borrow from someone. One-off: позичити - Позич мені ручку."
   },
   {
     "tr": "повертати",
@@ -11088,7 +11088,7 @@ export const vocab = [
       "Я завжди повертаю книжки вчасно.",
       "I always return books on time."
     ],
-    "note": "Also ‘to turn’: Поверніть ліворуч (Turn left). To come back yourself: повертатися — Я повернуся о шостій."
+    "note": "Also ‘to turn’: Поверніть ліворуч (Turn left). To come back yourself: повертатися - Я повернуся о шостій."
   },
   {
     "tr": "обіцяти",
@@ -11099,7 +11099,7 @@ export const vocab = [
       "Я обіцяю, що прийду вчасно.",
       "I promise I’ll come on time."
     ],
-    "note": "Обіцяю! = I promise! One-off: пообіцяти — Ти ж пообіцяв! (But you promised!) A promise is обіцянка."
+    "note": "Обіцяю! = I promise! One-off: пообіцяти - Ти ж пообіцяв! (But you promised!) A promise is обіцянка."
   },
   {
     "tr": "сподіватися",
@@ -11110,7 +11110,7 @@ export const vocab = [
       "Я сподіваюся, що ви приїдете.",
       "I hope you’ll come."
     ],
-    "note": "Сподіваюся, що… = I hope that… To hope for something: сподіватися на + accusative — на гарну погоду.",
+    "note": "Сподіваюся, що… = I hope that… To hope for something: сподіватися на + accusative - на гарну погоду.",
     "alt": [
       "сподіватись"
     ]
@@ -11124,7 +11124,7 @@ export const vocab = [
       "Я не завжди погоджуюся з батьками.",
       "I don’t always agree with my parents."
     ],
-    "note": "Погоджуватися з + instrumental = to agree with. One-off: погодитися — Він погодився допомогти.",
+    "note": "Погоджуватися з + instrumental = to agree with. One-off: погодитися - Він погодився допомогти.",
     "alt": [
       "погоджуватись"
     ]
@@ -11138,7 +11138,7 @@ export const vocab = [
       "Він не відповідає на мої повідомлення.",
       "He doesn’t reply to my messages."
     ],
-    "note": "Відповідати на + accusative: на питання, на лист. One-off: відповісти — Я відповім завтра. Відповідати за = to be responsible for."
+    "note": "Відповідати на + accusative: на питання, на лист. One-off: відповісти - Я відповім завтра. Відповідати за = to be responsible for."
   },
   {
     "tr": "закінчувати",
@@ -11149,7 +11149,7 @@ export const vocab = [
       "Я закінчую роботу о шостій.",
       "I finish work at six."
     ],
-    "note": "One-off: закінчити — Я вже закінчив / закінчила. With -ся something ends by itself: Фільм закінчується о десятій."
+    "note": "One-off: закінчити - Я вже закінчив / закінчила. With -ся something ends by itself: Фільм закінчується о десятій."
   },
   {
     "tr": "показувати",
@@ -11160,7 +11160,7 @@ export const vocab = [
       "Гід показує нам старе місто.",
       "The guide is showing us the old town."
     ],
-    "note": "One-off: показати — Покажіть, будь ласка, на карті (Please show me on the map)."
+    "note": "One-off: показати - Покажіть, будь ласка, на карті (Please show me on the map)."
   },
   {
     "tr": "розповідати",
@@ -11171,7 +11171,7 @@ export const vocab = [
       "Бабуся часто розповідає про своє дитинство.",
       "Grandma often talks about her childhood."
     ],
-    "note": "To tell at length: розповідати про + accusative. One-off: розповісти — Я розповім тобі потім. With friends also розказати: Розкажи!"
+    "note": "To tell at length: розповідати про + accusative. One-off: розповісти - Я розповім тобі потім. With friends also розказати: Розкажи!"
   },
   {
     "tr": "запрошувати",
@@ -11193,7 +11193,7 @@ export const vocab = [
       "Я щодня користуюся цим словником.",
       "I use this dictionary every day."
     ],
-    "note": "Takes the instrumental: користуватися телефоном, метро, карткою. One-off: скористатися — Можна скористатися вашим телефоном?",
+    "note": "Takes the instrumental: користуватися телефоном, метро, карткою. One-off: скористатися - Можна скористатися вашим телефоном?",
     "alt": [
       "користуватись"
     ]
@@ -11218,7 +11218,7 @@ export const vocab = [
       "Він завжди знаходить час для друзів.",
       "He always finds time for his friends."
     ],
-    "note": "The other half of шукати (to look for). One-off: знайти — Я знайшов ключі! (a woman says знайшла)."
+    "note": "The other half of шукати (to look for). One-off: знайти - Я знайшов ключі! (a woman says знайшла)."
   },
   {
     "tr": "Я хотів би забронювати столик на сьому.",
@@ -11261,7 +11261,7 @@ export const vocab = [
     ],
     "ex": [
       "— На скільки осіб столик? — Нас буде четверо.",
-      "— A table for how many? — There’ll be four of us."
+      "- A table for how many? - There’ll be four of us."
     ],
     "note": "Groups of people are counted with двоє, троє, четверо, п’ятеро. Just two of you: Нас двоє."
   },
@@ -11277,7 +11277,7 @@ export const vocab = [
     ],
     "ex": [
       "— Ви вже готові замовити? — Так. Мені, будь ласка, суп і салат.",
-      "— Are you ready to order? — Yes. Soup and a salad for me, please."
+      "- Are you ready to order? - Yes. Soup and a salad for me, please."
     ],
     "note": "What the waiter asks. Not yet? Say Ще хвилинку, будь ласка (One more minute, please).",
     "reg": "polite",
@@ -11422,9 +11422,9 @@ export const vocab = [
     ],
     "ex": [
       "— Вам усе сподобалося? — Так, було дуже смачно, дякую!",
-      "— Did you enjoy everything? — Yes, it was delicious, thank you!"
+      "- Did you enjoy everything? - Yes, it was delicious, thank you!"
     ],
-    "note": "Say it as the plates are cleared — it’s always appreciated.",
+    "note": "Say it as the plates are cleared - it’s always appreciated.",
     "reg": "polite",
     "pair": {
       "tr": "Смакота!",
@@ -11512,7 +11512,7 @@ export const vocab = [
     ],
     "ex": [
       "— Скільки коштує оренда на місяць? — П’ятнадцять тисяч плюс комунальні.",
-      "— How much is the rent per month? — Fifteen thousand plus utilities."
+      "- How much is the rent per month? - Fifteen thousand plus utilities."
     ],
     "note": "Оренда = rent. To rent a flat: орендувати or винаймати квартиру.",
     "pair": {
@@ -11665,7 +11665,7 @@ export const vocab = [
     ],
     "ex": [
       "— У вас теж немає світла? — Так, у всьому будинку.",
-      "— Is your power out too? — Yes, in the whole building."
+      "- Is your power out too? - Yes, in the whole building."
     ],
     "note": "Світло (light) is the everyday word for electricity: Світло вимкнули (the power’s gone off), Світло дали! (it’s back!)"
   },
@@ -11681,7 +11681,7 @@ export const vocab = [
       2,
       2
     ],
-    "note": "A woman says я ваша нова сусідка. Many buildings have a neighbours’ group chat (чат будинку) — ask to be added.",
+    "note": "A woman says я ваша нова сусідка. Many buildings have a neighbours’ group chat (чат будинку) - ask to be added.",
     "reg": "polite",
     "alt": [
       "Добрий день, я ваша нова сусідка."
@@ -11765,7 +11765,7 @@ export const vocab = [
     ],
     "ex": [
       "— Які документи потрібні? — Паспорт та ідентифікаційний код.",
-      "— What documents do I need? — Your passport and tax number."
+      "- What documents do I need? - Your passport and tax number."
     ],
     "note": "For most paperwork you’ll be asked for your passport and tax number (officially РНОКПП, in everyday speech ідентифікаційний код).",
     "pair": {
@@ -11863,7 +11863,7 @@ export const vocab = [
     ],
     "ex": [
       "— Скільки йтиме посилка? — Два-три дні.",
-      "— How long will the parcel take? — Two or three days."
+      "- How long will the parcel take? - Two or three days."
     ],
     "note": "Йтиме = ‘will be going’, the future of йти. Parcels and letters ‘walk’ in Ukrainian: Лист ішов тиждень."
   },
@@ -11945,7 +11945,7 @@ export const vocab = [
     ],
     "ex": [
       "— Хто останній? — Я. — Тоді я за вами.",
-      "— Who’s last in the queue? — I am. — Then I’m after you."
+      "- Who’s last in the queue? - I am. - Then I’m after you."
     ],
     "note": "Ask this when you join a queue with no ticket machine, then stay behind that person: Я за вами (I’m after you)."
   },
@@ -12044,7 +12044,7 @@ export const vocab = [
     ],
     "ex": [
       "— Скільки у вас місць багажу? — Одна валіза, а це ручна поклажа.",
-      "— How many bags do you have? — One suitcase, and this is hand luggage."
+      "- How many bags do you have? - One suitcase, and this is hand luggage."
     ],
     "note": "Ручна поклажа (also ручний багаж) = carry-on. Вага = weight, розмір = size.",
     "alt": [
@@ -12106,7 +12106,7 @@ export const vocab = [
     ],
     "ex": [
       "— Яка мета вашого візиту? — Туризм.",
-      "— What is the purpose of your visit? — Tourism."
+      "- What is the purpose of your visit? - Tourism."
     ],
     "note": "A standard question at passport control. Short answers are fine: туризм, робота, навчання, до друзів.",
     "reg": "formal",
@@ -12148,7 +12148,7 @@ export const vocab = [
     ],
     "ex": [
       "— Як довго ви будете в країні? — Я пробуду тут два тижні.",
-      "— How long will you be in the country? — I’ll be here for two weeks."
+      "- How long will you be in the country? - I’ll be here for two weeks."
     ],
     "note": "Один тиждень, два тижні, п’ять тижнів. Days: три дні, десять днів."
   },
@@ -12238,7 +12238,7 @@ export const vocab = [
       0,
       3
     ],
-    "note": "A woman says не замовляла. Цього is genitive — usual for the object of a negated verb.",
+    "note": "A woman says не замовляла. Цього is genitive - usual for the object of a negated verb.",
     "reg": "polite",
     "alt": [
       "Перепрошую, я цього не замовляла."
@@ -12266,7 +12266,7 @@ export const vocab = [
     ],
     "ex": [
       "— Здається, у рахунку помилка: ми не замовляли вина. — Перепрошую, зараз перевірю.",
-      "— I think there’s a mistake in the bill: we didn’t order wine. — I’m sorry, I’ll check right away."
+      "- I think there’s a mistake in the bill: we didn’t order wine. - I’m sorry, I’ll check right away."
     ],
     "note": "Здається (it seems) softens the complaint but keeps it clear. Перевірте, будь ласка = Please check.",
     "reg": "polite",
@@ -12331,9 +12331,9 @@ export const vocab = [
     ],
     "ex": [
       "— Можна це обміняти? — Так, якщо у вас є чек.",
-      "— Can I exchange this? — Yes, if you have the receipt."
+      "- Can I exchange this? - Yes, if you have the receipt."
     ],
-    "note": "By law you can usually exchange most non-food goods within 14 days — keep the receipt (чек).",
+    "note": "By law you can usually exchange most non-food goods within 14 days - keep the receipt (чек).",
     "reg": "polite"
   },
   {
@@ -12398,7 +12398,7 @@ export const vocab = [
     ],
     "ex": [
       "— Чи можу я поговорити з менеджером? — Так, хвилинку, зараз покличу.",
-      "— May I speak to the manager? — Yes, one moment, I’ll get them."
+      "- May I speak to the manager? - Yes, one moment, I’ll get them."
     ],
     "note": "In restaurants, hotels and shops the person on duty is usually the адміністратор: Покличте, будь ласка, адміністратора.",
     "reg": "polite",
@@ -12423,7 +12423,7 @@ export const vocab = [
       0,
       2
     ],
-    "note": "Firm but polite — for an offer or a solution you can’t accept. Lit. ‘this doesn’t suit me’.",
+    "note": "Firm but polite - for an offer or a solution you can’t accept. Lit. ‘this doesn’t suit me’.",
     "pair": {
       "tr": "Так не піде.",
       "reg": "casual",
@@ -12482,7 +12482,7 @@ export const vocab = [
       0,
       1
     ],
-    "note": "Moves the talk from the problem to a solution — calm and effective.",
+    "note": "Moves the talk from the problem to a solution - calm and effective.",
     "reg": "polite",
     "pair": {
       "tr": "І що тепер робити?",
@@ -12562,7 +12562,7 @@ export const vocab = [
     ],
     "ex": [
       "— Мамо, я сумую за тобою. — І я за тобою, сонечко.",
-      "— Mum, I miss you. — I miss you too, sweetheart."
+      "- Mum, I miss you. - I miss you too, sweetheart."
     ],
     "note": "Сумувати за + instrumental. After time apart you can also say Я скучив / скучила (I’ve missed you).",
     "reg": "casual",
@@ -12602,7 +12602,7 @@ export const vocab = [
     ],
     "ex": [
       "— Я щиро перепрошую, що запізнився. — Нічого, буває.",
-      "— I’m truly sorry I’m late. — It’s all right, it happens."
+      "- I’m truly sorry I’m late. - It’s all right, it happens."
     ],
     "note": "Stronger than a quick вибачте. Щиро = sincerely. Add the reason with за: перепрошую за запізнення (for being late).",
     "reg": "polite",
@@ -12715,7 +12715,7 @@ export const vocab = [
     ],
     "ex": [
       "— Чим я можу допомогти? — Просто побудь зі мною.",
-      "— How can I help? — Just stay with me for a while."
+      "- How can I help? - Just stay with me for a while."
     ],
     "note": "Better than guessing what someone needs. You may hear back: Дякую, я впораюся (Thanks, I’ll manage).",
     "reg": "polite",
@@ -12787,7 +12787,7 @@ export const vocab = [
     ],
     "ex": [
       "— Перепрошую, котра година? — За десять четверта.",
-      "— Excuse me, what time is it? — Ten to four."
+      "- Excuse me, what time is it? - Ten to four."
     ],
     "note": "Also: Котра зараз година? Answers: третя (година) = three o’clock, пів на четверту = half past three."
   },
@@ -12894,7 +12894,7 @@ export const vocab = [
       "Щосуботи я прибираю в квартирі.",
       "Every Saturday I clean the flat."
     ],
-    "note": "Я прибираю, ти прибираєш. One-off: прибрати — Я вже прибрав у кімнаті (I’ve already tidied my room). Cleaning as a noun is прибирання."
+    "note": "Я прибираю, ти прибираєш. One-off: прибрати - Я вже прибрав у кімнаті (I’ve already tidied my room). Cleaning as a noun is прибирання."
   },
   {
     "tr": "прати",
@@ -12905,7 +12905,7 @@ export const vocab = [
       "Цей светр треба прати в холодній воді.",
       "This jumper has to be washed in cold water."
     ],
-    "note": "Only for clothes and fabric — dishes, hands and floors take мити. Irregular: я перу, ти переш, вони перуть. One-off: випрати. Washing machine: пральна машина."
+    "note": "Only for clothes and fabric - dishes, hands and floors take мити. Irregular: я перу, ти переш, вони перуть. One-off: випрати. Washing machine: пральна машина."
   },
   {
     "tr": "прасувати",
@@ -12916,7 +12916,7 @@ export const vocab = [
       "Я не люблю прасувати сорочки.",
       "I don’t like ironing shirts."
     ],
-    "note": "Я прасую, ти прасуєш. One-off: попрасувати — Попрасуй, будь ласка, мою сорочку (Iron my shirt, please)."
+    "note": "Я прасую, ти прасуєш. One-off: попрасувати - Попрасуй, будь ласка, мою сорочку (Iron my shirt, please)."
   },
   {
     "tr": "праска",
@@ -12938,7 +12938,7 @@ export const vocab = [
       "Я підмітаю підлогу на кухні.",
       "I’m sweeping the kitchen floor."
     ],
-    "note": "Я підмітаю, ти підмітаєш. One-off: підмести — Підмети, будь ласка (Sweep up, please). A broom is віник; the floor is підлога."
+    "note": "Я підмітаю, ти підмітаєш. One-off: підмести - Підмети, будь ласка (Sweep up, please). A broom is віник; the floor is підлога."
   },
   {
     "tr": "пилосос",
@@ -12993,7 +12993,7 @@ export const vocab = [
       "Тато лагодить мій велосипед.",
       "Dad is fixing my bike."
     ],
-    "note": "Я лагоджу, ти лагодиш. One-off: полагодити — Можете це полагодити? For bigger jobs also ремонтувати."
+    "note": "Я лагоджу, ти лагодиш. One-off: полагодити - Можете це полагодити? For bigger jobs also ремонтувати."
   },
   {
     "tr": "ремонт",
@@ -13026,7 +13026,7 @@ export const vocab = [
       "Я забив цвях у стіну.",
       "I hammered a nail into the wall."
     ],
-    "note": "Only the metal kind — a fingernail is ніготь. Забити цвях = to hammer in a nail. A screw is гвинт or шуруп."
+    "note": "Only the metal kind - a fingernail is ніготь. Забити цвях = to hammer in a nail. A screw is гвинт or шуруп."
   },
   {
     "tr": "лампочка",
@@ -13140,7 +13140,7 @@ export const vocab = [
       "Тут не можна паркуватися.",
       "You can’t park here."
     ],
-    "note": "Я паркуюся, ти паркуєшся. One-off: припаркуватися — Де можна припаркуватися? With an object, without -ся: припаркувати машину."
+    "note": "Я паркуюся, ти паркуєшся. One-off: припаркуватися - Де можна припаркуватися? With an object, without -ся: припаркувати машину."
   },
   {
     "tr": "стоянка",
@@ -13198,7 +13198,7 @@ export const vocab = [
       "Ми їдемо трасою до Львова.",
       "We’re taking the highway to Lviv."
     ],
-    "note": "A big road between cities: траса Київ — Одеса. На трасі = on the highway. A true motorway is автомагістраль."
+    "note": "A big road between cities: траса Київ - Одеса. На трасі = on the highway. A true motorway is автомагістраль."
   },
   {
     "tr": "обганяти",
@@ -13209,7 +13209,7 @@ export const vocab = [
       "Тут не можна обганяти.",
       "You mustn’t overtake here."
     ],
-    "note": "Я обганяю, ти обганяєш. One-off: обігнати — Нас обігнала червона машина (A red car overtook us). Overtaking is обгін."
+    "note": "Я обганяю, ти обганяєш. One-off: обігнати - Нас обігнала червона машина (A red car overtook us). Overtaking is обгін."
   },
   {
     "tr": "швидкість",
@@ -13275,7 +13275,7 @@ export const vocab = [
       "Як ви святкуєте Новий рік?",
       "How do you celebrate New Year?"
     ],
-    "note": "Я святкую, ти святкуєш. One-off: відсвяткувати. A little more formal: відзначати — відзначати річницю."
+    "note": "Я святкую, ти святкуєш. One-off: відсвяткувати. A little more formal: відзначати - відзначати річницю."
   },
   {
     "tr": "вітати",
@@ -13319,7 +13319,7 @@ export const vocab = [
       "Це подарунок для мами.",
       "This is a present for Mum."
     ],
-    "note": "The о drops out: подарунка, подарунки. To give as a present: дарувати / подарувати — Що тобі подарувати?"
+    "note": "The о drops out: подарунка, подарунки. To give as a present: дарувати / подарувати - Що тобі подарувати?"
   },
   {
     "tr": "свічка",
@@ -13363,7 +13363,7 @@ export const vocab = [
       "Пекти паску на Великдень — давня традиція.",
       "Baking paska for Easter is an old tradition."
     ],
-    "note": "За традицією = by tradition. Adjective: традиційний — традиційна страва (a traditional dish)."
+    "note": "За традицією = by tradition. Adjective: традиційний - традиційна страва (a traditional dish)."
   },
   {
     "tr": "тост",
@@ -13410,7 +13410,7 @@ export const vocab = [
       "На Великдень ми печемо паску.",
       "At Easter we bake paska."
     ],
-    "note": "Literally ‘great day’. Genitive: Великодня. Паска is the sweet Easter bread, писанка a decorated egg. Greeting: Христос воскрес! — Воістину воскрес!"
+    "note": "Literally ‘great day’. Genitive: Великодня. Паска is the sweet Easter bread, писанка a decorated egg. Greeting: Христос воскрес! - Воістину воскрес!"
   },
   {
     "tr": "річниця",
@@ -13443,7 +13443,7 @@ export const vocab = [
       "Ти вже чув новини?",
       "Have you heard the news?"
     ],
-    "note": "Plural in Ukrainian; one piece of news is новина́ — У мене гарна новина! Дивитися новини = to watch the news; останні новини = the latest news."
+    "note": "Plural in Ukrainian; one piece of news is новина́ - У мене гарна новина! Дивитися новини = to watch the news; останні новини = the latest news."
   },
   {
     "tr": "газета",
@@ -13465,7 +13465,7 @@ export const vocab = [
       "Я купила журнал про подорожі.",
       "I bought a travel magazine."
     ],
-    "note": "A magazine — not a diary (that is щоденник). At school the класний журнал is the teacher’s register of marks."
+    "note": "A magazine - not a diary (that is щоденник). At school the класний журнал is the teacher’s register of marks."
   },
   {
     "tr": "передача",
@@ -13498,7 +13498,7 @@ export const vocab = [
       "Перемкни, будь ласка, на інший канал.",
       "Switch to another channel, please."
     ],
-    "note": "A TV channel, a channel on a video or messaging app — and a canal. Підписатися на канал = to subscribe to a channel."
+    "note": "A TV channel, a channel on a video or messaging app - and a canal. Підписатися на канал = to subscribe to a channel."
   },
   {
     "tr": "журналіст",
@@ -13531,7 +13531,7 @@ export const vocab = [
       "Я прочитав тільки заголовок.",
       "I only read the headline."
     ],
-    "note": "The о drops out: заголовка, заголовки. From голова (head) — just like ‘headline’. The title of a book or film is назва."
+    "note": "The о drops out: заголовка, заголовки. From голова (head) - just like ‘headline’. The title of a book or film is назва."
   },
   {
     "tr": "інтерв’ю",
@@ -13832,7 +13832,7 @@ export const vocab = [
       "Ця валіза дуже важка.",
       "This suitcase is very heavy."
     ],
-    "note": "Both heavy and difficult: важкий день, важке питання. Adverb: важко — Мені важко це зрозуміти. Opposite: легкий."
+    "note": "Both heavy and difficult: важкий день, важке питання. Adverb: важко - Мені важко це зрозуміти. Opposite: легкий."
   },
   {
     "tr": "легкий",
@@ -13843,7 +13843,7 @@ export const vocab = [
       "Це було легке завдання.",
       "That was an easy task."
     ],
-    "note": "Both light and easy. Here г sounds like х: [лехкий]. Adverb: легко — Це легко! Comparative: легший."
+    "note": "Both light and easy. Here г sounds like х: [лехкий]. Adverb: легко - Це легко! Comparative: легший."
   },
   {
     "tr": "широкий",
@@ -13898,7 +13898,7 @@ export const vocab = [
       "Ліжко в готелі було дуже тверде.",
       "The bed in the hotel was very hard."
     ],
-    "note": "Hard to the touch only — a hard task is важке завдання. Твердий сир = hard cheese. Opposite: м’який."
+    "note": "Hard to the touch only - a hard task is важке завдання. Твердий сир = hard cheese. Opposite: м’який."
   },
   {
     "tr": "мокрий",
@@ -13920,7 +13920,7 @@ export const vocab = [
       "Рушник уже сухий.",
       "The towel is dry already."
     ],
-    "note": "Also of wine: сухе вино (dry wine). Сухе повітря = dry air. Verb: сушити (to dry) — сушити волосся."
+    "note": "Also of wine: сухе вино (dry wine). Сухе повітря = dry air. Verb: сушити (to dry) - сушити волосся."
   },
   {
     "tr": "гучний",
@@ -13931,7 +13931,7 @@ export const vocab = [
       "У сусідів дуже гучна музика.",
       "The neighbours’ music is very loud."
     ],
-    "note": "Adverb: гучно or голосно — Говоріть, будь ласка, голосніше (Speak louder, please). Opposite: тихий."
+    "note": "Adverb: гучно or голосно - Говоріть, будь ласка, голосніше (Speak louder, please). Opposite: тихий."
   },
   {
     "tr": "тихий",
@@ -13942,7 +13942,7 @@ export const vocab = [
       "Це тихий район, тут мало машин.",
       "It’s a quiet area, there are few cars here."
     ],
-    "note": "Adverb: тихо — Тихо! (Quiet!). Comparative: тихіший. Тихе місце = a quiet spot. Opposite: гучний."
+    "note": "Adverb: тихо - Тихо! (Quiet!). Comparative: тихіший. Тихе місце = a quiet spot. Opposite: гучний."
   },
   {
     "tr": "дивний",
@@ -13953,7 +13953,7 @@ export const vocab = [
       "Який дивний звук!",
       "What a strange sound!"
     ],
-    "note": "From диво (a wonder). Adverb: дивно — Дивно, що він не подзвонив (Strange that he hasn’t called)."
+    "note": "From диво (a wonder). Adverb: дивно - Дивно, що він не подзвонив (Strange that he hasn’t called)."
   },
   {
     "tr": "схожий",
@@ -13989,7 +13989,7 @@ export const vocab = [
     ],
     "ex": [
       "— Два квитки, будь ласка. — Дорослі чи дитячі?",
-      "— Two tickets, please. — Adult or child?"
+      "- Two tickets, please. - Adult or child?"
     ],
     "note": "After 2, 3 and 4 the noun is nominative plural (два квитки); from 5 on, genitive plural (п’ять квитків). Дорослий = adult, дитячий = child’s.",
     "reg": "polite",
@@ -14052,7 +14052,7 @@ export const vocab = [
       0,
       2
     ],
-    "note": "Literally ‘Until what hour do you work?’ — the usual way to ask about closing time. The каса (ticket office) often closes earlier.",
+    "note": "Literally ‘Until what hour do you work?’ - the usual way to ask about closing time. The каса (ticket office) often closes earlier.",
     "reg": "polite",
     "pair": {
       "tr": "Ви до котрої?",
@@ -14110,9 +14110,9 @@ export const vocab = [
     ],
     "ex": [
       "— Де починається екскурсія? — Біля входу, о дванадцятій.",
-      "— Where does the tour start? — By the entrance, at twelve."
+      "- Where does the tour start? - By the entrance, at twelve."
     ],
-    "note": "Починатися = to start; закінчуватися = to end. How long is it? — Скільки триває екскурсія?",
+    "note": "Починатися = to start; закінчуватися = to end. How long is it? - Скільки триває екскурсія?",
     "pair": {
       "tr": "Де збираємося?",
       "reg": "casual",
@@ -14159,7 +14159,7 @@ export const vocab = [
     ],
     "ex": [
       "— Що це за будівля? — Це оперний театр.",
-      "— What is this building? — It’s the opera house."
+      "- What is this building? - It’s the opera house."
     ],
     "note": "Що це за + nominative = What (kind of) … is this? Будівля is any building; пам’ятник = monument, замок = castle, вежа = tower."
   },
@@ -14217,7 +14217,7 @@ export const vocab = [
     ],
     "ex": [
       "— Яке сьогодні число? — Двадцять третє листопада.",
-      "— What’s the date today? — The twenty-third of November."
+      "- What’s the date today? - The twenty-third of November."
     ],
     "note": "The answer is a neuter ordinal (it agrees with число) + the month in the genitive: перше травня. ‘On the first of May’ puts both in the genitive: першого травня."
   },
@@ -14244,7 +14244,7 @@ export const vocab = [
     ],
     "ex": [
       "— Я хотів би записатися на завтра. — На котру годину?",
-      "— I’d like an appointment for tomorrow. — For what time?"
+      "- I’d like an appointment for tomorrow. - For what time?"
     ],
     "note": "На + accusative = ‘for’ a time: на десяту (for ten), на пів на третю (for half past two). You’ll hear it whenever you book something."
   },
@@ -14339,7 +14339,7 @@ export const vocab = [
     ],
     "ex": [
       "— Ви вже на місці? — Вибачте, я запізнююся на десять хвилин.",
-      "— Are you there yet? — Sorry, I’m running ten minutes late."
+      "- Are you there yet? - Sorry, I’m running ten minutes late."
     ],
     "note": "На + accusative says by how much: на п’ять хвилин, на пів години. За десять хвилин = in ten minutes’ time.",
     "pair": {
@@ -14414,7 +14414,7 @@ export const vocab = [
     ],
     "ex": [
       "— Вам зручно о третій? — Так, цілком.",
-      "— Does three o’clock suit you? — Yes, perfectly."
+      "- Does three o’clock suit you? - Yes, perfectly."
     ],
     "note": "Зручно = convenient. If it isn’t: На жаль, о третій я не можу. Може, о четвертій? (Sorry, I can’t at three. Maybe at four?)",
     "reg": "polite",
@@ -14581,9 +14581,9 @@ export const vocab = [
     ],
     "ex": [
       "— Скільки часу це займе? — Десь пів години.",
-      "— How long will it take? — About half an hour."
+      "- How long will it take? - About half an hour."
     ],
-    "note": "Займе is the future of зайняти (to take up). Десь = roughly. Пів години = half an hour — пів is written as a separate word.",
+    "note": "Займе is the future of зайняти (to take up). Десь = roughly. Пів години = half an hour - пів is written as a separate word.",
     "pair": {
       "tr": "Це надовго?",
       "reg": "casual",
@@ -14605,7 +14605,7 @@ export const vocab = [
     ],
     "ex": [
       "— Коли буде готово? — Завтра після обіду.",
-      "— When will it be ready? — Tomorrow afternoon."
+      "- When will it be ready? - Tomorrow afternoon."
     ],
     "note": "Готово = ready, done. They may say: Ми вам зателефонуємо (We’ll call you). Після обіду = in the afternoon."
   },
@@ -14671,7 +14671,7 @@ export const vocab = [
       2,
       1
     ],
-    "note": "Забрати = to collect, to pick up. Keep the квитанція (receipt) — you’ll need it to get your things back.",
+    "note": "Забрати = to collect, to pick up. Keep the квитанція (receipt) - you’ll need it to get your things back.",
     "pair": {
       "tr": "Завтра заберу, добре?",
       "reg": "casual",
@@ -14745,7 +14745,7 @@ export const vocab = [
     ],
     "ex": [
       "— Що ви робите у вільний час? — Багато читаю і їжджу на велосипеді.",
-      "— What do you do in your free time? — I read a lot and ride my bike."
+      "- What do you do in your free time? - I read a lot and ride my bike."
     ],
     "note": "У вільний час = in (your) free time. Answer with a verb (Граю у футбол) or with Я захоплююся + instrumental: Я захоплююся фотографією.",
     "reg": "polite",
@@ -14841,7 +14841,7 @@ export const vocab = [
       3,
       2
     ],
-    "note": "The language is in the instrumental: англійською, українською. You’ll hear this about your Ukrainian — a modest answer: Дякую, я ще вчуся (Thanks, I’m still learning).",
+    "note": "The language is in the instrumental: англійською, українською. You’ll hear this about your Ukrainian - a modest answer: Дякую, я ще вчуся (Thanks, I’m still learning).",
     "reg": "polite",
     "pair": {
       "tr": "У тебе класна англійська!",
@@ -14982,7 +14982,7 @@ export const vocab = [
     ],
     "ex": [
       "— Може, якось вип’ємо кави? — Із задоволенням! Я вільна в суботу.",
-      "— Shall we have a coffee sometime? — I’d love to! I’m free on Saturday."
+      "- Shall we have a coffee sometime? - I’d love to! I’m free on Saturday."
     ],
     "note": "Яко́сь = sometime (with the other stress, я́кось means ‘somehow’). Кави is genitive: ‘some coffee’. Going на каву is the classic way to meet up.",
     "pair": {

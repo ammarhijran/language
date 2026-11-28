@@ -1,4 +1,4 @@
-// Copies the static web app into www/ — the folder the native apps (Capacitor)
+// Copies the static web app into www/ - the folder the native apps (Capacitor)
 // and the GitHub Pages deploy are built from. No bundling: the app is plain
 // ES modules. The only change to the files is that the language packs' data
 // files are written compactly (see below).
@@ -18,7 +18,7 @@ for (const f of FILES) await cp(join(root, f), join(out, f), { recursive: true }
 
 // The language packs' data files (word lists, lessons, texts, readings) are
 // kept readable in the repository: indented JSON after `export const … =`.
-// In the build they are written compactly — the same values, about a third
+// In the build they are written compactly - the same values, about a third
 // smaller, so they download and parse faster. Only files that are pure data
 // are touched: no imports, and every export survives JSON unchanged.
 let saved = 0;

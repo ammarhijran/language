@@ -132,7 +132,7 @@ export const texts = [
           "Flat 20"
         ],
         "answer": 1,
-        "explain": "He says «я щойно переїхав у дванадцяту квартиру» – flat twelve."
+        "explain": "He says «я щойно переїхав у дванадцяту квартиру» - flat twelve."
       },
       {
         "q": "How long has the neighbour lived in the building?",
@@ -143,7 +143,7 @@ export const texts = [
           "Almost twenty years"
         ],
         "answer": 3,
-        "explain": "She says «уже майже двадцять років» – almost twenty years."
+        "explain": "She says «уже майже двадцять років» - almost twenty years."
       },
       {
         "q": "Where is the nearest grocery shop?",
@@ -313,7 +313,7 @@ export const texts = [
           "The café"
         ],
         "answer": 0,
-        "explain": "Andriy says «сьогодні я пригощаю» – it's his treat."
+        "explain": "Andriy says «сьогодні я пригощаю» - it's his treat."
       },
       {
         "q": "How do the friends speak to each other compared with the waiter?",
@@ -441,7 +441,7 @@ export const texts = [
           "To the bus stop"
         ],
         "answer": 1,
-        "explain": "He asks «як пройти до вокзалу?» – the train station."
+        "explain": "He asks «як пройти до вокзалу?» - the train station."
       },
       {
         "q": "Where should he turn left?",
@@ -474,7 +474,7 @@ export const texts = [
           "Walk"
         ],
         "answer": 3,
-        "explain": "He says «я краще пройдуся пішки» – he'd rather walk."
+        "explain": "He says «я краще пройдуся пішки» - he'd rather walk."
       }
     ]
   },
@@ -610,7 +610,7 @@ export const texts = [
           "It's damaged"
         ],
         "answer": 1,
-        "explain": "She says «Він мені завеликий» – it's too big for her."
+        "explain": "She says «Він мені завеликий» - it's too big for her."
       },
       {
         "q": "When did she buy the jumper?",
@@ -621,7 +621,7 @@ export const texts = [
           "A month ago"
         ],
         "answer": 2,
-        "explain": "«Я купила светр у суботу» – on Saturday."
+        "explain": "«Я купила светр у суботу» - on Saturday."
       },
       {
         "q": "What does she decide to do in the end?",
@@ -769,7 +769,7 @@ export const texts = [
           "She's busy with friends"
         ],
         "answer": 1,
-        "explain": "She says «їду до бабусі» – she's going to her grandma's."
+        "explain": "She says «їду до бабусі» - she's going to her grandma's."
       },
       {
         "q": "What does Olya suggest instead of the film?",
@@ -802,7 +802,7 @@ export const texts = [
           "At eleven at the park entrance"
         ],
         "answer": 3,
-        "explain": "«Об одинадцятій біля входу в парк» – at eleven by the park entrance."
+        "explain": "«Об одинадцятій біля входу в парк» - at eleven by the park entrance."
       }
     ]
   },
@@ -960,7 +960,7 @@ export const texts = [
           "420 hryvnias"
         ],
         "answer": 2,
-        "explain": "«Разом двісті сорок гривень» – 240 hryvnias."
+        "explain": "«Разом двісті сорок гривень» - 240 hryvnias."
       },
       {
         "q": "How does the customer pay?",
@@ -1081,7 +1081,7 @@ export const texts = [
           "At half past eight"
         ],
         "answer": 1,
-        "explain": "«Я прокинулася о сьомій годині» – at seven."
+        "explain": "«Я прокинулася о сьомій годині» - at seven."
       },
       {
         "q": "What did she have for breakfast?",
@@ -1103,7 +1103,7 @@ export const texts = [
           "Her office is cold"
         ],
         "answer": 0,
-        "explain": "«На вулиці було холодно» – it was cold outside."
+        "explain": "«На вулиці було холодно» - it was cold outside."
       },
       {
         "q": "What did she do on the bus?",
@@ -1257,7 +1257,7 @@ export const texts = [
           "Tired but happy"
         ],
         "answer": 3,
-        "explain": "«Втомлені, але щасливі» – tired but happy."
+        "explain": "«Втомлені, але щасливі» - tired but happy."
       }
     ]
   },
@@ -1404,7 +1404,7 @@ export const texts = [
           "He never naps on the metro"
         ],
         "answer": 3,
-        "explain": "«Відтоді я ніколи не сплю в метро» – and he keeps the phone in an inside pocket."
+        "explain": "«Відтоді я ніколи не сплю в метро» - and he keeps the phone in an inside pocket."
       }
     ]
   },
@@ -1518,7 +1518,7 @@ export const texts = [
           "Thirty"
         ],
         "answer": 1,
-        "explain": "«Виповнилося двадцять років» – she turned twenty."
+        "explain": "«Виповнилося двадцять років» - she turned twenty."
       },
       {
         "q": "What did Mum make?",
@@ -1540,7 +1540,7 @@ export const texts = [
           "She didn't notice"
         ],
         "answer": 2,
-        "explain": "«Навіть заплакала від радості» – she even cried with joy."
+        "explain": "«Навіть заплакала від радості» - she even cried with joy."
       },
       {
         "q": "What did the parents give her?",
@@ -1672,7 +1672,7 @@ export const texts = [
           "At home"
         ],
         "answer": 1,
-        "explain": "He writes «Я ще на тренуванні» – still at practice."
+        "explain": "He writes «Я ще на тренуванні» - still at practice."
       },
       {
         "q": "What does Mum ask him to buy first?",
@@ -1694,7 +1694,7 @@ export const texts = [
           "At nine"
         ],
         "answer": 2,
-        "explain": "«Буду вдома о сьомій» – at seven."
+        "explain": "«Буду вдома о сьомій» - at seven."
       },
       {
         "q": "What is Mum cooking?",
@@ -1830,7 +1830,7 @@ export const texts = [
           "For a month"
         ],
         "answer": 1,
-        "explain": "«Ремонт триватиме до п’ятниці» – until Friday."
+        "explain": "«Ремонт триватиме до п’ятниці» - until Friday."
       },
       {
         "q": "What should you do if you lost your keys near the playground?",
@@ -1841,7 +1841,7 @@ export const texts = [
           "Wait by the lift"
         ],
         "answer": 2,
-        "explain": "«Заходьте до сьомої квартири» – come to flat 7."
+        "explain": "«Заходьте до сьомої квартири» - come to flat 7."
       },
       {
         "q": "Where will the residents' meeting take place?",
@@ -1852,7 +1852,7 @@ export const texts = [
           "In the courtyard"
         ],
         "answer": 3,
-        "explain": "«У дворі будинку» – in the building's courtyard."
+        "explain": "«У дворі будинку» - in the building's courtyard."
       }
     ]
   },
@@ -1873,32 +1873,32 @@ export const texts = [
       {
         "speaker": "Menu",
         "tr": "Сирники зі сметаною — 120 гривень.",
-        "en": "Syrnyky (cottage cheese pancakes) with sour cream – 120 hryvnias."
+        "en": "Syrnyky (cottage cheese pancakes) with sour cream - 120 hryvnias."
       },
       {
         "speaker": "Menu",
         "tr": "Омлет з овочами — 110 гривень.",
-        "en": "Vegetable omelette – 110 hryvnias."
+        "en": "Vegetable omelette - 110 hryvnias."
       },
       {
         "speaker": "Menu",
         "tr": "Вареники з вишнями — 140 гривень.",
-        "en": "Cherry varenyky – 140 hryvnias."
+        "en": "Cherry varenyky - 140 hryvnias."
       },
       {
         "speaker": "Menu",
         "tr": "Борщ із пампушками — 150 гривень.",
-        "en": "Borscht with pampushky (garlic buns) – 150 hryvnias."
+        "en": "Borscht with pampushky (garlic buns) - 150 hryvnias."
       },
       {
         "speaker": "Menu",
         "tr": "Кава американо — 50 гривень.",
-        "en": "Americano coffee – 50 hryvnias."
+        "en": "Americano coffee - 50 hryvnias."
       },
       {
         "speaker": "Menu",
         "tr": "Чай у чайнику — 70 гривень.",
-        "en": "A pot of tea – 70 hryvnias."
+        "en": "A pot of tea - 70 hryvnias."
       },
       {
         "speaker": "Guest",
@@ -1979,7 +1979,7 @@ export const texts = [
           "All day"
         ],
         "answer": 2,
-        "explain": "«Сніданки — до дванадцятої» – until twelve."
+        "explain": "«Сніданки - до дванадцятої» - until twelve."
       },
       {
         "q": "What comes with the borscht?",
@@ -1990,7 +1990,7 @@ export const texts = [
           "Vegetables"
         ],
         "answer": 0,
-        "explain": "«Борщ із пампушками» – borscht with garlic buns."
+        "explain": "«Борщ із пампушками» - borscht with garlic buns."
       },
       {
         "q": "What kind of tea does the guest choose?",
@@ -2001,7 +2001,7 @@ export const texts = [
           "Fruit"
         ],
         "answer": 1,
-        "explain": "The guest answers «Зелений, будь ласка» – green."
+        "explain": "The guest answers «Зелений, будь ласка» - green."
       },
       {
         "q": "How much does the guest pay altogether?",
@@ -2012,7 +2012,7 @@ export const texts = [
           "190 hryvnias"
         ],
         "answer": 3,
-        "explain": "Syrnyky (120) plus a pot of tea (70) make «сто дев’яносто гривень» – 190."
+        "explain": "Syrnyky (120) plus a pot of tea (70) make «сто дев’яносто гривень» - 190."
       }
     ]
   },
@@ -2140,7 +2140,7 @@ export const texts = [
           "A month"
         ],
         "answer": 3,
-        "explain": "«Місяць тому я переїхала до Києва» – a month ago."
+        "explain": "«Місяць тому я переїхала до Києва» - a month ago."
       },
       {
         "q": "What does she do in her free time?",
@@ -2427,7 +2427,7 @@ export const texts = [
           "Fifty years"
         ],
         "answer": 0,
-        "explain": "«Понад сім століть» – more than seven centuries."
+        "explain": "«Понад сім століть» - more than seven centuries."
       },
       {
         "q": "What is Lviv famous for, according to the speaker?",
@@ -2476,7 +2476,7 @@ export const texts = [
       },
       {
         "tr": "— Тут тепло й затишно, тут я й буду жити! — зраділа вона.",
-        "en": "\"It's warm and cosy in here – this is where I'm going to live!\" she said happily."
+        "en": "\"It's warm and cosy in here - this is where I'm going to live!\" she said happily."
       },
       {
         "tr": "Трохи згодом до рукавички прискакала жабка.",
@@ -2488,11 +2488,11 @@ export const texts = [
       },
       {
         "tr": "— Я, мишка-шкряботушка, а ти хто? — відповіла мишка.",
-        "en": "\"It's me, Mouse the Scratcher – and who are you?\" answered the mouse."
+        "en": "\"It's me, Mouse the Scratcher - and who are you?\" answered the mouse."
       },
       {
         "tr": "— А я жабка-скрекотушка, пусти й мене до себе!",
-        "en": "\"I'm Frog the Croaker – let me in too!\""
+        "en": "\"I'm Frog the Croaker - let me in too!\""
       },
       {
         "tr": "Мишка посунулася, і стали вони жити вдвох.",
@@ -2524,7 +2524,7 @@ export const texts = [
       },
       {
         "tr": "— Я ведмідь-набрідь, пустіть і мене! — заревів він на весь ліс.",
-        "en": "\"I'm Bear the Wanderer – let me in as well!\" he roared so that the whole forest could hear."
+        "en": "\"I'm Bear the Wanderer - let me in as well!\" he roared so that the whole forest could hear."
       },
       {
         "tr": "— Ти ж такий величезний, що рукавичка розірветься! — злякалися всі.",
@@ -2556,7 +2556,7 @@ export const texts = [
       },
       {
         "tr": "Ось і казці кінець, а хто слухав — молодець!",
-        "en": "And that's the end of the tale – and well done to everyone who listened!"
+        "en": "And that's the end of the tale - and well done to everyone who listened!"
       }
     ],
     "glossary": [
@@ -2586,7 +2586,7 @@ export const texts = [
       },
       {
         "tr": "тіснувато",
-        "en": "a bit cramped (from тісно – cramped)"
+        "en": "a bit cramped (from тісно - cramped)"
       },
       {
         "tr": "помістишся",
@@ -2643,7 +2643,7 @@ export const texts = [
           "The dog"
         ],
         "answer": 2,
-        "explain": "«Невдовзі прибігла мишка, побачила рукавичку й залізла всередину» – the mouse came first."
+        "explain": "«Невдовзі прибігла мишка, побачила рукавичку й залізла всередину» - the mouse came first."
       },
       {
         "q": "Why did the animals let the wolf in, although it was already cramped?",
@@ -2665,7 +2665,7 @@ export const texts = [
           "Six"
         ],
         "answer": 3,
-        "explain": "«Тепер їх було шестеро» – mouse, frog, hare, fox, wolf and bear."
+        "explain": "«Тепер їх було шестеро» - mouse, frog, hare, fox, wolf and bear."
       },
       {
         "q": "What made the animals run away?",
@@ -2779,7 +2779,7 @@ export const texts = [
       },
       {
         "tr": "Говоріть уже сьогодні — з помилками, з акцентом, але говоріть!",
-        "en": "Speak today – with mistakes, with an accent, but speak!"
+        "en": "Speak today - with mistakes, with an accent, but speak!"
       },
       {
         "tr": "Щиро дякую нашій викладачці за терпіння, а всім вам — за підтримку.",
@@ -2907,7 +2907,7 @@ export const texts = [
           "Read a book in the original every month"
         ],
         "answer": 2,
-        "explain": "«Не чекайте, доки заговорите ідеально» and «Говоріть уже сьогодні — з помилками, з акцентом, але говоріть!»"
+        "explain": "«Не чекайте, доки заговорите ідеально» and «Говоріть уже сьогодні - з помилками, з акцентом, але говоріть!»"
       }
     ]
   },
@@ -2926,7 +2926,7 @@ export const texts = [
       },
       {
         "tr": "Вибач, що так довго не писала — у мене було багато справ.",
-        "en": "Sorry I haven't written for so long – I've had a lot to do."
+        "en": "Sorry I haven't written for so long - I've had a lot to do."
       },
       {
         "tr": "Я вже місяць живу в Києві, і мені тут дуже подобається.",
@@ -3002,7 +3002,7 @@ export const texts = [
       },
       {
         "tr": "Ти можеш спати на дивані, він великий і зручний.",
-        "en": "You can sleep on the sofa – it's big and comfortable."
+        "en": "You can sleep on the sofa - it's big and comfortable."
       },
       {
         "tr": "Я покажу тобі місто, а ввечері ми підемо до моєї улюбленої кав’ярні.",
@@ -3014,7 +3014,7 @@ export const texts = [
       },
       {
         "tr": "Чекаю на твою відповідь і міцно обіймаю!",
-        "en": "Looking forward to your reply – big hugs!"
+        "en": "Looking forward to your reply - big hugs!"
       },
       {
         "tr": "Твоя Марта.",
@@ -3032,7 +3032,7 @@ export const texts = [
       },
       {
         "tr": "на п’ятому поверсі",
-        "en": "on the fifth floor (поверх – floor)"
+        "en": "on the fifth floor (поверх - floor)"
       },
       {
         "tr": "район",
@@ -3084,7 +3084,7 @@ export const texts = [
       },
       {
         "tr": "в гості",
-        "en": "on a visit (приїжджати в гості – to come and visit)"
+        "en": "on a visit (приїжджати в гості - to come and visit)"
       },
       {
         "tr": "зустріну тебе на вокзалі",
@@ -3105,7 +3105,7 @@ export const texts = [
           "Half a year"
         ],
         "answer": 2,
-        "explain": "«Я вже місяць живу в Києві» – for a month now."
+        "explain": "«Я вже місяць живу в Києві» - for a month now."
       },
       {
         "q": "How far is it from her flat to the metro?",
@@ -3284,11 +3284,11 @@ export const texts = [
       },
       {
         "tr": "на співбесіду",
-        "en": "to the interview (співбесіда – job interview)"
+        "en": "to the interview (співбесіда - job interview)"
       },
       {
         "tr": "на посаду",
-        "en": "for the position (посада – post, job)"
+        "en": "for the position (посада - post, job)"
       },
       {
         "tr": "за спеціальністю",
@@ -3332,7 +3332,7 @@ export const texts = [
       },
       {
         "tr": "з перервою на обід",
-        "en": "with a lunch break (перерва – break)"
+        "en": "with a lunch break (перерва - break)"
       },
       {
         "tr": "чергувати",
@@ -3433,7 +3433,7 @@ export const texts = [
       },
       {
         "tr": "Ніхто не сміявся з моїх помилок — ви просто підказували, як сказати правильно.",
-        "en": "Nobody laughed at my mistakes — you simply told me how to say it correctly."
+        "en": "Nobody laughed at my mistakes - you simply told me how to say it correctly."
       },
       {
         "tr": "Завдяки вам моя українська стала набагато кращою.",
@@ -3477,7 +3477,7 @@ export const texts = [
       },
       {
         "tr": "Якщо будете у Львові, обов’язково пишіть — кава з мене!",
-        "en": "If you’re ever in Lviv, be sure to write — the coffee is on me!"
+        "en": "If you’re ever in Lviv, be sure to write - the coffee is on me!"
       },
       {
         "tr": "Працювати з вами було для мене великою радістю.",
@@ -3499,7 +3499,7 @@ export const texts = [
     "glossary": [
       {
         "tr": "дозвольте",
-        "en": "allow (me) — a polite way to begin"
+        "en": "allow (me) - a polite way to begin"
       },
       {
         "tr": "останній робочий день",
@@ -3591,7 +3591,7 @@ export const texts = [
           "They wrote them down"
         ],
         "answer": 1,
-        "explain": "«Ніхто не сміявся з моїх помилок — ви просто підказували, як сказати правильно.»"
+        "explain": "«Ніхто не сміявся з моїх помилок - ви просто підказували, як сказати правильно.»"
       },
       {
         "q": "What will the speaker miss?",
@@ -3632,7 +3632,7 @@ export const texts = [
       },
       {
         "tr": "Сьогодні я розповім вам про одне з найбільших українських свят — Великдень.",
-        "en": "Today I’m going to tell you about one of the biggest Ukrainian holidays — Easter."
+        "en": "Today I’m going to tell you about one of the biggest Ukrainian holidays - Easter."
       },
       {
         "tr": "Його святкують навесні, завжди в неділю, але дата щороку інша.",
@@ -3648,7 +3648,7 @@ export const texts = [
       },
       {
         "tr": "Удома печуть паски — високий солодкий хліб із родзинками.",
-        "en": "At home people bake paska — a tall sweet bread with raisins."
+        "en": "At home people bake paska - a tall sweet bread with raisins."
       },
       {
         "tr": "А ще українці розписують яйця.",
@@ -3814,7 +3814,7 @@ export const texts = [
           "An Easter greeting"
         ],
         "answer": 1,
-        "explain": "«Писанка — це яйце з тонкими візерунками, намальованими воском.»"
+        "explain": "«Писанка - це яйце з тонкими візерунками, намальованими воском.»"
       },
       {
         "q": "What do people answer to «Христос воскрес!»?",
@@ -3863,7 +3863,7 @@ export const texts = [
       },
       {
         "tr": "— А ти пошукай у коморі, може, трохи знайдеш, — порадив дід.",
-        "en": "“Have a look in the pantry – maybe you’ll find a little,” the old man advised."
+        "en": "“Have a look in the pantry - maybe you’ll find a little,” the old man advised."
       },
       {
         "tr": "Баба знайшла дві жмені борошна, замісила тісто на сметані й спекла круглий колобок.",
@@ -3887,7 +3887,7 @@ export const texts = [
       },
       {
         "tr": "— Не їж мене, зайчику, я тобі пісеньку заспіваю!",
-        "en": "“Don’t eat me, little hare – I’ll sing you a song!”"
+        "en": "“Don’t eat me, little hare - I’ll sing you a song!”"
       },
       {
         "tr": "— Я від діда втік, я від баби втік, то й від тебе втечу! — заспівав колобок і покотився далі.",
@@ -3907,7 +3907,7 @@ export const texts = [
       },
       {
         "tr": "«Який я спритний, ніхто мене не спіймає!» — радів колобок.",
-        "en": "“How nimble I am – nobody will ever catch me!” the kolobok thought happily."
+        "en": "“How nimble I am - nobody will ever catch me!” the kolobok thought happily."
       },
       {
         "tr": "Аж тут на дорогу вийшла лисичка.",
@@ -3935,7 +3935,7 @@ export const texts = [
       },
       {
         "tr": "А лисичка — гам! — і з’їла його.",
-        "en": "And the fox – snap! – ate him up."
+        "en": "And the fox - snap! - ate him up."
       },
       {
         "tr": "Так хвалько й не побачив більше ні діда, ні баби.",
@@ -3943,13 +3943,13 @@ export const texts = [
       },
       {
         "tr": "Ось і казці кінець. А ви не вірте тому, хто вас надто солодко хвалить!",
-        "en": "And that’s the end of the tale. As for you – don’t trust anyone who praises you too sweetly!"
+        "en": "And that’s the end of the tale. As for you - don’t trust anyone who praises you too sweetly!"
       }
     ],
     "glossary": [
       {
         "tr": "спечи",
-        "en": "bake! (спекти – to bake; said to one person)"
+        "en": "bake! (спекти - to bake; said to one person)"
       },
       {
         "tr": "борошна",
@@ -3981,7 +3981,7 @@ export const texts = [
       },
       {
         "tr": "колобку",
-        "en": "Kolobok! – the form used to address him (колобок = a small round loaf)"
+        "en": "Kolobok! - the form used to address him (колобок = a small round loaf)"
       },
       {
         "tr": "пісеньку",
@@ -4041,7 +4041,7 @@ export const texts = [
           "The hare"
         ],
         "answer": 3,
-        "explain": "«Котиться він дорогою, а назустріч йому — зайчик.» The wolf and the bear come later, and the fox last."
+        "explain": "«Котиться він дорогою, а назустріч йому - зайчик.» The wolf and the bear come later, and the fox last."
       },
       {
         "q": "What reason did the fox give for asking the kolobok to sit on her tongue?",
@@ -4052,7 +4052,7 @@ export const texts = [
           "She wanted to learn the song herself"
         ],
         "answer": 0,
-        "explain": "«Тільки я вже стара й погано чую» – so she asks him to sit on her tongue and sing «ще раз, голосніше»."
+        "explain": "«Тільки я вже стара й погано чую» - so she asks him to sit on her tongue and sing «ще раз, голосніше»."
       },
       {
         "q": "How does the tale end for the kolobok?",
@@ -4063,7 +4063,7 @@ export const texts = [
           "He hides in the pantry"
         ],
         "answer": 2,
-        "explain": "«А лисичка — гам! — і з’їла його.»"
+        "explain": "«А лисичка - гам! - і з’їла його.»"
       }
     ]
   },
@@ -4079,12 +4079,12 @@ export const texts = [
       {
         "speaker": "Sofiia",
         "tr": "Добрий вечір, пане Богдане! Я Софія, це я телефонувала вам щодо квартири.",
-        "en": "Good evening, Mr Bohdan! I’m Sofiia – I’m the one who phoned you about the flat."
+        "en": "Good evening, Mr Bohdan! I’m Sofiia - I’m the one who phoned you about the flat."
       },
       {
         "speaker": "Bohdan",
         "tr": "Добрий вечір, пані Софіє! Заходьте, будь ласка, взуття можна не знімати.",
-        "en": "Good evening, Ms Sofiia! Please come in – you can keep your shoes on."
+        "en": "Good evening, Ms Sofiia! Please come in - you can keep your shoes on."
       },
       {
         "speaker": "Bohdan",
@@ -4109,7 +4109,7 @@ export const texts = [
       {
         "speaker": "Bohdan",
         "tr": "Ось кухня — вона невелика, але плита й духовка нові.",
-        "en": "Here’s the kitchen – it isn’t big, but the hob and the oven are new."
+        "en": "Here’s the kitchen - it isn’t big, but the hob and the oven are new."
       },
       {
         "speaker": "Sofiia",
@@ -4144,7 +4144,7 @@ export const texts = [
       {
         "speaker": "Bohdan",
         "tr": "Інтернет у квартирі вже є, за нього ви платите окремо — двісті п’ятдесят гривень.",
-        "en": "The flat already has internet; you pay for that separately – two hundred and fifty hryvnias."
+        "en": "The flat already has internet; you pay for that separately - two hundred and fifty hryvnias."
       },
       {
         "speaker": "Sofiia",
@@ -4174,7 +4174,7 @@ export const texts = [
       {
         "speaker": "Bohdan",
         "tr": "Проти кота я нічого не маю, тільки стежте, щоб він не дряпав меблі.",
-        "en": "I’ve nothing against a cat – just make sure he doesn’t scratch the furniture."
+        "en": "I’ve nothing against a cat - just make sure he doesn’t scratch the furniture."
       },
       {
         "speaker": "Sofiia",
@@ -4199,12 +4199,12 @@ export const texts = [
       {
         "speaker": "Sofiia",
         "tr": "Домовилися. Дякую, пане Богдане, до суботи!",
-        "en": "Agreed. Thank you, Mr Bohdan – see you on Saturday!"
+        "en": "Agreed. Thank you, Mr Bohdan - see you on Saturday!"
       },
       {
         "speaker": "Bohdan",
         "tr": "До зустрічі, пані Софіє, гарного вам вечора!",
-        "en": "See you then, Ms Sofiia – have a nice evening!"
+        "en": "See you then, Ms Sofiia - have a nice evening!"
       }
     ],
     "glossary": [
@@ -4262,7 +4262,7 @@ export const texts = [
       },
       {
         "tr": "під час заселення",
-        "en": "when moving in (заселення – moving in)"
+        "en": "when moving in (заселення - moving in)"
       },
       {
         "tr": "договір оренди",
@@ -4270,11 +4270,11 @@ export const texts = [
       },
       {
         "tr": "не проти",
-        "en": "don’t mind (бути проти + genitive – to be against)"
+        "en": "don’t mind (бути проти + genitive - to be against)"
       },
       {
         "tr": "дряпав",
-        "en": "scratched (дряпати); щоб він не дряпав – so that he doesn’t scratch"
+        "en": "scratched (дряпати); щоб він не дряпав - so that he doesn’t scratch"
       },
       {
         "tr": "винайняти",
@@ -4343,7 +4343,7 @@ export const texts = [
       },
       {
         "tr": "Сьогодні я розповім вам про найвідомішу українську страву — борщ.",
-        "en": "Today I’m going to tell you about the most famous Ukrainian dish – borscht."
+        "en": "Today I’m going to tell you about the most famous Ukrainian dish - borscht."
       },
       {
         "tr": "Борщ — це густий червоний суп із буряка, капусти та інших овочів.",
@@ -4351,7 +4351,7 @@ export const texts = [
       },
       {
         "tr": "В Україні його зазвичай їдять на обід — і в будні, і на свята.",
-        "en": "In Ukraine people usually eat it for lunch – on weekdays and on holidays alike."
+        "en": "In Ukraine people usually eat it for lunch - on weekdays and on holidays alike."
       },
       {
         "tr": "Кажуть, що кожна родина має свій рецепт, тому двох однакових борщів не буває.",
@@ -4387,7 +4387,7 @@ export const texts = [
       },
       {
         "tr": "Усе це тушкуємо хвилин десять — так борщ буде яскраво-червоним.",
-        "en": "We stew all this for about ten minutes – that way the borscht will be bright red."
+        "en": "We stew all this for about ten minutes - that way the borscht will be bright red."
       },
       {
         "tr": "Коли бульйон готовий, кладемо в нього картоплю, а через десять хвилин — капусту.",
@@ -4415,7 +4415,7 @@ export const texts = [
       },
       {
         "tr": "До борщу часто їдять пампушки — маленькі м’які булочки з часником.",
-        "en": "With borscht people often eat pampushky – small soft buns with garlic."
+        "en": "With borscht people often eat pampushky - small soft buns with garlic."
       },
       {
         "tr": "А ще кажуть, що наступного дня борщ смакує ще краще.",
@@ -4427,7 +4427,7 @@ export const texts = [
       },
       {
         "tr": "Спробуйте приготувати його вдома — це не так складно, як здається.",
-        "en": "Try making it at home – it isn’t as hard as it seems."
+        "en": "Try making it at home - it isn’t as hard as it seems."
       },
       {
         "tr": "Дякую за увагу і смачного!",
@@ -4449,7 +4449,7 @@ export const texts = [
       },
       {
         "tr": "в будні",
-        "en": "on weekdays (будні – weekdays, working days)"
+        "en": "on weekdays (будні - weekdays, working days)"
       },
       {
         "tr": "знадобляться",
@@ -4473,11 +4473,11 @@ export const texts = [
       },
       {
         "tr": "шаткуємо",
-        "en": "we shred (шаткувати – said of cabbage)"
+        "en": "we shred (шаткувати - said of cabbage)"
       },
       {
         "tr": "натираємо на тертці",
-        "en": "we grate (натирати на тертці; тертка – a grater)"
+        "en": "we grate (натирати на тертці; тертка - a grater)"
       },
       {
         "tr": "тушкуємо",
@@ -4485,7 +4485,7 @@ export const texts = [
       },
       {
         "tr": "на слабкому вогні",
-        "en": "on a low heat (вогонь – fire, flame)"
+        "en": "on a low heat (вогонь - fire, flame)"
       },
       {
         "tr": "подрібнений",
@@ -4518,7 +4518,7 @@ export const texts = [
           "Only in winter"
         ],
         "answer": 2,
-        "explain": "«В Україні його зазвичай їдять на обід — і в будні, і на свята.»"
+        "explain": "«В Україні його зазвичай їдять на обід - і в будні, і на свята.»"
       },
       {
         "q": "How long is the meat boiled for the stock?",
@@ -4540,7 +4540,7 @@ export const texts = [
           "The potatoes"
         ],
         "answer": 3,
-        "explain": "«Коли бульйон готовий, кладемо в нього картоплю, а через десять хвилин — капусту.»"
+        "explain": "«Коли бульйон готовий, кладемо в нього картоплю, а через десять хвилин - капусту.»"
       },
       {
         "q": "What is “the hardest part”, according to the speaker?",
@@ -4561,7 +4561,7 @@ export const texts = [
     "level": "B1",
     "title": "Tongue Twisters",
     "titleNative": "Скоромовки",
-    "summary": "Eight Ukrainian folk tongue twisters. Say each one slowly first, then faster — every one trains particular sounds.",
+    "summary": "Eight Ukrainian folk tongue twisters. Say each one slowly first, then faster - every one trains particular sounds.",
     "lines": [
       {
         "tr": "Хитру сороку спіймати морока, а на сорок сорок — сорок морок.",
@@ -4581,7 +4581,7 @@ export const texts = [
       {
         "tr": "Босий хлопець сіно косить, роса росить ноги босі.",
         "en": "A barefoot boy is mowing hay, and the dew wets his bare feet.",
-        "note": "Trains с, and the clear о — in Ukrainian an unstressed о still sounds like о."
+        "note": "Trains с, and the clear о - in Ukrainian an unstressed о still sounds like о."
       },
       {
         "tr": "Ти, малий, скажи малому, хай малий малому скаже, хай малий теля прив’яже.",
@@ -4652,7 +4652,7 @@ export const texts = [
           "Boiling water"
         ],
         "answer": 0,
-        "explain": "«сіно косить» — he is mowing hay."
+        "explain": "«сіно косить» - he is mowing hay."
       },
       {
         "q": "What will granny put in her borscht?",
@@ -4663,7 +4663,7 @@ export const texts = [
           "Flowers"
         ],
         "answer": 2,
-        "explain": "«буде бабі біб у борщ» — granny will have beans for her borscht."
+        "explain": "«буде бабі біб у борщ» - granny will have beans for her borscht."
       },
       {
         "q": "What does «со́рок» mean, with the stress on the first syllable?",
@@ -4685,7 +4685,7 @@ export const texts = [
           "It freezes"
         ],
         "answer": 1,
-        "explain": "«пішов Прокіп — кипить окріп»: he left, and the water is still boiling."
+        "explain": "«пішов Прокіп - кипить окріп»: he left, and the water is still boiling."
       }
     ]
   },
@@ -4755,7 +4755,7 @@ export const texts = [
       {
         "tr": "Слово не горобець: вилетить — не спіймаєш.",
         "en": "A word is not a sparrow: once it flies out, you won’t catch it.",
-        "note": "Think before you speak — you can’t take your words back."
+        "note": "Think before you speak - you can’t take your words back."
       }
     ],
     "glossary": [

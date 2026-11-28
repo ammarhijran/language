@@ -1,7 +1,7 @@
 // Browser smoke test: opens the real app in Chromium for every language and
-// walks its screens — every topic, a word page per topic, the phrasebook,
+// walks its screens - every topic, a word page per topic, the phrasebook,
 // Read & Listen (a long text, its practice modes, filling the gaps, adding your own text),
-// hands-free listening, dictation and a lesson — and fails on any script
+// hands-free listening, dictation and a lesson - and fails on any script
 // error, error screen or sideways scroll at phone width.
 //
 //   npm run smoke              # all four languages (about two minutes)
@@ -41,7 +41,7 @@ async function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve, reject) => {
     child.stdout.on('data', (d) => { if (String(d).includes('running')) resolve(); });
-    child.on('exit', (code) => reject(new Error(`server exited (${code}) — is port ${PORT} in use? Set SMOKE_PORT.`)));
+    child.on('exit', (code) => reject(new Error(`server exited (${code}) - is port ${PORT} in use? Set SMOKE_PORT.`)));
     setTimeout(() => reject(new Error('server did not start')), 8000);
   });
   return child;
@@ -238,7 +238,7 @@ async function walk(browser, lang, pack, texts) {
     for (const code of codes) {
       const started = Date.now();
       const { pages, problems } = await walk(browser, code, languages[code], await loadTexts(code));
-      console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s — ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
+      console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
       all.push(...problems);
     }
   } finally {

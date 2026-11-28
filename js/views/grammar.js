@@ -44,9 +44,9 @@ function list(ctx) {
     backLink(ctx, LESSONS_HREF, 'Learn'),
     h('h1', null, `${lang.name} grammar`),
     lessons.length
-      ? h('p', { class: 'muted' }, `${lessons.length} short lessons, from first sentences to everyday speech — each ends with a quick quiz. ${done ? `${done} done.` : ''}`)
+      ? h('p', { class: 'muted' }, `${lessons.length} short lessons, from first sentences to everyday speech - each ends with a quick quiz. ${done ? `${done} done.` : ''}`)
       : h('p', { class: 'muted' }, `Grammar lessons for ${lang.name} are coming soon.`),
-    // Questions from the lessons already done, mixed — to keep the rules fresh.
+    // Questions from the lessons already done, mixed - to keep the rules fresh.
     done >= MIXED_MIN ? h('a', { class: 'quick-link', id: 'g-mixed', href: '#/grammar/review' },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🔀'),
       h('span', null, h('b', null, 'Mixed review'), h('small', null, `${MIXED_COUNT} questions from the ${done} lessons you have done`)),
@@ -61,7 +61,7 @@ export const MIXED_COUNT = 10;
 /**
  * Questions for a mixed review: up to `count` from the quizzes of the lessons
  * in `doneIds`, in random order, at most two from any one lesson while there
- * are enough lessons — each with `from` (its lesson's id and title).
+ * are enough lessons - each with `from` (its lesson's id and title).
  */
 export function mixedQuestions(lessons, doneIds, count = MIXED_COUNT, mix = shuffle) {
   const pools = lessons.filter((l) => doneIds.includes(l.id) && l.quiz?.length)
@@ -116,7 +116,7 @@ function table(t, code) {
         : h('td', { role: 'cell', 'data-label': labels[i] || '' }, h('span', { class: 'g-cell' }, rich(c, code))))))))));
 }
 
-/** The end-of-lesson quiz, one question at a time (keys 1–4 answer, Enter goes on). */
+/** The end-of-lesson quiz, one question at a time (keys 1-4 answer, Enter goes on). */
 function quiz(ctx, lesson, next) {
   const code = ctx.lang.code;
   const qs = lesson.quiz;

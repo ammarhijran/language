@@ -1,4 +1,4 @@
-// First run: a short stepper without the app's bars — choose a language, set
+// First run: a short stepper without the app's bars - choose a language, set
 // a daily goal, check the sound (and what the microphone is for), then start.
 //   #/welcome            step 1, the language
 //   #/welcome/goal       step 2 (choosing another language reloads the app here)
@@ -67,7 +67,7 @@ export default function welcome(ctx, stepArg) {
       h('section', { 'aria-labelledby': 'welcome-lang' },
         h('h2', { class: 'section-title', id: 'welcome-lang' }, 'What would you like to learn?'),
         h('div', { class: 'lang-grid' }, cards),
-        h('p', { class: 'hint' }, 'You can switch at any time — progress is kept for each language.')),
+        h('p', { class: 'hint' }, 'You can switch at any time - progress is kept for each language.')),
     ];
     foot = [
       h('button', {
@@ -99,7 +99,7 @@ export default function welcome(ctx, stepArg) {
       }, label)))) : null;
     body = [
       h('h1', { class: 'welcome-step-title' }, 'Set a daily goal'),
-      h('p', { class: 'hint' }, 'Every review, new word and practice question counts. Small and steady beats long and rare — you can change it later.'),
+      h('p', { class: 'hint' }, 'Every review, new word and practice question counts. Small and steady beats long and rare - you can change it later.'),
       h('div', { class: 'choice-grid' }, goalButtons),
       speaker,
     ];

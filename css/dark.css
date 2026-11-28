@@ -1,7 +1,7 @@
 /* Dark theme: the colour tokens and the few component rules that differ.
    index.html loads this sheet with media="(prefers-color-scheme: dark)", so it
    follows the device by default; Settings → Display → Theme makes the app set
-   that media to "all" (always dark) or "not all" (always light) — see
+   that media to "all" (always dark) or "not all" (always light) - see
    js/themes.js. Keep every dark-only rule in this file. */
 :root {
   --bg: #121110;

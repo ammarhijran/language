@@ -83,7 +83,7 @@ export const texts = [
       {
         "speaker": "Samir",
         "tr": "عَفْوًا، وَمَرْحَبًا بِكِ فِي الْعِمَارَةِ.",
-        "en": "You’re welcome — and welcome to the building.",
+        "en": "You’re welcome - and welcome to the building.",
         "tl": "ʿafwan wa-marḥaban biki fī-l-ʿimāra"
       }
     ],
@@ -149,7 +149,7 @@ export const texts = [
           "Today at noon"
         ],
         "answer": 2,
-        "explain": "She says وَصَلْتُ أَمْسِ — “I arrived yesterday.”"
+        "explain": "She says وَصَلْتُ أَمْسِ - “I arrived yesterday.”"
       },
       {
         "q": "Where does Samir live?",
@@ -160,7 +160,7 @@ export const texts = [
           "On the ground floor"
         ],
         "answer": 1,
-        "explain": "He is جَارُكِ فِي الشَّقَّةِ الْمُقَابِلَةِ — her neighbour in the flat opposite."
+        "explain": "He is جَارُكِ فِي الشَّقَّةِ الْمُقَابِلَةِ - her neighbour in the flat opposite."
       },
       {
         "q": "What is Huda looking for?",
@@ -171,7 +171,7 @@ export const texts = [
           "A supermarket"
         ],
         "answer": 0,
-        "explain": "She asks هَلْ يُوجَدُ مَخْبَزٌ قَرِيبٌ — is there a bakery nearby?"
+        "explain": "She asks هَلْ يُوجَدُ مَخْبَزٌ قَرِيبٌ - is there a bakery nearby?"
       },
       {
         "q": "When is the rubbish collected?",
@@ -198,7 +198,7 @@ export const texts = [
       {
         "speaker": "Tourist",
         "tr": "عَفْوًا، لَوْ سَمَحْتِ، أَيْنَ مَحَطَّةُ الْقِطَارِ؟",
-        "en": "Excuse me, please — where is the train station?",
+        "en": "Excuse me, please - where is the train station?",
         "tl": "ʿafwan law samaḥti ʾayna maḥaṭṭatu-l-qiṭār"
       },
       {
@@ -234,7 +234,7 @@ export const texts = [
       {
         "speaker": "Tourist",
         "tr": "الشَّارِعُ الْأَوَّلُ عَلَى الْيَمِينِ، وَبَعْدَ ذَلِكَ؟",
-        "en": "The first street on the right — and after that?",
+        "en": "The first street on the right - and after that?",
         "tl": "ash-shāriʿu-l-ʾawwalu ʿalā-l-yamīni wa-baʿda dhālik"
       },
       {
@@ -264,7 +264,7 @@ export const texts = [
       {
         "speaker": "Passer-by",
         "tr": "عَفْوًا، رِحْلَةً سَعِيدَةً!",
-        "en": "You’re welcome — have a good trip!",
+        "en": "You’re welcome - have a good trip!",
         "tl": "ʿafwan riḥlatan saʿīda"
       }
     ],
@@ -336,7 +336,7 @@ export const texts = [
           "Ten minutes"
         ],
         "answer": 0,
-        "explain": "تَحْتَاجُ إِلَى عِشْرِينَ دَقِيقَةً تَقْرِيبًا — about twenty minutes."
+        "explain": "تَحْتَاجُ إِلَى عِشْرِينَ دَقِيقَةً تَقْرِيبًا - about twenty minutes."
       },
       {
         "q": "What is next to the station?",
@@ -347,7 +347,7 @@ export const texts = [
           "The post office"
         ],
         "answer": 3,
-        "explain": "بِجَانِبِ مَكْتَبِ الْبَرِيدِ — next to the post office."
+        "explain": "بِجَانِبِ مَكْتَبِ الْبَرِيدِ - next to the post office."
       },
       {
         "q": "Where is the bus stop?",
@@ -358,7 +358,7 @@ export const texts = [
           "At the traffic lights"
         ],
         "answer": 1,
-        "explain": "الْمَوْقِفُ هُنَاكَ، أَمَامَ الْمَقْهَى — in front of the café."
+        "explain": "الْمَوْقِفُ هُنَاكَ، أَمَامَ الْمَقْهَى - in front of the café."
       }
     ]
   },
@@ -399,7 +399,7 @@ export const texts = [
       {
         "speaker": "Waiter",
         "tr": "أَيْوَه يَا فَنْدِم، تُؤْمُرُوا بِإِيه؟",
-        "en": "Yes, sir — what can I get you?",
+        "en": "Yes, sir - what can I get you?",
         "tl": "ʾaywa ya fandim tuʾmuru bi-ʾēh"
       },
       {
@@ -429,7 +429,7 @@ export const texts = [
       {
         "speaker": "Mona",
         "tr": "تَمَام، حِتَّة وَاحْدَة لَوْ سَمَحْت.",
-        "en": "Great — one slice, please.",
+        "en": "Great - one slice, please.",
         "tl": "tamām ḥitta waḥda law samaḥt"
       },
       {
@@ -480,7 +480,7 @@ export const texts = [
       },
       {
         "tr": "يَا فَنْدِم",
-        "en": "sir / madam — a polite way to address customers",
+        "en": "sir / madam - a polite way to address customers",
         "tl": "ya fandim"
       },
       {
@@ -530,7 +530,7 @@ export const texts = [
           "Two pieces of cake"
         ],
         "answer": 2,
-        "explain": "Mona asks for كِيكِة شُوكُولَاتَة and orders حِتَّة وَاحْدَة — one slice."
+        "explain": "Mona asks for كِيكِة شُوكُولَاتَة and orders حِتَّة وَاحْدَة - one slice."
       },
       {
         "q": "How long will the order take?",
@@ -541,7 +541,7 @@ export const texts = [
           "It’s already ready"
         ],
         "answer": 0,
-        "explain": "The waiter says خَمَس دَقَايِق — five minutes."
+        "explain": "The waiter says خَمَس دَقَايِق - five minutes."
       },
       {
         "q": "Which phrase shows the waiter speaking politely?",
@@ -575,7 +575,7 @@ export const texts = [
       {
         "speaker": "Seller",
         "tr": "دَه قُطْن مِيَّة فِي الْمِيَّة يَا مَدَام، بِمِيتِين جِنِيه.",
-        "en": "It’s a hundred percent cotton, madam — two hundred pounds.",
+        "en": "It’s a hundred percent cotton, madam - two hundred pounds.",
         "tl": "da ʾuṭn miyya fi-l-miyya ya madām bi-mitēn ginēh"
       },
       {
@@ -623,7 +623,7 @@ export const texts = [
       {
         "speaker": "Seller",
         "tr": "أَيْوَه، اتْفَضَّلِي.",
-        "en": "Yes — here you are.",
+        "en": "Yes - here you are.",
         "tl": "ʾaywa-tfaḍḍali"
       },
       {
@@ -647,7 +647,7 @@ export const texts = [
       {
         "speaker": "Customer",
         "tr": "مَاشِي، اتْفَضَّل، مِيَّة وِسَبْعِين.",
-        "en": "All right — here you go, a hundred and seventy.",
+        "en": "All right - here you go, a hundred and seventy.",
         "tl": "māshi-tfaḍḍal miyya wi-sabʿīn"
       }
     ],
@@ -713,7 +713,7 @@ export const texts = [
           "200 pounds"
         ],
         "answer": 3,
-        "explain": "بِمِيتِين جِنِيه — two hundred pounds."
+        "explain": "بِمِيتِين جِنِيه - two hundred pounds."
       },
       {
         "q": "What price do they finally agree on?",
@@ -735,7 +735,7 @@ export const texts = [
           "Green"
         ],
         "answer": 1,
-        "explain": "She asks for the shawl بِالْأَزْرَق — in blue."
+        "explain": "She asks for the shawl بِالْأَزْرَق - in blue."
       },
       {
         "q": "How can she pay?",
@@ -746,7 +746,7 @@ export const texts = [
           "By bank transfer"
         ],
         "answer": 2,
-        "explain": "كَاش بَسّ لِلْأَسَف — cash only, unfortunately."
+        "explain": "كَاش بَسّ لِلْأَسَف - cash only, unfortunately."
       }
     ]
   },
@@ -763,7 +763,7 @@ export const texts = [
       {
         "speaker": "Tamer",
         "tr": "بُصِّي يَا نُور، إِنْتِي فَاضْيَة يُوم الْجُمْعَة؟",
-        "en": "Listen, Nour — are you free on Friday?",
+        "en": "Listen, Nour - are you free on Friday?",
         "tl": "buṣṣi ya nūr ʾinti faḍya yōm il-gumʿa"
       },
       {
@@ -787,7 +787,7 @@ export const texts = [
       {
         "speaker": "Tamer",
         "tr": "خَلَاص، نِتْقَابِل بَدْرِي، السَّاعَة سَبْعَة.",
-        "en": "OK then, let’s meet early — at seven.",
+        "en": "OK then, let’s meet early - at seven.",
         "tl": "khalāṣ nitʾābil badri-s-sāʿa sabʿa"
       },
       {
@@ -829,7 +829,7 @@ export const texts = [
       {
         "speaker": "Nour",
         "tr": "حِلْو أَوِي، يِبْقَى اتَّفَقْنَا!",
-        "en": "Lovely — it’s a deal, then!",
+        "en": "Lovely - it’s a deal, then!",
         "tl": "ḥilw ʾawi yibʾa-ttafaʾna"
       },
       {
@@ -901,7 +901,7 @@ export const texts = [
           "To a museum"
         ],
         "answer": 1,
-        "explain": "Tamer suggests نِرُوح الْأَهْرَامَات — going to the Pyramids."
+        "explain": "Tamer suggests نِرُوح الْأَهْرَامَات - going to the Pyramids."
       },
       {
         "q": "Why doesn’t Nour want to go at midday?",
@@ -912,7 +912,7 @@ export const texts = [
           "She’s having lunch with family"
         ],
         "answer": 0,
-        "explain": "الْجَوّ حَرّ أَوِي الضُّهْر — it’s really hot at midday."
+        "explain": "الْجَوّ حَرّ أَوِي الضُّهْر - it’s really hot at midday."
       },
       {
         "q": "What time do they finally agree to meet?",
@@ -923,7 +923,7 @@ export const texts = [
           "Nine o’clock"
         ],
         "answer": 2,
-        "explain": "After Nour says seven is too early, Tamer suggests تَمَانْيَة وِنُصّ — half past eight."
+        "explain": "After Nour says seven is too early, Tamer suggests تَمَانْيَة وِنُصّ - half past eight."
       },
       {
         "q": "What will Tamer do tonight?",
@@ -934,7 +934,7 @@ export const texts = [
           "Call Maryam"
         ],
         "answer": 3,
-        "explain": "هَكَلِّمْهَا النَّهَارْدَه بِاللِّيل — he’ll call her (Maryam) tonight."
+        "explain": "هَكَلِّمْهَا النَّهَارْدَه بِاللِّيل - he’ll call her (Maryam) tonight."
       }
     ]
   },
@@ -1028,7 +1028,7 @@ export const texts = [
       {
         "speaker": "Customer",
         "tr": "شُكْرًا جَزِيلًا، اللَّهُ يُسَلِّمُكِ.",
-        "en": "Thank you very much — that’s kind of you.",
+        "en": "Thank you very much - that’s kind of you.",
         "tl": "shukran jazīlan allāhu yusallimuk"
       }
     ],
@@ -1094,7 +1094,7 @@ export const texts = [
           "A sore throat"
         ],
         "answer": 2,
-        "explain": "عِنْدِي صُدَاعٌ شَدِيدٌ — I have a bad headache."
+        "explain": "عِنْدِي صُدَاعٌ شَدِيدٌ - I have a bad headache."
       },
       {
         "q": "How often should he take a tablet?",
@@ -1105,7 +1105,7 @@ export const texts = [
           "Every two hours"
         ],
         "answer": 0,
-        "explain": "حَبَّةً وَاحِدَةً كُلَّ ثَمَانِي سَاعَاتٍ — one tablet every eight hours."
+        "explain": "حَبَّةً وَاحِدَةً كُلَّ ثَمَانِي سَاعَاتٍ - one tablet every eight hours."
       },
       {
         "q": "When should he take the medicine?",
@@ -1116,7 +1116,7 @@ export const texts = [
           "With coffee"
         ],
         "answer": 1,
-        "explain": "بَعْدَ الْأَكْلِ — after meals."
+        "explain": "بَعْدَ الْأَكْلِ - after meals."
       },
       {
         "q": "What should he do if he isn’t better after two days?",
@@ -1127,7 +1127,7 @@ export const texts = [
           "Go to the doctor"
         ],
         "answer": 3,
-        "explain": "فَاذْهَبْ إِلَى الطَّبِيبِ — go to the doctor."
+        "explain": "فَاذْهَبْ إِلَى الطَّبِيبِ - go to the doctor."
       }
     ]
   },
@@ -1258,7 +1258,7 @@ export const texts = [
           "At nine"
         ],
         "answer": 1,
-        "explain": "فِي السَّاعَةِ السَّابِعَةِ — at seven o’clock."
+        "explain": "فِي السَّاعَةِ السَّابِعَةِ - at seven o’clock."
       },
       {
         "q": "What did the narrator drink with breakfast?",
@@ -1269,7 +1269,7 @@ export const texts = [
           "Juice"
         ],
         "answer": 2,
-        "explain": "وَشَرِبْتُ الشَّايَ — and I drank tea."
+        "explain": "وَشَرِبْتُ الشَّايَ - and I drank tea."
       },
       {
         "q": "How did the narrator get to the bus stop?",
@@ -1280,7 +1280,7 @@ export const texts = [
           "By taxi"
         ],
         "answer": 0,
-        "explain": "فَمَشَيْتُ إِلَى مَوْقِفِ الْحَافِلَةِ — so I walked to the bus stop."
+        "explain": "فَمَشَيْتُ إِلَى مَوْقِفِ الْحَافِلَةِ - so I walked to the bus stop."
       },
       {
         "q": "How late was the bus?",
@@ -1291,7 +1291,7 @@ export const texts = [
           "Five minutes"
         ],
         "answer": 3,
-        "explain": "مُتَأَخِّرَةً خَمْسَ دَقَائِقَ — five minutes late."
+        "explain": "مُتَأَخِّرَةً خَمْسَ دَقَائِقَ - five minutes late."
       }
     ]
   },
@@ -1427,7 +1427,7 @@ export const texts = [
           "By boat"
         ],
         "answer": 0,
-        "explain": "أَخَذْنَا الْقِطَارَ — we took the train."
+        "explain": "أَخَذْنَا الْقِطَارَ - we took the train."
       },
       {
         "q": "How long did the train journey take?",
@@ -1438,7 +1438,7 @@ export const texts = [
           "One hour"
         ],
         "answer": 2,
-        "explain": "وَصَلْنَا بَعْدَ أَرْبَعِ سَاعَاتٍ — we arrived after four hours."
+        "explain": "وَصَلْنَا بَعْدَ أَرْبَعِ سَاعَاتٍ - we arrived after four hours."
       },
       {
         "q": "What was special about their room?",
@@ -1449,7 +1449,7 @@ export const texts = [
           "It had a kitchen"
         ],
         "answer": 1,
-        "explain": "كَانَتْ لَهَا شُرْفَةٌ تُطِلُّ عَلَى الْبَحْرِ — it had a balcony overlooking the sea."
+        "explain": "كَانَتْ لَهَا شُرْفَةٌ تُطِلُّ عَلَى الْبَحْرِ - it had a balcony overlooking the sea."
       },
       {
         "q": "What did the narrator buy for their father?",
@@ -1460,7 +1460,7 @@ export const texts = [
           "A book about the town’s history"
         ],
         "answer": 3,
-        "explain": "وَلِأَبِي كِتَابًا عَنْ تَارِيخِ الْمَدِينَةِ — and for my father a book about the town’s history."
+        "explain": "وَلِأَبِي كِتَابًا عَنْ تَارِيخِ الْمَدِينَةِ - and for my father a book about the town’s history."
       }
     ]
   },
@@ -1470,7 +1470,7 @@ export const texts = [
     "level": "B1",
     "title": "The Lost Phone",
     "titleNative": "الْهَاتِفُ الضَّائِعُ",
-    "summary": "After a long day, a man leaves his phone in a taxi — and an honest driver brings it back.",
+    "summary": "After a long day, a man leaves his phone in a taxi - and an honest driver brings it back.",
     "register": "casual",
     "lines": [
       {
@@ -1606,7 +1606,7 @@ export const texts = [
           "At his neighbour’s"
         ],
         "answer": 1,
-        "explain": "وَضَعْتُهُ عَلَى الْمَقْعَدِ بِجَانِبِي فِي السَّيَّارَةِ — on the seat next to him in the car."
+        "explain": "وَضَعْتُهُ عَلَى الْمَقْعَدِ بِجَانِبِي فِي السَّيَّارَةِ - on the seat next to him in the car."
       },
       {
         "q": "How did he call his own number?",
@@ -1617,7 +1617,7 @@ export const texts = [
           "The driver called him first"
         ],
         "answer": 2,
-        "explain": "اِسْتَعَرْتُ هَاتِفَ جَارِي — I borrowed my neighbour’s phone."
+        "explain": "اِسْتَعَرْتُ هَاتِفَ جَارِي - I borrowed my neighbour’s phone."
       },
       {
         "q": "Where did they meet?",
@@ -1628,7 +1628,7 @@ export const texts = [
           "At the police station"
         ],
         "answer": 0,
-        "explain": "أَمَامَ الْمَخْبَزِ الْقَرِيبِ مِنْ بَيْتِي — in front of the bakery near my house."
+        "explain": "أَمَامَ الْمَخْبَزِ الْقَرِيبِ مِنْ بَيْتِي - in front of the bakery near my house."
       },
       {
         "q": "What happened when he offered the driver money?",
@@ -1639,7 +1639,7 @@ export const texts = [
           "The driver politely refused"
         ],
         "answer": 3,
-        "explain": "لَكِنَّهُ رَفَضَ بِلُطْفٍ — but he politely refused."
+        "explain": "لَكِنَّهُ رَفَضَ بِلُطْفٍ - but he politely refused."
       }
     ]
   },
@@ -1780,7 +1780,7 @@ export const texts = [
           "Sixty-five"
         ],
         "answer": 1,
-        "explain": "عِيدِ مِيلَادِهَا السِّتِّينَ — her sixtieth birthday."
+        "explain": "عِيدِ مِيلَادِهَا السِّتِّينَ - her sixtieth birthday."
       },
       {
         "q": "Why did the father take her to the market?",
@@ -1791,7 +1791,7 @@ export const texts = [
           "Because she asked him to"
         ],
         "answer": 2,
-        "explain": "لِكَيْ نُجَهِّزَ الْبَيْتَ — so that we could get the house ready."
+        "explain": "لِكَيْ نُجَهِّزَ الْبَيْتَ - so that we could get the house ready."
       },
       {
         "q": "Who baked the cake?",
@@ -1802,7 +1802,7 @@ export const texts = [
           "A bakery"
         ],
         "answer": 0,
-        "explain": "وَخَبَزَتْ أُخْتِي كَعْكَةَ الشُّوكُولَاتَةِ — my sister baked the chocolate cake."
+        "explain": "وَخَبَزَتْ أُخْتِي كَعْكَةَ الشُّوكُولَاتَةِ - my sister baked the chocolate cake."
       },
       {
         "q": "How did the mother react at first?",
@@ -1859,7 +1859,7 @@ export const texts = [
       {
         "speaker": "Sami",
         "tr": "نَعَمْ، مِنْ فَضْلِكِ، قَهْوَةً بِالْحَلِيبِ بِدُونِ سُكَّرٍ.",
-        "en": "Yes please — a coffee with milk, no sugar.",
+        "en": "Yes please - a coffee with milk, no sugar.",
         "tl": "naʿam min faḍliki qahwatan bi-l-ḥalībi bi-dūni sukkar"
       },
       {
@@ -1877,7 +1877,7 @@ export const texts = [
       {
         "speaker": "Sami",
         "tr": "نَزَلْتُ مِنَ الْحَافِلَةِ، أَنَا قَادِمٌ!",
-        "en": "I’ve got off the bus — on my way!",
+        "en": "I’ve got off the bus - on my way!",
         "tl": "nazaltu mina-l-ḥāfilati ʾanā qādim"
       },
       {
@@ -1961,7 +1961,7 @@ export const texts = [
           "At work"
         ],
         "answer": 1,
-        "explain": "أَنَا فِي الْحَافِلَةِ الْآنَ — I’m on the bus now."
+        "explain": "أَنَا فِي الْحَافِلَةِ الْآنَ - I’m on the bus now."
       },
       {
         "q": "Why is Sami late?",
@@ -1972,7 +1972,7 @@ export const texts = [
           "He forgot the meeting"
         ],
         "answer": 2,
-        "explain": "الطَّرِيقُ مُزْدَحِمٌ جِدًّا — the road is very congested."
+        "explain": "الطَّرِيقُ مُزْدَحِمٌ جِدًّا - the road is very congested."
       },
       {
         "q": "How does Sami want his coffee?",
@@ -1983,7 +1983,7 @@ export const texts = [
           "He doesn’t want coffee"
         ],
         "answer": 0,
-        "explain": "قَهْوَةً بِالْحَلِيبِ بِدُونِ سُكَّرٍ — coffee with milk, without sugar."
+        "explain": "قَهْوَةً بِالْحَلِيبِ بِدُونِ سُكَّرٍ - coffee with milk, without sugar."
       },
       {
         "q": "Where is Rana sitting?",
@@ -1994,7 +1994,7 @@ export const texts = [
           "Inside, by the window"
         ],
         "answer": 3,
-        "explain": "فِي الدَّاخِلِ، بِجَانِبِ النَّافِذَةِ — inside, by the window."
+        "explain": "فِي الدَّاخِلِ، بِجَانِبِ النَّافِذَةِ - inside, by the window."
       }
     ]
   },
@@ -2135,7 +2135,7 @@ export const texts = [
           "In the afternoon"
         ],
         "answer": 0,
-        "explain": "الْمَحَلُّ مُغْلَقٌ يَوْمَ الْجُمُعَةِ — closed on Friday."
+        "explain": "الْمَحَلُّ مُغْلَقٌ يَوْمَ الْجُمُعَةِ - closed on Friday."
       },
       {
         "q": "What is wrong with the lift?",
@@ -2146,7 +2146,7 @@ export const texts = [
           "It is too small"
         ],
         "answer": 2,
-        "explain": "الْمِصْعَدُ مُعَطَّلٌ — the lift is out of order."
+        "explain": "الْمِصْعَدُ مُعَطَّلٌ - the lift is out of order."
       },
       {
         "q": "How can you pay in this shop?",
@@ -2157,7 +2157,7 @@ export const texts = [
           "Card or cash"
         ],
         "answer": 1,
-        "explain": "الدَّفْعُ نَقْدًا فَقَطْ — payment in cash only."
+        "explain": "الدَّفْعُ نَقْدًا فَقَطْ - payment in cash only."
       },
       {
         "q": "What should you do inside the hall?",
@@ -2168,7 +2168,7 @@ export const texts = [
           "Switch off your phone"
         ],
         "answer": 3,
-        "explain": "يُرْجَى إِطْفَاءُ الْهَوَاتِفِ دَاخِلَ الْقَاعَةِ — please switch off phones inside the hall."
+        "explain": "يُرْجَى إِطْفَاءُ الْهَوَاتِفِ دَاخِلَ الْقَاعَةِ - please switch off phones inside the hall."
       }
     ]
   },
@@ -2250,7 +2250,7 @@ export const texts = [
       {
         "speaker": "Customer",
         "tr": "تَفَضَّلْ، وَشُكْرًا.",
-        "en": "Here you are — thank you.",
+        "en": "Here you are - thank you.",
         "tl": "tafaḍḍal wa-shukran"
       }
     ],
@@ -2316,7 +2316,7 @@ export const texts = [
           "7 dirhams"
         ],
         "answer": 1,
-        "explain": "شَايٌ بِالنَّعْنَاعِ: سِتَّةُ دَرَاهِمَ — six dirhams."
+        "explain": "شَايٌ بِالنَّعْنَاعِ: سِتَّةُ دَرَاهِمَ - six dirhams."
       },
       {
         "q": "What does the customer order to drink?",
@@ -2327,7 +2327,7 @@ export const texts = [
           "Water"
         ],
         "answer": 0,
-        "explain": "أُرِيدُ قَهْوَةً عَرَبِيَّةً — I’d like an Arabic coffee."
+        "explain": "أُرِيدُ قَهْوَةً عَرَبِيَّةً - I’d like an Arabic coffee."
       },
       {
         "q": "What does she have with her drink?",
@@ -2338,7 +2338,7 @@ export const texts = [
           "A slice of chocolate cake"
         ],
         "answer": 3,
-        "explain": "قِطْعَةً مِنْ كَعْكَةِ الشُّوكُولَاتَةِ — a slice of chocolate cake."
+        "explain": "قِطْعَةً مِنْ كَعْكَةِ الشُّوكُولَاتَةِ - a slice of chocolate cake."
       },
       {
         "q": "How much does she pay in total?",
@@ -2349,7 +2349,7 @@ export const texts = [
           "22 dirhams"
         ],
         "answer": 2,
-        "explain": "الْمَجْمُوعُ عِشْرُونَ دِرْهَمًا — coffee (8) + cake (12) = 20."
+        "explain": "الْمَجْمُوعُ عِشْرُونَ دِرْهَمًا - coffee (8) + cake (12) = 20."
       }
     ]
   },
@@ -2485,7 +2485,7 @@ export const texts = [
           "Chef"
         ],
         "answer": 1,
-        "explain": "أَنَا الْمُهَنْدِسُ الْجَدِيدُ — I’m the new engineer."
+        "explain": "أَنَا الْمُهَنْدِسُ الْجَدِيدُ - I’m the new engineer."
       },
       {
         "q": "Where is Yusuf from?",
@@ -2496,7 +2496,7 @@ export const texts = [
           "A small village"
         ],
         "answer": 2,
-        "explain": "أَنَا مِنَ الْإِسْكَنْدَرِيَّةِ — I’m from Alexandria."
+        "explain": "أَنَا مِنَ الْإِسْكَنْدَرِيَّةِ - I’m from Alexandria."
       },
       {
         "q": "How long did he work at his previous company?",
@@ -2507,7 +2507,7 @@ export const texts = [
           "Ten years"
         ],
         "answer": 0,
-        "explain": "عَمِلْتُ خَمْسَ سَنَوَاتٍ فِي شَرِكَةٍ صَغِيرَةٍ — five years at a small company."
+        "explain": "عَمِلْتُ خَمْسَ سَنَوَاتٍ فِي شَرِكَةٍ صَغِيرَةٍ - five years at a small company."
       },
       {
         "q": "What does he ask his new colleagues for?",
@@ -2518,7 +2518,7 @@ export const texts = [
           "A little patience"
         ],
         "answer": 3,
-        "explain": "أَرْجُو أَنْ تَصْبِرُوا عَلَيَّ قَلِيلًا — I hope you’ll be a little patient with me."
+        "explain": "أَرْجُو أَنْ تَصْبِرُوا عَلَيَّ قَلِيلًا - I hope you’ll be a little patient with me."
       }
     ]
   },
@@ -2548,7 +2548,7 @@ export const texts = [
       },
       {
         "tr": "سَلْمَى لَيْسَتْ صَدِيقَتِي فَقَطْ، بَلْ هِيَ أُخْتِي الَّتِي اخْتَرْتُهَا بِنَفْسِي.",
-        "en": "Salma isn’t just my friend — she’s the sister I chose for myself.",
+        "en": "Salma isn’t just my friend - she’s the sister I chose for myself.",
         "tl": "salmā laysat ṣadīqatī faqaṭ bal hiya ʾukhtī-llatī-khtartuhā bi-nafsī"
       },
       {
@@ -2659,7 +2659,7 @@ export const texts = [
           "Since they were neighbours"
         ],
         "answer": 1,
-        "explain": "مُنْذُ أَيَّامِ الْمَدْرَسَةِ الِابْتِدَائِيَّةِ — since primary-school days."
+        "explain": "مُنْذُ أَيَّامِ الْمَدْرَسَةِ الِابْتِدَائِيَّةِ - since primary-school days."
       },
       {
         "q": "What did Salma do after meeting Adam for the first time?",
@@ -2670,7 +2670,7 @@ export const texts = [
           "She didn’t tell anyone"
         ],
         "answer": 2,
-        "explain": "اِتَّصَلَتْ بِي سَلْمَى فِي مُنْتَصَفِ اللَّيْلِ — Salma phoned me in the middle of the night."
+        "explain": "اِتَّصَلَتْ بِي سَلْمَى فِي مُنْتَصَفِ اللَّيْلِ - Salma phoned me in the middle of the night."
       },
       {
         "q": "What joke does Hala make about the couple?",
@@ -2681,7 +2681,7 @@ export const texts = [
           "They met by mistake"
         ],
         "answer": 0,
-        "explain": "يَتَحَمَّلُ تَأَخُّرَهَا الدَّائِمَ — he puts up with her constant lateness."
+        "explain": "يَتَحَمَّلُ تَأَخُّرَهَا الدَّائِمَ - he puts up with her constant lateness."
       },
       {
         "q": "What does Hala ask the guests to do at the end?",
@@ -2692,7 +2692,7 @@ export const texts = [
           "Applaud the couple"
         ],
         "answer": 3,
-        "explain": "أَرْجُو أَنْ تُصَفِّقُوا مَعِي لِلْعَرُوسَيْنِ — please applaud the couple with me."
+        "explain": "أَرْجُو أَنْ تُصَفِّقُوا مَعِي لِلْعَرُوسَيْنِ - please applaud the couple with me."
       }
     ]
   },
@@ -2762,7 +2762,7 @@ export const texts = [
       },
       {
         "tr": "نَصِيحَتِي لَكُمْ بَسِيطَةٌ: لَا تَحْتَاجُونَ إِلَى كَامِيرَا غَالِيَةٍ، فَهَاتِفُكُمْ يَكْفِي لِلْبِدَايَةِ.",
-        "en": "My advice to you is simple: you don’t need an expensive camera — your phone is enough to start with.",
+        "en": "My advice to you is simple: you don’t need an expensive camera - your phone is enough to start with.",
         "tl": "naṣīḥatī lakum basīṭa lā taḥtājūna ʾilā kāmīrā ghāliyatin fa-hātifukum yakfī li-l-bidāya"
       },
       {
@@ -2838,7 +2838,7 @@ export const texts = [
           "They bought it themselves"
         ],
         "answer": 0,
-        "explain": "عِنْدَمَا أَهْدَانِي أَبِي كَامِيرَا قَدِيمَةً — when my father gave me an old camera."
+        "explain": "عِنْدَمَا أَهْدَانِي أَبِي كَامِيرَا قَدِيمَةً - when my father gave me an old camera."
       },
       {
         "q": "Why does the speaker like going out early in the morning?",
@@ -2849,7 +2849,7 @@ export const texts = [
           "It isn’t hot yet"
         ],
         "answer": 1,
-        "explain": "لِأَنَّ الضَّوْءَ يَكُونُ نَاعِمًا وَدَافِئًا — because the light is soft and warm."
+        "explain": "لِأَنَّ الضَّوْءَ يَكُونُ نَاعِمًا وَدَافِئًا - because the light is soft and warm."
       },
       {
         "q": "What does the speaker always do before photographing someone?",
@@ -2860,7 +2860,7 @@ export const texts = [
           "Takes a test shot"
         ],
         "answer": 2,
-        "explain": "وَأَطْلُبُ الْإِذْنَ دَائِمًا — and I always ask permission."
+        "explain": "وَأَطْلُبُ الْإِذْنَ دَائِمًا - and I always ask permission."
       },
       {
         "q": "What is the speaker’s advice?",
@@ -3094,10 +3094,10 @@ export const texts = [
           "Juha",
           "Juha’s son",
           "Both of them",
-          "Nobody — they both ride"
+          "Nobody - they both ride"
         ],
         "answer": 1,
-        "explain": "رَكِبَ جُحَا الْحِمَارَ، وَمَشَى ابْنُهُ الصَّغِيرُ خَلْفَهُ — Juha rode and his young son walked behind him."
+        "explain": "رَكِبَ جُحَا الْحِمَارَ، وَمَشَى ابْنُهُ الصَّغِيرُ خَلْفَهُ - Juha rode and his young son walked behind him."
       },
       {
         "q": "Why do the men in front of the shop criticise the boy?",
@@ -3108,7 +3108,7 @@ export const texts = [
           "He refuses to go to the market"
         ],
         "answer": 0,
-        "explain": "الْوَلَدُ يَرْكَبُ مُرْتَاحًا، وَأَبُوهُ الْكَبِيرُ فِي السِّنِّ يَمْشِي مُتْعَبًا — the boy rides in comfort while his elderly father walks."
+        "explain": "الْوَلَدُ يَرْكَبُ مُرْتَاحًا، وَأَبُوهُ الْكَبِيرُ فِي السِّنِّ يَمْشِي مُتْعَبًا - the boy rides in comfort while his elderly father walks."
       },
       {
         "q": "What do the young men say when father and son are both riding?",
@@ -3119,7 +3119,7 @@ export const texts = [
           "That they have no pity for the poor animal"
         ],
         "answer": 3,
-        "explain": "أَلَا تَرْحَمَانِ هَذَا الْحَيَوَانَ الْمِسْكِينَ؟ — have you two no pity for this poor animal?"
+        "explain": "أَلَا تَرْحَمَانِ هَذَا الْحَيَوَانَ الْمِسْكِينَ؟ - have you two no pity for this poor animal?"
       },
       {
         "q": "What is the lesson of the story?",
@@ -3130,7 +3130,7 @@ export const texts = [
           "Strangers usually give good advice"
         ],
         "answer": 2,
-        "explain": "The last line gives the saying: إِرْضَاءُ النَّاسِ غَايَةٌ لَا تُدْرَكُ — pleasing people is a goal that cannot be reached."
+        "explain": "The last line gives the saying: إِرْضَاءُ النَّاسِ غَايَةٌ لَا تُدْرَكُ - pleasing people is a goal that cannot be reached."
       }
     ]
   },
@@ -3140,7 +3140,7 @@ export const texts = [
     "level": "B1",
     "title": "Why I’m Learning Arabic",
     "titleNative": "لِمَاذَا أَتَعَلَّمُ الْعَرَبِيَّةَ؟",
-    "summary": "A learner tells a class or meetup why they started Arabic, what was hard, what helped — and one unforgettable mistake. It uses only first-person verbs, so it suits any speaker, man or woman, as it stands.",
+    "summary": "A learner tells a class or meetup why they started Arabic, what was hard, what helped - and one unforgettable mistake. It uses only first-person verbs, so it suits any speaker, man or woman, as it stands.",
     "register": "polite",
     "lines": [
       {
@@ -3260,7 +3260,7 @@ export const texts = [
       },
       {
         "tr": "نَصِيحَتِي لِمَنْ يَبْدَأُ الْآنَ: لَا تَنْتَظِرُوا حَتَّى تَتَكَلَّمُوا بِلَا أَخْطَاءٍ، بَلْ تَكَلَّمُوا مِنَ الْيَوْمِ الْأَوَّلِ.",
-        "en": "My advice to anyone starting now: don’t wait until you can speak without mistakes — speak from day one.",
+        "en": "My advice to anyone starting now: don’t wait until you can speak without mistakes - speak from day one.",
         "tl": "naṣīḥatī li-man yabdaʾu-l-ʾān lā tantaẓirū ḥattā tatakallamū bi-lā ʾakhṭāʾin bal takallamū mina-l-yawmi-l-ʾawwal"
       },
       {
@@ -3371,7 +3371,7 @@ export const texts = [
           "To read old poetry"
         ],
         "answer": 1,
-        "explain": "لِي جِيرَانٌ مِنْ سُورِيَا، وَأَرَدْتُ أَنْ أَقُولَ لَهُمْ أَكْثَرَ مِنْ «مَرْحَبًا» — I have neighbours from Syria and wanted to say more than “hello”."
+        "explain": "لِي جِيرَانٌ مِنْ سُورِيَا، وَأَرَدْتُ أَنْ أَقُولَ لَهُمْ أَكْثَرَ مِنْ «مَرْحَبًا» - I have neighbours from Syria and wanted to say more than “hello”."
       },
       {
         "q": "What did the neighbours think when the speaker practised the sounds every morning?",
@@ -3382,7 +3382,7 @@ export const texts = [
           "That the speaker was on the phone"
         ],
         "answer": 2,
-        "explain": "حَتَّى ظَنَّ جِيرَانِي أَنَّ عِنْدِي أَلَمًا فِي الْحَلْقِ — until my neighbours thought I had a pain in my throat."
+        "explain": "حَتَّى ظَنَّ جِيرَانِي أَنَّ عِنْدِي أَلَمًا فِي الْحَلْقِ - until my neighbours thought I had a pain in my throat."
       },
       {
         "q": "What was the mistake the speaker will never forget?",
@@ -3393,7 +3393,7 @@ export const texts = [
           "Saying “two books” instead of “books”"
         ],
         "answer": 0,
-        "explain": "The speaker meant قَلْبُكِ كَبِيرٌ (your heart is big) but said كَلْبُكِ كَبِيرٌ (your dog is big) — ك instead of ق."
+        "explain": "The speaker meant قَلْبُكِ كَبِيرٌ (your heart is big) but said كَلْبُكِ كَبِيرٌ (your dog is big) - ك instead of ق."
       },
       {
         "q": "What is the speaker’s advice to people who are starting now?",
@@ -3404,7 +3404,7 @@ export const texts = [
           "Speak from the very first day, mistakes and all"
         ],
         "answer": 3,
-        "explain": "لَا تَنْتَظِرُوا حَتَّى تَتَكَلَّمُوا بِلَا أَخْطَاءٍ، بَلْ تَكَلَّمُوا مِنَ الْيَوْمِ الْأَوَّلِ — don’t wait until you speak without mistakes; speak from day one."
+        "explain": "لَا تَنْتَظِرُوا حَتَّى تَتَكَلَّمُوا بِلَا أَخْطَاءٍ، بَلْ تَكَلَّمُوا مِنَ الْيَوْمِ الْأَوَّلِ - don’t wait until you speak without mistakes; speak from day one."
       }
     ]
   },
@@ -3414,7 +3414,7 @@ export const texts = [
     "level": "A2",
     "title": "A Letter from Amman",
     "titleNative": "رِسَالَةٌ مِنْ عَمَّانَ",
-    "summary": "Layla (a woman) writes to her friend Rim (also a woman) about her new life in Amman — her flat, her neighbourhood, her working day, the food and her weekends — and invites her to visit.",
+    "summary": "Layla (a woman) writes to her friend Rim (also a woman) about her new life in Amman - her flat, her neighbourhood, her working day, the food and her weekends - and invites her to visit.",
     "register": "casual",
     "lines": [
       {
@@ -3424,7 +3424,7 @@ export const texts = [
       },
       {
         "tr": "أَكْتُبُ لَكِ مِنْ عَمَّانَ، فَأَنَا أَسْكُنُ هُنَا مُنْذُ شَهْرَيْنِ.",
-        "en": "I’m writing to you from Amman — I’ve been living here for two months now.",
+        "en": "I’m writing to you from Amman - I’ve been living here for two months now.",
         "tl": "ʾaktubu laki min ʿammāna fa-ʾanā ʾaskunu hunā mundhu shahrayn"
       },
       {
@@ -3645,7 +3645,7 @@ export const texts = [
           "Since last Friday"
         ],
         "answer": 1,
-        "explain": "أَسْكُنُ هُنَا مُنْذُ شَهْرَيْنِ — I have been living here for two months."
+        "explain": "أَسْكُنُ هُنَا مُنْذُ شَهْرَيْنِ - I have been living here for two months."
       },
       {
         "q": "How does she get to work?",
@@ -3656,7 +3656,7 @@ export const texts = [
           "By bus"
         ],
         "answer": 3,
-        "explain": "أَذْهَبُ إِلَى الْعَمَلِ بِالْحَافِلَةِ — I go to work by bus."
+        "explain": "أَذْهَبُ إِلَى الْعَمَلِ بِالْحَافِلَةِ - I go to work by bus."
       },
       {
         "q": "What did she eat for the first time at her colleague’s family home?",
@@ -3667,7 +3667,7 @@ export const texts = [
           "Fresh fish"
         ],
         "answer": 0,
-        "explain": "دَعَتْنِي زَمِيلَتِي إِلَى الْغَدَاءِ … وَأَكَلْتُ الْمَنْسَفَ لِأَوَّلِ مَرَّةٍ — I ate mansaf for the first time."
+        "explain": "دَعَتْنِي زَمِيلَتِي إِلَى الْغَدَاءِ … وَأَكَلْتُ الْمَنْسَفَ لِأَوَّلِ مَرَّةٍ - I ate mansaf for the first time."
       },
       {
         "q": "Where does Layla want to take Rim if she comes?",
@@ -3678,7 +3678,7 @@ export const texts = [
           "To Umm Khalid’s for lunch"
         ],
         "answer": 2,
-        "explain": "فَسَنَذْهَبُ مَعًا إِلَى الْبَتْرَاءِ وَإِلَى الْبَحْرِ الْمَيِّتِ — we’ll go to Petra and the Dead Sea together."
+        "explain": "فَسَنَذْهَبُ مَعًا إِلَى الْبَتْرَاءِ وَإِلَى الْبَحْرِ الْمَيِّتِ - we’ll go to Petra and the Dead Sea together."
       }
     ]
   },
@@ -3766,7 +3766,7 @@ export const texts = [
       {
         "speaker": "Omar",
         "tr": "نَعَمْ، كُنْتُ أَخَافُ مِنَ الْكَلَامِ أَمَامَ الْجُمْهُورِ، وَلَكِنِّي أَخَذْتُ دَوْرَةً تَدْرِيبِيَّةً وَتَحَسَّنْتُ كَثِيرًا.",
-        "en": "Yes — I used to be afraid of speaking in front of an audience, but I took a training course and have improved a lot.",
+        "en": "Yes - I used to be afraid of speaking in front of an audience, but I took a training course and have improved a lot.",
         "tl": "naʿam kuntu ʾakhāfu mina-l-kalāmi ʾamāma-l-jumhūri wa-lākinnī ʾakhadhtu dawratan tadrībiyyatan wa-taḥassantu kathīran"
       },
       {
@@ -3790,7 +3790,7 @@ export const texts = [
       {
         "speaker": "Omar",
         "tr": "نَعَمْ، مَا هِيَ سَاعَاتُ الدَّوَامِ، وَهَلْ يُوجَدُ عَمَلٌ فِي عُطْلَةِ نِهَايَةِ الْأُسْبُوعِ؟",
-        "en": "Yes — what are the working hours, and is there any work at the weekend?",
+        "en": "Yes - what are the working hours, and is there any work at the weekend?",
         "tl": "naʿam mā hiya sāʿātu-d-dawāmi wa-hal yūjadu ʿamalun fī ʿuṭlati nihāyati-l-ʾusbūʿ"
       },
       {
@@ -3814,7 +3814,7 @@ export const texts = [
       {
         "speaker": "Nadia",
         "tr": "نُرِيدُ مُوَظَّفًا يَبْدَأُ فِي أَوَّلِ الشَّهْرِ الْقَادِمِ، فَهَلْ هَذَا مُمْكِنٌ؟",
-        "en": "We want someone who can start at the beginning of next month — is that possible?",
+        "en": "We want someone who can start at the beginning of next month - is that possible?",
         "tl": "nurīdu muwaẓẓafan yabdaʾu fī ʾawwali-sh-shahri-l-qādimi fa-hal hādhā mumkin"
       },
       {
@@ -3944,7 +3944,7 @@ export const texts = [
           "In a travel agency abroad"
         ],
         "answer": 2,
-        "explain": "عَمِلْتُ ثَلَاثَ سَنَوَاتٍ فِي قِسْمِ الِاسْتِقْبَالِ فِي فُنْدُقٍ كَبِيرٍ — three years in the reception department of a large hotel."
+        "explain": "عَمِلْتُ ثَلَاثَ سَنَوَاتٍ فِي قِسْمِ الِاسْتِقْبَالِ فِي فُنْدُقٍ كَبِيرٍ - three years in the reception department of a large hotel."
       },
       {
         "q": "Why is Omar looking for a new job?",
@@ -3955,7 +3955,7 @@ export const texts = [
           "He wants to work fewer hours"
         ],
         "answer": 0,
-        "explain": "أَبْحَثُ عَنْ مَسْؤُولِيَّاتٍ أَكْبَرَ وَفُرْصَةٍ لِلتَّطَوُّرِ — I’m looking for greater responsibilities and a chance to develop."
+        "explain": "أَبْحَثُ عَنْ مَسْؤُولِيَّاتٍ أَكْبَرَ وَفُرْصَةٍ لِلتَّطَوُّرِ - I’m looking for greater responsibilities and a chance to develop."
       },
       {
         "q": "Besides Arabic, which language does Omar speak fluently?",
@@ -3966,7 +3966,7 @@ export const texts = [
           "English"
         ],
         "answer": 3,
-        "explain": "وَأَتَكَلَّمُ الْإِنْجِلِيزِيَّةَ بِطَلَاقَةٍ — I speak English fluently; French he only “understands well”."
+        "explain": "وَأَتَكَلَّمُ الْإِنْجِلِيزِيَّةَ بِطَلَاقَةٍ - I speak English fluently; French he only “understands well”."
       },
       {
         "q": "When will the company let Omar know the result?",
@@ -3977,7 +3977,7 @@ export const texts = [
           "After the summer season"
         ],
         "answer": 1,
-        "explain": "سَنَتَّصِلُ بِكَ خِلَالَ أُسْبُوعٍ لِنُخْبِرَكَ بِالنَّتِيجَةِ — we will contact you within a week to tell you the result."
+        "explain": "سَنَتَّصِلُ بِكَ خِلَالَ أُسْبُوعٍ لِنُخْبِرَكَ بِالنَّتِيجَةِ - we will contact you within a week to tell you the result."
       }
     ]
   },
@@ -4408,7 +4408,7 @@ export const texts = [
       },
       {
         "tr": "عِيدٌ مُبَارَكٌ",
-        "en": "Blessed Eid! — the usual greeting",
+        "en": "Blessed Eid! - the usual greeting",
         "tl": "ʿīd mubārak"
       },
       {
@@ -4418,7 +4418,7 @@ export const texts = [
       },
       {
         "tr": "كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ",
-        "en": "May you be well every year — said at every festival",
+        "en": "May you be well every year - said at every festival",
         "tl": "kull ʿām wa-ʾantum bi-khayr"
       },
       {
@@ -4495,7 +4495,7 @@ export const texts = [
     "level": "B1",
     "title": "Ali Baba and the Forty Thieves",
     "titleNative": "عَلِي بَابَا وَالْأَرْبَعُونَ لِصًّا",
-    "summary": "A short, gentle retelling of the tale from the Thousand and One Nights: a poor woodcutter, a cave that opens to “Open, Sesame!”, a greedy brother — and a happy ending.",
+    "summary": "A short, gentle retelling of the tale from the Thousand and One Nights: a poor woodcutter, a cave that opens to “Open, Sesame!”, a greedy brother - and a happy ending.",
     "register": "mixed",
     "lines": [
       {
@@ -4913,7 +4913,7 @@ export const texts = [
       {
         "speaker": "Karim",
         "tr": "خُذِي وَقْتَكِ، لَكِنْ هُنَاكَ شَخْصٌ آخَرُ سَيَرَى الشَّقَّةَ بَعْدَ غَدٍ.",
-        "en": "Take your time — but there is someone else who will be seeing the flat the day after tomorrow.",
+        "en": "Take your time - but there is someone else who will be seeing the flat the day after tomorrow.",
         "tl": "khudhī waqtaki lākin hunāka shakhṣun ʾākharu sa-yarā-sh-shaqqata baʿda ghad"
       },
       {
@@ -5017,7 +5017,7 @@ export const texts = [
       },
       {
         "tr": "أَنْتَقِلَ",
-        "en": "I move (house) — اِنْتَقَلَ إِلَى, to move to",
+        "en": "I move (house) - اِنْتَقَلَ إِلَى, to move to",
         "tl": "ʾantaqil"
       }
     ],
@@ -5343,7 +5343,7 @@ export const texts = [
     "level": "B1",
     "title": "Tongue Twisters",
     "titleNative": "عِبَارَاتٌ صَعْبَةُ النُّطْقِ",
-    "summary": "Five well-known Arabic tongue twisters — three from everyday speech and two famous lines of classical Arabic. Say each one slowly first, then three times fast.",
+    "summary": "Five well-known Arabic tongue twisters - three from everyday speech and two famous lines of classical Arabic. Say each one slowly first, then three times fast.",
     "lines": [
       {
         "tr": "خَيْطُ حَرِيرٍ عَلَى حَيْطِ خَلِيلٍ.",
@@ -5361,7 +5361,7 @@ export const texts = [
         "tr": "لُورِي وَرَا لُورِي.",
         "en": "A lorry behind a lorry.",
         "tl": "lūrī warā lūrī",
-        "note": "From the Gulf: ورا is the everyday word for “behind” (Standard Arabic: وراء). Trains ل and ر — say it five times fast."
+        "note": "From the Gulf: ورا is the everyday word for “behind” (Standard Arabic: وراء). Trains ل and ر - say it five times fast."
       },
       {
         "tr": "وَقَبْرُ حَرْبٍ بِمَكَانٍ قَفْرٍ، وَلَيْسَ قُرْبَ قَبْرِ حَرْبٍ قَبْرُ.",
@@ -5371,7 +5371,7 @@ export const texts = [
       },
       {
         "tr": "أَلَمٌ أَلَمَّ أَلَمْ أُلِمَّ بِدَائِهِ.",
-        "en": "A pain has struck me — did I not come to know its illness?",
+        "en": "A pain has struck me - did I not come to know its illness?",
         "tl": "ʾalamun ʾalamma ʾalam ʾulimma bi-dāʾih",
         "note": "Classical word-play on look-alikes: أَلَمٌ “a pain”, أَلَمَّ “it struck”, أَلَمْ “did … not”. Trains the glottal stop ء and the doubled م."
       }
@@ -5423,7 +5423,7 @@ export const texts = [
           "Among the apricots"
         ],
         "answer": 1,
-        "explain": "«عَلَى حَيْطِ خَلِيلٍ» — on Khalil’s wall."
+        "explain": "«عَلَى حَيْطِ خَلِيلٍ» - on Khalil’s wall."
       },
       {
         "q": "What does «مِشْ» mean in everyday Arabic?",
@@ -5434,7 +5434,7 @@ export const texts = [
           "our"
         ],
         "answer": 2,
-        "explain": "«مِشْ مِنْ» — “not from”."
+        "explain": "«مِشْ مِنْ» - “not from”."
       },
       {
         "q": "What is there near Harb’s grave?",
@@ -5445,7 +5445,7 @@ export const texts = [
           "A lorry"
         ],
         "answer": 0,
-        "explain": "«وَلَيْسَ قُرْبَ قَبْرِ حَرْبٍ قَبْرُ» — near Harb’s grave there is no grave."
+        "explain": "«وَلَيْسَ قُرْبَ قَبْرِ حَرْبٍ قَبْرُ» - near Harb’s grave there is no grave."
       },
       {
         "q": "Which two sounds does the first twister train?",
@@ -5478,7 +5478,7 @@ export const texts = [
         "tr": "الْجَارُ قَبْلَ الدَّارِ.",
         "en": "The neighbour before the house.",
         "tl": "al-jāru qabla-d-dār",
-        "note": "Find out about the neighbours before you choose a home — good neighbours matter most."
+        "note": "Find out about the neighbours before you choose a home - good neighbours matter most."
       },
       {
         "tr": "خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ.",
@@ -5621,7 +5621,7 @@ export const texts = [
           "A gazelle"
         ],
         "answer": 3,
-        "explain": "«الْقِرْدُ فِي عَيْنِ أُمِّهِ غَزَالٌ» — in his mother’s eye, the monkey is a gazelle."
+        "explain": "«الْقِرْدُ فِي عَيْنِ أُمِّهِ غَزَالٌ» - in his mother’s eye, the monkey is a gazelle."
       },
       {
         "q": "Which proverb means “hard work pays off”?",

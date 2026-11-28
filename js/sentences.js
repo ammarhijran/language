@@ -32,7 +32,7 @@ const NBSP = '\u00a0';
 
 /**
  * Split a sentence into word tiles on spaces. A token with no letters or
- * digits (the “—” that opens each line of a dialogue) is attached to the next
+ * digits (the “-” that opens each line of a dialogue) is attached to the next
  * word, or to the last one when nothing follows.
  */
 export function tokenize(text) {
@@ -53,7 +53,7 @@ const NOT_WORD = /[^\p{L}\p{M}\p{N}]/gu;
 /**
  * The comparison key of a tile: the pack's normalize() drops case and (Arabic)
  * vowel marks; punctuation a pack keeps (Arabic's normalize keeps the dialogue
- * dash “—”) is dropped here, so a word with a dash matches the same word without.
+ * dash “-”) is dropped here, so a word with a dash matches the same word without.
  */
 export const tileKey = (lang, token) => lang.normalize(token).replace(NOT_WORD, '');
 
@@ -76,10 +76,10 @@ export function checkOrder(lang, sentence, answer) {
 
 // ---------- Tiles ----------
 
-// Punctuation at either end of a token (“ласка,” “цукру.” “— Selam!”).
+// Punctuation at either end of a token (“ласка,” “цукру.” “- Selam!”).
 const EDGE_PUNCT = /^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu;
 const ENDS_SENTENCE = /[.!?…؟。！？:]["”»)]*$/u;
-const startsSentence = (tokens, i) => i === 0 || ENDS_SENTENCE.test(tokens[i - 1]) || /^[—–-]/u.test(tokens[i]);
+const startsSentence = (tokens, i) => i === 0 || ENDS_SENTENCE.test(tokens[i - 1]) || /^[\u2014\u2013-]/u.test(tokens[i]);
 
 /**
  * What each tile shows: its word without the punctuation around it, and
@@ -163,7 +163,7 @@ const indexOfRun = (keys, run) => {
 };
 
 // Where a clause ends inside a sentence: after a comma, semicolon or dash.
-const ENDS_CLAUSE = /[,;،؛—–]["”»)]*$/u;
+const ENDS_CLAUSE = /[,;،؛\u2014\u2013]["”»)]*$/u;
 
 /** [start, end) of each comma-separated clause of `tokens`. */
 function clauses(tokens) {

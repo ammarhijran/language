@@ -30,7 +30,7 @@ export function parseTime(text) {
 const NUDGES = [
   (name) => `A few minutes of ${name} today keeps it fresh.`,
   (name) => `Ready for today's ${name}? One short lesson is enough.`,
-  (name) => `Your ${name} is waiting — learn five new words.`,
+  (name) => `Your ${name} is waiting - learn five new words.`,
   (name) => `Little and often wins. Time for some ${name}?`,
 ];
 

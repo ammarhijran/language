@@ -186,7 +186,7 @@ function ownSection(ctx, own) {
       h('a', { class: 'btn small', href: href('new') }, '＋ Add a text')),
     own.length
       ? h('div', { class: 'read-list' }, own.map((t) => ownCard(ctx, t)))
-      : h('p', { class: 'hint' }, `Paste your own ${ctx.lang.name} — a self-introduction, a speech, a message your teacher corrected — and practise it line by line: listen, repeat, shadow and record.`));
+      : h('p', { class: 'hint' }, `Paste your own ${ctx.lang.name} - a self-introduction, a speech, a message your teacher corrected - and practise it line by line: listen, repeat, shadow and record.`));
 }
 
 /** At the top of the list: the learner's texts when there are some, else one line that leads to adding one. */
@@ -222,7 +222,7 @@ function emptyState(ctx) {
     h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, '🎧'),
     h('h2', null, `${lang.name} texts are coming soon`),
     h('p', { class: 'muted' }, lang.code === 'ar'
-      ? 'Dialogues, stories and short speeches in Modern Standard Arabic — with everyday Egyptian versions where people speak differently — are being written. Each will have audio line by line, a glossary and questions.'
+      ? 'Dialogues, stories and short speeches in Modern Standard Arabic - with everyday Egyptian versions where people speak differently - are being written. Each will have audio line by line, a glossary and questions.'
       : 'Dialogues, stories and short speeches are being written. Each will have audio line by line, a glossary and questions.'),
     h('div', { class: 'actions stack' },
       lang.grammar?.length ? h('a', { class: 'btn primary wide', href: '#/grammar' }, `${lang.name} grammar`, icon('arrow', 18)) : null,
@@ -299,7 +299,7 @@ function editor(ctx, rec) {
   const paint = () => {
     const n = splitIntoLines(body.value).length;
     count.textContent = !body.value.trim() ? 'One sentence becomes one line to listen to and repeat.'
-      : `${n} line${n === 1 ? '' : 's'}${n >= OWN_LINES_MAX ? ` (the first ${OWN_LINES_MAX} — split a longer text in two)` : ''} · ${body.value.trim().length} of ${store.OWN_TEXT_MAX} characters`;
+      : `${n} line${n === 1 ? '' : 's'}${n >= OWN_LINES_MAX ? ` (the first ${OWN_LINES_MAX} - split a longer text in two)` : ''} · ${body.value.trim().length} of ${store.OWN_TEXT_MAX} characters`;
   };
   body.addEventListener('input', paint);
   paint();
@@ -319,7 +319,7 @@ function editor(ctx, rec) {
   return [
     backLink(ctx, rec ? href(rec.id) : '#/read', rec ? 'Back to the text' : 'All texts'),
     h('h1', null, rec ? 'Edit my text' : 'Add a text'),
-    h('p', { class: 'muted' }, `The app reads your text aloud with the ${lang.name} voice and lets you repeat, shadow and record it. It does not correct or translate it — use a text you trust.`),
+    h('p', { class: 'muted' }, `The app reads your text aloud with the ${lang.name} voice and lets you repeat, shadow and record it. It does not correct or translate it - use a text you trust.`),
     h('section', { class: 'card form' },
       h('label', { class: 'field', for: 'own-title' }, h('span', null, 'Title (optional)'), title),
       h('label', { class: 'field', for: 'own-body' }, h('span', null, `Your text in ${lang.name}`), body),
@@ -327,7 +327,7 @@ function editor(ctx, rec) {
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: 'btn primary', onclick: save }, icon('check', 16), 'Save'),
         rec ? h('button', { type: 'button', class: 'btn danger', onclick: remove }, 'Delete') : null),
-      h('p', { class: 'hint' }, 'Your texts stay on this device (and in a backup file you export). They are not part of sync codes. They are read by your device’s voice — with an online voice, each sentence is sent to that voice’s provider.')),
+      h('p', { class: 'hint' }, 'Your texts stay on this device (and in a backup file you export). They are not part of sync codes. They are read by your device’s voice - with an online voice, each sentence is sent to that voice’s provider.')),
   ];
 }
 
@@ -393,7 +393,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
       ctx.refreshOwnWords?.();
       const word = lang.byId(id);
       ctx.toast(`Added “${item.tr}” to My words`);
-      set(box, h('p', { class: 'hint' }, 'In My words: ', h('b', { ...textAttrs(lang) }, word.tr), ` — ${word.en}`), vocab(word));
+      set(box, h('p', { class: 'hint' }, 'In My words: ', h('b', { ...textAttrs(lang) }, word.tr), ` - ${word.en}`), vocab(word));
       box.querySelector('button, a')?.focus({ preventScroll: true });
     };
     set(box, h('button', { type: 'button', class: 'btn small', onclick: add }, '＋ Add to My words'),
@@ -406,7 +406,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
     onOpen?.();
     opener = from;
     const item = items[gi];
-    // The course's entry for it — or the learner's own, or a course word written the same way.
+    // The course's entry for it - or the learner's own, or a course word written the same way.
     const key = lang.normalize(item.tr);
     const word = findWord(lang, item) || (key ? lang.words.find((w) => lang.normalize(w.tr) === key) : null) || null;
     const reading = lang.reading(item);
@@ -423,9 +423,9 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
           listen,
           h('button', { type: 'button', class: 'btn small', onclick: () => say(sayable(ctx, text, item), { slow: true }) }, icon('slow', 16), 'Slowly')),
         word ? h('div', { class: 'sheet-word-info' },
-          h('p', { class: 'hint' }, 'In your word lists: ', h('b', { ...textAttrs(lang) }, word.tr), ` — ${word.en}`),
+          h('p', { class: 'hint' }, 'In your word lists: ', h('b', { ...textAttrs(lang) }, word.tr), ` - ${word.en}`),
           vocab(word)) : keep(item),
-        item.exact ? h('p', { class: 'hint' }, 'Matched by spelling with a word of the course — in this sentence it may mean something else.') : null));
+        item.exact ? h('p', { class: 'hint' }, 'Matched by spelling with a word of the course - in this sentence it may mean something else.') : null));
     host.append(el);
     document.addEventListener('keydown', onKey, true);
     if (ctx.settings.autoplay !== false) say(sayable(ctx, text, item), { auto: true });
@@ -448,7 +448,7 @@ function textQuiz(ctx, texts, text) {
     const box = h('div', { class: 'summary g-result' },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, correct === qs.length ? '🌟' : '📘'),
       title,
-      xp ? h('p', { class: 'muted' }, `+${xp} XP`) : h('p', { class: 'hint' }, 'XP for a text is counted once a day — your best score is kept.'),
+      xp ? h('p', { class: 'muted' }, `+${xp} XP`) : h('p', { class: 'hint' }, 'XP for a text is counted once a day - your best score is kept.'),
       h('div', { class: 'actions stack' },
         next ? h('a', { class: 'btn primary wide', href: href(next.id) }, `Next: ${next.title}`, icon('arrow', 18)) : null,
         canPractise(text) ? h('a', { class: 'btn wide', href: href(text.id, 'practice', 'repeat') }, text.kind === 'speech' ? '🎤 Practise this speech' : '🎤 Practise saying them') : null,
@@ -614,7 +614,7 @@ function readerView(ctx, texts, text) {
       clearTimeout(onward);
       onward = setTimeout(() => { autoPlayId = nextUp.id; location.hash = href(nextUp.id); }, 1800);
     },
-    onFail: () => ctx.toast('Audio isn’t available — check that a voice is installed for this language.'),
+    onFail: () => ctx.toast('Audio isn’t available - check that a voice is installed for this language.'),
   });
   ctx.onCleanup(() => { clearTimeout(onward); player.stop(); keepScreenOn(false); });
   // Arrived here from the end of the text before: start playing.
@@ -669,7 +669,7 @@ function readerView(ctx, texts, text) {
   const resume = h('p', { class: 'read-resume', hidden: !(leftAt > 0 && leftAt < text.lines.length - 1) || autoPlayId === text.id },
     h('button', { type: 'button', class: 'btn small', id: 'read-resume', onclick: () => player.play(leftAt) }, icon('play', 16), `Continue from line ${leftAt + 1} of ${text.lines.length}`));
 
-  // The line being read (or the first), respelled for the voice — as on a word's page.
+  // The line being read (or the first), respelled for the voice - as on a word's page.
   const fixBtn = h('button', {
     type: 'button', class: 'pill read-toggle read-fix', 'aria-label': 'Voice reads this line wrong? Respell it', title: 'Voice reads this line wrong?',
     onclick: (e) => {
@@ -689,7 +689,7 @@ function readerView(ctx, texts, text) {
     },
   }, h('span', { 'aria-hidden': 'true' }, '🔧'));
 
-  // Sleep timer: playing stops by itself after a while — for listening in bed with Keep playing on.
+  // Sleep timer: playing stops by itself after a while - for listening in bed with Keep playing on.
   const sleepLeft = () => Math.max(1, Math.round((sleepAt - Date.now()) / 60000));
   const sleepSelect = h('select', {
     class: 'read-select', id: 'read-sleep', 'aria-label': 'Sleep timer: stop playing after',
@@ -808,7 +808,7 @@ function readerView(ctx, texts, text) {
     // An own text: its words that are in no word list yet, to listen to and add to My words.
     text.own && fresh.length ? h('section', { class: 'card read-glossary read-new-words' },
       h('h2', { class: 'card-title' }, '🆕 Words to add'),
-      h('p', { class: 'hint' }, `Not in your word lists as written here${fresh.length >= NEW_WORDS_MAX ? ` (the first ${NEW_WORDS_MAX})` : ''}. Add the ones you want to learn to My words — you type the meaning.`),
+      h('p', { class: 'hint' }, `Not in your word lists as written here${fresh.length >= NEW_WORDS_MAX ? ` (the first ${NEW_WORDS_MAX})` : ''}. Add the ones you want to learn to My words - you type the meaning.`),
       h('ul', { class: 'read-gloss-list' }, fresh.map((w) => h('li', null,
         h('button', { type: 'button', class: 'icon-btn play', 'aria-label': `Listen: ${w}`, onclick: () => sayAside(w) }, icon('volume')),
         h('a', { class: 'read-gloss-item', href: `#/mywords/new/${encodeURIComponent(w)}` },
@@ -820,7 +820,7 @@ function readerView(ctx, texts, text) {
         h('span', null, h('b', null, 'Fill the gaps'), h('small', null, 'Put the glossary words back into the text')),
         icon('arrow', 18))
       : null,
-    // The text's own lines as sentences to build from tiles — by reading the translation, or by ear.
+    // The text's own lines as sentences to build from tiles - by reading the translation, or by ear.
     buildable >= MIN_SENTENCES ? [
       h('a', { class: 'quick-link read-build-link', href: `#/practice/build/${encodeURIComponent(`text:${text.id}`)}` },
         h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🧱'),
@@ -849,8 +849,8 @@ function practiceHead(ctx, text, title) {
 function scoreTitle(lang, score) {
   if (score >= 0.95) return praiseLine(lang, lang.scoreTitles.excellent);
   if (score >= 0.8) return praiseLine(lang, lang.scoreTitles.close);
-  if (score >= 0.55) return 'Almost — check the highlighted parts.';
-  return 'Not quite yet — listen again and try once more.';
+  if (score >= 0.55) return 'Almost - check the highlighted parts.';
+  return 'Not quite yet - listen again and try once more.';
 }
 
 /**
@@ -903,7 +903,7 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
     try {
       r = await recordClip({ maxMs, onTick: (ms) => { time.textContent = `${clock(ms)} / ${clock(maxMs)}`; } });
     } catch {
-      if (!disposed) ctx.toast('Microphone unavailable — check the microphone permission.');
+      if (!disposed) ctx.toast('Microphone unavailable - check the microphone permission.');
       return;
     }
     if (disposed) { r.stop().then((u) => URL.revokeObjectURL(u)); return; }
@@ -938,7 +938,7 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
   if (!speech.recognitionSupported()) {
     const rec = recorder();
     return h('div', { class: 'speak read-speak' },
-      h('p', { class: 'hint' }, rec ? 'Say it out loud — record yourself to compare with the voice.' : 'Say it out loud along with the voice.'),
+      h('p', { class: 'hint' }, rec ? 'Say it out loud - record yourself to compare with the voice.' : 'Say it out loud along with the voice.'),
       rec);
   }
   let session = null;
@@ -1123,7 +1123,7 @@ function shadowMode(ctx, text) {
     },
     onState: (playing) => { paint(playing); keepScreenOn(playing); },
     onEnd: () => roundDone(),
-    onFail: () => ctx.toast('Audio isn’t available — check that a voice is installed for this language.'),
+    onFail: () => ctx.toast('Audio isn’t available - check that a voice is installed for this language.'),
   });
   ctx.onCleanup(() => { player.stop(); keepScreenOn(false); });
   ctx.onCleanup(bindKeys({ ' ': () => { if (playBtn.isConnected) playBtn.click(); } }));
@@ -1150,7 +1150,7 @@ function shadowMode(ctx, text) {
       title: 'Three rounds of shadowing!',
       mode: 'shadow',
       practiced: 3,
-      lines: [`From the full text to none at all — ${text.kind === 'speech' ? 'the speech is' : 'they are'} getting into your ears and mouth.`],
+      lines: [`From the full text to none at all - ${text.kind === 'speech' ? 'the speech is' : 'they are'} getting into your ears and mouth.`],
       again: practiceModes(text).includes('record')
         ? h('a', { class: 'btn primary wide', href: href(text.id, 'practice', 'record') }, 'Next: record the whole speech', icon('arrow', 18))
         : h('a', { class: 'btn primary wide', href: href(text.id, 'practice', 'repeat') }, 'Listen & repeat again', icon('arrow', 18)),
@@ -1168,7 +1168,7 @@ function shadowMode(ctx, text) {
   }
 
   paint(false);
-  return [h('p', { class: 'muted' }, 'Shadowing: speak at the same time as the voice, copying its rhythm and melody — don’t wait for it to finish.'), wrap];
+  return [h('p', { class: 'muted' }, 'Shadowing: speak at the same time as the voice, copying its rhythm and melody - don’t wait for it to finish.'), wrap];
 }
 
 // ---------- Practice: record the whole speech ----------
@@ -1221,7 +1221,7 @@ function recordMode(ctx, text) {
   return [
     h('section', { class: 'card read-record' },
       h('h2', { class: 'card-title' }, '🎙️ Give the speech'),
-      h('p', { class: 'muted small' }, `Read it out from start to finish — up to ${clock(recordLimit(text))}. When you stop, you’ll hear the model and then yourself.`),
+      h('p', { class: 'muted small' }, `Read it out from start to finish - up to ${clock(recordLimit(text))}. When you stop, you’ll hear the model and then yourself.`),
       h('div', { class: 'button-row' },
         h('button', {
           type: 'button', class: 'btn small',
@@ -1305,7 +1305,7 @@ function rolePlay(ctx, texts, text, who) {
       const ok = await ctx.say(sayable(ctx, text, line));
       li.classList.remove('current');
       if (my !== gen) return;
-      if (ok === false) { ctx.toast('Audio isn’t available — check that a voice is installed for this language.'); pause(); return; }
+      if (ok === false) { ctx.toast('Audio isn’t available - check that a voice is installed for this language.'); pause(); return; }
       await sleep(350);
       if (my !== gen) return;
       k++;
@@ -1334,7 +1334,7 @@ function rolePlay(ctx, texts, text, who) {
         run();
       },
     }, i === n - 1 || !text.lines.slice(i + 1).length ? 'Finish' : 'Continue', icon('arrow', 16));
-    const heading = h('p', { class: 'kicker read-turn-title', tabindex: '-1' }, `Your turn — ${line.speaker}`);
+    const heading = h('p', { class: 'kicker read-turn-title', tabindex: '-1' }, `Your turn - ${line.speaker}`);
     const turn = h('li', { class: `read-line your-turn${speakerClass(line, spk)} mine` },
       heading,
       h('p', { class: 'read-en' }, line.en),
@@ -1411,7 +1411,7 @@ function gapMode(ctx, text) {
         blank.classList.add('filled', ok ? 'right' : 'missed');
         const g = text.glossary[it.gloss];
         set(feedback,
-          h('p', null, h('b', null, ok ? 'Correct. ' : 'Not quite. '), h('span', { ...textAttrs(lang) }, g.tr), ` — ${g.en}`),
+          h('p', null, h('b', null, ok ? 'Correct. ' : 'Not quite. '), h('span', { ...textAttrs(lang) }, g.tr), ` - ${g.en}`),
           readingText(lang.reading(line), 'reading small'),
           h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry) }, icon('volume', 16), 'Listen to the line'));
         next.hidden = false;
@@ -1440,7 +1440,7 @@ function gapMode(ctx, text) {
       mode: 'gaps',
       practiced: n,
       lines: [correct === n ? 'Every word in its place.' : 'The words you missed are in the glossary under the text.'],
-      again: h('button', { type: 'button', class: 'btn primary wide', onclick: start }, 'Try again — other gaps'),
+      again: h('button', { type: 'button', class: 'btn primary wide', onclick: start }, 'Try again - other gaps'),
     }));
   }
 
@@ -1460,7 +1460,7 @@ function gapMode(ctx, text) {
   return [
     h('p', { class: 'muted' }, text.own
       ? 'A word of the course is missing in each line. Choose the one that fits.'
-      : 'A word from the glossary is missing in each line. Choose the one that fits — the translation helps.'),
+      : 'A word from the glossary is missing in each line. Choose the one that fits - the translation helps.'),
     card,
   ];
 }

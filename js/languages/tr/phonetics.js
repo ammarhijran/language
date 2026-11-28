@@ -37,7 +37,7 @@ const LETTERS = /[^A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû]/g;
 /** Split a phrase into bare words (punctuation and apostrophes removed). */
 export function splitWords(text) {
   return text
-    .split(/[\s\-–—]+/)
+    .split(/[\s\-\u2013\u2014]+/)
     .map((w) => w.replace(LETTERS, ''))
     .filter(Boolean);
 }
@@ -117,7 +117,7 @@ export function analyze(text, stress) {
       idx += n;
       const syl = { text: t, ipa: seg.map((p) => p[0]).join(''), respell: seg.map((p) => p[1]).join('') };
       // No Turkish word starts with ğ, so a voice spells “ğil” out: say what it
-      // sounds like instead — a y between front vowels (değil → “yil”), else nothing (soğuk → “uk”).
+      // sounds like instead - a y between front vowels (değil → “yil”), else nothing (soğuk → “uk”).
       if (lower(t).startsWith('ğ')) syl.say = (seg[0][0] === 'j' ? 'y' : '') + [...t].slice(1).join('');
       return syl;
     });

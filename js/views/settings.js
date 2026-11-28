@@ -89,7 +89,7 @@ export default function settings(ctx, section = '') {
   const gameOn = h('input', { type: 'checkbox', checked: s.gameOn, onchange: (e) => { store.updateSettings({ gameOn: e.target.checked }); ctx.toast(e.target.checked ? 'Game features on' : 'Game features off'); } });
   const toggle = (key) => h('input', { type: 'checkbox', checked: s[key] !== false, onchange: (e) => store.updateSettings({ [key]: e.target.checked }) });
   // The pack's voice switch, and an entry to hear it with.
-  // [what it is for — an entry, or a sentence by its text —, the spelling, the key it is stored under]
+  // [what it is for - an entry, or a sentence by its text -, the spelling, the key it is stored under]
   const ownSays = Object.entries(store.getSay(lang.code))
     .map(([id, text]) => [lang.byId(id) || (id.startsWith('text:') ? { tr: id.slice(5) } : null), text, id]).filter(([w]) => w);
   const voiceOption = lang.voiceOption || null;
@@ -125,7 +125,7 @@ export default function settings(ctx, section = '') {
   }
   function exportWords() {
     const { count, text } = wordsCsv(lang, store.getCards(lang.code), store.getNotes(lang.code));
-    if (!count) { ctx.toast('Learn a few words first — then there is a list to export.'); return; }
+    if (!count) { ctx.toast('Learn a few words first - then there is a list to export.'); return; }
     saveTextFile(`lisan-${lang.code}-words-${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: `Save your ${lang.name} word list` })
       .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
   }
@@ -139,7 +139,7 @@ export default function settings(ctx, section = '') {
 
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
-    if (!confirm('Delete ALL your Four Tongues data on this device — every language’s words and streaks, XP, achievements, goals, settings and sync history? This can’t be undone.')) return;
+    if (!confirm('Delete ALL your Four Tongues data on this device - every language’s words and streaks, XP, achievements, goals, settings and sync history? This can’t be undone.')) return;
     await store.deleteAllData();
     history.replaceState(null, '', '#/welcome');
     location.reload();
@@ -160,7 +160,7 @@ export default function settings(ctx, section = '') {
         box.checked = false;
         reminderNote.textContent = 'Notifications are turned off for Four Tongues. Allow them in your phone’s Settings → Apps → Four Tongues → Notifications, then switch this on again.';
       } else {
-        reminderNote.textContent = box.checked ? `You’ll get one reminder a day at ${reminderTime.value} — skipped once you’ve met your goal.` : '';
+        reminderNote.textContent = box.checked ? `You’ll get one reminder a day at ${reminderTime.value} - skipped once you’ve met your goal.` : '';
       }
       store.updateSettings({ reminder: box.checked });
       reminderTime.disabled = !box.checked;
@@ -172,7 +172,7 @@ export default function settings(ctx, section = '') {
       ? [
         h('label', { class: 'field inline' }, reminderOn, h('span', null, `Remind me to practise ${lang.name}`)),
         h('label', { class: 'field', for: 'reminder-time' }, h('span', null, 'At'), reminderTime),
-        h('p', { class: 'hint' }, 'Reminders are scheduled on this phone — nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
+        h('p', { class: 'hint' }, 'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
         reminderNote,
       ]
       : h('p', { class: 'hint' }, 'Daily reminders are available in the Four Tongues app for Android and iOS. A website can’t reliably notify you while it is closed.'));
@@ -185,7 +185,7 @@ export default function settings(ctx, section = '') {
   const aidField = lang.code === 'ja'
     ? [h('label', { class: 'field', for: 'set-aidJa' }, h('span', null, 'Readings under Japanese'),
       pick('aidJa', [['full', 'Kana and rōmaji'], ['script', 'Kana only'], ['off', 'Hidden']])),
-    h('p', { class: 'hint' }, 'New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana — it is the fastest way to stop depending on it.')]
+    h('p', { class: 'hint' }, 'New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana - it is the fastest way to stop depending on it.')]
     : lang.code === 'ar'
       ? [h('label', { class: 'field', for: 'set-aidAr' }, h('span', null, 'Transliteration under Arabic'),
         pick('aidAr', [['full', 'Shown'], ['off', 'Hidden']])),
@@ -350,10 +350,10 @@ export default function settings(ctx, section = '') {
           },
         }, 'Use the course’s spelling for all')) : null,
       h('p', { class: 'hint' }, 'Speech recognition: ', speech.recognitionSupported()
-        ? 'available ✓ (it may send your audio to an online service — Google, Apple or your browser maker — to transcribe it).'
-        : 'not available in this browser — try Chrome, Edge or Safari to get pronunciation scores.')),
+        ? 'available ✓ (it may send your audio to an online service - Google, Apple or your browser maker - to transcribe it).'
+        : 'not available in this browser - try Chrome, Edge or Safari to get pronunciation scores.')),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
-      h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features — XP, levels, weekly challenges, achievements and celebrations')),
+      h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, achievements and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),
     displayCard,
     reminderCard,
@@ -363,7 +363,7 @@ export default function settings(ctx, section = '') {
     },
       h('label', { class: 'field' }, h('span', null, 'Daily goal'),
         h('select', { class: 'select', onchange: (e) => store.updateSettings({ dailyGoal: Number(e.target.value) }) },
-          GOALS.map((g) => h('option', { value: String(g.value), selected: g.value === s.dailyGoal }, `${g.name} — ${g.value} exercises (${g.time})`)))),
+          GOALS.map((g) => h('option', { value: String(g.value), selected: g.value === s.dailyGoal }, `${g.name} - ${g.value} exercises (${g.time})`)))),
       h('label', { class: 'field inline' }, number('lessonSize', 3, 15), h('span', null, 'New words per lesson')),
       h('label', { class: 'field inline' }, number('sessionSize', 5, 100), h('span', null, 'Max words per review session')),
       h('label', { class: 'field', for: 'set-studyMode' }, h('span', null, 'Study mode'),
@@ -372,18 +372,18 @@ export default function settings(ctx, section = '') {
       h('p', { class: 'hint' }, STUDY_MODES.find((m) => m.id === studyMode(s)).hint, ' Also on the Practice screen.'),
       h('label', { class: 'field inline' }, toggle('typing'), h('span', null, 'Typing questions')),
       h('label', { class: 'field inline' }, toggle('speaking'), h('span', null, 'Speaking questions')),
-      h('p', { class: 'hint' }, `In reviews and Mixed practice. Switch typing off if you have no ${lang.name} keyboard, speaking off when you can’t talk — the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.`),
+      h('p', { class: 'hint' }, `In reviews and Mixed practice. Switch typing off if you have no ${lang.name} keyboard, speaking off when you can’t talk - the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.`),
       h('label', { class: 'field inline' },
         h('input', { type: 'checkbox', id: 'set-autoNext', checked: s.autoNext === true, onchange: (e) => store.updateSettings({ autoNext: e.target.checked }) }),
         h('span', null, 'Go on by itself after a right answer')),
       h('p', { class: 'hint' }, 'In multiple-choice questions: the next one comes once the word has been said. A wrong answer always waits for you.'),
       h('label', { class: 'field' }, h('span', null, 'Flashcards show first'),
         h('select', { class: 'select', id: 'set-cardFront', onchange: (e) => store.updateSettings({ cardFront: e.target.value }) },
-          h('option', { value: 'en', selected: s.cardFront !== 'word' }, 'The meaning — recall the word'),
-          h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word — recall what it means`)))),
+          h('option', { value: 'en', selected: s.cardFront !== 'word' }, 'The meaning - recall the word'),
+          h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word - recall what it means`)))),
     group('data', 'Your data', () => `Last backup: ${agoText(store.lastBackup())}`,
       h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), 'Sync between devices'),
-      h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer — no account or server needed.'),
+      h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
       h('p', { class: 'hint' }, 'Progress is saved on this device and never sent to us. Export a backup, or use Sync, to move it to another device.'),
       backupLine,
       h('div', { class: 'button-row' },
@@ -391,14 +391,14 @@ export default function settings(ctx, section = '') {
         h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, 'Import progress'),
         h('button', { type: 'button', class: 'btn', onclick: exportWords }, 'Export my words (CSV)'),
         h('button', { type: 'button', class: 'btn danger', onclick: reset }, 'Reset progress')),
-      h('p', { class: 'hint' }, `“Export my words” saves the ${lang.name} words you have started as a spreadsheet file (word, reading, meaning, example) — for printing or a flashcard program.`),
+      h('p', { class: 'hint' }, `“Export my words” saves the ${lang.name} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.`),
       h('p', { class: 'hint' }, `Reset clears only your ${lang.name} words and daily history; XP, achievements and other languages stay.`),
       fileInput),
     group('delete', 'Delete all my data', null,
-      h('p', { class: 'hint' }, 'Removes everything Four Tongues has stored on this device: all languages, XP, achievements, goals, settings, the device id and the sync log — including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
+      h('p', { class: 'hint' }, 'Removes everything Four Tongues has stored on this device: all languages, XP, achievements, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
       h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Delete all my data')),
     group('about', 'About the lessons', null,
-      h('p', { class: 'hint' }, 'Four Tongues’ words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet — if a native speaker tells you something different, trust them.')),
+      h('p', { class: 'hint' }, 'Four Tongues’ words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
     h('p', { class: 'hint center' }, 'Four Tongues · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
   );
   showValues();

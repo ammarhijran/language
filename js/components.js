@@ -160,7 +160,7 @@ export function praiseLine(lang, line) {
 function feedbackFor(score, lang) {
   if (score >= 0.95) return { cls: 'good', title: lang.scoreTitles.excellent };
   if (score >= 0.85) return { cls: 'good', title: lang.scoreTitles.close };
-  if (score >= 0.7) return { cls: 'warn', title: 'Almost — focus on the highlighted letters.' };
+  if (score >= 0.7) return { cls: 'warn', title: 'Almost - focus on the highlighted letters.' };
   return { cls: 'bad', title: 'Not quite yet. Listen once more and try again.' };
 }
 
@@ -173,7 +173,7 @@ function heardNote(lang, scored) {
       return h('p', { class: 'hint heard-note' }, 'That’s ', q(scored.other.pair.tr), ', the other way to say it. This card practises ', q(scored.word.tr), '.');
     }
     const other = scored.pair ? { tr: scored.other.pair.tr, en: scored.other.pair.en || scored.other.en } : scored.other;
-    return h('p', { class: 'hint heard-note' }, 'That’s a different word: ', q(other.tr), ` — “${other.en}”.`);
+    return h('p', { class: 'hint heard-note' }, 'That’s a different word: ', q(other.tr), ` - “${other.en}”.`);
   }
   // A word outside the course (Japanese: a kanji the target isn't written with).
   if (scored.match === 'other') return h('p', { class: 'hint heard-note' }, 'That sounds like a different word. Listen once more and try again.');
@@ -186,7 +186,7 @@ function heardNote(lang, scored) {
   if (scored.match === 'negation') {
     return h('p', { class: 'hint heard-note' }, lang.negative?.(scored.word?.tr || '')
       ? 'Listen for the negative: this one says “not”.'
-      : 'That was the negative — this one says it without “not”.');
+      : 'That was the negative - this one says it without “not”.');
   }
   return null;
 }
@@ -233,7 +233,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   // Scoring is done by the device's speech service, which usually needs a
   // connection: say so before the learner speaks, not after a failed attempt.
   const READY = 'Tap the mic, then say it out loud.';
-  const OFFLINE = 'You’re offline — speaking scores usually need internet. You can still listen and record yourself.';
+  const OFFLINE = 'You’re offline - speaking scores usually need internet. You can still listen and record yourself.';
   const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
   const status = h('p', { class: 'speak-status', 'aria-live': 'polite' },
     !canRecognize ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY);
@@ -316,7 +316,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
           h('li', null, h('b', { lang: lang.code }, l.lower), h('span', { class: 'ipa' }, `/${l.ipa}/`), ' ', l.hint)))
         : null,
       onOverride && scored.score < 0.85
-        ? h('button', { type: 'button', class: 'link-btn', onclick: () => onOverride() }, 'I said it right — the recogniser misheard')
+        ? h('button', { type: 'button', class: 'link-btn', onclick: () => onOverride() }, 'I said it right - the recogniser misheard')
         : null,
     );
   }
@@ -374,7 +374,7 @@ export function recorder(ctx, target) {
     try {
       r = await speech.startRecording({ maxMs: 4000 });
     } catch {
-      if (!disposed) ctx.toast('Microphone unavailable — check your browser permissions.');
+      if (!disposed) ctx.toast('Microphone unavailable - check your browser permissions.');
       return;
     }
     // Left while the browser was asking for the microphone: stop straight away.
@@ -415,7 +415,7 @@ export function voiceBanner(ctx, { lang = ctx.lang.speechLang, style } = {}) {
     if (!has) {
       set(el,
         h('b', null, `No ${ctx.lang.name} voice found. `),
-        'Audio stays off until you install one — the syllables and “Say it like” still show the pronunciation. ',
+        'Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation. ',
         ctx.lang.voiceHelp[platform()] || ctx.lang.voiceHelp.other,
         speech.canInstallVoices()
           ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
@@ -485,7 +485,7 @@ export function registerBlock(ctx, word, { compact = false } = {}) {
 export const GROUPS = [
   { id: 'words', title: 'Words', hint: 'Everyday vocabulary, most common first' },
   { id: 'phrases', title: 'Phrases', hint: 'Ready-to-use sentences for real situations' },
-  { id: 'talk', title: 'Talk like a local', hint: 'How people really speak — casual forms and slang, next to the proper version' },
+  { id: 'talk', title: 'Talk like a local', hint: 'How people really speak - casual forms and slang, next to the proper version' },
 ];
 
 /** Category cards grouped into Words / Phrases / Talk like a local. */
@@ -675,7 +675,7 @@ export function favButton(ctx, word, { toast = true } = {}) {
   }, icon('star'));
   function paint(on) {
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? 'Saved — tap to remove' : 'Save to your phrasebook';
+    btn.title = on ? 'Saved - tap to remove' : 'Save to your phrasebook';
     btn.classList.toggle('on', on);
   }
   paint(store.isFav(lang.code, word.id));
@@ -842,7 +842,7 @@ export function showMode(ctx, words, start = 0) {
 }
 
 /**
- * After a round: the words that were missed, each a link to its page — to
+ * After a round: the words that were missed, each a link to its page - to
  * hear it again, or to add a note of one's own that helps it stick.
  * null when nothing was missed.
  */
@@ -860,5 +860,5 @@ export function missedChips(ctx, words, max = 12) {
         h('a', { class: 'btn small missed-again', href: '#/practice/mixed/missed' }, icon('repeat', 16), `Practise these ${Math.min(list.length, 40)} again`),
         h('a', { class: 'btn small', href: '#/practice/handsfree/missed' }, icon('volume', 16), 'Hear them hands-free'))
       : null,
-    h('p', { class: 'hint' }, 'Open one to hear it again — or to add a note of your own that helps it stick.'));
+    h('p', { class: 'hint' }, 'Open one to hear it again - or to add a note of your own that helps it stick.'));
 }

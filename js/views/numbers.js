@@ -42,7 +42,7 @@ function round(ctx, range) {
     const mine = ++chain;
     if (!spelled) return ctx.say({ text: String(list[i]), lang: lang.speechLang }, { slow });
     for (const digit of list[i]) {
-      // false: no voice, or the speech was stopped — either way, no more digits.
+      // false: no voice, or the speech was stopped - either way, no more digits.
       if (await ctx.say({ text: digit, lang: lang.speechLang }, { slow }) === false || mine !== chain) return false;
     }
     return true;
@@ -103,7 +103,7 @@ function round(ctx, range) {
       }, { at: 0, out: [] }).out
       : range.min >= 1900 && range.max <= 2100 ? String(n) : n.toLocaleString('en');
     set(feedback, h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-      h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite — it was:'),
+      h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite - it was:'),
       h('p', { class: 'numbers-answer' }, shown),
       spelled && !ok ? h('p', { class: 'hint' }, `You typed ${groupDigits(typed)}.`) : null,
       word ? h('p', { class: 'tr', lang: lang.code }, word.tr) : null,
@@ -123,7 +123,7 @@ function round(ctx, range) {
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === list.length ? '🌟' : '🔢'),
       h('h2', null, 'Round done'),
       h('p', { class: 'big-number' }, `${right}/${list.length}`),
-      h('p', { class: 'muted' }, right >= list.length - 1 && harder ? 'Ready for bigger numbers?' : 'Numbers need the ear more than the eye — another round helps.'),
+      h('p', { class: 'muted' }, right >= list.length - 1 && harder ? 'Ready for bigger numbers?' : 'Numbers need the ear more than the eye - another round helps.'),
       h('div', { class: 'actions stack' },
         right >= list.length - 1 && harder ? h('a', { class: 'btn primary wide', href: `#/numbers/${harder.id}` }, `Try ${harder.label}`, icon('arrow', 18)) : null,
         h('button', { type: 'button', class: `btn wide${right >= list.length - 1 && harder ? '' : ' primary'}`, onclick: () => ctx.rerender() }, 'Another round'),

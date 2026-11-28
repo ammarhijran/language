@@ -105,7 +105,7 @@ export default function letterQuiz(ctx, setId) {
         h('h2', null, 'Round done'),
         h('p', { class: 'big-number' }, `${right}/${qs.length}`),
         unique.length
-          ? [h('p', { class: 'muted' }, 'Worth another look — they come up again next round:'),
+          ? [h('p', { class: 'muted' }, 'Worth another look - they come up again next round:'),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, pair(x)))))]
           : h('p', { class: 'muted' }, 'Every one right.'),
         h('div', { class: 'actions stack' },
@@ -116,7 +116,7 @@ export default function letterQuiz(ctx, setId) {
     window.scrollTo(0, 0);
   }
 
-  // Keys 1–4 answer, Enter goes on.
+  // Keys 1-4 answer, Enter goes on.
   ctx.onCleanup(bindKeys({
     1: () => pickOption(0), 2: () => pickOption(1), 3: () => pickOption(2), 4: () => pickOption(3),
     Enter: () => goOn(),

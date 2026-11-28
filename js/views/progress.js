@@ -5,7 +5,7 @@ import { skillSummary, SKILL_MIN } from '../skills.js';
 import { playButton } from '../components.js';
 
 /**
- * Your skills: how the last answers of each kind of question went — the
+ * Your skills: how the last answers of each kind of question went - the
  * weakest with a link to a round of just that. Shown once two kinds have
  * enough answers to compare.
  */

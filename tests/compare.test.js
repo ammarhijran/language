@@ -119,7 +119,7 @@ test('speech: a mispronounced right word keeps honest partial credit', () => {
   assert.ok(r.score > 0.9 && r.match === 'exact', `${r.score} ${r.match}`);
 });
 
-test('speech: valid written forms count — alt spellings, homophones, kanji, â/î/û, Egyptian spellings', () => {
+test('speech: valid written forms count - alt spellings, homophones, kanji, â/î/û, Egyptian spellings', () => {
   const full = [
     ['tr', 'hâlâ', 'hala'], ['tr', 'dükkân', 'dükkan'], ['tr', 'lokanta', 'restoran'], ['tr', 'abi', 'ağabey'], ['tr', 'baş', 'kafa'],
     ['uk', 'вже', 'уже'], ['uk', 'все', 'усе'], ['uk', 'вдома', 'удома'], ['uk', 'вміти', 'уміти'],
@@ -152,7 +152,7 @@ test('speech: Arabic “same sound” means the same transliteration, long vowel
 });
 
 test('speech: Japanese kanji the course doesn’t list are read back from its kana', () => {
-  // 3+ beats: an unknown kanji stands for 1–3 kana when the kana around it match (0.9).
+  // 3+ beats: an unknown kanji stands for 1-3 kana when the kana around it match (0.9).
   const w = { ...entry(ja, 'お疲れ様です'), alt: [] };
   const r = scoreWord(ja, w, [{ transcript: 'お疲れ様です' }]);
   assert.equal(r.score, 1);

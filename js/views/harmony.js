@@ -1,5 +1,5 @@
 // Speak → Alphabet → "Vowel harmony" (Turkish): which form of an ending a
-// word takes. The ending copies the word's last vowel — two forms for the
+// word takes. The ending copies the word's last vowel - two forms for the
 // plural (-lar / -ler), four for the question word (mı / mi / mu / mü), and
 // -da / -de / -ta / -te for "in, at", where the consonant matters too. The
 // words are everyday course nouns that follow the rule; a few borrowed words
@@ -20,7 +20,7 @@ export const pluralOf = (word) => `${word}${'aıou'.includes(lastVowel(word)) ? 
 export const questionOf = (word) => ({ a: 'mı', ı: 'mı', e: 'mi', i: 'mi', o: 'mu', u: 'mu', ö: 'mü', ü: 'mü' }[lastVowel(word)] || '');
 
 /**
- * "In / at / on" after a word: -da or -de by the last vowel (back / front) —
+ * "In / at / on" after a word: -da or -de by the last vowel (back / front) -
  * and with t instead of d after a voiceless consonant (p ç t k f h s ş):
  * evde, okulda, kitapta, sütte.
  */
@@ -99,7 +99,7 @@ export default function harmony(ctx) {
       h('div', { class: 'exercise' },
         h('p', { class: 'kicker' }, `Vowel harmony · ${i + 1} of ${qs.length}`),
         h('p', { class: `letter-quiz-prompt${q.word.tr.length > 10 ? ' long' : ''}`, lang: lang.code }, q.word.tr),
-        h('p', { class: 'muted letter-quiz-ask' }, q.kind === 'plural' ? `${q.word.en} — more than one?` : q.kind === 'place' ? `${q.word.en} — “in / at / on it”?` : `${q.word.en} — “Is it a …?”`),
+        h('p', { class: 'muted letter-quiz-ask' }, q.kind === 'plural' ? `${q.word.en} - more than one?` : q.kind === 'place' ? `${q.word.en} - “in / at / on it”?` : `${q.word.en} - “Is it a …?”`),
         h('div', { class: 'options two' }, buttons),
         feedback));
     window.scrollTo(0, 0);

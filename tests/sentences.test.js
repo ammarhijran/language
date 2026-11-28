@@ -24,10 +24,10 @@ test('tokenize splits on spaces and keeps punctuation on its word', () => {
 });
 
 test('tokenize attaches a dialogue dash to the next word (or the last one)', () => {
-  assert.deepEqual(tokenize('— Adınız ne? — Benim adım Tom.'),
-    [`—${NBSP}Adınız`, 'ne?', `—${NBSP}Benim`, 'adım', 'Tom.']);
-  assert.deepEqual(tokenize('evet evet —'), ['evet', `evet${NBSP}—`]);
-  assert.deepEqual(tokenize('— —'), []);
+  assert.deepEqual(tokenize('\u2014 Adınız ne? \u2014 Benim adım Tom.'),
+    [`\u2014${NBSP}Adınız`, 'ne?', `\u2014${NBSP}Benim`, 'adım', 'Tom.']);
+  assert.deepEqual(tokenize('evet evet \u2014'), ['evet', `evet${NBSP}\u2014`]);
+  assert.deepEqual(tokenize('\u2014 \u2014'), []);
 });
 
 test('Turkish and Ukrainian phrases are cut into their words as written', () => {
@@ -77,7 +77,7 @@ test('Arabic tiles keep their vowel marks and punctuation; the transliteration i
   assert.ok(ex.reading && /^marḥaban/.test(ex.reading), ex.reading);
 });
 
-test(`every sentence has ${MIN_TOKENS}–${MAX_TOKENS} tiles, each with a letter or digit`, () => {
+test(`every sentence has ${MIN_TOKENS}-${MAX_TOKENS} tiles, each with a letter or digit`, () => {
   for (const L of [tr, uk, ja, ar]) {
     for (const s of sentencesFor(L, 'all')) {
       assert.ok(s.tokens.length >= MIN_TOKENS && s.tokens.length <= MAX_TOKENS, `${L.code} ${s.id}: ${s.tokens.length}`);
@@ -90,7 +90,7 @@ test(`every sentence has ${MIN_TOKENS}–${MAX_TOKENS} tiles, each with a letter
     }
   }
   const short = makeSentence(tr, { tr: 'Çok güzel!', en: 'Very nice!' }, {}, 'x');
-  const long = makeSentence(tr, { tr: 'bir iki üç dört beş altı yedi sekiz dokuz', en: '1–9' }, {}, 'y');
+  const long = makeSentence(tr, { tr: 'bir iki üç dört beş altı yedi sekiz dokuz', en: '1-9' }, {}, 'y');
   assert.equal(short, null);
   assert.equal(long, null);
 });
@@ -111,7 +111,7 @@ test('punctuation and case are ignored', () => {
   const s = find(uk, 'p-cafe', 'phrase:столик-на-двох-будь-ласка');
   assert.equal(checkOrder(uk, s, ['столик', 'НА', 'двох', 'будь', 'ласка']).correct, true);
   const t = find(tr, 'all', 'example:nasılsınız');
-  assert.equal(checkOrder(tr, t, t.tokens.map((x) => x.replace(/[—?.,\s]/g, '').toLocaleLowerCase('tr'))).correct, true);
+  assert.equal(checkOrder(tr, t, t.tokens.map((x) => x.replace(/[\u2014?.,\s]/g, '').toLocaleLowerCase('tr'))).correct, true);
 });
 
 test('Arabic vowel marks are ignored', () => {
@@ -120,10 +120,10 @@ test('Arabic vowel marks are ignored', () => {
   assert.equal(checkOrder(ar, s, ['من', 'القائمة', 'فضلك']).correct, false);
 });
 
-test('a dialogue dash never makes the same word count as different (Arabic normalize keeps “—”)', () => {
-  // “— مِنْ أَيْنَ أَنْتَ؟ — أَنَا مِنْ كَنَدَا.”: the two مِنْ may swap, as the two yok may in Turkish.
+test('a dialogue dash never makes the same word count as different (Arabic normalize keeps “-”)', () => {
+  // “- مِنْ أَيْنَ أَنْتَ؟ - أَنَا مِنْ كَنَدَا.”: the two مِنْ may swap, as the two yok may in Turkish.
   const a = find(ar, 'all', 'example:مناينانت');
-  assert.equal(a.tokens[0], `—${NBSP}مِنْ`);
+  assert.equal(a.tokens[0], `\u2014${NBSP}مِنْ`);
   assert.equal(checkOrder(ar, a, swap(a.tokens, 0, 4)).correct, true);
   const b = find(ar, 'all', 'example:تمام');
   assert.equal(checkOrder(ar, b, swap(b.tokens, 1, 2)).correct, true);
@@ -168,7 +168,7 @@ for (const L of [tr, uk, ja, ar]) {
     const phraseCats = L.categories.filter((c) => c.group === 'phrases' || c.group === 'talk');
     assert.ok(phraseCats.length >= 8);
     // Every topic can be practised; most have plenty. (Some situations are mostly
-    // short exclamations — "Help!", "Call the police!" — too short to build.)
+    // short exclamations - "Help!", "Call the police!" - too short to build.)
     const counts = phraseCats.map((c) => [c.id, sentencesFor(L, c.id).length]);
     for (const [id, n] of counts) assert.ok(n >= MIN_SENTENCES, `${L.code} ${id}: only ${n} sentences`);
     const plenty = counts.filter(([, n]) => n >= PLENTY).length;
@@ -280,7 +280,7 @@ test('the first tile is lowercase unless it is a name; names keep their capitals
   assert.deepEqual(tileTexts(tr, tokenize('Merhaba Ali, nasılsın?')), ['merhaba', 'Ali', 'nasılsın']);
   assert.equal(tileTexts(tr, tokenize("İstanbul'a gidiyorum."))[0], "İstanbul'a");
   // A dialogue: each line's first word too.
-  assert.deepEqual(tileTexts(tr, tokenize('— Nasılsın? — İyiyim.')), ['nasılsın', 'iyiyim']);
+  assert.deepEqual(tileTexts(tr, tokenize('\u2014 Nasılsın? \u2014 İyiyim.')), ['nasılsın', 'iyiyim']);
   assert.equal(tileTexts(uk, tokenize('Київ дуже гарний.'))[0], 'Київ');
   // How often a capital still marks the first tile in tr/uk phrases: only for names.
   for (const L of [tr, uk]) {

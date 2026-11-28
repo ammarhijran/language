@@ -523,7 +523,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Nerelisiniz? — İngiltereliyim.",
-            "en": "Where are you from? — I'm from England.",
+            "en": "Where are you from? - I'm from England.",
             "note": "nereli (from where) + -siniz; answer with -li: İngiltere-li-yim."
           },
           {
@@ -536,7 +536,7 @@ export const lessons = [
     ],
     "quiz": [
       {
-        "q": "Complete: Öğrenci ___? (Are you a student? — polite)",
+        "q": "Complete: Öğrenci ___? (Are you a student? - polite)",
         "options": [
           "misiniz",
           "mısınız",
@@ -1374,7 +1374,7 @@ export const lessons = [
       },
       {
         "heading": "When it is always needed",
-        "body": "Use the object ending whenever the object is a **name** (**Ali'yi gördüm** — I saw Ali), a **pronoun**, a noun with **bu / şu / o** (**bu filmi** — this film), or a noun with a **possessive** (**anahtarımı** — my key).\n\nAfter the his / her / its ending -(s)ı, the object ending becomes **-nı, -ni, -nu, -nü**: **arabasını** (his car, as an object), **evini** (her house).",
+        "body": "Use the object ending whenever the object is a **name** (**Ali'yi gördüm** - I saw Ali), a **pronoun**, a noun with **bu / şu / o** (**bu filmi** - this film), or a noun with a **possessive** (**anahtarımı** - my key).\n\nAfter the his / her / its ending -(s)ı, the object ending becomes **-nı, -ni, -nu, -nü**: **arabasını** (his car, as an object), **evini** (her house).",
         "table": {
           "head": [
             "Pronoun",
@@ -1429,7 +1429,7 @@ export const lessons = [
       },
       {
         "heading": "Word order",
-        "body": "The basic order is **subject – object – verb**: **Ali kitabı okuyor.** (Ali is reading the book.) A bare, general object sits directly before the verb, almost as part of it. A specific object can move around more freely, and whatever stands right before the verb gets the focus: **Kitabı Ali okuyor.** (It's Ali who is reading the book.)",
+        "body": "The basic order is **subject - object - verb**: **Ali kitabı okuyor.** (Ali is reading the book.) A bare, general object sits directly before the verb, almost as part of it. A specific object can move around more freely, and whatever stands right before the verb gets the focus: **Kitabı Ali okuyor.** (It's Ali who is reading the book.)",
         "examples": [
           {
             "tr": "Ayşe her sabah gazete okuyor.",
@@ -1577,7 +1577,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Anlamadım, tekrar eder misiniz?",
-            "en": "I didn't understand — could you repeat that?",
+            "en": "I didn't understand - could you repeat that?",
             "note": "anla + ma + dı + m."
           },
           {
@@ -1902,7 +1902,7 @@ export const lessons = [
     "sections": [
       {
         "heading": "sen or siz?",
-        "body": "**sen** is the informal “you”: for friends, family, children and people your own age in relaxed settings. **siz** is the plural “you” and also the polite singular “you”: for strangers, older people, shop staff, officials, teachers and colleagues you don't know well. When in doubt, start with **siz**; people will tell you if they'd like you to switch (**Bana “sen” diyebilirsin.** — You can call me “sen”).\n\nThe verb changes too: polite commands add **-(y)in / -(y)ın / -(y)un / -(y)ün** (**Gelin!**). On signs and in announcements you'll see the even more formal **-(y)iniz**: **Lütfen bekleyiniz.** (Please wait.)",
+        "body": "**sen** is the informal “you”: for friends, family, children and people your own age in relaxed settings. **siz** is the plural “you” and also the polite singular “you”: for strangers, older people, shop staff, officials, teachers and colleagues you don't know well. When in doubt, start with **siz**; people will tell you if they'd like you to switch (**Bana “sen” diyebilirsin.** - You can call me “sen”).\n\nThe verb changes too: polite commands add **-(y)in / -(y)ın / -(y)un / -(y)ün** (**Gelin!**). On signs and in announcements you'll see the even more formal **-(y)iniz**: **Lütfen bekleyiniz.** (Please wait.)",
         "table": {
           "head": [
             "Informal (sen)",
@@ -2011,7 +2011,7 @@ export const lessons = [
           },
           {
             "tr": "Çok teşekkürler! — Rica ederim.",
-            "en": "Thanks a lot! — You're welcome.",
+            "en": "Thanks a lot! - You're welcome.",
             "note": "Rica ederim is the polite reply to thanks."
           }
         ]
@@ -3199,7 +3199,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Napıyosun? — Hiç, evdeyim.",
-            "en": "What are you up to? — Nothing much, I'm at home.",
+            "en": "What are you up to? - Nothing much, I'm at home.",
             "note": "Written: Ne yapıyorsun?"
           },
           {
@@ -3259,7 +3259,7 @@ export const lessons = [
           },
           {
             "tr": "Çay ister misin? — Yok, sağ ol.",
-            "en": "Would you like some tea? — No, thanks.",
+            "en": "Would you like some tea? - No, thanks.",
             "note": "Casual “no thanks”: yok instead of hayır, and sağ ol sounds like “saol”."
           }
         ]

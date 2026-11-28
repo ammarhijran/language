@@ -79,7 +79,7 @@ export function scoreSpoken(target, alternatives, { normalize, normalizeSpoken }
 }
 
 const compact = (s) => s.replace(/\s+/g, '');
-// A recogniser's 2nd–5th guesses count a little less: a mumble shouldn't get
+// A recogniser's 2nd-5th guesses count a little less: a mumble shouldn't get
 // full marks because the right word was its 5th guess.
 const rankWeight = (rank) => 1 - Math.min(rank, 4) * 0.04;
 

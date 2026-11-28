@@ -102,10 +102,10 @@ export default function phrases(ctx, chipArg, queryArg = '') {
         h('button', { type: 'button', class: 'link-btn', id: 'saved-copy', onclick: async () => ctx.toast(await copyText(asText()) ? `Copied ${saved().length} saved` : 'Couldn’t copy the list.') }, 'Copy the list'),
         canShareText() ? h('button', {
           type: 'button', class: 'link-btn', id: 'saved-share',
-          onclick: async () => { if (await shareText(asText(), { title: `${lang.name}: my saved phrases`, dialogTitle: 'Share my saved phrases' }) === 'failed') ctx.toast('Couldn’t open the share sheet — use Copy instead.'); },
+          onclick: async () => { if (await shareText(asText(), { title: `${lang.name}: my saved phrases`, dialogTitle: 'Share my saved phrases' }) === 'failed') ctx.toast('Couldn’t open the share sheet - use Copy instead.'); },
         }, 'Share') : null,
       ] : null;
-      set(note, current.length ? h('p', { class: 'hint saved-links' }, current.length >= 4 ? [h('a', { href: '#/practice/handsfree/saved' }, 'Listen to them hands-free'), ' · '] : null, listLinks) : h('p', { class: 'muted empty-note' }, 'Nothing saved yet. Tap ☆ next to any phrase (or any word in a topic) to keep it here — handy before a trip.'));
+      set(note, current.length ? h('p', { class: 'hint saved-links' }, current.length >= 4 ? [h('a', { href: '#/practice/handsfree/saved' }, 'Listen to them hands-free'), ' · '] : null, listLinks) : h('p', { class: 'muted empty-note' }, 'Nothing saved yet. Tap ☆ next to any phrase (or any word in a topic) to keep it here - handy before a trip.'));
     } else if (chip === 'mine') {
       current = mine();
       set(heading, `${OWN_CATEGORY.emoji} My words and phrases`);

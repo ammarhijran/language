@@ -119,7 +119,7 @@ export default function learn(ctx, catId, section) {
           : null,
         learnedNow.length ? chips(learnedNow) : null,
         known.length
-          ? h('p', { class: 'muted' }, `Marked ${known.length} as already learned — they’ll only come back for a quick check in about a month.`)
+          ? h('p', { class: 'muted' }, `Marked ${known.length} as already learned - they’ll only come back for a quick check in about a month.`)
           : null,
         known.length ? chips(known) : null,
         h('div', { class: 'actions stack' },
@@ -187,7 +187,7 @@ function picker(ctx, wanted) {
         own ? h('div', { class: 'topic-grid' }, topicTile(ctx, own, counts.get(own.id), { current: resume?.id === own.id })) : null,
         h('a', { class: 'quick-link own-link', href: '#/mywords' },
           h('span', { class: 'quick-emoji', 'aria-hidden': 'true' }, '📝'),
-          h('span', null, h('b', null, own ? 'Add or change your words' : 'Add your own words'), h('small', null, 'Words and phrases you met elsewhere — learn and review them like the course’s')),
+          h('span', null, h('b', null, own ? 'Add or change your words' : 'Add your own words'), h('small', null, 'Words and phrases you met elsewhere - learn and review them like the course’s')),
           icon('arrow', 18)),
       ] : null,
       section === 'words'

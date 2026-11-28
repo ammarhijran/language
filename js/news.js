@@ -20,7 +20,7 @@ export const NEWS = {
 
 /**
  * Whether to show the list: only to someone with progress who has not seen
- * this edition. A new learner has nothing "new" to be told about — for them
+ * this edition. A new learner has nothing "new" to be told about - for them
  * it is marked as seen straight away.
  */
 export function newsToShow(store) {

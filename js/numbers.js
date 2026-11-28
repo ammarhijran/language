@@ -3,16 +3,16 @@
 // needed (and none could be wrong).
 
 export const RANGES = [
-  { id: '10', label: '0 – 10', min: 0, max: 10 },
-  { id: '100', label: '11 – 100', min: 11, max: 100 },
-  { id: '1000', label: '101 – 1,000', min: 101, max: 1000 },
-  { id: '10000', label: '1,001 – 10,000', min: 1001, max: 10000 },
+  { id: '10', label: '0 - 10', min: 0, max: 10 },
+  { id: '100', label: '11 - 100', min: 11, max: 100 },
+  { id: '1000', label: '101 - 1,000', min: 101, max: 1000 },
+  { id: '10000', label: '1,001 - 10,000', min: 1001, max: 10000 },
 ];
 // Rounds about what numbers are used for. A year is said as one number; a
 // phone number is said digit by digit (`digits`: how many) and answered as a
 // string of digits, where a leading 0 counts.
 export const SPECIAL = [
-  { id: 'years', label: 'Years', sub: '1950 – 2030', min: 1950, max: 2030 },
+  { id: 'years', label: 'Years', sub: '1950 - 2030', min: 1950, max: 2030 },
   { id: 'phone', label: 'Phone numbers', sub: 'digit by digit', digits: 7 },
 ];
 export const rangeOf = (id) => [...RANGES, ...SPECIAL].find((r) => r.id === id) || null;
@@ -53,7 +53,7 @@ export function parseNumber(text) {
 
 /** The digits typed for a phone number, as a string (a leading 0 stays), or null: spaces, hyphens, dots and brackets are fine. */
 export function parseDigits(text) {
-  const s = westernDigits(text).replace(/[\s.\-–()+/]/g, '');
+  const s = westernDigits(text).replace(/[\s.\-\u2013()+/]/g, '');
   return /^\d{1,15}$/.test(s) ? s : null;
 }
 

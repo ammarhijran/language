@@ -180,7 +180,7 @@ export function alignReading(text, kana) {
   }
   const n = chars.length;
   const isBreak = (i) => i === n || wordStart[i];
-  // A kanji is read with 1–3 kana: when the breaks can't decide (三年前、彼
+  // A kanji is read with 1-3 kana: when the breaks can't decide (三年前、彼
   // → さんねん まえ|かれ, not さんねん|まえ かれ), the split closer to that wins.
   const misfit = (count, len) => Math.max(0, len - 3 * count) + Math.max(0, count - len);
   // best(k, i): the best split of runs k… over chars i…, as { score, ends } (memoised).

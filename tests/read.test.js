@@ -130,7 +130,7 @@ test('glossary: case-insensitive, whole words, Turkish endings on longer items',
   assert.deepEqual(glossed(markGlossary(L.tr, 'Kahveci kapalı.', gl('ahve'))), []);
 });
 
-test('glossary: overlapping items — the longer one wins; every occurrence is marked', () => {
+test('glossary: overlapping items - the longer one wins; every occurrence is marked', () => {
   const segs = markGlossary(L.tr, 'Ben de memnun oldum, memnun oldum!', gl('memnun', 'memnun oldum'));
   assert.deepEqual(glossed(segs), ['memnun oldum', 'memnun oldum']);
   assert.ok(segs.filter((s) => s.gloss != null).every((s) => s.gloss === 1));
@@ -436,7 +436,7 @@ test('own texts: saved per language, kept in backups, never in sync data', () =>
   store._resetAll();
 });
 
-test('own texts: words of the course in them become a glossary — whole words only', async () => {
+test('own texts: words of the course in them become a glossary - whole words only', async () => {
   const { autoGlossary, ownTextFor } = await import('../js/reader.js');
   const gloss = (code, body) => { const t = ownTextFor(languages[code], { id: 'my-1', body }); return { t, map: Object.fromEntries(t.glossary.map((g) => [g.tr, g.en])) }; };
 

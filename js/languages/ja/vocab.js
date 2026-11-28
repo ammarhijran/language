@@ -1,10 +1,10 @@
 // Japanese vocabulary.
 //
 // Entry format: [written form, kana reading, english, options]
-//   kana – reading in hiragana/katakana; spaces separate words in phrases
-//   rom  – rōmaji override when the particle は/へ/を is read wa/e/o
-//   n    – numeric value (numbers)
-//   ex, note, alt – as in other packs
+//   kana - reading in hiragana/katakana; spaces separate words in phrases
+//   rom  - rōmaji override when the particle は/へ/を is read wa/e/o
+//   n    - numeric value (numbers)
+//   ex, note, alt - as in other packs
 
 export const categories = [
   { id: 'essentials', name: 'Essentials', native: '基本の表現', emoji: '👋' },
@@ -27,7 +27,7 @@ const data = {
     ['おはようございます', 'おはよう ございます', 'good morning', { ex: ['先生、おはようございます。', 'Good morning, teacher.'], note: 'Casual: おはよう.' }],
     ['こんばんは', 'こんばんは', 'good evening', { rom: 'konbanwa' }],
     ['おやすみなさい', 'おやすみ なさい', 'good night'],
-    ['さようなら', 'さようなら', 'goodbye', { note: 'Fairly final — with friends people say じゃあね (see you).' }],
+    ['さようなら', 'さようなら', 'goodbye', { note: 'Fairly final - with friends people say じゃあね (see you).' }],
     ['ありがとう', 'ありがとう', 'thanks'],
     ['ありがとうございます', 'ありがとう ございます', 'thank you (polite)'],
     ['すみません', 'すみません', 'excuse me; sorry', { note: 'Also used to call a waiter or to say thanks for a favour.' }],
@@ -39,7 +39,7 @@ const data = {
     ['はじめまして', 'はじめまして', 'nice to meet you', { ex: ['はじめまして、マリアです。', 'Nice to meet you, I’m Maria.'] }],
     ['お元気ですか', 'おげんき です か', 'how are you?'],
     ['分かりません', 'わかりません', 'I don’t understand'],
-    ['いただきます', 'いただきます', 'said before eating', { note: 'Literally “I humbly receive” — said before every meal.' }],
+    ['いただきます', 'いただきます', 'said before eating', { note: 'Literally “I humbly receive” - said before every meal.' }],
     ['ごちそうさまでした', 'ごちそうさま でした', 'said after eating', { note: 'Thanks for the meal, said when you finish.' }],
   ],
 
@@ -119,7 +119,7 @@ const data = {
     ['小さい', 'ちいさい', 'small'],
     ['新しい', 'あたらしい', 'new'],
     ['古い', 'ふるい', 'old (things)'],
-    ['暑い', 'あつい', 'hot (weather)', { note: 'For hot things use 熱い — same sound, different kanji.' }],
+    ['暑い', 'あつい', 'hot (weather)', { note: 'For hot things use 熱い - same sound, different kanji.' }],
     ['寒い', 'さむい', 'cold (weather)'],
     ['高い', 'たかい', 'expensive; tall'],
     ['安い', 'やすい', 'cheap'],
@@ -206,7 +206,7 @@ const data = {
     ['いくら', 'いくら', 'how much (price)', { ex: ['これはいくらですか。', 'How much is this?'] }],
     ['どれ', 'どれ', 'which one'],
     ['私', 'わたし', 'I'],
-    ['あなた', 'あなた', 'you', { note: 'Often avoided — use the person’s name + さん instead.' }],
+    ['あなた', 'あなた', 'you', { note: 'Often avoided - use the person’s name + さん instead.' }],
     ['彼', 'かれ', 'he; boyfriend'],
     ['彼女', 'かのじょ', 'she; girlfriend'],
     ['これ', 'これ', 'this (one)', { ex: ['これは何ですか。', 'What is this?'] }],
@@ -217,7 +217,7 @@ const data = {
 
   nature: [
     ['天気', 'てんき', 'weather'],
-    ['雨', 'あめ', 'rain', { note: 'Same sound as 飴 (candy) — only the pitch differs.' }],
+    ['雨', 'あめ', 'rain', { note: 'Same sound as 飴 (candy) - only the pitch differs.' }],
     ['雪', 'ゆき', 'snow'],
     ['太陽', 'たいよう', 'sun'],
     ['空', 'そら', 'sky'],

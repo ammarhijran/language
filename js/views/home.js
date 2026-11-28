@@ -53,7 +53,7 @@ export default function home(ctx) {
     cta = ctaLink(`#/learn/${encodeURIComponent(next[0].id)}`, 'book', first ? 'Start your first lesson' : `Learn: ${next[0].name}`, `${next[0].emoji} ${first ? next[0].name : `${countOf(next[0]).learned}/${countOf(next[0]).total} learned`}`);
     if (next[1]) after = { cat: next[1], verb: 'Then' };
   } else {
-    cta = ctaLink('#/practice', 'check', 'All caught up!', 'Every topic learned — practise anything you like');
+    cta = ctaLink('#/practice', 'check', 'All caught up!', 'Every topic learned - practise anything you like');
   }
 
   const goal = ctx.settings.dailyGoal;
@@ -126,10 +126,10 @@ export default function home(ctx) {
         h('h1', null, h('span', { lang: lang.code }, `${lang.greeting}!`), ' 👋'),
         h('p', { class: 'muted' },
           s.streak ? [icon('flame', 16), ` ${s.streak}-day streak · `] : null,
-          done >= goal ? 'Daily goal met — nice work!' : done ? `${goal - done} more for today’s goal` : `Today’s goal: ${goal} exercises`)),
+          done >= goal ? 'Daily goal met - nice work!' : done ? `${goal - done} more for today’s goal` : `Today’s goal: ${goal} exercises`)),
       h('a', {
         class: `goal-ring${done >= goal ? ' done' : ''}`, href: '#/journey', style: { '--pct': pct },
-        title: 'Daily goal — see your goals',
+        title: 'Daily goal - see your goals',
         'aria-label': `Daily goal: ${Math.min(done, goal)} of ${goal} exercises done today. Open goals`,
       }, h('span', null, done >= goal ? icon('check', 22) : h('b', null, String(done)), h('small', null, done >= goal ? 'goal met' : `of ${goal} today`)))),
     storageBanner(ctx, { link: true }),

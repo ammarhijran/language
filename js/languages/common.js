@@ -5,36 +5,36 @@
 //
 // Required in `def`:
 //   code, name, nativeName, flag, speechLang, greeting
-//   categories, vocab            — vocab entries: { tr, en, cat, id?, s?, ex?, note?, alt?, n?, … }
+//   categories, vocab            - vocab entries: { tr, en, cat, id?, s?, ex?, note?, alt?, n?, … }
 //   alphabet, soundTips, minimalPairs
-//   analyze(word)                — { words:[{ text, syllables:[{text, ipa, respell}], stressIndex }],
+//   analyze(word)                - { words:[{ text, syllables:[{text, ipa, respell}], stressIndex }],
 //                                    ipa, respell, stressMarked, chipLang?, chipsSpeakable? }
-//   normalize(text)              — canonical form used to compare answers
+//   normalize(text)              - canonical form used to compare answers
 // Optional (defaults below):
 //   dir, welcome, sampleWords, sampleSentence, alphabetIntro, pronHint, typingHint,
 //   specialChars, stripDiacritics, normalizeSpoken, reading(word),
 //   acceptedAnswers(word), spokenTargets(word), noteSource(word), voiceHelp,
-//   praise, scoreTitles          — feedback lines: an English string, or [native, English gloss]
-//   displayUnits(text)           — see writtenUnits() below
-//   sentenceTiles(entry)         — the text cut into word tiles by the sentence builder
+//   praise, scoreTitles          - feedback lines: an English string, or [native, English gloss]
+//   displayUnits(text)           - see writtenUnits() below
+//   sentenceTiles(entry)         - the text cut into word tiles by the sentence builder
 //                                  (js/sentences.js), or null when it can't be built
-//   say                          — per-entry text for the voice (the pack's say.js), see speech below
-//   speech(entry, said)          — what the voice reads for an entry, see pack.speech()
-//   speechRegions                — voice locales to prefer, best first (default [speechLang])
-//   slowText(text, entry)        — the text with pauses between words, for slow playback
+//   say                          - per-entry text for the voice (the pack's say.js), see speech below
+//   speech(entry, said)          - what the voice reads for an entry, see pack.speech()
+//   speechRegions                - voice locales to prefer, best first (default [speechLang])
+//   slowText(text, entry)        - the text with pauses between words, for slow playback
 // Telling words apart (js/compare.js scoreWord / checkTyped):
-//   negation                     — RegExp for a negative, tested on normalize(text); or
-//   negative(text)               — true when the text is negative (overrides `negation`)
-//   strictNormalize(text)        — finer than normalize() for typed answers (Arabic keeps ʾ/ʿ)
-//   typedVariants(input)         — other readings of what was typed (Turkish: a US-keyboard I as i)
-//   romanKey(text) / looseKey    — Latin text folded across romanisation conventions (null
+//   negation                     - RegExp for a negative, tested on normalize(text); or
+//   negative(text)               - true when the text is negative (overrides `negation`)
+//   strictNormalize(text)        - finer than normalize() for typed answers (Arabic keeps ʾ/ʿ)
+//   typedVariants(input)         - other readings of what was typed (Turkish: a US-keyboard I as i)
+//   romanKey(text) / looseKey    - Latin text folded across romanisation conventions (null
 //                                  when not Latin): equal keys are right / almost right
-//   sameSound(a, b)              — two entries sound exactly alike (Japanese: same kana)
-//   soundsLike(heard, word)      — { score, note? } when a transcript is the word's sound
+//   sameSound(a, b)              - two entries sound exactly alike (Japanese: same kana)
+//   soundsLike(heard, word)      - { score, note? } when a transcript is the word's sound
 //                                  written another way (Japanese kanji for kana), else null
-//   foreignWord(heard, word)     — the transcript holds a word the target doesn't (Japanese:
+//   foreignWord(heard, word)     - the transcript holds a word the target doesn't (Japanese:
 //                                  a kanji it is never written with), so it is another word
-//   wordOrder                    — sentence-builder rules for valid other orders (js/sentences.js)
+//   wordOrder                    - sentence-builder rules for valid other orders (js/sentences.js)
 
 import { alignDiff } from '../compare.js';
 
@@ -79,7 +79,7 @@ export function pauseBetweenWords(text, comma = ',', { leans = () => false, clin
   });
   if (chunks.length < 2) return null;
   // The pause goes where a comma or dash already is, or is added; the end keeps its ? or !.
-  return chunks.map((c, i) => (i < chunks.length - 1 ? `${c.replace(/[,;:—–\-،؛]+$/u, '')}${comma}` : c)).join(' ');
+  return chunks.map((c, i) => (i < chunks.length - 1 ? `${c.replace(/[,;:\u2014\u2013\-،؛]+$/u, '')}${comma}` : c)).join(' ');
 }
 
 // One unit per letter as the learner sees it: a base character plus any
@@ -360,7 +360,7 @@ export function makePack(def) {
   const slowText = def.slowText || ((text) => pauseBetweenWords(text));
 
   /**
-   * What the voice reads for `target` — an entry-like object ({ tr, kana?,
+   * What the voice reads for `target` - an entry-like object ({ tr, kana?,
    * tl?, dialect?, say? }), a display string, or an already resolved
    * { text, lang }: { text, lang, regions, slow?, alt? }.
    *   text     the text for the voice: `say` (never shown) or the pack's reading of `tr`

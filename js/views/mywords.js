@@ -42,7 +42,7 @@ export function readingField(lang) {
 
 /**
  * Stress written with accent marks, as dictionaries print it (мете́лик):
- * { tr, stress } — the text without the marks and, for each word, its
+ * { tr, stress } - the text without the marks and, for each word, its
  * stressed syllable counted from 1 (0 = not marked). stress is null when
  * there are no marks.
  */
@@ -71,9 +71,9 @@ export function stressFromAccents(lang, text) {
 
 /**
  * Why an entry can't be saved, or null: both fields are needed, the reading
- * has to be in the right script, and the word must not be in the list — or in
- * the course — already. `id` is the entry being edited, if any.
- * Returns { field, message, word? } — `word` is the course entry it repeats.
+ * has to be in the right script, and the word must not be in the list - or in
+ * the course - already. `id` is the entry being edited, if any.
+ * Returns { field, message, word? } - `word` is the course entry it repeats.
  * @param {Map} [known] normalised form → entry, to check many entries without scanning the pack each time
  */
 export function ownWordProblem(lang, { id = null, tr = '', en = '', read = '' }, known = null) {
@@ -93,15 +93,15 @@ export function ownWordProblem(lang, { id = null, tr = '', en = '', read = '' },
 
 /** How many lines of a pasted list are read at once. */
 export const LIST_LINES_MAX = 300;
-const SEPARATORS = [/\t+/, /\s*=\s*/, /\s+[-–—]\s+/, /\s*;\s*/, /\s*:\s+/];
+const SEPARATORS = [/\t+/, /\s*=\s*/, /\s+[-\u2013\u2014]\s+/, /\s*;\s*/, /\s*:\s+/];
 const BRACKETED = /^(.*?)\s*[(（\[［]\s*([^()（）[\]［］]+?)\s*[)）\]］]\s*$/u;
 
 /**
- * A pasted list, one entry per line: "word – meaning", "word = meaning",
+ * A pasted list, one entry per line: "word - meaning", "word = meaning",
  * "word; meaning", or columns copied from a spreadsheet (word, meaning,
  * reading, note, separated by tabs). In languages with a reading field the
  * reading can follow the word in brackets: "蝶 (ちょう) = butterfly".
- * Returns { entries: [{ tr, en, read, note, line }], unread: [{ line, text }] } —
+ * Returns { entries: [{ tr, en, read, note, line }], unread: [{ line, text }] } -
  * `unread` are the lines without a separator or a meaning; `line` counts from 1.
  */
 export function parseWordList(text, lang) {
@@ -131,7 +131,7 @@ export function parseWordList(text, lang) {
 
 /**
  * The learner's own words as text, one a line, in the columns a pasted list
- * is read from (word, meaning, reading, note — separated by tabs): what is
+ * is read from (word, meaning, reading, note - separated by tabs): what is
  * copied here can be pasted into a spreadsheet, or back into "Paste a list"
  * on another device.
  */
@@ -141,8 +141,8 @@ export function ownWordsText(list) {
 }
 
 /**
- * #/mywords — the list and the form; #/mywords/<id> — changing an entry;
- * #/mywords/new/<word> — the form with a word filled in (from a text).
+ * #/mywords - the list and the form; #/mywords/<id> - changing an entry;
+ * #/mywords/new/<word> - the form with a word filled in (from a text).
  */
 export default function myWords(ctx, editId, prefill = '') {
   const { lang, store } = ctx;
@@ -253,7 +253,7 @@ export default function myWords(ctx, editId, prefill = '') {
         h('a', { class: 'btn', href: `#/topic/${OWN_CATEGORY.id}` }, 'Open as a topic'),
         h('button', {
           type: 'button', class: 'btn', id: 'own-copy',
-          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? `Copied ${words.length} — paste them into a spreadsheet, or into “Paste a list” on another device` : 'Couldn’t copy the list.'),
+          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? `Copied ${words.length} - paste them into a spreadsheet, or into “Paste a list” on another device` : 'Couldn’t copy the list.'),
         }, 'Copy the list')) : null,
       words.length && words.length < 4 ? h('p', { class: 'hint' }, 'With four or more words you can practise them on their own; until then they are mixed in with the course’s.') : null);
     // Newest first: the word just added is at the top.
@@ -271,10 +271,10 @@ export default function myWords(ctx, editId, prefill = '') {
     }));
   }
 
-  // Several at once: a pasted list, one "word – meaning" per line.
+  // Several at once: a pasted list, one "word - meaning" per line.
   const listBody = h('textarea', {
     class: 'own-body', id: 'mw-list', rows: '6', spellcheck: 'false', autocapitalize: 'off', dir: 'auto',
-    placeholder: `${lang.sampleWords?.[0]?.[0] || 'word'} – ${lang.sampleWords?.[0]?.[1] || 'meaning'}\n${lang.sampleWords?.[1]?.[0] || 'word'} – ${lang.sampleWords?.[1]?.[1] || 'meaning'}`,
+    placeholder: `${lang.sampleWords?.[0]?.[0] || 'word'} - ${lang.sampleWords?.[0]?.[1] || 'meaning'}\n${lang.sampleWords?.[1]?.[0] || 'word'} - ${lang.sampleWords?.[1]?.[1] || 'meaning'}`,
   });
   const listMessage = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });
   function addList() {
@@ -310,7 +310,7 @@ export default function myWords(ctx, editId, prefill = '') {
   }
   const listPanel = h('div', { class: 'own-list-panel', hidden: true },
     h('label', { class: 'field', for: 'mw-list' }, h('span', null, 'One entry per line'), listBody),
-    h('p', { class: 'hint' }, 'Write the word, then a dash, “=” or “;”, then its meaning — or paste two columns from a spreadsheet.',
+    h('p', { class: 'hint' }, 'Write the word, then a dash, “=” or “;”, then its meaning - or paste two columns from a spreadsheet.',
       reading ? ` The ${reading.label.toLowerCase().replace('reading in ', '')} can follow the word in brackets: ${lang.code === 'ja' ? '蝶 (ちょう) = butterfly' : 'كتاب (kitāb) = book'}.` : ''),
     listMessage,
     h('button', { type: 'button', class: 'btn primary', onclick: addList }, icon('check', 16), 'Add them all'));
@@ -351,7 +351,7 @@ export default function myWords(ctx, editId, prefill = '') {
   return h('div', { class: 'view my-words' },
     backLink(ctx, '#/learn/g/words', 'Learn'),
     h('h1', null, `${OWN_CATEGORY.emoji} ${OWN_CATEGORY.name}`),
-    h('p', { class: 'muted' }, `Words and phrases you met somewhere else — a sign, a song, a friend. Add them here and learn, review and practise them like the course’s. The ${lang.name} voice reads them; the app does not check or translate them.`),
+    h('p', { class: 'muted' }, `Words and phrases you met somewhere else - a sign, a song, a friend. Add them here and learn, review and practise them like the course’s. The ${lang.name} voice reads them; the app does not check or translate them.`),
     form,
     listCard,
     summary,

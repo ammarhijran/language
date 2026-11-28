@@ -1,4 +1,4 @@
-// My words: the learner's own words and phrases — how they are stored, how
+// My words: the learner's own words and phrases - how they are stored, how
 // they join a language pack as one more topic, and what the form accepts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -147,7 +147,7 @@ test('the pack takes the learner’s words in as one more topic, and gives them 
   }
 });
 
-test('readings of own words: kana for Japanese, a transliteration for Arabic — or the word in one piece', () => {
+test('readings of own words: kana for Japanese, a transliteration for Arabic - or the word in one piece', () => {
   try {
     ja.setOwnWords([
       { id: 'mw-1', tr: '蝶', en: 'butterfly', read: 'ちょう' },
@@ -205,7 +205,7 @@ test('the form: both fields, the right script for the reading, and no word twice
     assert.equal(ownWordProblem(tr, { tr: 'zzqx', en: 'made up' }), null);
     assert.equal(ownWordProblem(tr, { tr: '  ', en: 'x' }).field, 'tr');
     assert.equal(ownWordProblem(tr, { tr: 'zzqx', en: ' ' }).field, 'en');
-    // Already among the learner's words (however it is capitalised or spaced) — unless it is the entry being changed.
+    // Already among the learner's words (however it is capitalised or spaced) - unless it is the entry being changed.
     assert.match(ownWordProblem(tr, { tr: 'uğur  böceği', en: 'x' }).message, /already in your words/);
     assert.equal(ownWordProblem(tr, { id: 'mw-1', tr: 'uğur böceği', en: 'ladybug' }), null);
     // Already in the course: says so and names the entry.
@@ -253,11 +253,11 @@ test('a pasted list: one entry per line, with the usual separators', () => {
   const { entries, unread } = parseWordList([
     'kelebek - butterfly',
     '',
-    '  uğur böceği – ladybird, ladybug  ',
+    '  uğur böceği - ladybird, ladybug  ',
     'Nerede oturuyorsun? = Where do you live?',
     'yağmurluk; raincoat',
     'şemsiye: umbrella',
-    'saat 3:00 — three o’clock',
+    'saat 3:00 - three o’clock',
     'tek-başına - on one’s own',
     'justaword',
     '= no word',
@@ -349,7 +349,7 @@ test('accent marks typed or pasted with a Ukrainian word become its stress', () 
 const W = (id, tr, last, extra = {}) => ({ id, tr, en: `${tr} (en)`, read: '', note: '', at: 1, last, ...extra });
 const GONE = (id, last) => ({ id, deleted: true, last });
 
-test('sync: for a word both devices have, the copy changed last wins — deletions included', () => {
+test('sync: for a word both devices have, the copy changed last wins - deletions included', () => {
   const local = { tr: [W('mw-a', 'bir', 10), W('mw-b', 'iki', 10), W('mw-c', 'üç', 10), GONE('mw-d', 30), W('mw-e', 'beş', 10)] };
   const remote = { tr: [W('mw-a', 'bir!', 20), W('mw-b', 'iki?', 5), GONE('mw-c', 20), W('mw-d', 'dört', 20), W('mw-f', 'altı', 1)], uk: [W('mw-g', 'сім', 1), GONE('mw-h', 2)] };
   const before = JSON.stringify([local, remote]);

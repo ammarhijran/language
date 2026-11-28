@@ -55,15 +55,15 @@ export default function word(ctx, id) {
       h('div', { class: 'word-send' },
         h('button', {
           type: 'button', class: 'link-btn copy-btn',
-          onclick: async () => ctx.toast((await copyText(w.tr)) ? `Copied “${w.tr}”` : 'Couldn’t copy — select the word and copy it by hand.'),
+          onclick: async () => ctx.toast((await copyText(w.tr)) ? `Copied “${w.tr}”` : 'Couldn’t copy - select the word and copy it by hand.'),
         }, 'Copy'),
         // The word with its meaning, through the phone's share sheet.
         canShareText() ? h('button', {
           type: 'button', class: 'link-btn share-btn',
           onclick: async () => {
             const reading = lang.fullReading?.(w);
-            const result = await shareText(`${w.tr}${reading ? ` (${reading})` : ''} — ${w.en}`, { title: `${lang.name}: ${w.tr}`, dialogTitle: 'Share this word' });
-            if (result === 'failed') ctx.toast('Couldn’t open the share sheet — use Copy instead.');
+            const result = await shareText(`${w.tr}${reading ? ` (${reading})` : ''} - ${w.en}`, { title: `${lang.name}: ${w.tr}`, dialogTitle: 'Share this word' });
+            if (result === 'failed') ctx.toast('Couldn’t open the share sheet - use Copy instead.');
           },
         }, 'Share') : null),
       pronunciationPanel(ctx, w),
@@ -88,7 +88,7 @@ export default function word(ctx, id) {
           h('button', {
             type: 'button', class: 'link-btn',
             onclick: () => { store.deleteCard(lang.code, w.id); ctx.toast('Moved back to new words'); ctx.rerender(); },
-          }, 'Undo — I want to learn it'))
+          }, 'Undo - I want to learn it'))
         : null,
       cardHistory(card) ? h('p', { class: 'hint card-history' }, cardHistory(card)) : null,
       // A word that never stuck can be taken back to the start: it becomes new, and its lesson teaches it again.
@@ -119,7 +119,7 @@ export default function word(ctx, id) {
 
 /**
  * A learned word's record in a line: "Answered right 6 times in a row ·
- * missed twice · now comes back every 12 days" — or '' for a word that is
+ * missed twice · now comes back every 12 days" - or '' for a word that is
  * new or was only marked as known.
  */
 export function cardHistory(card) {
@@ -142,7 +142,7 @@ const VOICE_FIX_TIPS = {
 };
 
 /**
- * "Voice says it wrong?" — the learner's own spelling of this entry for the
+ * "Voice says it wrong?" - the learner's own spelling of this entry for the
  * voice. Phone voices differ, and each gets its own words wrong; the word on
  * screen, its reading and the answers that count stay the course's. Kept on
  * this device (store.setSay) and applied wherever the entry is spoken.
@@ -183,7 +183,7 @@ export function voiceFix(ctx, w, { ask = 'Voice says it wrong?', idBase = 'voice
       back();
       ctx.toast(lang.ownSay(w) ? 'The voice will read your spelling.' : 'The voice reads the course’s spelling.');
     };
-    // A form, so that Enter in the field saves — also inside a sheet, which keeps key events to itself.
+    // A form, so that Enter in the field saves - also inside a sheet, which keeps key events to itself.
     set(box, h('form', { class: 'voice-fix-form', onsubmit: (e) => { e.preventDefault(); save(); } },
       h('label', { class: 'field', for: `${idBase}-input` }, h('span', null, 'Spell it for the voice')),
       input,
@@ -201,7 +201,7 @@ export function voiceFix(ctx, w, { ask = 'Voice says it wrong?', idBase = 'voice
 }
 
 /**
- * The learner's own note on an entry — a memory hook, a sentence of their
+ * The learner's own note on an entry - a memory hook, a sentence of their
  * own: shown here and after each answer about the word, kept with the
  * progress (backups, sync). Edited in place.
  */

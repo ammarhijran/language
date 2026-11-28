@@ -289,7 +289,7 @@ function hamzaSeat(letters, i) {
 /**
  * An Egyptian word respelled for a voice that only speaks Standard Arabic:
  * ق said as a glottal stop (ʾawi) becomes a hamza (قَوِي → أَوِي, مَقْفُول →
- * مَأْفُول), and ذ said z or d (tazkara) becomes ز or د — only where the
+ * مَأْفُول), and ذ said z or d (tazkara) becomes ز or د - only where the
  * transliteration shows that sound and not the Standard one.
  */
 export function egyptianRespell(word, tlWord) {
@@ -328,8 +328,8 @@ const egyptianVowels = (word, tlWord) => {
  * What the voice reads for Arabic `tr` with transliteration `tl`:
  * { text, slow } where `slow` has a pause ("، ") between the words of the
  * transliteration (words joined with hyphens stay together).
- *   voice: 'msa' (default) — pausal forms; 'egyptian' — for an Egyptian
- *   voice; 'msa-for-egyptian' — Egyptian respelled for a Standard Arabic voice.
+ *   voice: 'msa' (default) - pausal forms; 'egyptian' - for an Egyptian
+ *   voice; 'msa-for-egyptian' - Egyptian respelled for a Standard Arabic voice.
  */
 export function spokenArabic(tr, tl, { voice = 'msa' } = {}) {
   const al = alignTranslit(tr, tl);
@@ -375,7 +375,7 @@ function pausedArabic(tokens, groups) {
   if (new Set(groups).size < 2) return null;
   const out = [];
   ws.forEach(({ t }, k) => {
-    const word = t.replace(/[،,؛;:—–-]+$/u, '');
+    const word = t.replace(/[،,؛;:\u2014\u2013-]+$/u, '');
     const pause = k < ws.length - 1 && groups[k] !== groups[k + 1];
     out.push(pause ? `${word}،` : t);
   });

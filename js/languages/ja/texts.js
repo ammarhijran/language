@@ -41,7 +41,7 @@ export const texts = [
       {
         "speaker": "Mori",
         "tr": "これ、ほんの気持ちですが、どうぞ。",
-        "en": "This is just a little something — please take it.",
+        "en": "This is just a little something - please take it.",
         "kana": "これ ほんの きもち です が どうぞ"
       },
       {
@@ -65,7 +65,7 @@ export const texts = [
       {
         "speaker": "Sato",
         "tr": "そうですか、にぎやかになりますね。",
-        "en": "I see — it'll be livelier around here.",
+        "en": "I see - it'll be livelier around here.",
         "kana": "そう です か にぎやか に なります ね"
       },
       {
@@ -77,7 +77,7 @@ export const texts = [
       {
         "speaker": "Mori",
         "tr": "火曜日と金曜日ですね、わかりました。",
-        "en": "Tuesday and Friday — got it.",
+        "en": "Tuesday and Friday - got it.",
         "kana": "かようび と きんようび です ね わかりました"
       },
       {
@@ -155,7 +155,7 @@ export const texts = [
           "Opened a shop"
         ],
         "answer": 0,
-        "explain": "She says となりに引っ越してきた — she has moved in next door."
+        "explain": "She says となりに引っ越してきた - she has moved in next door."
       },
       {
         "q": "How many people are in her family?",
@@ -204,7 +204,7 @@ export const texts = [
       {
         "speaker": "Waiter",
         "tr": "いらっしゃいませ、二名様ですか。",
-        "en": "Welcome — a table for two?",
+        "en": "Welcome - a table for two?",
         "kana": "いらっしゃいませ にめいさま です か"
       },
       {
@@ -246,7 +246,7 @@ export const texts = [
       {
         "speaker": "Yui",
         "tr": "いいね、チーズケーキを一つ頼んで、半分こしよう。",
-        "en": "Good idea — let's order one cheesecake and share it.",
+        "en": "Good idea - let's order one cheesecake and share it.",
         "kana": "いい ね チーズケーキ を ひとつ たのんで はんぶんこ しよう"
       },
       {
@@ -463,7 +463,7 @@ export const texts = [
       {
         "speaker": "Customer",
         "tr": "はい、これでいいですか。",
-        "en": "Sure — is this OK?",
+        "en": "Sure - is this OK?",
         "kana": "はい これ で いい です か"
       },
       {
@@ -541,7 +541,7 @@ export const texts = [
           "It's too expensive"
         ],
         "answer": 0,
-        "explain": "She says ちょっと小さかったんです — it was a bit small."
+        "explain": "She says ちょっと小さかったんです - it was a bit small."
       },
       {
         "q": "What did the customer ask for first?",
@@ -552,7 +552,7 @@ export const texts = [
           "A discount"
         ],
         "answer": 1,
-        "explain": "一つ大きいサイズと交換できますか — she wanted to exchange it for one size up."
+        "explain": "一つ大きいサイズと交換できますか - she wanted to exchange it for one size up."
       },
       {
         "q": "Why can't the shop exchange it?",
@@ -563,7 +563,7 @@ export const texts = [
           "It was a sale item"
         ],
         "answer": 1,
-        "explain": "Lサイズは今、在庫を切らしております — the L size is out of stock."
+        "explain": "Lサイズは今、在庫を切らしております - the L size is out of stock."
       },
       {
         "q": "How much does she get back?",
@@ -602,7 +602,7 @@ export const texts = [
       {
         "speaker": "Visitor",
         "tr": "駅に行きたいんですが、この道で合っていますか。",
-        "en": "I'm trying to get to the station — am I going the right way?",
+        "en": "I'm trying to get to the station - am I going the right way?",
         "kana": "えき に いきたい ん です が この みち で あって います か"
       },
       {
@@ -656,7 +656,7 @@ export const texts = [
       {
         "speaker": "Visitor",
         "tr": "わかりました、ご親切にありがとうございます。",
-        "en": "Got it — thank you, that's very kind of you.",
+        "en": "Got it - thank you, that's very kind of you.",
         "kana": "わかりました ごしんせつ に ありがとう ございます"
       },
       {
@@ -739,7 +739,7 @@ export const texts = [
           "The visitor has lost a ticket"
         ],
         "answer": 0,
-        "explain": "反対ですよ — the station is the other way."
+        "explain": "反対ですよ - the station is the other way."
       },
       {
         "q": "Where should the visitor turn right?",
@@ -795,7 +795,7 @@ export const texts = [
       {
         "speaker": "Riku",
         "tr": "いいね、何見る？",
-        "en": "Sounds good — what shall we see?",
+        "en": "Sounds good - what shall we see?",
         "kana": "いい ね なに みる"
       },
       {
@@ -837,7 +837,7 @@ export const texts = [
       {
         "speaker": "Mei",
         "tr": "うん、駅前に新しいラーメン屋ができたよ。",
-        "en": "Yeah — a new ramen place has opened in front of the station.",
+        "en": "Yeah - a new ramen place has opened in front of the station.",
         "kana": "うん えきまえ に あたらしい ラーメンや が できた よ"
       },
       {
@@ -915,7 +915,7 @@ export const texts = [
           "He has an exam"
         ],
         "answer": 0,
-        "explain": "土曜日はバイトだけど — he works his part-time job on Saturday."
+        "explain": "土曜日はバイトだけど - he works his part-time job on Saturday."
       },
       {
         "q": "What time does their film start?",
@@ -926,7 +926,7 @@ export const texts = [
           "6:00"
         ],
         "answer": 2,
-        "explain": "Mei says 二時の回にしよう — the two o'clock showing."
+        "explain": "Mei says 二時の回にしよう - the two o'clock showing."
       },
       {
         "q": "What will they do before the film?",
@@ -1108,7 +1108,7 @@ export const texts = [
           "Last week"
         ],
         "answer": 1,
-        "explain": "昨日から喉が痛くて — since yesterday."
+        "explain": "昨日から喉が痛くて - since yesterday."
       },
       {
         "q": "Which symptom does the customer NOT have?",
@@ -1119,7 +1119,7 @@ export const texts = [
           "A runny nose"
         ],
         "answer": 3,
-        "explain": "鼻水は出ません — no runny nose."
+        "explain": "鼻水は出ません - no runny nose."
       },
       {
         "q": "How should the medicine be taken?",
@@ -1141,7 +1141,7 @@ export const texts = [
           "The hospital is nearby"
         ],
         "answer": 0,
-        "explain": "少し眠くなることがあるので — it can make you drowsy."
+        "explain": "少し眠くなることがあるので - it can make you drowsy."
       }
     ]
   },
@@ -1272,7 +1272,7 @@ export const texts = [
           "8:30"
         ],
         "answer": 1,
-        "explain": "六時半に起きました — at half past six."
+        "explain": "六時半に起きました - at half past six."
       },
       {
         "q": "What did they have for breakfast?",
@@ -1294,7 +1294,7 @@ export const texts = [
           "The train was cancelled"
         ],
         "answer": 0,
-        "explain": "傘を忘れました — they forgot their umbrella, and it was raining."
+        "explain": "傘を忘れました - they forgot their umbrella, and it was raining."
       },
       {
         "q": "Were they late for work?",
@@ -1305,7 +1305,7 @@ export const texts = [
           "They didn't go to work"
         ],
         "answer": 2,
-        "explain": "遅刻しませんでした — they were not late."
+        "explain": "遅刻しませんでした - they were not late."
       }
     ]
   },
@@ -1438,7 +1438,7 @@ export const texts = [
           "Friends",
           "Their family",
           "Colleagues",
-          "Nobody — they went alone"
+          "Nobody - they went alone"
         ],
         "answer": 1,
         "explain": "家族と京都へ旅行に行きました."
@@ -1452,7 +1452,7 @@ export const texts = [
           "A campsite"
         ],
         "answer": 1,
-        "explain": "旅館に泊まって — a ryokan, a traditional inn."
+        "explain": "旅館に泊まって - a ryokan, a traditional inn."
       },
       {
         "q": "What did they do on the second morning?",
@@ -1519,7 +1519,7 @@ export const texts = [
       },
       {
         "tr": "「駅前のカフェの者ですが、お忘れ物をお預かりしております」と言われた。",
-        "en": "They said, \"This is the café in front of the station — we're looking after something you left behind.\"",
+        "en": "They said, \"This is the café in front of the station - we're looking after something you left behind.\"",
         "kana": "えきまえ の カフェ の もの です が おわすれもの を おあずかり して おります と いわれた"
       },
       {
@@ -1610,7 +1610,7 @@ export const texts = [
           "At lunch yesterday"
         ],
         "answer": 1,
-        "explain": "先週の金曜日、仕事の帰りに — last Friday on the way home from work."
+        "explain": "先週の金曜日、仕事の帰りに - last Friday on the way home from work."
       },
       {
         "q": "How did the narrator find out where the phone was?",
@@ -1632,7 +1632,7 @@ export const texts = [
           "On the narrator's desk"
         ],
         "answer": 1,
-        "explain": "いすの下に落ちていたそうだ — it had fallen under a chair."
+        "explain": "いすの下に落ちていたそうだ - it had fallen under a chair."
       },
       {
         "q": "How did the narrator say thank you?",
@@ -1779,7 +1779,7 @@ export const texts = [
           "30"
         ],
         "answer": 2,
-        "explain": "二十五歳の誕生日 — their twenty-fifth birthday."
+        "explain": "二十五歳の誕生日 - their twenty-fifth birthday."
       },
       {
         "q": "Why did the narrator feel a little lonely?",
@@ -1812,7 +1812,7 @@ export const texts = [
           "A camera"
         ],
         "answer": 1,
-        "explain": "ずっとほしかった青いマフラー — a blue scarf."
+        "explain": "ずっとほしかった青いマフラー - a blue scarf."
       }
     ]
   },
@@ -1894,7 +1894,7 @@ export const texts = [
       {
         "speaker": "Aoi",
         "tr": "着いた、どこにいる？",
-        "en": "I'm here — where are you?",
+        "en": "I'm here - where are you?",
         "kana": "ついた どこ に いる"
       },
       {
@@ -1977,7 +1977,7 @@ export const texts = [
           "She forgot her phone"
         ],
         "answer": 1,
-        "explain": "電車が遅れてる — her train is running late."
+        "explain": "電車が遅れてる - her train is running late."
       },
       {
         "q": "What kind of restaurant is it?",
@@ -2147,7 +2147,7 @@ export const texts = [
           "The staff are ill"
         ],
         "answer": 0,
-        "explain": "本日は定休日です — today is the regular closing day."
+        "explain": "本日は定休日です - today is the regular closing day."
       },
       {
         "q": "What is not allowed inside the shop?",
@@ -2169,7 +2169,7 @@ export const texts = [
           "The station will close"
         ],
         "answer": 1,
-        "explain": "エレベーターの点検を行います — the lift will be inspected."
+        "explain": "エレベーターの点検を行います - the lift will be inspected."
       },
       {
         "q": "What should you do on the escalator?",
@@ -2180,7 +2180,7 @@ export const texts = [
           "Walk quickly"
         ],
         "answer": 1,
-        "explain": "歩かず、立ち止まって — don't walk; stand still."
+        "explain": "歩かず、立ち止まって - don't walk; stand still."
       }
     ]
   },
@@ -2196,43 +2196,43 @@ export const texts = [
       {
         "speaker": "Menu",
         "tr": "ブレンドコーヒー　400円",
-        "en": "House blend coffee — 400 yen",
+        "en": "House blend coffee - 400 yen",
         "kana": "ブレンド コーヒー よんひゃく えん"
       },
       {
         "speaker": "Menu",
         "tr": "カフェラテ　450円",
-        "en": "Café latte — 450 yen",
+        "en": "Café latte - 450 yen",
         "kana": "カフェラテ よんひゃくごじゅう えん"
       },
       {
         "speaker": "Menu",
         "tr": "紅茶　400円",
-        "en": "Tea — 400 yen",
+        "en": "Tea - 400 yen",
         "kana": "こうちゃ よんひゃく えん"
       },
       {
         "speaker": "Menu",
         "tr": "本日のケーキ　500円",
-        "en": "Today's cake — 500 yen",
+        "en": "Today's cake - 500 yen",
         "kana": "ほんじつ の ケーキ ごひゃく えん"
       },
       {
         "speaker": "Menu",
         "tr": "ケーキセット　ドリンク付き　800円",
-        "en": "Cake set with a drink — 800 yen",
+        "en": "Cake set with a drink - 800 yen",
         "kana": "ケーキ セット ドリンク つき はっぴゃく えん"
       },
       {
         "speaker": "Menu",
         "tr": "サンドイッチ　600円",
-        "en": "Sandwich — 600 yen",
+        "en": "Sandwich - 600 yen",
         "kana": "サンドイッチ ろっぴゃく えん"
       },
       {
         "speaker": "Waiter",
         "tr": "いらっしゃいませ、ご注文はお決まりですか。",
-        "en": "Hello — are you ready to order?",
+        "en": "Hello - are you ready to order?",
         "kana": "いらっしゃいませ ごちゅうもん は おきまり です か"
       },
       {
@@ -2256,7 +2256,7 @@ export const texts = [
       {
         "speaker": "Waiter",
         "tr": "カフェラテはプラス50円になりますが、よろしいですか。",
-        "en": "A café latte is 50 yen extra — is that all right?",
+        "en": "A café latte is 50 yen extra - is that all right?",
         "kana": "カフェラテ は プラス ごじゅう えん に なります が よろしい です か"
       },
       {
@@ -2488,7 +2488,7 @@ export const texts = [
           "Design"
         ],
         "answer": 0,
-        "explain": "営業部でお世話になります — the sales department."
+        "explain": "営業部でお世話になります - the sales department."
       },
       {
         "q": "Where did she work before?",
@@ -2499,7 +2499,7 @@ export const texts = [
           "She has never worked before"
         ],
         "answer": 1,
-        "explain": "前は大阪の会社で — at a company in Osaka."
+        "explain": "前は大阪の会社で - at a company in Osaka."
       },
       {
         "q": "What are her hobbies?",
@@ -2586,7 +2586,7 @@ export const texts = [
       },
       {
         "tr": "お二人の末永いお幸せを願って、乾杯！",
-        "en": "To the lasting happiness of the couple — cheers!",
+        "en": "To the lasting happiness of the couple - cheers!",
         "kana": "おふたり の すえながい おしあわせ を ねがって かんぱい"
       }
     ],
@@ -2832,7 +2832,7 @@ export const texts = [
           "A mountain"
         ],
         "answer": 0,
-        "explain": "日本三名園の一つ — one of Japan's three great gardens."
+        "explain": "日本三名園の一つ - one of Japan's three great gardens."
       },
       {
         "q": "What is Kanazawa known for?",
@@ -3086,7 +3086,7 @@ export const texts = [
       },
       {
         "tr": "めでたし",
-        "en": "happily ended — the set phrase that closes a folk tale",
+        "en": "happily ended - the set phrase that closes a folk tale",
         "kana": "めでたし"
       }
     ],
@@ -3100,7 +3100,7 @@ export const texts = [
           "A dog brought him to the house"
         ],
         "answer": 2,
-        "explain": "桃が二つに割れて、中から元気な男の子が出てきました — the peach split in two and a boy came out."
+        "explain": "桃が二つに割れて、中から元気な男の子が出てきました - the peach split in two and a boy came out."
       },
       {
         "q": "What did the old woman make for Momotaro to take with him?",
@@ -3133,7 +3133,7 @@ export const texts = [
           "He gave them all back to the villagers"
         ],
         "answer": 3,
-        "explain": "宝物を全部、村の人たちに返しました — he returned all of them to the people of the village."
+        "explain": "宝物を全部、村の人たちに返しました - he returned all of them to the people of the village."
       }
     ]
   },
@@ -3223,12 +3223,12 @@ export const texts = [
       },
       {
         "tr": "ある日、友達の赤ちゃんを見て、「かわいいですね」と言おうとしました。",
-        "en": "One day I saw my friend's baby and tried to say \"Kawaii desu ne\" — \"How cute!\"",
+        "en": "One day I saw my friend's baby and tried to say \"Kawaii desu ne\" - \"How cute!\"",
         "kana": "ある ひ ともだち の あかちゃん を みて かわいい です ね と いおう と しました"
       },
       {
         "tr": "ところが、間違えて「こわいですね」と言ってしまったんです。",
-        "en": "But by mistake I said \"Kowai desu ne\" — \"How scary!\"",
+        "en": "But by mistake I said \"Kowai desu ne\" - \"How scary!\"",
         "kana": "ところが まちがえて こわい です ね と いって しまった ん です"
       },
       {
@@ -3364,7 +3364,7 @@ export const texts = [
           "She needed it for a university exam"
         ],
         "answer": 1,
-        "explain": "きっかけは…日本のアニメでした, and 字幕なしで見られるようになりたいと思って — she wanted to watch without subtitles."
+        "explain": "きっかけは…日本のアニメでした, and 字幕なしで見られるようになりたいと思って - she wanted to watch without subtitles."
       },
       {
         "q": "What helped her most?",
@@ -3638,7 +3638,7 @@ export const texts = [
           "One year"
         ],
         "answer": 1,
-        "explain": "大阪に引っ越して、もう一か月になったよ — a month has already passed."
+        "explain": "大阪に引っ越して、もう一か月になったよ - a month has already passed."
       },
       {
         "q": "How far is the flat from the station?",
@@ -3649,7 +3649,7 @@ export const texts = [
           "Five minutes on foot"
         ],
         "answer": 3,
-        "explain": "駅から歩いて五分 — a five-minute walk from the station."
+        "explain": "駅から歩いて五分 - a five-minute walk from the station."
       },
       {
         "q": "What did the writer eat with colleagues last week?",
@@ -3671,7 +3671,7 @@ export const texts = [
           "At an inn by the castle"
         ],
         "answer": 2,
-        "explain": "うちに泊まっていいから、ホテルはいらないよ — she can stay at the writer's place."
+        "explain": "うちに泊まっていいから、ホテルはいらないよ - she can stay at the writer's place."
       }
     ]
   },
@@ -3813,7 +3813,7 @@ export const texts = [
       {
         "speaker": "Lin",
         "tr": "はい、制服はお借りできるのでしょうか。",
-        "en": "Yes — would I be able to borrow a uniform?",
+        "en": "Yes - would I be able to borrow a uniform?",
         "kana": "はい せいふく は おかり できる の でしょう か"
       },
       {
@@ -3943,7 +3943,7 @@ export const texts = [
           "Cooking"
         ],
         "answer": 1,
-        "explain": "今は大学で経済を勉強しています — she is studying economics."
+        "explain": "今は大学で経済を勉強しています - she is studying economics."
       },
       {
         "q": "What work experience does she have?",
@@ -3976,7 +3976,7 @@ export const texts = [
           "Black shoes"
         ],
         "answer": 2,
-        "explain": "エプロンはこちらで用意しますので、白いシャツだけ持ってきてください — only a white shirt."
+        "explain": "エプロンはこちらで用意しますので、白いシャツだけ持ってきてください - only a white shirt."
       }
     ]
   },
@@ -4103,7 +4103,7 @@ export const texts = [
     "glossary": [
       {
         "tr": "集まってくださり",
-        "en": "(thank you) for gathering — くださる is respectful “do for me”",
+        "en": "(thank you) for gathering - くださる is respectful “do for me”",
         "kana": "あつまって くださり"
       },
       {
@@ -4188,7 +4188,7 @@ export const texts = [
       },
       {
         "tr": "ご活躍",
-        "en": "(your) success and activity — a respectful word",
+        "en": "(your) success and activity - a respectful word",
         "kana": "ごかつやく"
       }
     ],
@@ -4950,7 +4950,7 @@ export const texts = [
       },
       {
         "tr": "六畳",
-        "en": "six tatami mats — a room size of about 10 square metres (畳 counts mats)",
+        "en": "six tatami mats - a room size of about 10 square metres (畳 counts mats)",
         "kana": "ろくじょう"
       },
       {
@@ -5368,7 +5368,7 @@ export const texts = [
         "tr": "東京特許許可局。",
         "en": "The Tokyo Patent Licensing Office.",
         "kana": "とうきょう とっきょ きょかきょく",
-        "note": "Trains きょ and the small っ. The office is made up — it exists only in this tongue twister.",
+        "note": "Trains きょ and the small っ. The office is made up - it exists only in this tongue twister.",
         "say": "東京とっきょきょかきょく。"
       },
       {
@@ -5463,7 +5463,7 @@ export const texts = [
           "Rice"
         ],
         "answer": 1,
-        "explain": "「よく柿食う客」 — a guest who often eats persimmons (柿, かき)."
+        "explain": "「よく柿食う客」 - a guest who often eats persimmons (柿, かき)."
       },
       {
         "q": "Where did the monk paint his picture?",
@@ -5474,7 +5474,7 @@ export const texts = [
           "On a nail"
         ],
         "answer": 2,
-        "explain": "「屏風に」 — on a folding screen (びょうぶ)."
+        "explain": "「屏風に」 - on a folding screen (びょうぶ)."
       },
       {
         "q": "How many chickens are in the garden?",
@@ -5493,7 +5493,7 @@ export const texts = [
           "It is the oldest office in Tokyo",
           "It is where tongue twisters are registered",
           "It is in Kyoto, not Tokyo",
-          "It is not a real office — it was made up for the tongue twister"
+          "It is not a real office - it was made up for the tongue twister"
         ],
         "answer": 3,
         "explain": "There is no such office; the name was put together because きょ and っ are hard to say in a row."
@@ -5525,7 +5525,7 @@ export const texts = [
         "tr": "花より団子。",
         "en": "Dumplings rather than flowers.",
         "kana": "はな より だんご",
-        "note": "Practical things matter more than pretty ones — said of someone who goes to see the cherry blossom for the food."
+        "note": "Practical things matter more than pretty ones - said of someone who goes to see the cherry blossom for the food."
       },
       {
         "tr": "急がば回れ。",
@@ -5577,7 +5577,7 @@ export const texts = [
         "tr": "出る杭は打たれる。",
         "en": "The stake that sticks out gets hammered down.",
         "kana": "でる くい は うたれる",
-        "note": "People who stand out get criticised — often quoted about fitting in with the group.",
+        "note": "People who stand out get criticised - often quoted about fitting in with the group.",
         "say": "でるくいはうたれる。"
       },
       {
@@ -5591,7 +5591,7 @@ export const texts = [
         "tr": "継続は力なり。",
         "en": "Keeping going is strength.",
         "kana": "けいぞく は ちから なり",
-        "note": "Steady practice is what makes you good — a favourite of teachers and language learners.",
+        "note": "Steady practice is what makes you good - a favourite of teachers and language learners.",
         "say": "けいぞくはちからなり。"
       }
     ],
@@ -5685,7 +5685,7 @@ export const texts = [
           "It gets hammered down"
         ],
         "answer": 3,
-        "explain": "「打たれる」 — it gets hit: people who stand out are criticised."
+        "explain": "「打たれる」 - it gets hit: people who stand out are criticised."
       }
     ]
   }

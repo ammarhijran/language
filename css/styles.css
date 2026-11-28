@@ -1,4 +1,4 @@
-/* Lisan — styles */
+/* Lisan - styles */
 
 /* ---------- Design tokens ----------
    Colour roles: --accent is the brand (the logo red: brand mark, loading
@@ -1247,8 +1247,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .g-table thead th { border-top: 0; background: var(--surface-2); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .g-table tbody th { font-weight: 700; background: color-mix(in srgb, var(--surface-2) 50%, var(--surface)); }
 .g-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 30%, var(--surface)); }
-/* Phones: a row of 3+ columns becomes a small card — its first cell as the
-   title, then "column: value" lines — instead of cells wrapped word by word. */
+/* Phones: a row of 3+ columns becomes a small card - its first cell as the
+   title, then "column: value" lines - instead of cells wrapped word by word. */
 @media (max-width: 480px) {
   .g-table-wrap.stacked { overflow: visible; border: 0; border-radius: 0; }
   .g-table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

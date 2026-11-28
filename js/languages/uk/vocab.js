@@ -1,11 +1,11 @@
 // Ukrainian vocabulary.
 //
 // Entry format: [ukrainian, english, options]
-//   s   – stressed syllable (1-based). For phrases, an array with one value per
+//   s   - stressed syllable (1-based). For phrases, an array with one value per
 //         word (0 = unmarked, e.g. one-syllable words). Ukrainian stress is free
 //         and must be learned with each word, so it is marked throughout.
-//   n   – numeric value (numbers), so spoken digits can be matched
-//   ex, note, alt, id – as in the Turkish pack
+//   n   - numeric value (numbers), so spoken digits can be matched
+//   ex, note, alt, id - as in the Turkish pack
 
 export const categories = [
   { id: 'essentials', name: 'Essentials', native: 'Основні фрази', emoji: '👋' },
@@ -91,7 +91,7 @@ const data = {
     ['м’ясо', 'meat', { s: 1, alt: ["м'ясо"] }],
     ['риба', 'fish', { s: 1 }],
     ['яблуко', 'apple', { s: 1 }],
-    ['борщ', 'borscht', { ex: ['Я люблю борщ.', 'I love borscht.'], note: 'Beet soup — a symbol of Ukrainian cuisine.' }],
+    ['борщ', 'borscht', { ex: ['Я люблю борщ.', 'I love borscht.'], note: 'Beet soup - a symbol of Ukrainian cuisine.' }],
     ['вареники', 'dumplings (varenyky)', { s: 2 }],
     ['сіль', 'salt'],
     ['цукор', 'sugar', { s: 1 }],

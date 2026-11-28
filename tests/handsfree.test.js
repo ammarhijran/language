@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { repeatPause, englishFor, createHandsFree } from '../js/handsfree.js';
 
-test('repeatPause grows with the entry and stays within 1.5–7 s', () => {
+test('repeatPause grows with the entry and stays within 1.5-7 s', () => {
   assert.equal(repeatPause({ tr: 'su' }), 1500);
   assert.ok(repeatPause({ tr: 'Teşekkür ederim' }) > repeatPause({ tr: 'evet' }));
   assert.equal(repeatPause({ tr: 'x'.repeat(200) }), 7000);
@@ -117,7 +117,7 @@ test('with the sentence option an entry is followed by its example sentence', as
   assert.ok(!quiet.includes('Bu ev çok büyük.'));
 });
 
-test('meaning first: the English, a pause to recall, then the word — and no second meaning', async () => {
+test('meaning first: the English, a pause to recall, then the word - and no second meaning', async () => {
   const log = [];
   let ended = false;
   const round = createHandsFree({

@@ -233,7 +233,7 @@ test('the ✕ leaves at once, unless the session asks first and answers would be
   const dialog = root.find((e) => e.getAttribute('role') === 'dialog');
   assert.ok(dialog);
   assert.equal(document.activeElement, byText(dialog, 'Keep going'));
-  // Modal: the card’s shortcuts (1–4 answer) don’t reach the card underneath.
+  // Modal: the card’s shortcuts (1-4 answer) don’t reach the card underneath.
   press('1', document.activeElement);
   assert.equal(sheetOf(root), null, 'the second card is still unanswered');
   press('Escape');

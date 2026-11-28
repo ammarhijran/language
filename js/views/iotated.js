@@ -1,8 +1,8 @@
 // Speak → Alphabet → "я, ю, є: two sounds or one?" (Ukrainian). These three
 // letters are read as y + vowel (ya, yu, ye) at the start of a word, after a
 // vowel and after an apostrophe; after a consonant they are the vowel alone
-// and make that consonant soft. Where the letter stands decides it — a rule
-// without exceptions — and the questions are the course's own words.
+// and make that consonant soft. Where the letter stands decides it - a rule
+// without exceptions - and the questions are the course's own words.
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
 
@@ -12,7 +12,7 @@ const SOUND = { я: ['ya', 'a'], ю: ['yu', 'u'], є: ['ye', 'e'] };
 
 /**
  * Where the first я, ю or є of a word stands, and so how it is read:
- * { at, letter, two, why } — `two`: y + vowel (two sounds) — or null when
+ * { at, letter, two, why } - `two`: y + vowel (two sounds) - or null when
  * the word has none, or has it somewhere the rule is not about (after ь, й or a hyphen).
  */
 export function iotatedIn(word) {
@@ -28,7 +28,7 @@ export function iotatedIn(word) {
   return null;
 }
 
-/** A round: course words, single and not the learner's own — half read as two sounds, half as one. */
+/** A round: course words, single and not the learner's own - half read as two sounds, half as one. */
 export function iotatedQuestions(lang, count = COUNT, mix = shuffle) {
   const all = lang.words.filter((w) => !w.own && !/[\s-]/.test(w.tr)).map((word) => ({ word, ...iotatedIn(word.tr) })).filter((q) => q.letter);
   const half = Math.floor(count / 2);
@@ -97,7 +97,7 @@ export default function iotated(ctx) {
       h('div', { class: 'exercise' },
         h('p', { class: 'kicker' }, `я, ю, є · ${i + 1} of ${qs.length}`),
         h('p', { class: `letter-quiz-prompt${q.word.tr.length > 10 ? ' long' : ''}`, lang: lang.code }, marked(q)),
-        h('p', { class: 'muted letter-quiz-ask' }, `${q.word.en} — how is the marked ${q.letter} read?`),
+        h('p', { class: 'muted letter-quiz-ask' }, `${q.word.en} - how is the marked ${q.letter} read?`),
         h('div', { class: 'options' }, buttons),
         feedback));
     window.scrollTo(0, 0);
@@ -115,7 +115,7 @@ export default function iotated(ctx) {
           ? [h('p', { class: 'muted' }, 'Worth another look:'),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((q) => h('li', null, h('a', { href: `#/word/${encodeURIComponent(q.word.id)}` }, h('b', { lang: lang.code }, q.word.tr), ' ', h('span', null, q.word.en)))))]
           : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'я, ю, є are two sounds — ya, yu, ye — at the start of a word, after a vowel and after an apostrophe. After a consonant they are a, u, e, and the consonant before them is soft. (ї is always two sounds: yi.)'),
+        h('p', { class: 'hint' }, 'я, ю, є are two sounds - ya, yu, ye - at the start of a word, after a vowel and after an apostrophe. After a consonant they are a, u, e, and the consonant before them is soft. (ї is always two sounds: yi.)'),
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));

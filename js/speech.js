@@ -308,7 +308,7 @@ let lastNoVoiceToast = 0;
  * A short toast for a tap that found no voice (the banners on the word page,
  * Settings and Pronunciation hold the platform's how-to, pack.voiceHelp).
  */
-export const noVoiceMessage = (pack) => `No ${pack.name} voice on this device — see Settings to add one.`;
+export const noVoiceMessage = (pack) => `No ${pack.name} voice on this device - see Settings to add one.`;
 
 /**
  * Speak an entry ({ tr, … }), a string or a resolved { text, lang } through
@@ -481,10 +481,10 @@ export const RECOGNITION_ERRORS = {
     ? 'Microphone or speech recognition access is off. Turn it on for Four Tongues in your phone’s Settings.'
     : 'Microphone access is blocked. Allow the microphone for this site in your browser settings.',
   'service-not-allowed': 'Speech recognition is blocked in this browser. Try Chrome, Edge or Safari.',
-  'no-speech': 'I didn’t catch that — tap the mic and speak a little louder.',
+  'no-speech': 'I didn’t catch that - tap the mic and speak a little louder.',
   'audio-capture': 'No microphone was found.',
   network: 'Speech recognition needs an internet connection.',
-  busy: 'The microphone is busy — wait a moment and try again.',
+  busy: 'The microphone is busy - wait a moment and try again.',
   'language-not-supported': 'Speech recognition on this device doesn’t support this language.',
   unsupported: NATIVE
     ? 'Speech recognition isn’t available on this device.'

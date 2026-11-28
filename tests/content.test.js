@@ -177,7 +177,7 @@ test('no letters of the wrong script inside words, in any language', async () =>
     for (const l of L.grammar || []) for (const s of l.sections || []) for (const e of s.examples || []) out.push(e.tr);
     return out.filter(Boolean).map(String);
   };
-  const words = (text) => text.split(/[\s,.!?;:«»"“”()—–-]+/).filter(Boolean);
+  const words = (text) => text.split(/[\s,.!?;:«»"“”()\u2014\u2013-]+/).filter(Boolean);
   // Ukrainian: no Latin look-alikes in Cyrillic words, no Russian-only letters, one kind of apostrophe
   for (const text of await lines('uk')) {
     for (const w of words(text)) {
@@ -198,6 +198,6 @@ test('no letters of the wrong script inside words, in any language', async () =>
   // Japanese: no half-width kana, no dash standing in for the long-vowel mark
   for (const text of await lines('ja')) {
     assert.ok(!/[｡-ﾟ]/.test(text), `half-width kana in: ${text}`);
-    assert.ok(!/[゠-ヿ][-—–―‐]/.test(text), `a dash for ー in: ${text}`);
+    assert.ok(!/[゠-ヿ][-\u2014\u2013―‐]/.test(text), `a dash for ー in: ${text}`);
   }
 });

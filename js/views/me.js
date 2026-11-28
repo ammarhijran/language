@@ -1,4 +1,4 @@
-// Me: the learner's own corner — a summary of progress, and the way to
+// Me: the learner's own corner - a summary of progress, and the way to
 // Progress, Journey (or Goals, with game features off), Already learned,
 // the language, Sync and Settings.
 import { h, icon } from '../ui.js';
@@ -13,7 +13,7 @@ export const BACKUP_MIN_WORDS = 30;
  * Whether to remind the learner to save a copy of their data: only once there
  * is something to lose, and only if nothing has left this device for a while.
  * `snoozed` is when the learner last said “Not now”.
- * Returns null, or { never, days } — `days` since the last backup or sync code.
+ * Returns null, or { never, days } - `days` since the last backup or sync code.
  */
 export function backupNudge(last, learned, now = Date.now(), snoozed = 0) {
   if (learned < BACKUP_MIN_WORDS) return null;
@@ -23,7 +23,7 @@ export function backupNudge(last, learned, now = Date.now(), snoozed = 0) {
   return days >= BACKUP_AFTER_DAYS ? { never: false, days } : null;
 }
 
-/** "today", "yesterday", "12 days ago", "3 months ago" — or "never". */
+/** "today", "yesterday", "12 days ago", "3 months ago" - or "never". */
 export function agoText(at, now = Date.now()) {
   if (at == null) return 'never';
   const days = Math.max(0, Math.floor((now - at) / 86400000));

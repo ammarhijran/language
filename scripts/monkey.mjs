@@ -1,7 +1,7 @@
 // A "monkey" run for developers: `npm run monkey [codes] [-- --clicks 400 --seed 7]`.
 // Opens the real app in Chromium for each language with some progress and a
 // word of the learner's own, then presses buttons, links, options and tiles at
-// random — a few hundred times — and fails on any script error or console
+// random - a few hundred times - and fails on any script error or console
 // error. It never presses what wipes data or opens a system dialog. Where the
 // smoke test (scripts/smoke.cjs) walks every screen once, this one gets into
 // the states in between: sessions left half-way, dialogs, back navigation.
@@ -23,7 +23,7 @@ const BASE = `http://localhost:${PORT}/`;
 const server = spawn(process.execPath, [fileURLToPath(new URL('./serve.js', import.meta.url))], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((resolve, reject) => {
   server.stdout.on('data', (d) => { if (String(d).includes('running')) resolve(); });
-  server.on('exit', (code) => reject(new Error(`server exited (${code}) — is port ${PORT} in use? Set MONKEY_PORT.`)));
+  server.on('exit', (code) => reject(new Error(`server exited (${code}) - is port ${PORT} in use? Set MONKEY_PORT.`)));
   setTimeout(() => reject(new Error('server did not start')), 8000);
 });
 const browser = await chromium.launch();
@@ -102,7 +102,7 @@ for (const code of codes) {
     }
     await page.waitForTimeout(40);
   }
-  console.log(`${code}: ${clicks} clicks — ${errors.size ? `${errors.size} error${errors.size === 1 ? '' : 's'}` : 'ok'}`);
+  console.log(`${code}: ${clicks} clicks - ${errors.size ? `${errors.size} error${errors.size === 1 ? '' : 's'}` : 'ok'}`);
   for (const [key, where] of errors) console.log(`  /${where} → ${key}`);
   failed += errors.size;
   await context.close();

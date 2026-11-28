@@ -1,5 +1,5 @@
 // Letter quiz: see a letter and pick how it is read, or see the reading and
-// pick the letter. For the scripts that are new to the learner — kana, the
+// pick the letter. For the scripts that are new to the learner - kana, the
 // Arabic and the Ukrainian alphabet. A pack takes part by naming its letters
 // (pack.letterName); Turkish, written in Latin letters, has Tricky letters instead.
 
@@ -16,7 +16,7 @@ const mix = (list, random) => {
  * What can be quizzed: [{ id, name, items: [{ letter, glyph, label }] }].
  * `glyph` is what is shown in the script, `label` how it is read (rōmaji, a
  * letter's name, a transliteration). One set per pack.letterSets entry
- * ({ id, name, glyph(letter) } — hiragana and katakana), else one set of
+ * ({ id, name, glyph(letter) } - hiragana and katakana), else one set of
  * all letters. A set may bring letters of its own (`letters`: the voiced kana,
  * which the chart does not list). Letters the pack gives no name (っ, ー) are left out.
  */
@@ -48,7 +48,7 @@ const close = (a, b) => a.label[0] === b.label[0] || a.label.at(-1) === b.label.
 
 /**
  * A round: `count` different letters of a set, each as
- * { item, dir, options } — dir 'read' (the letter is shown, pick its
+ * { item, dir, options } - dir 'read' (the letter is shown, pick its
  * reading), 'find' (the reading is shown, pick the letter) or 'hear' (its
  * example word is played, pick the letter it starts with); four options
  * in random order, one of them `item`. No two options share a reading or a
@@ -56,7 +56,7 @@ const close = (a, b) => a.label[0] === b.label[0] || a.label.at(-1) === b.label.
  * Letters whose glyph is in `first` are asked for certain.
  */
 export function letterQuestions(set, count = 10, random = Math.random, first = []) {
-  // `first`: glyphs missed last time — they are in this round (in random places), the rest is drawn.
+  // `first`: glyphs missed last time - they are in this round (in random places), the rest is drawn.
   const again = mix(set.items.filter((x) => first.includes(x.glyph)), random).slice(0, count);
   const rest = mix(set.items.filter((x) => !again.includes(x)), random).slice(0, count - again.length);
   return mix([...again, ...rest], random).map((item) => {

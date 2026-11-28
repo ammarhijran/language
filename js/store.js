@@ -41,15 +41,15 @@ const DEFAULTS = {
   voiceKana: false, // Japanese: send single words to the voice in kana
   typing: true, // typing questions in reviews and Mixed rounds
   speaking: true, // speaking questions in reviews and Mixed rounds
-  studyMode: 'all', // 'all', 'listen' (listening only) or 'speak' (speaking only) — see stats.js STUDY_MODES
+  studyMode: 'all', // 'all', 'listen' (listening only) or 'speak' (speaking only) - see stats.js STUDY_MODES
   cardFront: 'en', // flashcards show first: 'en' (the meaning) or 'word' (the word itself)
   autoNext: false, // after a right multiple-choice answer, go on to the next question by itself
   textSize: 'm', // 'm', 'l' or 'xl'
   motion: 'system', // 'system' (follow the device's reduce-motion setting) or 'off'
   corners: 'round', // 'round' or 'square'
   headings: 'rounded', // 'rounded' or 'serif': the face of titles and big words
-  theme: 'system', // 'system' (follow the device), 'light' or 'dark' — see js/themes.js
-  accent: 'tea', // a key of ACCENTS, or 'custom' (then accentHue, 0–359, is the colour)
+  theme: 'system', // 'system' (follow the device), 'light' or 'dark' - see js/themes.js
+  accent: 'tea', // a key of ACCENTS, or 'custom' (then accentHue, 0-359, is the colour)
   colours: 2, // 2 since Tea became the default colour (see cleanSettings)
   accentHue: 200,
   background: 'warm', // a key of BACKGROUNDS
@@ -90,7 +90,7 @@ function cleanMine(raw) {
 
 // The learner's own spellings for the voice ("Voice says it wrong?" on a
 // word's page): id → the text sent to the voice instead of the course's. Kept
-// on this device and in backup files, not in sync codes — voices differ from
+// on this device and in backup files, not in sync codes - voices differ from
 // one device to the next, and so does what they get wrong.
 export const SAY_MAX = 240; // characters per spelling (an example sentence fits)
 // A key is an entry's id, or "text:" and a sentence as it is shown (an entry's example has no id of its own).
@@ -116,7 +116,7 @@ function cleanSay(raw) {
 }
 
 // Skills (js/skills.js): the last answers of each kind of question, per
-// language — a string of 1 (right) and 0 (wrong), newest last. A recent
+// language - a string of 1 (right) and 0 (wrong), newest last. A recent
 // window rather than a lifetime total, so it shows how things go now. Kept on
 // this device and in backup files, not in sync codes.
 export const SKILL_WINDOW = 40;
@@ -364,7 +364,7 @@ export function deviceId() {
   }
 }
 
-/** Game state (XP, achievements, challenges…) — owned by game.js. */
+/** Game state (XP, achievements, challenges…) - owned by game.js. */
 export const getGame = () => state.game;
 export const persist = () => save();
 
@@ -440,7 +440,7 @@ export function setFav(lang, id, on) {
 }
 
 // ---------- The learner's notes on entries ----------
-// progress[lang].notes: { id: { text, last } } — a memory hook, a sentence of
+// progress[lang].notes: { id: { text, last } } - a memory hook, a sentence of
 // one's own. Removing a note leaves a { deleted, last } tombstone, so the
 // removal reaches a synced device. Like ★ they are not progress: a reset keeps them.
 export { NOTE_MAX };
@@ -489,7 +489,7 @@ export const getSay = (lang) => ({ ...(state.say && Object.hasOwn(state.say, lan
 /**
  * Set (or, with an empty text, remove) the learner's spelling of an entry
  * for the voice. Returns what was stored: the cleaned text, or '' when
- * nothing is — also when the language already has SAYS_MAX of them.
+ * nothing is - also when the language already has SAYS_MAX of them.
  */
 export function setSay(lang, id, text) {
   if (!/^[a-z]{2,3}$/.test(lang) || typeof id !== 'string' || !id || id.length > SAY_KEY_MAX || BAD_KEYS.has(id)) return '';
@@ -712,7 +712,7 @@ export function resetProgress(lang) {
 
 /**
  * "Delete all my data": every language's progress, game state, settings, the
- * device id and the sync log — in localStorage and in the native mirror.
+ * device id and the sync log - in localStorage and in the native mirror.
  * The caller reloads the app afterwards.
  */
 export async function deleteAllData() {
@@ -731,7 +731,7 @@ export async function deleteAllData() {
   try { await prefs?.remove({ key: KEY }); } catch { /* not stored natively */ }
 }
 
-/** Everything that sync carries between devices, tombstones included (no settings — those stay per device). */
+/** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */
 export const syncData = () => ({ progress: state.progress, game: state.game, words: state.words || {} });
 
 /** Replace progress and game state with a merged version (see sync.js). */
@@ -765,8 +765,8 @@ export function noteBackup(at = Date.now()) {
   try { localStorage.setItem(BACKUP_KEY, String(at)); } catch { /* blocked: the reminder simply stays */ }
 }
 /**
- * When this device last put its data somewhere else — a backup file exported
- * or a sync code made — as a timestamp, or null if never (as far as this
+ * When this device last put its data somewhere else - a backup file exported
+ * or a sync code made - as a timestamp, or null if never (as far as this
  * device remembers).
  */
 export function lastBackup() {

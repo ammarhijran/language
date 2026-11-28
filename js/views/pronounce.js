@@ -124,7 +124,7 @@ function alphabet(ctx) {
       h('p', { class: 'kicker' }, 'Quiz yourself'),
       h('div', { class: 'button-row letter-quiz-links' },
         quizzes.map((s) => h('a', { class: 'pill', href: `#/speak/alphabet/quiz/${s.id}` }, quizzes.length > 1 ? s.name : 'The letters')),
-        // Turkish: its letters are familiar, its endings are not — they follow the word's last vowel.
+        // Turkish: its letters are familiar, its endings are not - they follow the word's last vowel.
         code === 'tr' ? h('a', { class: 'pill', href: '#/speak/alphabet/harmony' }, '🎶 Vowel harmony: -lar or -ler?') : null,
         // Arabic: how the article al- is said before each letter.
         lang.sunLetters ? h('a', { class: 'pill', href: '#/speak/alphabet/sun' }, '☀️ Sun or moon letter?') : null,
@@ -187,7 +187,7 @@ function ear(ctx) {
 
   function list() {
     set(wrap, 
-      h('p', { class: 'muted' }, 'These word pairs differ by a single sound. Listen to both, then quiz yourself — training your ear is the fastest way to fix your own pronunciation.'),
+      h('p', { class: 'muted' }, 'These word pairs differ by a single sound. Listen to both, then quiz yourself - training your ear is the fastest way to fix your own pronunciation.'),
       h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, icon('ear', 18), 'Quiz me (10 rounds)'),
       groups.map((g) => h('div', { class: 'card pair-group' },
         g.course ? h('h2', null, g.contrast)

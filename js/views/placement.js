@@ -28,7 +28,7 @@ export default function placement(ctx, started) {
         h('ul', null,
           h('li', null, `${PER_TOPIC} words from each topic. Get all ${PER_TOPIC} right and you can mark that topic as already learned.`),
           h('li', null, 'Lessons then skip those words; each comes back once, in about a month, for a quick check.'),
-          h('li', null, 'Not sure about a word? Just guess — a wrong answer only means the topic stays in your lessons.'))),
+          h('li', null, 'Not sure about a word? Just guess - a wrong answer only means the topic stays in your lessons.'))),
       h('div', { class: 'actions stack' },
         h('a', { class: 'btn primary wide', href: '#/placement/go' }, 'Start the check', icon('arrow', 18)),
         h('a', { class: 'btn ghost wide', href: '#/learn' }, 'No thanks, I’m starting from zero')));
@@ -81,7 +81,7 @@ export default function placement(ctx, started) {
               h('a', { class: 'btn ghost wide', href: '#/learn' }, 'Keep everything in my lessons')),
           ]
           : [
-            h('p', { class: 'muted' }, 'No topic was all right, so your lessons start from the beginning — which is the best place to start.'),
+            h('p', { class: 'muted' }, 'No topic was all right, so your lessons start from the beginning - which is the best place to start.'),
             h('div', { class: 'actions stack' }, h('a', { class: 'btn primary wide', href: '#/learn' }, 'Go to Learn', icon('arrow', 18))),
           ]);
     },

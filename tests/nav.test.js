@@ -243,7 +243,7 @@ test('search: readings, romanisation and transliteration', () => {
   assert.ok(top('ar', 'ما', 3).includes('مَا'));
 });
 
-test('search: English meanings — a whole meaning before a word inside one', () => {
+test('search: English meanings - a whole meaning before a word inside one', () => {
   assert.deepEqual(top('tr', 'water'), ['su']);
   assert.deepEqual(top('tr', 'the bill'), ['hesap']);
   assert.deepEqual(top('ja', 'water'), ['水']);
@@ -520,7 +520,7 @@ test('ear training pairs from the course: one sound apart, the learner’s words
   assert.equal(jp[0].contrast, 'け / げ');
   for (const { a, b, contrast } of jp) {
     const d = [...ja.normalize(kana(a))].length - [...ja.normalize(kana(b))].length;
-    assert.ok(d === 0 || (d === -1 && /^– \/ [っんーあいうえお]$/.test(contrast)), `${kana(a)} / ${kana(b)} ${contrast}`);
+    assert.ok(d === 0 || (d === -1 && /^- \/ [っんーあいうえお]$/.test(contrast)), `${kana(a)} / ${kana(b)} ${contrast}`);
   }
 });
 

@@ -5,7 +5,7 @@ import { createPlayer } from './reader.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Time to repeat an entry aloud: longer for longer entries, 1.5–7 s, times the learner's `factor`. */
+/** Time to repeat an entry aloud: longer for longer entries, 1.5-7 s, times the learner's `factor`. */
 export function repeatPause(entry, factor = 1) {
   const kana = entry.kana ? String(entry.kana).replace(/\s+/g, '') : '';
   const base = kana ? 1000 + [...kana].length * 220 : 1000 + [...String(entry.tr)].length * 110;
@@ -28,7 +28,7 @@ export function englishFor(en) {
  * done (say: false when there is no voice, which ends the round via onFail).
  * `opts` ({ pause, twice, english, sentence, recall }) may be changed while it plays.
  * With `recall`, the meaning comes first ('ask'), then a pause to recall the
- * word ('recall'), then the word — audio flashcards.
+ * word ('recall'), then the word - audio flashcards.
  * With `sentence`, an entry's example sentence follows the entry: spoken, a
  * pause to repeat it, and (with `english`) its meaning.
  * Callbacks: onStep(step, i) with 'listen' | 'repeat' | 'again' | 'meaning' |

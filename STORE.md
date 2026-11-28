@@ -153,7 +153,7 @@ In App Store Connect, go to **Apps → + → New App**:
 | Screenshots | 6.9″ iPhone: `store/screenshots/ios-iphone-6.9/*` · 13″ iPad: `store/screenshots/ios-ipad-13/*` |
 | Promotional text, description, keywords, subtitle | `store/listing.md` |
 | Support URL / marketing URL | your choice (see `store/listing.md`) |
-| Build | pick the uploaded build (it appears 10–30 min after upload) |
+| Build | pick the uploaded build (it appears 10-30 min after upload) |
 | App Review information | no sign-in required; paste the review notes from `store/listing.md` |
 | Copyright | `2026 Your Name` |
 
@@ -167,7 +167,7 @@ Then fill in these App-level pages:
 
 ### 3.5 Test and submit
 - **TestFlight:** builds are available to internal testers right away. External testers need a quick beta review.
-- **Submit:** choose **Add for Review → Submit**. Reviews typically take 1–3 days.
+- **Submit:** choose **Add for Review → Submit**. Reviews typically take 1-3 days.
 
 ---
 

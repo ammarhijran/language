@@ -574,7 +574,7 @@ export const vocab = [
       "その店を知っていますか。",
       "Do you know that shop?"
     ],
-    "note": "“I know” is 知っています, but “I don’t know” is 知りません — never 知っていません."
+    "note": "“I know” is 知っています, but “I don’t know” is 知りません - never 知っていません."
   },
   {
     "tr": "持つ",
@@ -660,7 +660,7 @@ export const vocab = [
       "窓を開けてもいいですか。",
       "May I open the window?"
     ],
-    "note": "You open something: 窓を開ける. When it opens by itself: 開く (あく) — ドアが開く."
+    "note": "You open something: 窓を開ける. When it opens by itself: 開く (あく) - ドアが開く."
   },
   {
     "tr": "閉める",
@@ -671,7 +671,7 @@ export const vocab = [
       "ドアを閉めてください。",
       "Please close the door."
     ],
-    "note": "When something closes by itself: 閉まる (しまる) — 店が閉まる (the shop closes)."
+    "note": "When something closes by itself: 閉まる (しまる) - 店が閉まる (the shop closes)."
   },
   {
     "tr": "始める",
@@ -682,7 +682,7 @@ export const vocab = [
       "去年、日本語の勉強を始めました。",
       "I started learning Japanese last year."
     ],
-    "note": "You start something: 仕事を始める. When it starts by itself: 始まる — 授業が始まる (class begins)."
+    "note": "You start something: 仕事を始める. When it starts by itself: 始まる - 授業が始まる (class begins)."
   },
   {
     "tr": "終わる",
@@ -725,7 +725,7 @@ export const vocab = [
       "毎朝、電車に乗ります。",
       "I take the train every morning."
     ],
-    "note": "The vehicle takes に, not を: バスに乗る. Getting off: 降りる (おりる) — 電車を降りる."
+    "note": "The vehicle takes に, not を: バスに乗る. Getting off: 降りる (おりる) - 電車を降りる."
   },
   {
     "tr": "住む",
@@ -843,7 +843,7 @@ export const vocab = [
       "毎晩お風呂に入ります。",
       "I take a bath every night."
     ],
-    "note": "Literally “enter the bath”. You wash before getting in — the tub is only for soaking."
+    "note": "Literally “enter the bath”. You wash before getting in - the tub is only for soaking."
   },
   {
     "tr": "着替える",
@@ -886,7 +886,7 @@ export const vocab = [
       "コンビニでお弁当を買いました。",
       "I bought a bento at the convenience store."
     ],
-    "note": "At the till you may hear 温めますか？ — “Shall I heat it up?”"
+    "note": "At the till you may hear 温めますか？ - “Shall I heat it up?”"
   },
   {
     "tr": "出かける",
@@ -1005,7 +1005,7 @@ export const vocab = [
       "火曜日の朝にゴミを出します。",
       "I take out the rubbish on Tuesday mornings."
     ],
-    "note": "In Japan rubbish is sorted and collected on set days — check your area’s schedule.",
+    "note": "In Japan rubbish is sorted and collected on set days - check your area’s schedule.",
     "alt": [
       "ごみを出す"
     ]
@@ -1052,7 +1052,7 @@ export const vocab = [
       "嫌いな食べ物はありますか。",
       "Is there any food you don’t like?"
     ],
-    "note": "Ends in い but is a な-adjective: 嫌いな食べ物. It sounds strong — softer: あまり好きじゃないです."
+    "note": "Ends in い but is a な-adjective: 嫌いな食べ物. It sounds strong - softer: あまり好きじゃないです."
   },
   {
     "tr": "大好き",
@@ -1350,7 +1350,7 @@ export const vocab = [
       "この店では古い本を売っています。",
       "This shop sells second-hand books."
     ],
-    "note": "売り切れ (うりきれ) = sold out — you’ll see it on signs."
+    "note": "売り切れ (うりきれ) = sold out - you’ll see it on signs."
   },
   {
     "tr": "レジ",
@@ -1451,7 +1451,7 @@ export const vocab = [
     "en": "I’m just looking",
     "cat": "shopping",
     "kana": "みて いる だけ です",
-    "note": "Staff greet you with いらっしゃいませ (welcome) — you don’t need to reply.",
+    "note": "Staff greet you with いらっしゃいませ (welcome) - you don’t need to reply.",
     "reg": "polite",
     "pair": {
       "tr": "見てるだけ",
@@ -1468,7 +1468,7 @@ export const vocab = [
       "もう昼ご飯を食べました。",
       "I’ve already had lunch."
     ],
-    "note": "With a negative: “not anymore” — もう寒くない. もう一度 = once more."
+    "note": "With a negative: “not anymore” - もう寒くない. もう一度 = once more."
   },
   {
     "tr": "まだ",
@@ -1697,7 +1697,7 @@ export const vocab = [
       "全部でいくらですか。",
       "How much is it altogether?"
     ],
-    "note": "全部で = in total — handy at the till."
+    "note": "全部で = in total - handy at the till."
   },
   {
     "tr": "何も",
@@ -2066,7 +2066,7 @@ export const vocab = [
     "en": "Nice weather, isn't it?",
     "cat": "p-smalltalk",
     "kana": "いい てんき です ね",
-    "note": "ね invites agreement — reply そうですね！ Weather is the go-to small talk: 暑いですね (Hot, isn't it?).",
+    "note": "ね invites agreement - reply そうですね！ Weather is the go-to small talk: 暑いですね (Hot, isn't it?).",
     "reg": "polite",
     "pair": {
       "tr": "いい天気だね。",
@@ -2143,7 +2143,7 @@ export const vocab = [
     "en": "There are two of us. (table for two)",
     "cat": "p-cafe",
     "kana": "ふたり です",
-    "note": "Staff ask 何名様ですか？ (How many?). Answer 一人 (ひとり), 二人 (ふたり), 三人 (さんにん) + です — or hold up fingers.",
+    "note": "Staff ask 何名様ですか？ (How many?). Answer 一人 (ひとり), 二人 (ふたり), 三人 (さんにん) + です - or hold up fingers.",
     "reg": "polite"
   },
   {
@@ -2151,7 +2151,7 @@ export const vocab = [
     "en": "Do you have an English menu?",
     "cat": "p-cafe",
     "kana": "えいご の メニュー は あります か",
-    "note": "Many places have photo menus or plastic food models in the window — pointing is perfectly fine.",
+    "note": "Many places have photo menus or plastic food models in the window - pointing is perfectly fine.",
     "reg": "polite"
   },
   {
@@ -2233,7 +2233,7 @@ export const vocab = [
     "en": "It was delicious.",
     "cat": "p-cafe",
     "kana": "おいしかった です",
-    "note": "On your way out, say ごちそうさまでした to the staff — it's always appreciated.",
+    "note": "On your way out, say ごちそうさまでした to the staff - it's always appreciated.",
     "reg": "polite",
     "alt": [
       "美味しかったです"
@@ -2303,7 +2303,7 @@ export const vocab = [
       "Mサイズはありますか。",
       "Do you have it in medium?"
     ],
-    "note": "Smaller: もっと小さいサイズ. Sizes are often S, M, L — said エス, エム, エル.",
+    "note": "Smaller: もっと小さいサイズ. Sizes are often S, M, L - said エス, エム, エル.",
     "reg": "polite"
   },
   {
@@ -2311,7 +2311,7 @@ export const vocab = [
     "en": "I'll take this one.",
     "cat": "p-shop",
     "kana": "これ に します",
-    "note": "〜にします announces your choice — in shops and when ordering food.",
+    "note": "〜にします announces your choice - in shops and when ordering food.",
     "reg": "polite",
     "pair": {
       "tr": "これにする。",
@@ -2468,7 +2468,7 @@ export const vocab = [
     "en": "(Take me) here, please.",
     "cat": "p-directions",
     "kana": "ここ まで おねがい します",
-    "note": "Show the taxi driver a map or address as you say it. Taxi rear doors open and close automatically — don't touch them.",
+    "note": "Show the taxi driver a map or address as you say it. Taxi rear doors open and close automatically - don't touch them.",
     "reg": "polite"
   },
   {
@@ -2555,7 +2555,7 @@ export const vocab = [
     "en": "Sorry, today's not good for me.",
     "cat": "p-plans",
     "kana": "すみません きょう は ちょっと",
-    "note": "Trailing off after ちょっと… is the polite way to decline — no reason or direct 'no' needed.",
+    "note": "Trailing off after ちょっと… is the polite way to decline - no reason or direct 'no' needed.",
     "reg": "polite",
     "pair": {
       "tr": "ごめん、今日は無理！",
@@ -2694,7 +2694,7 @@ export const vocab = [
     "en": "I can't believe it.",
     "cat": "p-reactions",
     "kana": "しんじられません",
-    "note": "うそ means 'lie', but うそ！ / うそでしょ！ just means 'No way!' — it doesn't call anyone a liar.",
+    "note": "うそ means 'lie', but うそ！ / うそでしょ！ just means 'No way!' - it doesn't call anyone a liar.",
     "reg": "polite",
     "pair": {
       "tr": "うそでしょ！",
@@ -2877,7 +2877,7 @@ export const vocab = [
     "en": "I've lost my wallet.",
     "cat": "p-help",
     "kana": "さいふ を なくしました",
-    "note": "Go to the nearest 交番 (police box) — lost items are very often handed in.",
+    "note": "Go to the nearest 交番 (police box) - lost items are very often handed in.",
     "reg": "polite",
     "pair": {
       "tr": "財布なくした！",
@@ -2929,7 +2929,7 @@ export const vocab = [
     "en": "May I use the restroom?",
     "cat": "p-polite",
     "kana": "おてあらい を おかり できます か",
-    "note": "お手洗い is the polite word for トイレ. You ask to 'borrow' it — at a café, a shop or someone's home.",
+    "note": "お手洗い is the polite word for トイレ. You ask to 'borrow' it - at a café, a shop or someone's home.",
     "reg": "polite",
     "pair": {
       "tr": "トイレ借りていい？",
@@ -2951,7 +2951,7 @@ export const vocab = [
     "en": "Thank you very much (for what you did).",
     "cat": "p-polite",
     "kana": "どうも ありがとう ございました",
-    "note": "The past tense thanks someone for something already done — after help, or when leaving a shop or lesson.",
+    "note": "The past tense thanks someone for something already done - after help, or when leaving a shop or lesson.",
     "reg": "polite",
     "pair": {
       "tr": "ほんとにありがとう！",
@@ -2993,7 +2993,7 @@ export const vocab = [
     "en": "Welcome! (to a shop or restaurant)",
     "cat": "p-polite",
     "kana": "いらっしゃいませ",
-    "note": "Staff call this out as you walk in. Customers don't reply — a nod or smile is plenty.",
+    "note": "Staff call this out as you walk in. Customers don't reply - a nod or smile is plenty.",
     "reg": "formal",
     "pair": {
       "tr": "いらっしゃい！",
@@ -3287,7 +3287,7 @@ export const vocab = [
     "en": "Can I ask you something?",
     "cat": "everyday",
     "kana": "ちょっと ききたい ん だ けど",
-    "note": "Ending on けど… (polite: が…) leaves a request hanging softly — much gentler than asking straight out.",
+    "note": "Ending on けど… (polite: が…) leaves a request hanging softly - much gentler than asking straight out.",
     "reg": "casual",
     "pair": {
       "tr": "ちょっとお聞きしたいんですが…",
@@ -3382,7 +3382,7 @@ export const vocab = [
       "「手伝おうか？」「いいよ、大丈夫。」",
       "“Shall I help?” “No, it's fine.”"
     ],
-    "note": "Careful: いいよ can mean 'Sure!' or 'No thanks, I'm good' — tone and context decide.",
+    "note": "Careful: いいよ can mean 'Sure!' or 'No thanks, I'm good' - tone and context decide.",
     "reg": "casual",
     "pair": {
       "tr": "はい、いいですよ。",
@@ -3399,7 +3399,7 @@ export const vocab = [
       "このケーキ、やばい！",
       "This cake is insanely good!"
     ],
-    "note": "Originally 'dangerous, bad'; now also 'amazing' — tone and context tell you which. Avoid with bosses and strangers.",
+    "note": "Originally 'dangerous, bad'; now also 'amazing' - tone and context tell you which. Avoid with bosses and strangers.",
     "reg": "slang",
     "pair": {
       "tr": "すごいですね。",
@@ -3417,7 +3417,7 @@ export const vocab = [
       "マジでおいしい！",
       "This is seriously good!"
     ],
-    "note": "マジ = 'serious'. Alone it's 'Seriously?!'; before a word it means 'really'. Casual — not for bosses.",
+    "note": "マジ = 'serious'. Alone it's 'Seriously?!'; before a word it means 'really'. Casual - not for bosses.",
     "reg": "slang",
     "pair": {
       "tr": "本当ですか。",
@@ -3512,7 +3512,7 @@ export const vocab = [
     "en": "That's hilarious; LOL",
     "cat": "slang",
     "kana": "ウケる",
-    "note": "From 受ける 'to go over well (with an audience)'. A casual 'LOL' — said flatly, it can also sound a bit sarcastic.",
+    "note": "From 受ける 'to go over well (with an audience)'. A casual 'LOL' - said flatly, it can also sound a bit sarcastic.",
     "reg": "slang",
     "pair": {
       "tr": "面白いですね。",
@@ -3562,7 +3562,7 @@ export const vocab = [
     "en": "what a pain; can't be bothered",
     "cat": "slang",
     "kana": "めんどくさい",
-    "note": "From 面倒くさい; even shorter: めんどい. Fine with friends — just never say it about work your boss gives you!",
+    "note": "From 面倒くさい; even shorter: めんどい. Fine with friends - just never say it about work your boss gives you!",
     "reg": "casual",
     "alt": [
       "面倒くさい"
@@ -3583,7 +3583,7 @@ export const vocab = [
       "え、また値上げ？ありえない！",
       "What, prices went up again? Unbelievable!"
     ],
-    "note": "Lit. 'can't happen'. A reaction to something shocking or ridiculous. Casual — to superiors say 信じられません.",
+    "note": "Lit. 'can't happen'. A reaction to something shocking or ridiculous. Casual - to superiors say 信じられません.",
     "reg": "casual",
     "pair": {
       "tr": "信じられません。",
@@ -3597,7 +3597,7 @@ export const vocab = [
     "en": "Don't worry about it! (after a mistake)",
     "cat": "slang",
     "kana": "ドンマイ",
-    "note": "From English 'don't mind'. Cheers up a friend or teammate who messed up — very common in sports.",
+    "note": "From English 'don't mind'. Cheers up a friend or teammate who messed up - very common in sports.",
     "reg": "casual",
     "pair": {
       "tr": "気にしないでください。",
@@ -3655,7 +3655,7 @@ export const vocab = [
     "en": "It can't be helped; oh well",
     "cat": "slang",
     "kana": "しょうがない",
-    "note": "Shrugging off what you can't change — you'll hear it constantly. Neutral: 仕方ない (しかたない).",
+    "note": "Shrugging off what you can't change - you'll hear it constantly. Neutral: 仕方ない (しかたない).",
     "reg": "casual",
     "pair": {
       "tr": "仕方がありません。",
@@ -3962,7 +3962,7 @@ export const vocab = [
       "毎月一日に家賃を払います。",
       "I pay the rent on the 1st of every month."
     ],
-    "note": "Dates 1–10 have special readings: 二日 ふつか, 三日 みっか, 四日 よっか, 五日 いつか. Read いちにち, 一日 means “one day”.",
+    "note": "Dates 1-10 have special readings: 二日 ふつか, 三日 みっか, 四日 よっか, 五日 いつか. Read いちにち, 一日 means “one day”.",
     "alt": [
       "1日"
     ]
@@ -4269,7 +4269,7 @@ export const vocab = [
       "このスカートは短すぎます。",
       "This skirt is too short."
     ],
-    "note": "Like trousers, a skirt takes はく: スカートをはく (in kana — the kanji 履く is strictly for footwear)."
+    "note": "Like trousers, a skirt takes はく: スカートをはく (in kana - the kanji 履く is strictly for footwear)."
   },
   {
     "tr": "ワンピース",
@@ -4473,7 +4473,7 @@ export const vocab = [
       "暇な時は何をしていますか。",
       "What do you do in your free time?"
     ],
-    "note": "今、暇？ = Are you free now? It sounds casual — to a superior ask お時間ありますか.",
+    "note": "今、暇？ = Are you free now? It sounds casual - to a superior ask お時間ありますか.",
     "alt": [
       "ひま"
     ]
@@ -4992,7 +4992,7 @@ export const vocab = [
       "だんだん暖かくなってきました。",
       "It’s gradually getting warmer."
     ],
-    "note": "For weather and clothes. Warm food and drinks are written 温かい — same sound."
+    "note": "For weather and clothes. Warm food and drinks are written 温かい - same sound."
   },
   {
     "tr": "涼しい",
@@ -6291,7 +6291,7 @@ export const vocab = [
       "玉ねぎを細かく切ってください。",
       "Please chop the onion finely."
     ],
-    "note": "Conjugates 切ります, 切って — unlike 着る (to wear): 着ます, 着て."
+    "note": "Conjugates 切ります, 切って - unlike 着る (to wear): 着ます, 着て."
   },
   {
     "tr": "混ぜる",
@@ -6543,7 +6543,7 @@ export const vocab = [
       "この駅の名前は何と読みますか。",
       "How do you read the name of this station?"
     ],
-    "note": "Kanji often have several readings, so even Japanese people ask this — especially about names and place names.",
+    "note": "Kanji often have several readings, so even Japanese people ask this - especially about names and place names.",
     "reg": "polite",
     "pair": {
       "tr": "この漢字、何て読むの？",
@@ -6577,7 +6577,7 @@ export const vocab = [
       "住所をここに書いてもらえますか。",
       "Could you write the address here?"
     ],
-    "note": "Hand over your phone or notebook — great for names and addresses. Politer: 書いていただけますか。",
+    "note": "Hand over your phone or notebook - great for names and addresses. Politer: 書いていただけますか。",
     "reg": "polite",
     "pair": {
       "tr": "ここに書いてくれる？",
@@ -6639,7 +6639,7 @@ export const vocab = [
     "kana": "にほんご で だいじょうぶ です",
     "ex": [
       "英語じゃなくて、日本語で大丈夫です。",
-      "No need for English — Japanese is fine."
+      "No need for English - Japanese is fine."
     ],
     "note": "Say it when someone switches to English but you want to practise.",
     "reg": "polite",
@@ -6667,7 +6667,7 @@ export const vocab = [
     "en": "I can speak just a little Japanese.",
     "cat": "p-language",
     "kana": "にほんご は すこし だけ はなせます",
-    "note": "Expect the reply 上手ですね！ — answer modestly: いえいえ、まだまだです。",
+    "note": "Expect the reply 上手ですね！ - answer modestly: いえいえ、まだまだです。",
     "reg": "polite",
     "pair": {
       "tr": "日本語、ちょっとだけ話せるよ。",
@@ -6680,7 +6680,7 @@ export const vocab = [
     "en": "If I make a mistake, please correct me.",
     "cat": "p-language",
     "kana": "まちがって いたら なおして ください",
-    "note": "People rarely correct learners unasked — this invites them to. 直す = to fix, to correct.",
+    "note": "People rarely correct learners unasked - this invites them to. 直す = to fix, to correct.",
     "reg": "polite",
     "pair": {
       "tr": "間違ってたら直してね。",
@@ -6901,9 +6901,9 @@ export const vocab = [
     "kana": "おじゃま します",
     "ex": [
       "「どうぞ。」「お邪魔します。」",
-      "“Come in.” “Thank you — excuse me for intruding.”"
+      "“Come in.” “Thank you - excuse me for intruding.”"
     ],
-    "note": "Said as you step into someone’s home or office — literally “I will disturb you”. Friends say it too.",
+    "note": "Said as you step into someone’s home or office - literally “I will disturb you”. Friends say it too.",
     "reg": "polite"
   },
   {
@@ -6911,7 +6911,7 @@ export const vocab = [
     "en": "Please come in. (host)",
     "cat": "p-guest",
     "kana": "どうぞ あがって ください",
-    "note": "上がる = to step up from the entrance (玄関, げんかん) into the house — the spot where shoes come off.",
+    "note": "上がる = to step up from the entrance (玄関, げんかん) into the house - the spot where shoes come off.",
     "reg": "polite",
     "pair": {
       "tr": "どうぞ、上がって。",
@@ -6955,7 +6955,7 @@ export const vocab = [
       "「お茶でもいかがですか。」「どうぞ、お構いなく。」",
       "“Would you like some tea?” “Please, don’t go to any trouble.”"
     ],
-    "note": "The polite reply when a host offers drinks or snacks. They usually bring them anyway — then say ありがとうございます.",
+    "note": "The polite reply when a host offers drinks or snacks. They usually bring them anyway - then say ありがとうございます.",
     "reg": "polite"
   },
   {
@@ -6993,7 +6993,7 @@ export const vocab = [
       "本当においしいです。料理がお上手ですね。",
       "It’s really delicious. You’re a great cook."
     ],
-    "note": "お上手 is the polite form of 上手 (skilful). Never use it about yourself — say 得意です (it’s my strong point).",
+    "note": "お上手 is the polite form of 上手 (skilful). Never use it about yourself - say 得意です (it’s my strong point).",
     "reg": "polite",
     "pair": {
       "tr": "料理、上手だね！",
@@ -7039,7 +7039,7 @@ export const vocab = [
       "そろそろ失礼します。お邪魔しました。",
       "I should be going. Thank you for having me."
     ],
-    "note": "The past form of お邪魔します — said at the door as you leave a home or office.",
+    "note": "The past form of お邪魔します - said at the door as you leave a home or office.",
     "reg": "polite"
   },
   {
@@ -7094,7 +7094,7 @@ export const vocab = [
       "明けましておめでとうございます。今年もよろしくお願いします。",
       "Happy New Year. I look forward to another year with you."
     ],
-    "note": "Only from 1 January — before that it’s よいお年を. Almost always followed by 今年もよろしくお願いします.",
+    "note": "Only from 1 January - before that it’s よいお年を. Almost always followed by 今年もよろしくお願いします.",
     "reg": "polite",
     "pair": {
       "tr": "あけおめ！",
@@ -7123,7 +7123,7 @@ export const vocab = [
     "kana": "かんぱい",
     "ex": [
       "では、皆さん、乾杯！",
-      "Right, everyone — cheers!"
+      "Right, everyone - cheers!"
     ],
     "note": "At parties wait for the toast before you drink. With bosses, hold your glass a little lower when you clink."
   },
@@ -7158,7 +7158,7 @@ export const vocab = [
     "kana": "おうえん して います",
     "ex": [
       "試験、応援しています！",
-      "Good luck with your exam — I’m rooting for you!"
+      "Good luck with your exam - I’m rooting for you!"
     ],
     "note": "Encouragement before an exam, a match or a new job. Like 頑張ってください, but with no pressure.",
     "reg": "polite",
@@ -7186,7 +7186,7 @@ export const vocab = [
   },
   {
     "tr": "気をつけて行ってらっしゃい。",
-    "en": "Off you go — take care! (to someone heading out)",
+    "en": "Off you go - take care! (to someone heading out)",
     "cat": "p-wishes",
     "kana": "き を つけて いってらっしゃい",
     "note": "行ってらっしゃい is the reply to 行ってきます (I’m off). Hotel and shop staff say お気をつけて.",
@@ -7331,7 +7331,7 @@ export const vocab = [
     "en": "How many times a day do I take this medicine?",
     "cat": "p-doctor",
     "kana": "この くすり は いちにち なんかい のみます か",
-    "note": "In Japanese you “drink” medicine — even tablets: 薬を飲む. 食前 = before meals, 食後 = after meals.",
+    "note": "In Japanese you “drink” medicine - even tablets: 薬を飲む. 食前 = before meals, 食後 = after meals.",
     "reg": "polite"
   },
   {
@@ -7494,7 +7494,7 @@ export const vocab = [
       "寝坊して遅刻した笑",
       "I overslept and was late lol"
     ],
-    "note": "Typed after a sentence to show you’re laughing or joking. Also w, or 草 (くさ, “grass” — www looks like grass).",
+    "note": "Typed after a sentence to show you’re laughing or joking. Also w, or 草 (くさ, “grass” - www looks like grass).",
     "reg": "slang",
     "alt": [
       "（笑）",
@@ -7535,7 +7535,7 @@ export const vocab = [
   },
   {
     "tr": "予約しているスミスです。",
-    "en": "I have a reservation — the name is Smith.",
+    "en": "I have a reservation - the name is Smith.",
     "cat": "p-hotel",
     "kana": "よやく して いる スミス です",
     "note": "The natural way to check in (literally “I’m Smith, who has booked”). Staff may then ask パスポートをお願いします.",
@@ -7629,7 +7629,7 @@ export const vocab = [
     "en": "Could I have another towel?",
     "cat": "p-hotel",
     "kana": "タオル を もう いちまい もらえます か",
-    "note": "枚 counts flat things — towels, sheets, tickets. もう一枚 = one more.",
+    "note": "枚 counts flat things - towels, sheets, tickets. もう一枚 = one more.",
     "reg": "polite"
   },
   {
@@ -7639,7 +7639,7 @@ export const vocab = [
     "kana": "へや を かえて もらえます か",
     "ex": [
       "隣がうるさいので、部屋を替えてもらえますか。",
-      "It’s noisy next door — could I change rooms?"
+      "It’s noisy next door - could I change rooms?"
     ],
     "note": "替える = to swap, exchange. Give your reason first with 〜ので to sound polite.",
     "reg": "polite",
@@ -7652,7 +7652,7 @@ export const vocab = [
     "en": "Somebody help!",
     "cat": "p-emergency",
     "kana": "だれ か たすけて",
-    "note": "Shout it — in a real emergency short plain forms are normal. Asking one person: 助けてください！",
+    "note": "Shout it - in a real emergency short plain forms are normal. Asking one person: 助けてください！",
     "reg": "casual",
     "pair": {
       "tr": "助けてください！",
@@ -7665,7 +7665,7 @@ export const vocab = [
     "en": "Please call an ambulance!",
     "cat": "p-emergency",
     "kana": "きゅうきゅうしゃ を よんで ください",
-    "note": "Ambulance and fire: 119, free from any phone. The operator asks 火事ですか、救急ですか — answer 救急です.",
+    "note": "Ambulance and fire: 119, free from any phone. The operator asks 火事ですか、救急ですか - answer 救急です.",
     "reg": "polite",
     "pair": {
       "tr": "救急車呼んで！",
@@ -7678,7 +7678,7 @@ export const vocab = [
     "en": "Please call the police!",
     "cat": "p-emergency",
     "kana": "けいさつ を よんで ください",
-    "note": "Police: 110 (ひゃくとおばん). For smaller problems — lost items, directions — go to a 交番 (police box).",
+    "note": "Police: 110 (ひゃくとおばん). For smaller problems - lost items, directions - go to a 交番 (police box).",
     "reg": "polite",
     "pair": {
       "tr": "警察呼んで！",
@@ -7756,7 +7756,7 @@ export const vocab = [
     "en": "My phone was stolen.",
     "cat": "p-emergency",
     "kana": "スマホ を ぬすまれました",
-    "note": "盗まれる = to be stolen. File a theft report (盗難届, とうなんとどけ) at a 交番 — insurers ask for its reference number.",
+    "note": "盗まれる = to be stolen. File a theft report (盗難届, とうなんとどけ) at a 交番 - insurers ask for its reference number.",
     "reg": "polite",
     "pair": {
       "tr": "スマホ盗まれた！",
@@ -7820,7 +7820,7 @@ export const vocab = [
     "en": "A train will soon arrive at platform 2. (announcement)",
     "cat": "p-transport",
     "kana": "まもなく にばんせん に でんしゃ が まいります",
-    "note": "A station announcement — 参ります is a very polite “comes”. Next: 黄色い線の内側までお下がりください (stand behind the yellow line).",
+    "note": "A station announcement - 参ります is a very polite “comes”. Next: 黄色い線の内側までお下がりください (stand behind the yellow line).",
     "reg": "formal",
     "alt": [
       "まもなく、二番線に電車がまいります。"
@@ -7831,7 +7831,7 @@ export const vocab = [
     "en": "Does this train stop at Shinagawa?",
     "cat": "p-transport",
     "kana": "この でんしゃ は しながわ に とまります か",
-    "note": "Rapid (快速) and express (急行) trains skip stations — check before you board. 各駅停車 or 普通 stops everywhere.",
+    "note": "Rapid (快速) and express (急行) trains skip stations - check before you board. 各駅停車 or 普通 stops everywhere.",
     "reg": "polite",
     "pair": {
       "tr": "この電車、品川止まる？",
@@ -7861,7 +7861,7 @@ export const vocab = [
     "en": "What time is the last train?",
     "cat": "p-transport",
     "kana": "しゅうでん は なんじ です か",
-    "note": "Most trains stop around midnight. Miss it and it’s a taxi — or karaoke until the first train (始発, しはつ).",
+    "note": "Most trains stop around midnight. Miss it and it’s a taxi - or karaoke until the first train (始発, しはつ).",
     "reg": "polite",
     "pair": {
       "tr": "終電、何時？",
@@ -7932,7 +7932,7 @@ export const vocab = [
     "en": "Around here is fine. (to a taxi driver)",
     "cat": "p-transport",
     "kana": "この へん で だいじょうぶ です",
-    "note": "A natural way to end a taxi ride. Taxi doors open and close automatically — let the driver do it.",
+    "note": "A natural way to end a taxi ride. Taxi doors open and close automatically - let the driver do it.",
     "reg": "polite"
   },
   {
@@ -7945,7 +7945,7 @@ export const vocab = [
   },
   {
     "tr": "お先に失礼します。",
-    "en": "I’m heading off — excuse me for leaving first.",
+    "en": "I’m heading off - excuse me for leaving first.",
     "cat": "p-work",
     "kana": "おさき に しつれい します",
     "ex": [
@@ -8020,7 +8020,7 @@ export const vocab = [
     "en": "I’ll send it by the end of today.",
     "cat": "p-work",
     "kana": "きょうじゅう に おくります",
-    "note": "〜中 (じゅう) = by the end of: 今日中 (today), 今週中 (this week — read こんしゅうちゅう). To a client: 本日中にお送りします.",
+    "note": "〜中 (じゅう) = by the end of: 今日中 (today), 今週中 (this week - read こんしゅうちゅう). To a client: 本日中にお送りします.",
     "reg": "polite",
     "pair": {
       "tr": "今日中に送るね。",
@@ -8120,7 +8120,7 @@ export const vocab = [
       "私はこっちのほうがいいと思います。",
       "I think this one is better."
     ],
-    "note": "〜と思います softens any opinion — people add it even when they’re sure.",
+    "note": "〜と思います softens any opinion - people add it even when they’re sure.",
     "reg": "polite",
     "pair": {
       "tr": "いいと思う。",
@@ -8177,7 +8177,7 @@ export const vocab = [
     "en": "That’s true; good point.",
     "cat": "p-opinions",
     "kana": "たしか に そう です ね",
-    "note": "Shows you accept the other person’s point — often before adding your own view with でも…",
+    "note": "Shows you accept the other person’s point - often before adding your own view with でも…",
     "reg": "polite",
     "pair": {
       "tr": "確かに。",
@@ -8190,7 +8190,7 @@ export const vocab = [
     "en": "That’s true too; fair enough.",
     "cat": "p-opinions",
     "kana": "それ も そう です ね",
-    "note": "Concedes a point you hadn’t thought of — a polite way to change your mind.",
+    "note": "Concedes a point you hadn’t thought of - a polite way to change your mind.",
     "reg": "polite",
     "pair": {
       "tr": "それもそうだね。",
@@ -8216,7 +8216,7 @@ export const vocab = [
     "en": "I see it a bit differently.",
     "cat": "p-opinions",
     "kana": "わたし は ちょっと ちがう と おもいます",
-    "note": "ちょっと softens disagreement — a flat いいえ or 反対です can feel harsh. Then give your reason with 〜からです.",
+    "note": "ちょっと softens disagreement - a flat いいえ or 反対です can feel harsh. Then give your reason with 〜からです.",
     "reg": "polite",
     "pair": {
       "tr": "ちょっと違うと思う。",
@@ -8258,7 +8258,7 @@ export const vocab = [
     "en": "Hmm, I’m not sure.",
     "cat": "p-opinions",
     "kana": "どう でしょう ね",
-    "note": "A soft, non-committal answer when you’re unsure — or don’t want to disagree outright.",
+    "note": "A soft, non-committal answer when you’re unsure - or don’t want to disagree outright.",
     "reg": "polite",
     "pair": {
       "tr": "どうかな。",
@@ -8281,10 +8281,10 @@ export const vocab = [
   },
   {
     "tr": "さすがですね！",
-    "en": "Impressive — just what I’d expect from you!",
+    "en": "Impressive - just what I’d expect from you!",
     "cat": "p-social",
     "kana": "さすが です ね",
-    "note": "Praises someone for living up to their reputation — a favourite compliment for bosses and seniors.",
+    "note": "Praises someone for living up to their reputation - a favourite compliment for bosses and seniors.",
     "reg": "polite",
     "pair": {
       "tr": "さすが！",
@@ -8297,7 +8297,7 @@ export const vocab = [
     "en": "You’re so kind.",
     "cat": "p-social",
     "kana": "やさしい です ね",
-    "note": "Said when someone helps you or thinks of you. 優しい = kind, gentle — one of the top compliments in Japan.",
+    "note": "Said when someone helps you or thinks of you. 優しい = kind, gentle - one of the top compliments in Japan.",
     "reg": "polite",
     "pair": {
       "tr": "優しいね。",
@@ -8323,7 +8323,7 @@ export const vocab = [
     "en": "I’m well, thank you.",
     "cat": "p-social",
     "kana": "おかげさまで げんき です",
-    "note": "おかげさまで = thanks to you. A set, modest reply about your health or good news — even if they didn’t actually help.",
+    "note": "おかげさまで = thanks to you. A set, modest reply about your health or good news - even if they didn’t actually help.",
     "reg": "polite",
     "pair": {
       "tr": "うん、元気だよ。",
@@ -8362,7 +8362,7 @@ export const vocab = [
     "en": "Don’t push yourself too hard.",
     "cat": "p-social",
     "kana": "むり しないで ください ね",
-    "note": "Caring words for someone who is busy, tired or ill — often said instead of 頑張って.",
+    "note": "Caring words for someone who is busy, tired or ill - often said instead of 頑張って.",
     "reg": "polite",
     "pair": {
       "tr": "無理しないでね。",
@@ -8401,7 +8401,7 @@ export const vocab = [
     "en": "I’ll be in touch.",
     "cat": "p-social",
     "kana": "また れんらく します ね",
-    "note": "連絡 = getting in touch — by message, call or email.",
+    "note": "連絡 = getting in touch - by message, call or email.",
     "reg": "polite",
     "pair": {
       "tr": "また連絡するね！",
@@ -8414,7 +8414,7 @@ export const vocab = [
     "en": "Take care. (a long goodbye)",
     "cat": "p-social",
     "kana": "おげんき で",
-    "note": "For when you won’t see someone for a long time — a move, the end of a trip. For a see-you-soon, use じゃあ、また.",
+    "note": "For when you won’t see someone for a long time - a move, the end of a trip. For a see-you-soon, use じゃあ、また.",
     "reg": "polite",
     "pair": {
       "tr": "元気でね！",
@@ -8526,7 +8526,7 @@ export const vocab = [
       "山で猿を見ました。",
       "I saw a monkey in the mountains."
     ],
-    "note": "Japan’s wild monkeys are famous for bathing in hot springs in winter. Proverb: 猿も木から落ちる — even monkeys fall from trees (anyone can make a mistake).",
+    "note": "Japan’s wild monkeys are famous for bathing in hot springs in winter. Proverb: 猿も木から落ちる - even monkeys fall from trees (anyone can make a mistake).",
     "alt": [
       "サル"
     ]
@@ -8615,7 +8615,7 @@ export const vocab = [
       "犬がしっぽを振っています。",
       "The dog is wagging its tail."
     ],
-    "note": "振る (ふる) = to wag, to wave — the same verb as in 手を振る (to wave your hand).",
+    "note": "振る (ふる) = to wag, to wave - the same verb as in 手を振る (to wave your hand).",
     "alt": [
       "尻尾"
     ]
@@ -8644,7 +8644,7 @@ export const vocab = [
       "朝早く、鳥が鳴いています。",
       "The birds are singing early in the morning."
     ],
-    "note": "Any animal’s cry. Dogs go ワンワン, cats ニャー, crows カーカー. A person crying is 泣く — same sound, different kanji."
+    "note": "Any animal’s cry. Dogs go ワンワン, cats ニャー, crows カーカー. A person crying is 泣く - same sound, different kanji."
   },
   {
     "tr": "教室",
@@ -8859,7 +8859,7 @@ export const vocab = [
       "銀行で口座を作りました。",
       "I opened an account at the bank."
     ],
-    "note": "To open one: 口座を作る or 口座を開く (ひらく). Only for banks — an online account is アカウント."
+    "note": "To open one: 口座を作る or 口座を開く (ひらく). Only for banks - an online account is アカウント."
   },
   {
     "tr": "給料",
@@ -8870,7 +8870,7 @@ export const vocab = [
       "給料は毎月二十五日に入ります。",
       "My salary comes in on the 25th of every month."
     ],
-    "note": "Payday is 給料日 (きゅうりょうび) — the 25th at many companies. A bonus is ボーナス; hourly pay for part-time work is 時給 (じきゅう)."
+    "note": "Payday is 給料日 (きゅうりょうび) - the 25th at many companies. A bonus is ボーナス; hourly pay for part-time work is 時給 (じきゅう)."
   },
   {
     "tr": "貯金する",
@@ -8942,7 +8942,7 @@ export const vocab = [
       "家賃は毎月、大家さんの口座に振り込みます。",
       "I pay the rent into my landlord’s account every month."
     ],
-    "note": "A bank transfer (振り込み) is the usual way to pay rent and many bills — cheques aren’t used. There is usually a fee (手数料)."
+    "note": "A bank transfer (振り込み) is the usual way to pay rent and many bills - cheques aren’t used. There is usually a fee (手数料)."
   },
   {
     "tr": "手数料",
@@ -8986,7 +8986,7 @@ export const vocab = [
       "六歳までの子供は無料です。",
       "Children up to the age of six are free."
     ],
-    "note": "The opposite is 有料 (ゆうりょう, you have to pay). Don’t use 自由 here — that is “free” as in freedom.",
+    "note": "The opposite is 有料 (ゆうりょう, you have to pay). Don’t use 自由 here - that is “free” as in freedom.",
     "pair": {
       "tr": "ただ",
       "reg": "casual",
@@ -9047,7 +9047,7 @@ export const vocab = [
       "支払いはカードでお願いします。",
       "I’d like to pay by card, please."
     ],
-    "note": "Staff add お: お支払いはどうなさいますか (How would you like to pay?). With a credit card you may hear 一括でよろしいですか (いっかつ, in one payment?) — just say はい.",
+    "note": "Staff add お: お支払いはどうなさいますか (How would you like to pay?). With a credit card you may hear 一括でよろしいですか (いっかつ, in one payment?) - just say はい.",
     "pair": {
       "tr": "お支払い",
       "reg": "polite",
@@ -9125,7 +9125,7 @@ export const vocab = [
       "昼ご飯は魚の定食にします。",
       "I’ll have the fish set meal for lunch."
     ],
-    "note": "A main dish with rice, miso soup and pickles on one tray — cheap and filling. The daily special is the 日替わり定食 (ひがわりていしょく)."
+    "note": "A main dish with rice, miso soup and pickles on one tray - cheap and filling. The daily special is the 日替わり定食 (ひがわりていしょく)."
   },
   {
     "tr": "前菜",
@@ -9136,7 +9136,7 @@ export const vocab = [
       "前菜にサラダを頼みました。",
       "I ordered a salad as a starter."
     ],
-    "note": "A word from Western-style menus. In an izakaya a small dish called お通し (おとおし) arrives without being ordered — it works as a cover charge."
+    "note": "A word from Western-style menus. In an izakaya a small dish called お通し (おとおし) arrives without being ordered - it works as a cover charge."
   },
   {
     "tr": "デザート",
@@ -9222,7 +9222,7 @@ export const vocab = [
       "カレーはスプーンで食べます。",
       "You eat curry with a spoon."
     ],
-    "note": "Japanese curry rice is eaten with a spoon. Miso soup comes without one — lift the bowl and drink. The spoon served with ramen is a れんげ."
+    "note": "Japanese curry rice is eaten with a spoon. Miso soup comes without one - lift the bowl and drink. The spoon served with ramen is a れんげ."
   },
   {
     "tr": "おしぼり",
@@ -9233,7 +9233,7 @@ export const vocab = [
       "おしぼりをもう一つもらえますか。",
       "Could I have another wet towel?"
     ],
-    "note": "The damp towel you’re given when you sit down — hot in winter, cool in summer. It’s for your hands. A paper napkin is a 紙ナプキン (かみナプキン).",
+    "note": "The damp towel you’re given when you sit down - hot in winter, cool in summer. It’s for your hands. A paper napkin is a 紙ナプキン (かみナプキン).",
     "alt": [
       "お絞り"
     ]
@@ -9269,7 +9269,7 @@ export const vocab = [
       "今日は割り勘にしましょう。",
       "Let’s split the bill today."
     ],
-    "note": "Dividing the bill equally — normal among friends. To treat someone: おごる (casual) or ごちそうする. Paying separately is 別々 (べつべつ).",
+    "note": "Dividing the bill equally - normal among friends. To treat someone: おごる (casual) or ごちそうする. Paying separately is 別々 (べつべつ).",
     "alt": [
       "割勘"
     ]
@@ -9327,7 +9327,7 @@ export const vocab = [
       "昨日の試合は日本が勝ちました。",
       "Japan won yesterday’s match."
     ],
-    "note": "To beat someone takes に: ブラジルに勝つ. Scores use 対 (たい): 二対一 (にたいいち) で勝ちました = we won 2–1."
+    "note": "To beat someone takes に: ブラジルに勝つ. Scores use 対 (たい): 二対一 (にたいいち) で勝ちました = we won 2-1."
   },
   {
     "tr": "負ける",
@@ -9336,9 +9336,9 @@ export const vocab = [
     "kana": "まける",
     "ex": [
       "私たちのチームは二対一で負けました。",
-      "Our team lost 2–1."
+      "Our team lost 2-1."
     ],
-    "note": "Only for games, fights and bets — to lose a thing is なくす. A draw is 引き分け (ひきわけ). To cheer someone on: 負けるな！ (don’t give in!)."
+    "note": "Only for games, fights and bets - to lose a thing is なくす. A draw is 引き分け (ひきわけ). To cheer someone on: 負けるな！ (don’t give in!)."
   },
   {
     "tr": "応援する",
@@ -9624,7 +9624,7 @@ export const vocab = [
       "子供の時、よくアニメを見ました。",
       "I often watched cartoons as a child."
     ],
-    "note": "Short for アニメーション. In Japanese it means any animation, from any country — not only the Japanese style."
+    "note": "Short for アニメーション. In Japanese it means any animation, from any country - not only the Japanese style."
   },
   {
     "tr": "字幕",
@@ -9635,7 +9635,7 @@ export const vocab = [
       "日本語の字幕で映画を見ます。",
       "I watch films with Japanese subtitles."
     ],
-    "note": "A dubbed version is 吹き替え (ふきかえ). Cinemas label foreign films 字幕 or 吹替 — check before you book."
+    "note": "A dubbed version is 吹き替え (ふきかえ). Cinemas label foreign films 字幕 or 吹替 - check before you book."
   },
   {
     "tr": "祭り",
@@ -9721,7 +9721,7 @@ export const vocab = [
       "彼女は誰にでも優しいです。",
       "She’s kind to everyone."
     ],
-    "note": "A warm, gentle nature — a favourite compliment. Kind to someone: 〜に優しい. It sounds the same as 易しい (easy, simple)."
+    "note": "A warm, gentle nature - a favourite compliment. Kind to someone: 〜に優しい. It sounds the same as 易しい (easy, simple)."
   },
   {
     "tr": "親切",
@@ -9743,7 +9743,7 @@ export const vocab = [
       "彼は明るくて、友達が多いです。",
       "He’s cheerful and has lots of friends."
     ],
-    "note": "Literally “bright” — a room, a colour, a personality. The opposite, 暗い (くらい), means dark and, of a person, gloomy."
+    "note": "Literally “bright” - a room, a colour, a personality. The opposite, 暗い (くらい), means dark and, of a person, gloomy."
   },
   {
     "tr": "真面目",
@@ -9790,7 +9790,7 @@ export const vocab = [
       "うちの犬はとてもおとなしいです。",
       "Our dog is very quiet and gentle."
     ],
-    "note": "Calm and quiet — said of people, children and pets. Usually positive, though it can hint that someone doesn’t speak up.",
+    "note": "Calm and quiet - said of people, children and pets. Usually positive, though it can hint that someone doesn’t speak up.",
     "alt": [
       "大人しい"
     ]
@@ -9862,7 +9862,7 @@ export const vocab = [
       "食事中にスマホを見るのは失礼です。",
       "It’s rude to look at your phone during a meal."
     ],
-    "note": "A な-adjective: 失礼な人 (a rude person). You know it from 失礼します (excuse me) and 失礼しました (I’m sorry) — literally “I’m being / I was rude”."
+    "note": "A な-adjective: 失礼な人 (a rude person). You know it from 失礼します (excuse me) and 失礼しました (I’m sorry) - literally “I’m being / I was rude”."
   },
   {
     "tr": "気が短い",
@@ -9928,7 +9928,7 @@ export const vocab = [
       "旅行の日を決めましょう。",
       "Let’s decide the dates for the trip."
     ],
-    "note": "You decide: 決める. Something gets decided: 決まる (きまる). Decided to do: verb + ことにしました — 行くことにしました (I’ve decided to go)."
+    "note": "You decide: 決める. Something gets decided: 決まる (きまる). Decided to do: verb + ことにしました - 行くことにしました (I’ve decided to go)."
   },
   {
     "tr": "変える",
@@ -9961,7 +9961,7 @@ export const vocab = [
       "あの人の名前が思い出せません。",
       "I can’t remember that person’s name."
     ],
-    "note": "Something comes back to you — a name, a face, a memory. A memory is an 思い出 (おもいで): 旅行のいい思い出."
+    "note": "Something comes back to you - a name, a face, a memory. A memory is an 思い出 (おもいで): 旅行のいい思い出."
   },
   {
     "tr": "借りる",
@@ -10082,7 +10082,7 @@ export const vocab = [
       "これからも日本語の勉強を続けたいです。",
       "I want to keep studying Japanese."
     ],
-    "note": "You continue something: 続ける. Something goes on: 続く (つづく) — 雨が続いています. Keep on doing: verb stem + 続ける, e.g. 歩き続ける."
+    "note": "You continue something: 続ける. Something goes on: 続く (つづく) - 雨が続いています. Keep on doing: verb stem + 続ける, e.g. 歩き続ける."
   },
   {
     "tr": "やめる",
@@ -10125,7 +10125,7 @@ export const vocab = [
       "「いらっしゃいませ。何名様ですか。」「三人です。」",
       "“Welcome! How many people?” “Three.”"
     ],
-    "note": "The first question at any restaurant door. Answer with a plain number — 一人です, 二人です, 三人です — and never use 〜名様 about yourself.",
+    "note": "The first question at any restaurant door. Answer with a plain number - 一人です, 二人です, 三人です - and never use 〜名様 about yourself.",
     "reg": "formal",
     "pair": {
       "tr": "何人？",
@@ -10135,7 +10135,7 @@ export const vocab = [
   },
   {
     "tr": "予約していないんですが、入れますか。",
-    "en": "We don’t have a reservation — can we get a table?",
+    "en": "We don’t have a reservation - can we get a table?",
     "cat": "p-restaurant",
     "kana": "よやく して いない ん です が はいれます か",
     "note": "入れる (はいれる) = can get in. If the place is full you’ll hear 満席です; you can ask 何時ごろ空きますか (around what time will a table be free?).",
@@ -10143,7 +10143,7 @@ export const vocab = [
     "pair": {
       "tr": "予約してないけど、入れるかな。",
       "reg": "casual",
-      "en": "We haven’t booked — I wonder if we can get in.",
+      "en": "We haven’t booked - I wonder if we can get in.",
       "kana": "よやく してない けど はいれる かな"
     }
   },
@@ -10187,7 +10187,7 @@ export const vocab = [
   },
   {
     "tr": "ベジタリアンなんですが、食べられるものはありますか。",
-    "en": "I’m vegetarian — is there anything I can eat?",
+    "en": "I’m vegetarian - is there anything I can eat?",
     "cat": "p-restaurant",
     "kana": "ベジタリアン なん です が たべられる もの は あります か",
     "note": "Vegetarian food isn’t a given: fish stock (だし) is in many soups and sauces. To be sure, ask 肉や魚のだしは入っていますか。",
@@ -10221,7 +10221,7 @@ export const vocab = [
       "「ご注文は以上でよろしいですか。」「はい、以上でお願いします。」",
       "“Will that be all?” “Yes, that’s all, thank you.”"
     ],
-    "note": "以上 = “the above” — it closes your order. If you want to start small and order more later, begin with とりあえず (for now…).",
+    "note": "以上 = “the above” - it closes your order. If you want to start small and order more later, begin with とりあえず (for now…).",
     "reg": "polite"
   },
   {
@@ -10242,7 +10242,7 @@ export const vocab = [
     "en": "We’d like to pay separately, please.",
     "cat": "p-restaurant",
     "kana": "おかいけい は べつべつ で おねがい します",
-    "note": "Say it at the till — in most places you pay there, not at the table. All together is 一緒で (いっしょ で).",
+    "note": "Say it at the till - in most places you pay there, not at the table. All together is 一緒で (いっしょ で).",
     "reg": "polite",
     "pair": {
       "tr": "別々で払おう。",
@@ -10301,7 +10301,7 @@ export const vocab = [
       "「家賃はいくらですか。」「月七万円で、管理費が五千円です。」",
       "“How much is the rent?” “70,000 yen a month, plus a 5,000-yen service charge.”"
     ],
-    "note": "Ask about the up-front costs too: 敷金 (しききん, deposit), 礼金 (れいきん, “key money” — a non-refundable payment to the landlord) and 管理費 (かんりひ, monthly service charge).",
+    "note": "Ask about the up-front costs too: 敷金 (しききん, deposit), 礼金 (れいきん, “key money” - a non-refundable payment to the landlord) and 管理費 (かんりひ, monthly service charge).",
     "reg": "polite",
     "pair": {
       "tr": "家賃、いくら？",
@@ -10327,7 +10327,7 @@ export const vocab = [
     "en": "How many minutes’ walk is it from the station?",
     "cat": "p-housing",
     "kana": "えき から あるいて なんぷん です か",
-    "note": "Listings say 駅から徒歩5分 (とほ ごふん, five minutes on foot). The figure assumes 80 metres a minute — real life is usually slower.",
+    "note": "Listings say 駅から徒歩5分 (とほ ごふん, five minutes on foot). The figure assumes 80 metres a minute - real life is usually slower.",
     "reg": "polite",
     "pair": {
       "tr": "駅から歩いて何分？",
@@ -10422,12 +10422,12 @@ export const vocab = [
   },
   {
     "tr": "隣に引っ越してきたアレックスです。",
-    "en": "I’m Alex — I’ve just moved in next door.",
+    "en": "I’m Alex - I’ve just moved in next door.",
     "cat": "p-housing",
     "kana": "となり に ひっこして きた アレックス です",
     "ex": [
       "「はじめまして。隣に引っ越してきたアレックスです。」「ご丁寧にどうも。こちらこそ、よろしくお願いします。」",
-      "“How do you do? I’m Alex — I’ve just moved in next door.” “How kind of you to call. Nice to meet you too.”"
+      "“How do you do? I’m Alex - I’ve just moved in next door.” “How kind of you to call. Nice to meet you too.”"
     ],
     "note": "The classic greeting to new neighbours, traditionally with a small gift such as sweets or a towel. Finish with これからよろしくお願いします。",
     "reg": "polite"
@@ -10506,7 +10506,7 @@ export const vocab = [
       "「どこにサインすればいいですか。」「こちらにお願いします。」",
       "“Where do I sign?” “Here, please.”"
     ],
-    "note": "Japanese paperwork traditionally uses a name seal (はんこ) rather than a signature. Ask サインでもいいですか (is a signature OK?) — these days it often is.",
+    "note": "Japanese paperwork traditionally uses a name seal (はんこ) rather than a signature. Ask サインでもいいですか (is a signature OK?) - these days it often is.",
     "reg": "polite",
     "pair": {
       "tr": "どこにサインすればいい？",
@@ -10534,7 +10534,7 @@ export const vocab = [
     "kana": "よやく が ひつよう です か",
     "ex": [
       "「口座を作りたいんですが、予約が必要ですか。」「いいえ、番号札を取ってお待ちください。」",
-      "“I’d like to open an account — do I need an appointment?” “No, please take a number and wait.”"
+      "“I’d like to open an account - do I need an appointment?” “No, please take a number and wait.”"
     ],
     "note": "予約 covers both appointments and bookings. To open an account, many banks ask you to book a visit online first: 来店予約 (らいてんよやく).",
     "reg": "polite",
@@ -10549,7 +10549,7 @@ export const vocab = [
     "en": "Please take a number and wait. (you will hear)",
     "cat": "p-bank",
     "kana": "ばんごうふだ を とって おまち ください",
-    "note": "Banks, post offices and city halls all use a ticket machine. When your number is called — 〜番の方 (ばんのかた) — or shown on the screen, go to that counter (窓口, まどぐち).",
+    "note": "Banks, post offices and city halls all use a ticket machine. When your number is called - 〜番の方 (ばんのかた) - or shown on the screen, go to that counter (窓口, まどぐち).",
     "reg": "formal"
   },
   {
@@ -10583,7 +10583,7 @@ export const vocab = [
     "en": "Sorry, I’ve made a mistake (on the form).",
     "cat": "p-bank",
     "kana": "すみません かきまちがえました",
-    "note": "Don’t scribble a mistake out on an official form — ask for a fresh one: 新しい用紙をもらえますか。",
+    "note": "Don’t scribble a mistake out on an official form - ask for a fresh one: 新しい用紙をもらえますか。",
     "reg": "polite",
     "pair": {
       "tr": "あ、書き間違えた。",
@@ -10768,7 +10768,7 @@ export const vocab = [
       "「すみません、注文した料理がまだ来ないんですが。」「申し訳ございません。すぐに確認いたします。」",
       "“Excuse me, the food I ordered still hasn’t come.” “I’m very sorry. I’ll check right away.”"
     ],
-    "note": "Ending on 〜んですが states the problem and leaves the request unsaid — the polite way to complain. 三十分前に注文しました = I ordered thirty minutes ago.",
+    "note": "Ending on 〜んですが states the problem and leaves the request unsaid - the polite way to complain. 三十分前に注文しました = I ordered thirty minutes ago.",
     "reg": "polite",
     "pair": {
       "tr": "料理、まだ来ないね。",
@@ -10852,7 +10852,7 @@ export const vocab = [
     "en": "I think you’ve given me too little change.",
     "cat": "p-complaints",
     "kana": "おつり が たりない ん です が",
-    "note": "足りない = not enough. Say what you paid: 一万円出しました (I gave you 10,000 yen). Mistakes are rare — staff usually count the change out in front of you.",
+    "note": "足りない = not enough. Say what you paid: 一万円出しました (I gave you 10,000 yen). Mistakes are rare - staff usually count the change out in front of you.",
     "reg": "polite",
     "pair": {
       "tr": "お釣り、足りないよ。",
@@ -10865,7 +10865,7 @@ export const vocab = [
     "en": "Excuse me, could you keep it down a little?",
     "cat": "p-complaints",
     "kana": "すみません もう すこし しずか に して いただけます か",
-    "note": "〜ていただけますか is a very polite request — firm without being rude. To hotel staff or a landlord: 隣の部屋がうるさいんですが (the room next door is noisy…).",
+    "note": "〜ていただけますか is a very polite request - firm without being rude. To hotel staff or a landlord: 隣の部屋がうるさいんですが (the room next door is noisy…).",
     "reg": "polite",
     "pair": {
       "tr": "ちょっと静かにしてくれる？",
@@ -10923,7 +10923,7 @@ export const vocab = [
       "「元気がないですね。どうしたんですか。」「明日の面接がちょっと心配です。」",
       "“You seem down. What’s the matter?” “I’m a bit worried about tomorrow’s interview.”"
     ],
-    "note": "Say what about with が: 試験が心配です. About a person: 〜のことが心配です — 母のことが心配です (I’m worried about my mother).",
+    "note": "Say what about with が: 試験が心配です. About a person: 〜のことが心配です - 母のことが心配です (I’m worried about my mother).",
     "reg": "polite",
     "pair": {
       "tr": "ちょっと心配なんだ。",
@@ -10966,7 +10966,7 @@ export const vocab = [
       "「やっと試験に合格しました。」「おめでとうございます。本当によく頑張りましたね。」",
       "“I’ve finally passed the exam.” “Congratulations! You really worked hard.”"
     ],
-    "note": "Japanese praises the effort rather than saying “I’m proud of you”; the literal 誇りに思います (ほこり に おもいます) sounds like a speech. Don’t say this to a boss — it judges from above.",
+    "note": "Japanese praises the effort rather than saying “I’m proud of you”; the literal 誇りに思います (ほこり に おもいます) sounds like a speech. Don’t say this to a boss - it judges from above.",
     "reg": "polite",
     "pair": {
       "tr": "本当によく頑張ったね！",
@@ -11005,7 +11005,7 @@ export const vocab = [
     "en": "I know just how you feel.",
     "cat": "p-feelings",
     "kana": "きもち は よく わかります",
-    "note": "Shows sympathy. Another good line is つらかったですね (that must have been hard) — acknowledging the feeling is often all that’s needed.",
+    "note": "Shows sympathy. Another good line is つらかったですね (that must have been hard) - acknowledging the feeling is often all that’s needed.",
     "reg": "polite",
     "pair": {
       "tr": "気持ち、よく分かるよ。",
@@ -11018,7 +11018,7 @@ export const vocab = [
     "en": "Cheer up.",
     "cat": "p-feelings",
     "kana": "げんき を だして ください",
-    "note": "For everyday disappointments — a failed test, a bad day. For real grief it is too light; say 大変でしたね, or just stay and listen.",
+    "note": "For everyday disappointments - a failed test, a bad day. For real grief it is too light; say 大変でしたね, or just stay and listen.",
     "reg": "polite",
     "pair": {
       "tr": "元気出して！",
@@ -11031,7 +11031,7 @@ export const vocab = [
     "en": "If there’s anything I can do, please tell me.",
     "cat": "p-feelings",
     "kana": "なに か できる こと が あったら いって ください",
-    "note": "An open offer of help. People often answer 大丈夫です out of politeness, so a concrete offer — 買い物に行きましょうか (shall I do the shopping?) — is easier to accept.",
+    "note": "An open offer of help. People often answer 大丈夫です out of politeness, so a concrete offer - 買い物に行きましょうか (shall I do the shopping?) - is easier to accept.",
     "reg": "polite",
     "pair": {
       "tr": "何かあったら言ってね。",
@@ -11045,7 +11045,7 @@ export const vocab = [
     "en": "I’m truly sorry. (for what I did)",
     "cat": "p-feelings",
     "kana": "ほんとう に もうしわけ ありません でした",
-    "note": "A sincere apology: the past でした owns up to something already done. Follow it with a promise — これから気をつけます (I’ll be more careful from now on) — not an excuse.",
+    "note": "A sincere apology: the past でした owns up to something already done. Follow it with a promise - これから気をつけます (I’ll be more careful from now on) - not an excuse.",
     "reg": "formal",
     "pair": {
       "tr": "本当にごめんね。",
@@ -11055,12 +11055,12 @@ export const vocab = [
   },
   {
     "tr": "もう気にしていませんよ。",
-    "en": "It’s all right — I’m not upset any more.",
+    "en": "It’s all right - I’m not upset any more.",
     "cat": "p-feelings",
     "kana": "もう き に して いません よ",
     "ex": [
       "「昨日は本当にすみませんでした。」「いいえ、もう気にしていませんよ。」",
-      "“I’m really sorry about yesterday.” “That’s all right — I’m not upset any more.”"
+      "“I’m really sorry about yesterday.” “That’s all right - I’m not upset any more.”"
     ],
     "note": "Accepts an apology and closes the matter. Also 大丈夫ですよ, or more generously こちらこそ、すみませんでした (I’m sorry too).",
     "reg": "polite",
@@ -11154,7 +11154,7 @@ export const vocab = [
     "en": "Do you speak English?",
     "cat": "p-handy",
     "kana": "えいご を はなせます か",
-    "note": "Softer: 英語は分かりますか (do you understand English?). Many people read English better than they speak it — writing it down helps.",
+    "note": "Softer: 英語は分かりますか (do you understand English?). Many people read English better than they speak it - writing it down helps.",
     "reg": "polite"
   },
   {
@@ -11227,7 +11227,7 @@ export const vocab = [
       "家事は夫と半分ずつしています。",
       "My husband and I each do half of the housework."
     ],
-    "note": "家事をする = to do the housework. The big three: 掃除 (そうじ, cleaning), 洗濯 (せんたく, laundry) and 料理 (りょうり, cooking). It sounds the same as 火事 (a fire) — the context tells you which."
+    "note": "家事をする = to do the housework. The big three: 掃除 (そうじ, cleaning), 洗濯 (せんたく, laundry) and 料理 (りょうり, cooking). It sounds the same as 火事 (a fire) - the context tells you which."
   },
   {
     "tr": "片付ける",
@@ -11238,7 +11238,7 @@ export const vocab = [
       "使った物は、元の場所に片付けてください。",
       "Please put the things you’ve used back where they belong."
     ],
-    "note": "You tidy something: 片付ける. It gets tidy: 片付く (かたづく) — 部屋が片付きました (the room is tidy now). Also for clearing the table after a meal.",
+    "note": "You tidy something: 片付ける. It gets tidy: 片付く (かたづく) - 部屋が片付きました (the room is tidy now). Also for clearing the table after a meal.",
     "alt": [
       "片づける"
     ]
@@ -11296,7 +11296,7 @@ export const vocab = [
       "毎朝、ほうきで玄関を掃きます。",
       "I sweep the entrance with a broom every morning."
     ],
-    "note": "A broom is a ほうき, a dustpan a ちりとり. Same sound as 履く (to put on shoes or trousers) — different kanji. 玄関 (げんかん) is the entrance hall where you take your shoes off."
+    "note": "A broom is a ほうき, a dustpan a ちりとり. Same sound as 履く (to put on shoes or trousers) - different kanji. 玄関 (げんかん) is the entrance hall where you take your shoes off."
   },
   {
     "tr": "拭く",
@@ -11434,7 +11434,7 @@ export const vocab = [
       "去年、車の免許を取りました。",
       "I got my driving licence last year."
     ],
-    "note": "免許を取る = to get your licence. The card itself is the 運転免許証 (うんてんめんきょしょう) — the most common photo ID in Japan. An international permit is a 国際免許 (こくさいめんきょ)."
+    "note": "免許を取る = to get your licence. The card itself is the 運転免許証 (うんてんめんきょしょう) - the most common photo ID in Japan. An international permit is a 国際免許 (こくさいめんきょ)."
   },
   {
     "tr": "ガソリン",
@@ -11493,7 +11493,7 @@ export const vocab = [
       "シートベルトを締めてください。",
       "Please fasten your seat belt."
     ],
-    "note": "締める (しめる) = to fasten, to tighten — it sounds the same as 閉める (to close). In everyday talk also シートベルトをする. Seat belts are compulsory in the back seats too."
+    "note": "締める (しめる) = to fasten, to tighten - it sounds the same as 閉める (to close). In everyday talk also シートベルトをする. Seat belts are compulsory in the back seats too."
   },
   {
     "tr": "タイヤ",
@@ -11565,7 +11565,7 @@ export const vocab = [
       "北海道でレンタカーを借りました。",
       "I rented a car in Hokkaido."
     ],
-    "note": "To rent a car is レンタカーを借りる; you give it back with 返す — normally with a full tank (満タン, まんタン). You will need your licence and usually a credit card."
+    "note": "To rent a car is レンタカーを借りる; you give it back with 返す - normally with a full tank (満タン, まんタン). You will need your licence and usually a credit card."
   },
   {
     "tr": "エンジン",
@@ -11598,7 +11598,7 @@ export const vocab = [
       "来週の月曜日は祝日です。",
       "Next Monday is a public holiday."
     ],
-    "note": "A national holiday, when schools, banks and most offices are closed. A run of days off is a 連休 (れんきゅう) — the best known is ゴールデンウィーク, from late April to early May."
+    "note": "A national holiday, when schools, banks and most offices are closed. A run of days off is a 連休 (れんきゅう) - the best known is ゴールデンウィーク, from late April to early May."
   },
   {
     "tr": "祝う",
@@ -11659,7 +11659,7 @@ export const vocab = [
       "結婚式に友達を五十人招待しました。",
       "We invited fifty friends to the wedding."
     ],
-    "note": "For proper invitations — weddings, parties, official events. The card is a 招待状 (しょうたいじょう). Asking a friend along to something is 誘う.",
+    "note": "For proper invitations - weddings, parties, official events. The card is a 招待状 (しょうたいじょう). Asking a friend along to something is 誘う.",
     "pair": {
       "tr": "誘う",
       "reg": "neutral",
@@ -11687,7 +11687,7 @@ export const vocab = [
       "母の誕生日にプレゼントをあげました。",
       "I gave my mother a present for her birthday."
     ],
-    "note": "A personal gift — birthdays, Christmas. プレゼントをあげる = to give one; もらう = to get one. Something you bring back from a trip is an お土産 (おみやげ).",
+    "note": "A personal gift - birthdays, Christmas. プレゼントをあげる = to give one; もらう = to get one. Something you bring back from a trip is an お土産 (おみやげ).",
     "pair": {
       "tr": "贈り物",
       "reg": "formal",
@@ -11762,7 +11762,7 @@ export const vocab = [
       "お正月は実家に帰ります。",
       "I’m going back to my parents’ home for New Year."
     ],
-    "note": "The biggest holiday of the year, 1–3 January. People visit a shrine (初詣, はつもうで), eat おせち料理 and give children money, called お年玉 (おとしだま). 実家 (じっか) = your parents’ home.",
+    "note": "The biggest holiday of the year, 1-3 January. People visit a shrine (初詣, はつもうで), eat おせち料理 and give children money, called お年玉 (おとしだま). 実家 (じっか) = your parents’ home.",
     "alt": [
       "正月"
     ]
@@ -11812,7 +11812,7 @@ export const vocab = [
       "父は毎朝、新聞を読みます。",
       "My father reads the newspaper every morning."
     ],
-    "note": "The paper itself — the news in it is ニュース. Having one delivered is 新聞を取る. The morning edition is the 朝刊 (ちょうかん), the evening edition the 夕刊 (ゆうかん)."
+    "note": "The paper itself - the news in it is ニュース. Having one delivered is 新聞を取る. The morning edition is the 朝刊 (ちょうかん), the evening edition the 夕刊 (ゆうかん)."
   },
   {
     "tr": "雑誌",
@@ -11867,7 +11867,7 @@ export const vocab = [
       "好きな選手のインタビューを読みました。",
       "I read an interview with my favourite player."
     ],
-    "note": "Only for the media: a reporter’s interview with a player, a singer, a politician. A job interview is a 面接 (めんせつ) — never インタビュー."
+    "note": "Only for the media: a reporter’s interview with a player, a singer, a politician. A job interview is a 面接 (めんせつ) - never インタビュー."
   },
   {
     "tr": "広告",
@@ -12016,7 +12016,7 @@ export const vocab = [
       "丘の上から町が見えます。",
       "You can see the town from the top of the hill."
     ],
-    "note": "A low, gentle hill. A sloping street — the kind of “hill” you walk up in town — is a 坂 (さか): 坂を上る (のぼる, to go up a slope)."
+    "note": "A low, gentle hill. A sloping street - the kind of “hill” you walk up in town - is a 坂 (さか): 坂を上る (のぼる, to go up a slope)."
   },
   {
     "tr": "谷",
@@ -12060,7 +12060,7 @@ export const vocab = [
       "この滝は高さが五十メートルあります。",
       "This waterfall is fifty metres high."
     ],
-    "note": "高さ (たかさ) = height. Heavy rain is 滝のような雨 — rain like a waterfall."
+    "note": "高さ (たかさ) = height. Heavy rain is 滝のような雨 - rain like a waterfall."
   },
   {
     "tr": "畑",
@@ -12082,7 +12082,7 @@ export const vocab = [
       "祖母は山の中の小さい村に住んでいます。",
       "My grandmother lives in a small village in the mountains."
     ],
-    "note": "By size: 村 (village), 町 (town), 市 (し, city). The countryside in general is 田舎 (いなか) — also the word for your home town away from the big city."
+    "note": "By size: 村 (village), 町 (town), 市 (し, city). The countryside in general is 田舎 (いなか) - also the word for your home town away from the big city."
   },
   {
     "tr": "自然",
@@ -12173,7 +12173,7 @@ export const vocab = [
       "このパソコンは軽くて、便利です。",
       "This computer is light and handy."
     ],
-    "note": "Also for food and exercise: 軽い食事 (a light meal), 軽い運動 (light exercise). Not for colours or rooms — “light” as in bright is 明るい."
+    "note": "Also for food and exercise: 軽い食事 (a light meal), 軽い運動 (light exercise). Not for colours or rooms - “light” as in bright is 明るい."
   },
   {
     "tr": "広い",
@@ -12270,7 +12270,7 @@ export const vocab = [
       "隣の部屋がうるさくて、寝られません。",
       "The room next door is so noisy I can’t sleep."
     ],
-    "note": "A complaint word. Shouted at someone — うるさい！ — it means “shut up!”. A place that is lively in a good way is にぎやか. Also fussy: 味にうるさい (particular about food)."
+    "note": "A complaint word. Shouted at someone - うるさい！ - it means “shut up!”. A place that is lively in a good way is にぎやか. Also fussy: 味にうるさい (particular about food)."
   },
   {
     "tr": "空っぽ",
@@ -12426,7 +12426,7 @@ export const vocab = [
     "en": "Is there a guided tour in English?",
     "cat": "p-sightseeing",
     "kana": "えいご の ガイドツアー は あります か",
-    "note": "If there isn’t one, ask for an audio guide — 音声ガイド (おんせいガイド) — or a leaflet in English: 英語のパンフレットはありますか。",
+    "note": "If there isn’t one, ask for an audio guide - 音声ガイド (おんせいガイド) - or a leaflet in English: 英語のパンフレットはありますか。",
     "reg": "polite"
   },
   {
@@ -12434,7 +12434,7 @@ export const vocab = [
     "en": "Where does the tour start?",
     "cat": "p-sightseeing",
     "kana": "ツアー は どこ から しゅっぱつ します か",
-    "note": "出発 (しゅっぱつ) = departure. The meeting point is the 集合場所 (しゅうごうばしょ), the meeting time the 集合時間 (しゅうごうじかん). Be a few minutes early — tours leave on the dot.",
+    "note": "出発 (しゅっぱつ) = departure. The meeting point is the 集合場所 (しゅうごうばしょ), the meeting time the 集合時間 (しゅうごうじかん). Be a few minutes early - tours leave on the dot.",
     "reg": "polite",
     "pair": {
       "tr": "ツアー、どこから出るの？",
@@ -12447,7 +12447,7 @@ export const vocab = [
     "en": "Excuse me, could you take our picture?",
     "cat": "p-sightseeing",
     "kana": "すみません シャッター を おして もらえます か",
-    "note": "Literally “could you press the shutter?” — the usual way to ask a passer-by. Hand over your phone and say ここを押すだけです (you just press here). Offer in return: 撮りましょうか (shall I take one of you?).",
+    "note": "Literally “could you press the shutter?” - the usual way to ask a passer-by. Hand over your phone and say ここを押すだけです (you just press here). Offer in return: 撮りましょうか (shall I take one of you?).",
     "reg": "polite",
     "pair": {
       "tr": "シャッター押してくれる？",
@@ -12521,7 +12521,7 @@ export const vocab = [
       "「今日は何日ですか。」「十月二十日です。」",
       "“What’s the date today?” “It’s the 20th of October.”"
     ],
-    "note": "The 1st to the 10th have special readings — 一日 (ついたち), 二日 (ふつか), 三日 (みっか)… — and so do 十四日 (じゅうよっか) and 二十日 (はつか). The day of the week: 何曜日ですか (なんようび).",
+    "note": "The 1st to the 10th have special readings - 一日 (ついたち), 二日 (ふつか), 三日 (みっか)… - and so do 十四日 (じゅうよっか) and 二十日 (はつか). The day of the week: 何曜日ですか (なんようび).",
     "reg": "polite",
     "pair": {
       "tr": "今日、何日だっけ？",
@@ -12556,7 +12556,7 @@ export const vocab = [
     "en": "Are you free on Friday afternoon?",
     "cat": "p-appointments",
     "kana": "きんようび の ごご は あいて います か",
-    "note": "空いている (あいて いる) = free — for people, time slots, seats and rooms. 午前 (ごぜん) = morning, a.m.; 午後 (ごご) = afternoon, p.m.",
+    "note": "空いている (あいて いる) = free - for people, time slots, seats and rooms. 午前 (ごぜん) = morning, a.m.; 午後 (ごご) = afternoon, p.m.",
     "reg": "polite",
     "pair": {
       "tr": "金曜の午後、空いてる？",
@@ -12682,7 +12682,7 @@ export const vocab = [
       "「今日はどうなさいますか。」「カットをお願いします。」",
       "“What would you like done today?” “A cut, please.”"
     ],
-    "note": "A hair salon is a 美容院 (びよういん) — not to be confused with 病院 (びょういん, hospital). On the menu: カット, カラー (colour), パーマ (perm), シャンプー.",
+    "note": "A hair salon is a 美容院 (びよういん) - not to be confused with 病院 (びょういん, hospital). On the menu: カット, カラー (colour), パーマ (perm), シャンプー.",
     "reg": "polite",
     "pair": {
       "tr": "髪、切りたいんだ。",
@@ -12787,7 +12787,7 @@ export const vocab = [
     "en": "I’d like to have this cleaned, please.",
     "cat": "p-services",
     "kana": "これ クリーニング を おねがい します",
-    "note": "クリーニング is only the dry cleaner’s or laundry service — cleaning a room is 掃除. Point out any stain: ここにしみがあります (there’s a stain here).",
+    "note": "クリーニング is only the dry cleaner’s or laundry service - cleaning a room is 掃除. Point out any stain: ここにしみがあります (there’s a stain here).",
     "reg": "polite"
   },
   {
@@ -12893,7 +12893,7 @@ export const vocab = [
     "en": "That’s a lovely bag.",
     "cat": "p-friends",
     "kana": "すてきな かばん です ね",
-    "note": "素敵 (すてき) = lovely — the safe word for complimenting things someone owns or wears. People often answer modestly: いえいえ、安かったんですよ (oh no, it was cheap).",
+    "note": "素敵 (すてき) = lovely - the safe word for complimenting things someone owns or wears. People often answer modestly: いえいえ、安かったんですよ (oh no, it was cheap).",
     "reg": "polite",
     "alt": [
       "すてきなかばんですね。"
@@ -12913,7 +12913,7 @@ export const vocab = [
       "「英語がお上手ですね。」「いえいえ、まだまだです。」",
       "“You speak English really well.” “Oh no, I still have a long way to go.”"
     ],
-    "note": "You will hear 日本語がお上手ですね all the time; the standard modest reply is まだまだです (I still have a long way to go). Don’t use 上手 about yourself — say 得意 (とくい) instead.",
+    "note": "You will hear 日本語がお上手ですね all the time; the standard modest reply is まだまだです (I still have a long way to go). Don’t use 上手 about yourself - say 得意 (とくい) instead.",
     "reg": "polite",
     "pair": {
       "tr": "英語、上手だね！",

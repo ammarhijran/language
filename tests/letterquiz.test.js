@@ -20,7 +20,7 @@ test('the scripts that are new have a letter quiz; Turkish has none', () => {
       assert.equal(new Set(glyphs).size, glyphs.length, 'no glyph twice');
       for (const x of set.items) {
         assert.ok(x.label && x.glyph && x.label !== x.glyph, `${lang.code}: ${x.glyph}`);
-        if (!set.native) assert.ok(/^[\x20-\x7Eāīūēōḥṣḍṭẓʾʿ—“”]+$/.test(x.label), `a reading in Latin letters: ${x.label}`);
+        if (!set.native) assert.ok(/^[\x20-\x7Eāīūēōḥṣḍṭẓʾʿ\u2014“”]+$/.test(x.label), `a reading in Latin letters: ${x.label}`);
       }
     }
   }
@@ -156,7 +156,7 @@ test('Japanese: the combined kana (きゃ, しゅ…) are a set too', () => {
   assert.ok(set.items.every((x) => /^[ぁ-ん]{2} [ァ-ヶ]{2}$/.test(x.glyph) && x.letter.hint));
 });
 
-test('Arabic: sun and moon letters — the fourteen, and how al- is said before each', async () => {
+test('Arabic: sun and moon letters - the fourteen, and how al- is said before each', async () => {
   const { sunMoonItems, consonantOf, withArticle } = await import('../js/views/sunquiz.js');
   assert.deepEqual(sunMoonItems(tr), []);
   assert.deepEqual(sunMoonItems(ja), []);
@@ -242,7 +242,7 @@ test('Ukrainian я, ю, є: two sounds or one, by where the letter stands', asyn
   assert.deepEqual(iotatedQuestions(tr, 10), []);
 });
 
-test('Japanese は and へ: particle or part of a word — and the pack reads each the same way', async () => {
+test('Japanese は and へ: particle or part of a word - and the pack reads each the same way', async () => {
   const { particleItems, particleQuestions } = await import('../js/views/particles.js');
   const items = particleItems(ja);
   assert.ok(items.filter((x) => x.particle).length >= 100 && items.filter((x) => !x.particle).length >= 40, `${items.length} sentences`);
@@ -274,7 +274,7 @@ test('Arabic content: every word with the article is transliterated by the sun-a
   let checked = 0;
   const check = (e) => {
     if (!e?.tr || !e.tl || e.dialect) return;
-    for (const w of bare(e.tr).replace(/[،.؟!«»"“”:؛—-]/g, ' ').trim().split(/\s+/)) {
+    for (const w of bare(e.tr).replace(/[،.؟!«»"“”:؛\u2014-]/g, ' ').trim().split(/\s+/)) {
       const m = /^ال(.)/.exec(w);
       const it = m && !NOT_ARTICLE.has(w) ? letters.get(m[1]) : null;
       if (!it) continue;
@@ -289,7 +289,7 @@ test('Arabic content: every word with the article is transliterated by the sun-a
 test('Turkish content: plurals and question words in the course and its texts follow vowel harmony', async () => {
   const { questionOf, lastVowel } = await import('../js/views/harmony.js');
   const { texts } = await import('../js/languages/tr/texts.js');
-  // Borrowed words whose endings keep a front vowel after a back one — correctly (saatler, sıhhatler).
+  // Borrowed words whose endings keep a front vowel after a back one - correctly (saatler, sıhhatler).
   const KNOWN = new Set(['saat', 'sıhhat']);
   const plain = (w) => w.replace(/[’']/g, '').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
   let plurals = 0; let questions = 0;

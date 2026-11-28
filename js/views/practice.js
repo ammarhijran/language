@@ -44,14 +44,14 @@ const RULE_QUIZ = {
 
 const ROUND = 10;
 
-/** The skill that is clearly behind the others (Progress → Your skills), one tap from a round of it — or nothing. */
+/** The skill that is clearly behind the others (Progress → Your skills), one tap from a round of it - or nothing. */
 function weakLink(ctx) {
   const { rows, weakest } = skillSummary(ctx.store.getSkills(ctx.lang.code), ctx.lang);
   const weak = rows.find((r) => r.id === weakest);
   if (!weak || !(weak.mode || weak.href)) return null;
   return h('a', { class: 'quick-link weak-link', href: weak.href || `#/practice/${weak.mode}` },
     h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, weak.emoji),
-    h('span', null, h('b', null, `Work on ${weak.name.toLowerCase()}`), h('small', null, `${weak.pct}% right lately — your other skills are ahead`)),
+    h('span', null, h('b', null, `Work on ${weak.name.toLowerCase()}`), h('small', null, `${weak.pct}% right lately - your other skills are ahead`)),
     icon('arrow', 18));
 }
 
@@ -135,7 +135,7 @@ function summary(ctx, right, answered, back = null, missed = []) {
     h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === answered ? '🌟' : '👏'),
     h('h2', null, 'Practice done'),
     h('p', { class: 'big-number' }, `${right}/${answered}`),
-    h('p', { class: 'muted' }, 'Practice doesn’t change your review schedule — it’s just for fun and extra reps.'),
+    h('p', { class: 'muted' }, 'Practice doesn’t change your review schedule - it’s just for fun and extra reps.'),
     h('div', { class: 'actions stack' },
       h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round', icon('arrow', 18)),
       back || h('a', { class: 'btn wide', href: '#/practice' }, 'Change mode or topic'),
@@ -166,7 +166,7 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
     const hint = scope === 'learned' ? 'Learn a few phrases first, or practise the sentences of a Phrases topic.'
       : textId ? 'This text has too few lines that can be built from tiles.'
       : lesson ? 'This lesson has too few example sentences to build.'
-        : 'This topic has too few example sentences to build. Phrases topics have plenty — or try all of them.';
+        : 'This topic has too few example sentences to build. Phrases topics have plenty - or try all of them.';
     return notEnough('Not enough sentences yet', hint,
       h('a', { class: 'btn primary wide', href: `#/practice/${byEar ? 'dictation' : 'build'}/all` }, 'Practise all sentences', icon('arrow', 18)));
   }
@@ -252,7 +252,7 @@ function setup(ctx) {
   const scopeRows = [h('div', { class: 'pill-row' }, pillButtons), topicSelect];
 
   // Sentences mode: scopes with too few sentences can't be picked (Japanese word
-  // topics have none — their example sentences have no kana reading to cut into tiles).
+  // topics have none - their example sentences have no kana reading to cut into tiles).
   let counts = null;
   const sentenceCount = (id) => {
     if (!counts) {
@@ -316,7 +316,7 @@ function setup(ctx) {
 
 /** Reviews come first: due words (spaced repetition), or when the next ones are due. */
 /**
- * "How can you practise right now?" — everything, listening only (can't talk)
+ * "How can you practise right now?" - everything, listening only (can't talk)
  * or speaking only. It applies to reviews, lessons and Mixed rounds until it
  * is switched back; a round in a mode chosen below stays what was chosen.
  */

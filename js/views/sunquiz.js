@@ -1,6 +1,6 @@
 // Speak → Alphabet → "Sun or moon letter?" (Arabic): is the l of the article
 // al- said before this letter, or does the letter take its place? A rule with
-// no exceptions — fourteen sun letters, the rest moon letters — and one that
+// no exceptions - fourteen sun letters, the rest moon letters - and one that
 // decides how every word with the article is pronounced.
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
@@ -12,7 +12,7 @@ export const consonantOf = (name) => (/^(th|kh|dh|sh|gh|[^aāiīuū])/.exec(Stri
 
 /**
  * The letters that can be asked: [{ letter, glyph, name, tl, sun }]. Alif and
- * hamza are left out — no word begins with a bare alif, and hamza is simply
+ * hamza are left out - no word begins with a bare alif, and hamza is simply
  * a moon letter with nothing to hear.
  */
 export function sunMoonItems(lang) {
@@ -26,7 +26,7 @@ const bare = (text) => String(text).replace(/[\u064B-\u0652\u0670\u0640]/g, '');
 
 /**
  * Course entries in Standard Arabic that begin with the article, as questions
- * about a real word: [{ ...letter item, entry, first }] — `first`: the first
+ * about a real word: [{ ...letter item, entry, first }] - `first`: the first
  * word as written. Words whose first letter after ال is a hamza are left out
  * (as hamza is among the letters).
  */
@@ -57,7 +57,7 @@ export default function sunQuiz(ctx) {
   // On each side, up to two are real words from the course; the rest are letters.
   const words = sunMoonWords(lang);
   const side = (sun) => {
-    // (two entries can begin with the same word — الحساب — and one letter is asked once a round)
+    // (two entries can begin with the same word - الحساب - and one letter is asked once a round)
     const seen = new Set();
     const real = shuffle(words.filter((x) => x.sun === sun)).filter((x) => !seen.has(x.glyph) && seen.add(x.glyph)).slice(0, 2);
     const used = new Set(real.map((x) => x.glyph));
@@ -98,12 +98,12 @@ export default function sunQuiz(ctx) {
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
           h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite:'),
-          h('p', { class: 'letter-answer' }, h('b', { lang: lang.code }, q.glyph), ' ', q.name, ' — ', q.sun ? 'a sun letter' : 'a moon letter'),
+          h('p', { class: 'letter-answer' }, h('b', { lang: lang.code }, q.glyph), ' ', q.name, ' - ', q.sun ? 'a sun letter' : 'a moon letter'),
           q.entry ? h('div', { class: 'letter-quiz-ex' }, playButton(ctx, q.entry),
             h('span', null, h('b', { lang: lang.code }, q.entry.tr), ' ', h('span', { class: 'reading' }, q.entry.tl), ' ', h('span', { class: 'muted' }, q.entry.en))) : null,
           h('p', { class: 'small' }, q.sun
-            ? `The l of al- is not said: the ${q.tl} takes its place and is held twice as long — ${said.sun} The article is still written ال.`
-            : `al- is said in full, l and all — ${said.moon}`)),
+            ? `The l of al- is not said: the ${q.tl} takes its place and is held twice as long - ${said.sun} The article is still written ال.`
+            : `al- is said in full, l and all - ${said.moon}`)),
         next);
       next.focus({ preventScroll: true });
     };
@@ -138,7 +138,7 @@ export default function sunQuiz(ctx) {
           ? [h('p', { class: 'muted' }, 'Worth another look:'),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, h('b', { lang: lang.code }, x.glyph), ' ', x.name, x.sun ? ' · sun' : ' · moon'))))]
           : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'The sun letters are the ones made with the tip or blade of the tongue — t, d, s, z, r, l, n and their neighbours — the same place as the l they replace.'),
+        h('p', { class: 'hint' }, 'The sun letters are the ones made with the tip or blade of the tongue - t, d, s, z, r, l, n and their neighbours - the same place as the l they replace.'),
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));

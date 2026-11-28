@@ -135,7 +135,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
       h('div', { class: 'session-confirm-card' },
         h('p', { id: 'session-confirm-q', class: 'session-confirm-q' }, question),
         h('div', { class: 'actions split' }, stay, leave)));
-    // Modal: the exercise's shortcuts (1–4, Enter…) don't reach the card underneath.
+    // Modal: the exercise's shortcuts (1-4, Enter…) don't reach the card underneath.
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
       if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === stay ? leave : stay).focus(); return; }

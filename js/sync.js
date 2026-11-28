@@ -1,7 +1,7 @@
 // Device-to-device sync without a server.
 //
 // Progress is packed into a "sync code" (or a file containing the same code)
-// that the learner moves between their own devices themselves — clipboard,
+// that the learner moves between their own devices themselves - clipboard,
 // AirDrop / Nearby Share, a note to self, their own cloud drive. Four Tongues never
 // uploads anything. With a passphrase (at least 8 characters), the code is
 // end-to-end encrypted (PBKDF2-SHA-256 → AES-GCM-256), so whatever carries it
@@ -12,8 +12,8 @@
 // iterations. Codes from older builds have "e" without "k" (210 000 iterations,
 // and any passphrase length); they still decode.
 //
-// Everything that arrives from outside — a sync code, a backup file via
-// store.importData, and the saved data when the app starts — goes through
+// Everything that arrives from outside - a sync code, a backup file via
+// store.importData, and the saved data when the app starts - goes through
 // sanitize() first: only finite, non-negative numbers survive (XP and counters
 // are clamped), cards, days, goals and weeks must have the right shape, unsafe
 // keys are dropped, and data in older formats (flat day tallies, top-level XP)
@@ -156,7 +156,7 @@ export async function decode(text, { passphrase = '' } = {}) {
   let bytes;
   try { bytes = fromB64url(found.data); } catch { throw new SyncError('invalid', 'The sync code is incomplete or damaged.'); }
   if (found.flags.includes('e')) {
-    if (!passphrase) throw new SyncError('needs-passphrase', 'This sync code is protected — enter its passphrase.');
+    if (!passphrase) throw new SyncError('needs-passphrase', 'This sync code is protected - enter its passphrase.');
     try {
       const key = await keyFrom(passphrase, bytes.subarray(0, 16), found.flags.includes('k') ? ITERATIONS : OLD_ITERATIONS);
       bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(16, 28) }, key, bytes.subarray(28)));
@@ -165,7 +165,7 @@ export async function decode(text, { passphrase = '' } = {}) {
     }
   }
   if (found.flags.includes('z')) {
-    if (!canCompress()) throw new SyncError('unsupported', 'This device can’t read compressed sync codes — update your browser or system.');
+    if (!canCompress()) throw new SyncError('unsupported', 'This device can’t read compressed sync codes - update your browser or system.');
     try {
       bytes = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_JSON);
     } catch (e) {
@@ -418,8 +418,8 @@ export function sanitize(data, { device, dailyGoal } = {}) {
 
 // ---------- The learner's own words ("My words") ----------
 // { lang: [entry] } in the order the words were added. An entry is
-// { id, tr, en, read, note, at, last } — `at` when it was added, `last` when it
-// last changed — or, once deleted, a { id, deleted, last } tombstone, so the
+// { id, tr, en, read, note, at, last } - `at` when it was added, `last` when it
+// last changed - or, once deleted, a { id, deleted, last } tombstone, so the
 // deletion wins over an older copy on another device.
 export const OWN_WORDS_MAX = 300; // words per language
 export const OWN_WORD_LIMITS = { tr: 80, en: 120, read: 120, note: 200 }; // characters per field
@@ -461,9 +461,9 @@ export function cleanOwnWords(raw) {
 
 /**
  * Combine two (clean) lists of own words: for a word both have, the copy that
- * changed last wins — a deletion included; words only the other device has are
+ * changed last wins - a deletion included; words only the other device has are
  * added after this device's. Neither argument is changed.
- * @returns {{ words, added, updated, removed }} — the counts are what changes on this device.
+ * @returns {{ words, added, updated, removed }} - the counts are what changes on this device.
  */
 export function mergeOwnWords(local = {}, remote = {}) {
   const words = {};
@@ -515,7 +515,7 @@ function mergeDay(a, b) {
  * Merge one language's progress. Only this device's own reset (local.resetAt)
  * filters anything: the other device's cards and days from before it are left
  * out (counted as `skipped`), and a reset made on the other device never
- * deletes progress here — the confirm dialog promises "on this device".
+ * deletes progress here - the confirm dialog promises "on this device".
  * Returns { cards, days, resetAt?, added, updated, removed, skipped }.
  */
 function mergeLang(local = {}, remote = {}) {

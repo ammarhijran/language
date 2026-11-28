@@ -2149,7 +2149,7 @@ export const vocab = [
     "tl": "mā-smuk",
     "ex": [
       "— مَا اسْمُكَ؟ — اِسْمِي تُومْ.",
-      "— What's your name? — My name is Tom."
+      "- What's your name? - My name is Tom."
     ],
     "note": "To a woman: مَا اسْمُكِ؟ (mā ismuki). In Egypt, to a woman: ismik ʾēh?",
     "alt": [
@@ -2169,7 +2169,7 @@ export const vocab = [
     "tl": "min ʾayna ʾanta",
     "ex": [
       "— مِنْ أَيْنَ أَنْتَ؟ — أَنَا مِنْ كَنَدَا.",
-      "— Where are you from? — I'm from Canada."
+      "- Where are you from? - I'm from Canada."
     ],
     "note": "To a woman: مِنْ أَيْنَ أَنْتِ؟ (min ʾayna ʾanti). Answer with أَنَا مِنْ… (ʾanā min…), “I'm from…”.",
     "pair": {
@@ -2186,7 +2186,7 @@ export const vocab = [
     "tl": "mā ʿamaluk",
     "ex": [
       "— مَا عَمَلُكَ؟ — أَنَا مُهَنْدِسٌ.",
-      "— What do you do? — I'm an engineer."
+      "- What do you do? - I'm an engineer."
     ],
     "note": "No “a/an” in Arabic: أَنَا طَبِيبٌ (ʾanā ṭabīb) = I'm a doctor.",
     "pair": {
@@ -2244,7 +2244,7 @@ export const vocab = [
     "tl": "mundhu matā ʾanta hunā",
     "ex": [
       "— مُنْذُ مَتَى أَنْتَ هُنَا؟ — مُنْذُ أُسْبُوعٍ.",
-      "— How long have you been here? — For a week."
+      "- How long have you been here? - For a week."
     ],
     "pair": {
       "tr": "بَقَالَك قَدّ إِيه هِنَا؟",
@@ -2287,7 +2287,7 @@ export const vocab = [
     "tl": "ʾayna taskun",
     "ex": [
       "— أَيْنَ تَسْكُنُ؟ — أَسْكُنُ فِي الْقَاهِرَةِ.",
-      "— Where do you live? — I live in Cairo."
+      "- Where do you live? - I live in Cairo."
     ],
     "note": "To a woman: أَيْنَ تَسْكُنِينَ؟ (ʾayna taskunīn). In Egypt, to a woman: ʾinti sakna fēn?",
     "pair": {
@@ -2341,7 +2341,7 @@ export const vocab = [
     "en": "What would you like to drink?",
     "cat": "p-cafe",
     "tl": "mādhā turīd ʾan tashrab",
-    "note": "What a waiter or a host asks. Egyptian hosts insist — saying no once is just politeness!",
+    "note": "What a waiter or a host asks. Egyptian hosts insist - saying no once is just politeness!",
     "pair": {
       "tr": "تِشْرَب إِيه؟",
       "reg": "casual",
@@ -2368,7 +2368,7 @@ export const vocab = [
     "en": "I'm vegetarian.",
     "cat": "p-cafe",
     "tl": "ʾanā nabātī",
-    "note": "A woman says نَبَاتِيَّة (nabātiyya). Many Egyptian staples — kushari, fūl, ṭaʿmiyya — are meat-free.",
+    "note": "A woman says نَبَاتِيَّة (nabātiyya). Many Egyptian staples - kushari, fūl, ṭaʿmiyya - are meat-free.",
     "pair": {
       "tr": "أَنَا نَبَاتِي، مَبَاكُلْش لَحْمَة.",
       "reg": "casual",
@@ -2559,7 +2559,7 @@ export const vocab = [
     "en": "I'll take this one.",
     "cat": "p-shop",
     "tl": "saʾākhudh hādhā",
-    "note": "For a feminine noun use هَذِهِ (hādhihi) — in Egypt دِي (di): hākhud di.",
+    "note": "For a feminine noun use هَذِهِ (hādhihi) - in Egypt دِي (di): hākhud di.",
     "pair": {
       "tr": "هَاخُد دَه.",
       "reg": "casual",
@@ -2629,7 +2629,7 @@ export const vocab = [
     "en": "Go straight ahead, then turn right.",
     "cat": "p-directions",
     "tl": "imshi ʾilā-l-ʾamām thumma-nʿaṭif yamīnan",
-    "note": "Left: يَسَارًا (yasāran) — in Egypt شِمَال (shimāl). ʿala ṭūl = straight on.",
+    "note": "Left: يَسَارًا (yasāran) - in Egypt شِمَال (shimāl). ʿala ṭūl = straight on.",
     "alt": [
       "imshi ʾilā al-ʾamām thumma inʿaṭif yamīnan"
     ],
@@ -2789,7 +2789,7 @@ export const vocab = [
     "en": "How about seven o'clock?",
     "cat": "p-plans",
     "tl": "mā raʾyuk fī-s-sāʿa-s-sābiʿa",
-    "note": "Lit. “what's your opinion of…?” — the standard way to suggest something.",
+    "note": "Lit. “what's your opinion of…?” - the standard way to suggest something.",
     "alt": [
       "mā raʾyuk fī as-sāʿa as-sābiʿa"
     ],
@@ -2836,7 +2836,7 @@ export const vocab = [
     "pair": {
       "tr": "خَلَاص، نِتْقَابِل هِنَاك.",
       "reg": "casual",
-      "en": "OK, settled — see you there.",
+      "en": "OK, settled - see you there.",
       "tl": "khalāṣ, nitʾābil hināk",
       "dialect": "Egyptian"
     }
@@ -2860,7 +2860,7 @@ export const vocab = [
     "tl": "ʾin shāʾa-llāh",
     "ex": [
       "— نَلْتَقِي غَدًا؟ — إِنْ شَاءَ اللَّهُ.",
-      "— Shall we meet tomorrow? — Hopefully."
+      "- Shall we meet tomorrow? - Hopefully."
     ],
     "note": "Added to almost any future plan, by people of every faith. A vague, drawn-out one can also be a polite “maybe”."
   },
@@ -2988,7 +2988,7 @@ export const vocab = [
     "en": "I'm so happy for you.",
     "cat": "p-reactions",
     "tl": "ʾanā saʿīd jiddan min ʾajlik",
-    "note": "A woman says سَعِيدَة (saʿīda) — in Egypt mabsūṭa.",
+    "note": "A woman says سَعِيدَة (saʿīda) - in Egypt mabsūṭa.",
     "pair": {
       "tr": "أَنَا مَبْسُوط أَوِي عَشَانَك.",
       "reg": "casual",
@@ -3069,7 +3069,7 @@ export const vocab = [
     "en": "Please speak slowly.",
     "cat": "p-help",
     "tl": "takallam bi-buṭʾ, min faḍlik",
-    "note": "bir-rāḥa means “slowly, gently” in Egypt — also handy for drivers: bir-rāḥa!",
+    "note": "bir-rāḥa means “slowly, gently” in Egypt - also handy for drivers: bir-rāḥa!",
     "reg": "polite",
     "pair": {
       "tr": "مُمْكِن تِتْكَلِّم بِالرَّاحَة شْوَيَّة؟",
@@ -3140,7 +3140,7 @@ export const vocab = [
       "لَوْ سَمَحْتَ، أَيْنَ الْحَمَّامُ؟",
       "Excuse me, where's the bathroom?"
     ],
-    "note": "To a woman: لَوْ سَمَحْتِ (law samaḥti). The same in MSA and Egyptian — the most useful polite phrase in Egypt.",
+    "note": "To a woman: لَوْ سَمَحْتِ (law samaḥti). The same in MSA and Egyptian - the most useful polite phrase in Egypt.",
     "reg": "polite"
   },
   {
@@ -3280,7 +3280,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— إِزَّيَّك يَا أَحْمَد؟ — الْحَمْدُ لِلَّه، كُوَيِّس.",
-      "— How are you, Ahmed? — Fine, thank God."
+      "- How are you, Ahmed? - Fine, thank God."
     ],
     "note": "Egypt's everyday greeting. To a woman: ʾizzayyik; to a group: ʾizzayyukum. kayfa ḥāluk sounds bookish in a Cairo street.",
     "reg": "casual",
@@ -3337,7 +3337,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— كُلُّه تَمَام؟ — تَمَام، الْحَمْدُ لِلَّه.",
-      "— All good? — All good, thank God."
+      "- All good? - All good, thank God."
     ],
     "note": "An answer to “how are you?”, a question (tamām? = all good?) and a way to agree: “perfect”.",
     "reg": "casual",
@@ -3675,7 +3675,7 @@ export const vocab = [
     "cat": "everyday",
     "tl": "maʿlēsh",
     "dialect": "Egyptian",
-    "note": "For small mishaps — bumping someone, running late — and to comfort: maʿlēsh = it's OK, don't worry.",
+    "note": "For small mishaps - bumping someone, running late - and to comfort: maʿlēsh = it's OK, don't worry.",
     "reg": "casual",
     "alt": [
       "maalesh",
@@ -3696,7 +3696,7 @@ export const vocab = [
     "cat": "everyday",
     "tl": "ḥāḍir",
     "dialect": "Egyptian",
-    "note": "A willing, respectful “yes” to a request — typically to a parent, a boss or a customer. Lit. “present, ready”.",
+    "note": "A willing, respectful “yes” to a request - typically to a parent, a boss or a customer. Lit. “present, ready”.",
     "reg": "polite",
     "alt": [
       "hadir",
@@ -3753,7 +3753,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "يَلَّا بِينَا، اتْأَخَّرْنَا!",
-      "Come on, let's go — we're late!"
+      "Come on, let's go - we're late!"
     ],
     "note": "Heard all over the Arab world and fine with anyone. yalla bīna = let's go; yalla bye = OK, bye.",
     "reg": "casual",
@@ -3776,7 +3776,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "خَلَاص، نِتْقَابِل السَّاعَة سَبْعَة.",
-      "OK, settled — we'll meet at seven."
+      "OK, settled - we'll meet at seven."
     ],
     "note": "Tone decides: a sharp khalāṣ! = stop it; khalāṣ? = are we agreed?; a calm khalāṣ = fine, settled.",
     "reg": "casual",
@@ -3797,7 +3797,7 @@ export const vocab = [
     "cat": "slang",
     "tl": "yaʿni",
     "dialect": "Egyptian",
-    "note": "The top filler word. On its own it means “so-so”: kwayyis? — yaʿni. yaʿni ʾēh? = what does that mean?",
+    "note": "The top filler word. On its own it means “so-so”: kwayyis? - yaʿni. yaʿni ʾēh? = what does that mean?",
     "reg": "casual",
     "alt": [
       "yani",
@@ -3818,7 +3818,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— نِتْقَابِل بُكْرَة؟ — مَاشِي.",
-      "— Shall we meet tomorrow? — Sure."
+      "- Shall we meet tomorrow? - Sure."
     ],
     "note": "Lit. “walking”. Agrees to a plan or request. Relaxed, but fine with almost anyone.",
     "reg": "casual",
@@ -3913,7 +3913,7 @@ export const vocab = [
       "الْفِيلْم دَه جَامِد أَوِي!",
       "This film is awesome!"
     ],
-    "note": "Lit. “solid, hard” — young people's praise. Feminine gamda. It can also mean “tough”: il-imtiḥān kān gāmid.",
+    "note": "Lit. “solid, hard” - young people's praise. Feminine gamda. It can also mean “tough”: il-imtiḥān kān gāmid.",
     "reg": "slang",
     "alt": [
       "gamid",
@@ -3934,7 +3934,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— نِتْقَابِل السَّاعَة سَبْعَة؟ — إِشْطَة!",
-      "— Meet at seven? — Cool!"
+      "- Meet at seven? - Cool!"
     ],
     "note": "Lit. “cream”. Very casual, mostly young people. Avoid it with elders or at work.",
     "reg": "slang",
@@ -3957,9 +3957,9 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— عَامِل إِيه؟ — زَيّ الْفُلّ!",
-      "— How are you doing? — Couldn't be better!"
+      "- How are you doing? - Couldn't be better!"
     ],
-    "note": "Lit. “like jasmine” (full is Arabian jasmine). A cheerful reply to “how are you?” — friendly, fine with most people.",
+    "note": "Lit. “like jasmine” (full is Arabian jasmine). A cheerful reply to “how are you?” - friendly, fine with most people.",
     "reg": "casual",
     "pair": {
       "tr": "عَلَى أَحْسَنِ مَا يُرَامُ",
@@ -3993,7 +3993,7 @@ export const vocab = [
       "شُكْرًا يَا بَاشَا!",
       "Thanks, boss!"
     ],
-    "note": "From the Ottoman title “pasha”. Waiters, drivers and friends use it for a man — light, flattering, a bit jokey.",
+    "note": "From the Ottoman title “pasha”. Waiters, drivers and friends use it for a man - light, flattering, a bit jokey.",
     "reg": "slang",
     "pair": {
       "tr": "يَا سَيِّدِي",
@@ -4074,7 +4074,7 @@ export const vocab = [
     "dialect": "Egyptian",
     "ex": [
       "— عَايِز تِيجِي مَعَانَا؟ — يَا رِيت!",
-      "— Do you want to come with us? — I'd love to!"
+      "- Do you want to come with us? - I'd love to!"
     ],
     "note": "Also “if only…”: ya rēt kunt hina (I wish I'd been here).",
     "reg": "casual",
@@ -7373,7 +7373,7 @@ export const vocab = [
     "tl": "kayfa naqūl hādhā bi-l-ʿarabiyya",
     "ex": [
       "— كَيْفَ نَقُولُ هَذَا بِالْعَرَبِيَّةِ؟ — مِلْعَقَةٌ.",
-      "— How do you say this in Arabic? — Spoon."
+      "- How do you say this in Arabic? - Spoon."
     ],
     "note": "Point at the thing as you ask. For an English word, say it after نَقُولُ: kayfa naqūl ‘spoon’ bi-l-ʿarabiyya?",
     "pair": {
@@ -7389,7 +7389,7 @@ export const vocab = [
     "en": "What does this word mean?",
     "cat": "p-language",
     "tl": "mā maʿnā hādhihi-l-kalima",
-    "note": "For a word you just heard, say it first, then ask مَا مَعْنَاهَا؟ (mā maʿnāhā) — ‘what does it mean?’",
+    "note": "For a word you just heard, say it first, then ask مَا مَعْنَاهَا؟ (mā maʿnāhā) - ‘what does it mean?’",
     "pair": {
       "tr": "يَعْنِي إِيه الْكِلْمَة دِي؟",
       "reg": "casual",
@@ -7416,7 +7416,7 @@ export const vocab = [
     "en": "Is this right?",
     "cat": "p-language",
     "tl": "hal hādhā ṣaḥīḥ",
-    "note": "Handy after you try out a word or sentence. Right: صَحّ (ṣaḥḥ); wrong: غَلَط (ghalaṭ) — both used everywhere.",
+    "note": "Handy after you try out a word or sentence. Right: صَحّ (ṣaḥḥ); wrong: غَلَط (ghalaṭ) - both used everywhere.",
     "pair": {
       "tr": "كِدَه صَحّ؟",
       "reg": "casual",
@@ -7430,7 +7430,7 @@ export const vocab = [
     "en": "Please correct me if I make a mistake.",
     "cat": "p-language",
     "tl": "ṣaḥḥiḥnī ʾidhā ʾakhṭaʾtu, min faḍlik",
-    "note": "People are often too polite to correct learners — asking this gets you real feedback.",
+    "note": "People are often too polite to correct learners - asking this gets you real feedback.",
     "reg": "polite",
     "pair": {
       "tr": "لَوْ غِلِطْت صَحَّحْنِي.",
@@ -7496,7 +7496,7 @@ export const vocab = [
     "en": "My Arabic is still weak.",
     "cat": "p-language",
     "tl": "lughatī-l-ʿarabiyya mā zālat ḍaʿīfa",
-    "note": "People will slow down and help. Expect encouragement like شَاطِر! (shāṭir) ‘clever!’ — to a woman شَاطْرَة (shaṭra).",
+    "note": "People will slow down and help. Expect encouragement like شَاطِر! (shāṭir) ‘clever!’ - to a woman شَاطْرَة (shaṭra).",
     "pair": {
       "tr": "الْعَرَبِي بِتَاعِي لِسَّه مِش كْوَيِّس.",
       "reg": "casual",
@@ -7641,7 +7641,7 @@ export const vocab = [
     "en": "No, I'm not married yet.",
     "cat": "p-intro",
     "tl": "lā, lam ʾatazawwaj baʿd",
-    "note": "Expect a warm wish in reply, like إِن شَاء اللَّه قُرَيِّب (ʾin shāʾ allāh ʾurayyib) — ‘soon, God willing’.",
+    "note": "Expect a warm wish in reply, like إِن شَاء اللَّه قُرَيِّب (ʾin shāʾ allāh ʾurayyib) - ‘soon, God willing’.",
     "pair": {
       "tr": "لَأ، لِسَّه مَتْجَوِّزْتِش.",
       "reg": "casual",
@@ -7656,7 +7656,7 @@ export const vocab = [
     "tl": "hal ʿindak ʾikhwa",
     "ex": [
       "— هَلْ عِنْدَكَ إِخْوَةٌ؟ — نَعَمْ، عِنْدِي أَخٌ وَأُخْتَانِ.",
-      "— Do you have any brothers or sisters? — Yes, I have a brother and two sisters."
+      "- Do you have any brothers or sisters? - Yes, I have a brother and two sisters."
     ],
     "pair": {
       "tr": "عَنْدَك إِخْوَات؟",
@@ -7699,7 +7699,7 @@ export const vocab = [
     "tl": "nawwarta-l-bayt",
     "ex": [
       "— نَوَّرْتَ الْبَيْتَ! — الْبَيْتُ مُنَوَّرٌ بِأَهْلِهِ.",
-      "— Welcome! — It’s the people who light it up."
+      "- Welcome! - It’s the people who light it up."
     ],
     "note": "What hosts say to a guest. The usual reply in Egypt: دَه نُورَك (da nūrak), ‘that’s your light’.",
     "pair": {
@@ -7728,7 +7728,7 @@ export const vocab = [
     "en": "Just a little something for you.",
     "cat": "p-guest",
     "tl": "hādhihi hadiyya basīṭa",
-    "note": "Sweets, pastries or fruit are typical. The host may put the gift aside unopened — that’s normal and polite.",
+    "note": "Sweets, pastries or fruit are typical. The host may put the gift aside unopened - that’s normal and polite.",
     "reg": "polite",
     "pair": {
       "tr": "دِي حَاجَة بَسِيطَة.",
@@ -7742,7 +7742,7 @@ export const vocab = [
     "en": "Make yourself at home.",
     "cat": "p-guest",
     "tl": "iʿtabir nafsak fī baytik",
-    "note": "What a host says. Thank them with تِسْلَم (tislam) — literally ‘be safe’, an everyday thank-you.",
+    "note": "What a host says. Thank them with تِسْلَم (tislam) - literally ‘be safe’, an everyday thank-you.",
     "reg": "polite",
     "pair": {
       "tr": "الْبِيت بِيتَك.",
@@ -7772,7 +7772,7 @@ export const vocab = [
     "en": "In the name of God (before eating)",
     "cat": "p-guest",
     "tl": "bismi-llāh",
-    "note": "Said before eating, drinking or starting a task — you’ll hear it all the time. Usually pronounced bismillāh."
+    "note": "Said before eating, drinking or starting a task - you’ll hear it all the time. Usually pronounced bismillāh."
   },
   {
     "tr": "سَلِمَتْ يَدَاكِ! الطَّعَامُ لَذِيذٌ جِدًّا.",
@@ -7810,7 +7810,7 @@ export const vocab = [
     "tl": "sufra dāʾima",
     "ex": [
       "— سُفْرَةٌ دَائِمَةٌ! — بِالْهَنَاءِ وَالشِّفَاءِ.",
-      "— Thank you for the meal! — Enjoy, and good health!"
+      "- Thank you for the meal! - Enjoy, and good health!"
     ],
     "note": "Said by the guest after eating; سُفْرَة is the dining table. Egyptians drop the hamza: sufra dayma.",
     "pair": {
@@ -7825,7 +7825,7 @@ export const vocab = [
     "en": "Thank you for your hospitality.",
     "cat": "p-guest",
     "tl": "shukran ʿalā-ḍ-ḍiyāfa",
-    "note": "عَزُومَة (ʿazūma) is Egyptian for an invitation to a meal — and the meal itself. A woman says مِتْشَكِّرَة (mitshakkira).",
+    "note": "عَزُومَة (ʿazūma) is Egyptian for an invitation to a meal - and the meal itself. A woman says مِتْشَكِّرَة (mitshakkira).",
     "reg": "polite",
     "pair": {
       "tr": "مِتْشَكِّر أَوِي عَلَى الْعَزُومَة.",
@@ -7883,7 +7883,7 @@ export const vocab = [
     "tl": "kull ʿām wa-ʾanta bi-khayr",
     "ex": [
       "— كُلُّ عَامٍ وَأَنْتَ بِخَيْرٍ! — وَأَنْتَ بِخَيْرٍ.",
-      "— Happy holidays! — And to you!"
+      "- Happy holidays! - And to you!"
     ],
     "note": "The all-purpose wish for any holiday, birthday or new year. To a woman: وَأَنْتِ بِخَيْرٍ / وِإِنْتِي طَيِّبَة.",
     "pair": {
@@ -7912,7 +7912,7 @@ export const vocab = [
     "en": "Merry Christmas!",
     "cat": "p-wishes",
     "tl": "ʿīd mīlād majīd",
-    "note": "مَجِيد = ‘glorious’ — compare سَعِيد in ‘happy birthday’. Egypt’s Copts celebrate Christmas on 7 January."
+    "note": "مَجِيد = ‘glorious’ - compare سَعِيد in ‘happy birthday’. Egypt’s Copts celebrate Christmas on 7 January."
   },
   {
     "tr": "عَامٌ سَعِيدٌ!",
@@ -7934,9 +7934,9 @@ export const vocab = [
     "tl": "bāraka-llāhu fīk",
     "ex": [
       "— مَبْرُوكٌ عَلَى الْبَيْتِ الْجَدِيدِ! — بَارَكَ اللَّهُ فِيكَ.",
-      "— Congratulations on the new house! — Thank you!"
+      "- Congratulations on the new house! - Thank you!"
     ],
-    "note": "Literally ‘God bless you’ — the standard answer to مَبْرُوك (congratulations), and a warm thank-you for any kindness.",
+    "note": "Literally ‘God bless you’ - the standard answer to مَبْرُوك (congratulations), and a warm thank-you for any kindness.",
     "pair": {
       "tr": "اللَّه يِبَارِك فِيك.",
       "reg": "casual",
@@ -8006,7 +8006,7 @@ export const vocab = [
     "en": "Have a good trip!",
     "cat": "p-wishes",
     "tl": "riḥla saʿīda",
-    "note": "Egyptians add اِبْقَى طَمِّنِّي (ibʾa ṭamminni) — ‘let me know you got there safely’.",
+    "note": "Egyptians add اِبْقَى طَمِّنِّي (ibʾa ṭamminni) - ‘let me know you got there safely’.",
     "pair": {
       "tr": "تِوْصَل بِالسَّلَامَة!",
       "reg": "casual",
@@ -8090,7 +8090,7 @@ export const vocab = [
     "tl": "mundhu matā tashʿur bi-hādhā",
     "ex": [
       "— مُنْذُ مَتَى تَشْعُرُ بِهَذَا؟ — مُنْذُ ثَلَاثَةِ أَيَّامٍ.",
-      "— How long have you felt like this? — For three days."
+      "- How long have you felt like this? - For three days."
     ],
     "pair": {
       "tr": "بَقَالَك قَدّ إِيه تَعْبَان؟",
@@ -8159,7 +8159,7 @@ export const vocab = [
     "tl": "kam marra fī-l-yawm",
     "ex": [
       "— كَمْ مَرَّةً فِي الْيَوْمِ؟ — حَبَّةٌ وَاحِدَةٌ ثَلَاثَ مَرَّاتٍ.",
-      "— How many times a day? — One tablet three times a day."
+      "- How many times a day? - One tablet three times a day."
     ],
     "note": "Typical answers: مَرَّةً وَاحِدَةً (once), مَرَّتَيْنِ (marratayn, twice), ثَلَاثَ مَرَّاتٍ (three times).",
     "pair": {
@@ -8174,7 +8174,7 @@ export const vocab = [
     "en": "Before or after meals?",
     "cat": "p-doctor",
     "tl": "qabl al-ʾakl ʾam baʿdah",
-    "note": "On an empty stomach: عَلَى الرِّيقِ (ʿalā-r-rīq) — the same in Egyptian (ʿala-r-rīʾ).",
+    "note": "On an empty stomach: عَلَى الرِّيقِ (ʿalā-r-rīq) - the same in Egyptian (ʿala-r-rīʾ).",
     "pair": {
       "tr": "قَبْل الْأَكْل وَلَّا بَعْدُه؟",
       "reg": "casual",
@@ -8189,7 +8189,7 @@ export const vocab = [
     "tl": "ʾalū, man maʿī",
     "ex": [
       "— أَلُو، مَنْ مَعِي؟ — مَعَكَ سَارَةُ.",
-      "— Hello, who's calling? — It's Sara."
+      "- Hello, who's calling? - It's Sara."
     ],
     "note": "أَلُو (from French allô) is used all over the Arab world. Literally ‘who is with me?’.",
     "pair": {
@@ -8204,7 +8204,7 @@ export const vocab = [
     "en": "Can I speak to Ahmed?",
     "cat": "p-phone",
     "tl": "hal yumkinunī ʾan ʾatakallam maʿa ʾaḥmad",
-    "note": "If he isn’t there you may hear: مِش مَوْجُود (mish mawgūd) — ‘he’s not in’.",
+    "note": "If he isn’t there you may hear: مِش مَوْجُود (mish mawgūd) - ‘he’s not in’.",
     "reg": "polite",
     "pair": {
       "tr": "مُمْكِن أَكَلِّم أَحْمَد؟",
@@ -8218,7 +8218,7 @@ export const vocab = [
     "en": "I'll call you back.",
     "cat": "p-phone",
     "tl": "saʾuʿāwid al-ittiṣāl bik",
-    "note": "Can’t talk? Start with أَنَا مَشْغُولٌ الْآنَ (ʾanā mashghūl al-ʾān) — ‘I’m busy right now’.",
+    "note": "Can’t talk? Start with أَنَا مَشْغُولٌ الْآنَ (ʾanā mashghūl al-ʾān) - ‘I’m busy right now’.",
     "pair": {
       "tr": "هَرْجَع أَكَلِّمَك.",
       "reg": "casual",
@@ -8231,7 +8231,7 @@ export const vocab = [
     "en": "Can you hear me?",
     "cat": "p-phone",
     "tl": "hal tasmaʿunī",
-    "note": "No ‘can’ in Arabic here — just ‘do you hear me?’.",
+    "note": "No ‘can’ in Arabic here - just ‘do you hear me?’.",
     "pair": {
       "tr": "إِنْتَ سَامِعْنِي؟",
       "reg": "casual",
@@ -8298,7 +8298,7 @@ export const vocab = [
     "en": "Call me when you get there.",
     "cat": "p-phone",
     "tl": "ittaṣil bī ʿindamā taṣil",
-    "note": "رِنّ عَلَيَّا can also mean ‘give me a missed call’ — a free way to say ‘I’m here’ or ‘call me back’.",
+    "note": "رِنّ عَلَيَّا can also mean ‘give me a missed call’ - a free way to say ‘I’m here’ or ‘call me back’.",
     "pair": {
       "tr": "رِنّ عَلَيَّا لَمَّا تِوْصَل.",
       "reg": "casual",
@@ -8335,7 +8335,7 @@ export const vocab = [
       "اِسْتَنَّى، ثَوَانِي وِرَاجِع!",
       "Hang on, back in a sec!"
     ],
-    "note": "Said aloud or typed, like ‘brb’. In Arabizi (Arabic in Latin letters): sawany w rage3 — 3 = ع, 7 = ح, 2 = ء, 5 = خ.",
+    "note": "Said aloud or typed, like ‘brb’. In Arabizi (Arabic in Latin letters): sawany w rage3 - 3 = ع, 7 = ح, 2 = ء, 5 = خ.",
     "reg": "casual",
     "alt": [
       "sawani w rage3"
@@ -8372,7 +8372,7 @@ export const vocab = [
     "tl": "hal ʿindakum ghurfa shāghira",
     "ex": [
       "— هَلْ عِنْدَكُمْ غُرْفَةٌ شَاغِرَةٌ؟ — نَعَمْ، لِكَمْ لَيْلَةً؟",
-      "— Do you have a room available? — Yes, for how many nights?"
+      "- Do you have a room available? - Yes, for how many nights?"
     ],
     "note": "For two nights: لِلَيْلَتَيْنِ (li-laylatayn); Egyptian لِلِيلْتِين (li-leltēn).",
     "pair": {
@@ -8443,7 +8443,7 @@ export const vocab = [
     "tl": "matā yuqaddam al-fuṭūr",
     "ex": [
       "— مَتَى يُقَدَّمُ الْفُطُورُ؟ — مِنَ السَّابِعَةِ إِلَى الْعَاشِرَةِ.",
-      "— What time is breakfast? — From seven to ten."
+      "- What time is breakfast? - From seven to ten."
     ],
     "note": "Egyptians say فِطَار (fiṭār). In Ramadan the same word means the meal that breaks the fast at sunset.",
     "pair": {
@@ -8797,7 +8797,7 @@ export const vocab = [
     "tl": "hal hādhā-l-maqʿad shāghir",
     "ex": [
       "— هَلْ هَذَا الْمَقْعَدُ شَاغِرٌ؟ — نَعَمْ، تَفَضَّلْ.",
-      "— Is this seat free? — Yes, go ahead."
+      "- Is this seat free? - Yes, go ahead."
     ],
     "pair": {
       "tr": "الْكُرْسِي دَه فَاضِي؟",
@@ -8841,7 +8841,7 @@ export const vocab = [
       "فَاتَنِي الْقِطَارُ، سَأَنْتَظِرُ التَّالِيَ.",
       "I missed the train, I’ll wait for the next one."
     ],
-    "note": "Literally ‘the train passed me by’ — the train is the subject. For a plane: فَاتَتْنِي الطَّائِرَةُ (fātatnī-ṭ-ṭāʾira).",
+    "note": "Literally ‘the train passed me by’ - the train is the subject. For a plane: فَاتَتْنِي الطَّائِرَةُ (fātatnī-ṭ-ṭāʾira).",
     "pair": {
       "tr": "الْقَطْر فَاتْنِي.",
       "reg": "casual",
@@ -8880,7 +8880,7 @@ export const vocab = [
     "en": "Sorry I'm late.",
     "cat": "p-work",
     "tl": "ʾāsif ʿalā-t-taʾkhīr",
-    "note": "Literally ‘sorry for the delay’ — also good in emails. A woman says آسِفَةٌ (ʾāsifa).",
+    "note": "Literally ‘sorry for the delay’ - also good in emails. A woman says آسِفَةٌ (ʾāsifa).",
     "reg": "polite",
     "pair": {
       "tr": "مَعْلِش، اتْأَخَّرْت.",
@@ -8948,7 +8948,7 @@ export const vocab = [
     "tl": "saʾursiluh lak al-yawm",
     "ex": [
       "— هَلْ أَنْهَيْتَ التَّقْرِيرَ؟ — تَقْرِيبًا، سَأُرْسِلُهُ لَكَ الْيَوْمَ.",
-      "— Have you finished the report? — Almost, I’ll send it to you today."
+      "- Have you finished the report? - Almost, I’ll send it to you today."
     ],
     "note": "‘Right away’ is حَالًا (ḥālan), the same in Egyptian: هَبْعَتْهُولَك حَالًا.",
     "pair": {
@@ -8963,7 +8963,7 @@ export const vocab = [
     "en": "Did you get my message?",
     "cat": "p-work",
     "tl": "hal waṣalatka risālatī",
-    "note": "رِسَالَة (risāla) is any message — email, text or letter. In the office most people just say الْإِيمِيل (il-ʾīmēl).",
+    "note": "رِسَالَة (risāla) is any message - email, text or letter. In the office most people just say الْإِيمِيل (il-ʾīmēl).",
     "pair": {
       "tr": "الْإِيمِيل وِصِلَك؟",
       "reg": "casual",
@@ -9002,7 +9002,7 @@ export const vocab = [
     "en": "Good luck with it all! (lit. may God help you)",
     "cat": "p-work",
     "tl": "ʾaʿānaka-llāh",
-    "note": "For someone with a lot on their plate. The usual reply is يَا رَبّ (ya rabb), ‘O Lord’ — “may He do so”, or just a thank-you.",
+    "note": "For someone with a lot on their plate. The usual reply is يَا رَبّ (ya rabb), ‘O Lord’ - “may He do so”, or just a thank-you.",
     "pair": {
       "tr": "رَبِّنَا يِقَوِّيك!",
       "reg": "casual",
@@ -9031,7 +9031,7 @@ export const vocab = [
     "tl": "mā raʾyuk",
     "ex": [
       "— مَا رَأْيُكَ فِي الْفِيلْمِ؟ — جَمِيلٌ جِدًّا.",
-      "— What did you think of the film? — Really good."
+      "- What did you think of the film? - Really good."
     ],
     "note": "About something: مَا رَأْيُكَ فِي…؟ (mā raʾyuk fī…). To a woman: مَا رَأْيُكِ؟ / إِيه رَأْيِك؟",
     "pair": {
@@ -9191,7 +9191,7 @@ export const vocab = [
     "tl": "ishtaqtu ʾilayk",
     "ex": [
       "— اِشْتَقْتُ إِلَيْكَ! — وَأَنَا أَيْضًا!",
-      "— I missed you! — Me too!"
+      "- I missed you! - Me too!"
     ],
     "note": "To a woman: اِشْتَقْتُ إِلَيْكِ / وَحَشْتِينِي (waḥashtīni). Egyptians answer وِإِنْتَ كَمَان (w-inta kamān) ‘you too’.",
     "pair": {
@@ -9305,7 +9305,7 @@ export const vocab = [
     "en": "It's on me.",
     "cat": "p-social",
     "tl": "al-ḥisāb ʿalayya",
-    "note": "Expect a friendly tug-of-war over the bill — insisting on paying is part of the ritual.",
+    "note": "Expect a friendly tug-of-war over the bill - insisting on paying is part of the ritual.",
     "pair": {
       "tr": "الْمَرَّادِي عَلَيَّا.",
       "reg": "casual",
@@ -9333,7 +9333,7 @@ export const vocab = [
     "en": "It was really good to see you.",
     "cat": "p-social",
     "tl": "saʿidtu kathīran bi-ruʾyatik",
-    "note": "قَعْدَة (ʾaʿda) — a long sit-down chat over tea — is at the heart of Egyptian social life.",
+    "note": "قَعْدَة (ʾaʿda) - a long sit-down chat over tea - is at the heart of Egyptian social life.",
     "pair": {
       "tr": "كَانِت قَعْدَة حِلْوَة أَوِي.",
       "reg": "casual",
@@ -9498,7 +9498,7 @@ export const vocab = [
       "عَلَى الشَّجَرَةِ عُصْفُورٌ صَغِيرٌ.",
       "There’s a little bird in the tree."
     ],
-    "note": "Plural عَصَافِير (ʿaṣāfīr). Any small songbird; طَائِر is ‘bird’ in general. Proverb: عُصْفُورٌ فِي الْيَدِ خَيْرٌ مِنْ عَشَرَةٍ عَلَى الشَّجَرَةِ — a bird in the hand beats ten in the tree."
+    "note": "Plural عَصَافِير (ʿaṣāfīr). Any small songbird; طَائِر is ‘bird’ in general. Proverb: عُصْفُورٌ فِي الْيَدِ خَيْرٌ مِنْ عَشَرَةٍ عَلَى الشَّجَرَةِ - a bird in the hand beats ten in the tree."
   },
   {
     "tr": "حَمَامَة",
@@ -9509,7 +9509,7 @@ export const vocab = [
       "الْحَمَامَةُ رَمْزُ السَّلَامِ.",
       "The dove is a symbol of peace."
     ],
-    "note": "The collective is حَمَام (ḥamām), with one m — حَمَّام (ḥammām) is a bathroom! Stuffed pigeon, حَمَامٌ مَحْشِيٌّ, is an Egyptian delicacy."
+    "note": "The collective is حَمَام (ḥamām), with one m - حَمَّام (ḥammām) is a bathroom! Stuffed pigeon, حَمَامٌ مَحْشِيٌّ, is an Egyptian delicacy."
   },
   {
     "tr": "نَحْلَة",
@@ -9520,7 +9520,7 @@ export const vocab = [
       "النَّحْلَةُ تَصْنَعُ الْعَسَلَ.",
       "The bee makes honey."
     ],
-    "note": "The collective is نَحْل (naḥl), ‘bees’. Honey: عَسَل (ʿasal) — Egyptians call a sweetheart يَا عَسَل."
+    "note": "The collective is نَحْل (naḥl), ‘bees’. Honey: عَسَل (ʿasal) - Egyptians call a sweetheart يَا عَسَل."
   },
   {
     "tr": "ذُبَابَة",
@@ -9983,7 +9983,7 @@ export const vocab = [
       "أُرِيدُ أَنْ أَسْحَبَ أَلْفَ جُنَيْهٍ.",
       "I’d like to withdraw a thousand pounds."
     ],
-    "note": "Past: سَحَبْتُ (saḥabtu). Literally ‘I pull’ — اِسْحَبْ on a door means ‘pull’. To deposit: أُودِعُ (ʾūdiʿ).",
+    "note": "Past: سَحَبْتُ (saḥabtu). Literally ‘I pull’ - اِسْحَبْ on a door means ‘pull’. To deposit: أُودِعُ (ʾūdiʿ).",
     "pair": {
       "tr": "بَسْحَب",
       "reg": "casual",
@@ -10287,7 +10287,7 @@ export const vocab = [
       "هَلْ يُمْكِنُ أَنْ أَذُوقَ الصَّلْصَةَ؟",
       "Can I taste the sauce?"
     ],
-    "note": "Past: ذُقْتُ (dhuqtu). ‘Taste this!’: ذُقْ هَذَا. From it comes ذَوْق (dhawq), ‘taste’ — also good taste and manners.",
+    "note": "Past: ذُقْتُ (dhuqtu). ‘Taste this!’: ذُقْ هَذَا. From it comes ذَوْق (dhawq), ‘taste’ - also good taste and manners.",
     "pair": {
       "tr": "بَدُوق",
       "reg": "casual",
@@ -10489,7 +10489,7 @@ export const vocab = [
       "أَتَمَرَّنُ ثَلَاثَ مَرَّاتٍ فِي الْأُسْبُوعِ.",
       "I work out three times a week."
     ],
-    "note": "Past: تَمَرَّنْتُ (tamarrantu). An exercise: تَمْرِين (tamrīn), plural تَمَارِين — also an exercise in a textbook.",
+    "note": "Past: تَمَرَّنْتُ (tamarrantu). An exercise: تَمْرِين (tamrīn), plural تَمَارِين - also an exercise in a textbook.",
     "pair": {
       "tr": "بَتْمَرَّن",
       "reg": "casual",
@@ -10792,7 +10792,7 @@ export const vocab = [
       "كَمْ شَخْصًا سَيَأْتِي إِلَى الْحَفْلَةِ؟",
       "How many people are coming to the party?"
     ],
-    "note": "Plural أَشْخَاص (ʾashkhāṣ). After كَمْ the noun stays singular; after 3–10 it is plural: ثَلَاثَةُ أَشْخَاصٍ."
+    "note": "Plural أَشْخَاص (ʾashkhāṣ). After كَمْ the noun stays singular; after 3-10 it is plural: ثَلَاثَةُ أَشْخَاصٍ."
   },
   {
     "tr": "نَاس",
@@ -10825,7 +10825,7 @@ export const vocab = [
       "صَدِيقِي مُضْحِكٌ جِدًّا.",
       "My friend is really funny."
     ],
-    "note": "From ضَحِكَ (ḍaḥika), ‘to laugh’. Egyptians admire someone whose ‘blood is light’ — witty and good company.",
+    "note": "From ضَحِكَ (ḍaḥika), ‘to laugh’. Egyptians admire someone whose ‘blood is light’ - witty and good company.",
     "pair": {
       "tr": "دَمُّه خَفِيف",
       "reg": "casual",
@@ -11305,7 +11305,7 @@ export const vocab = [
     "tl": "ʾurīd ʾan ʾaḥjiz ṭāwila li-hādhā-l-masāʾ",
     "ex": [
       "— أُرِيدُ أَنْ أَحْجِزَ طَاوِلَةً لِهَذَا الْمَسَاءِ. — لِكَمْ شَخْصًا؟",
-      "— I’d like to book a table for this evening. — For how many people?"
+      "- I’d like to book a table for this evening. - For how many people?"
     ],
     "note": "Egyptians say تَرَابِيزَة (tarabēza) for ‘table’. A woman says عَايْزَة (ʿayza).",
     "reg": "polite",
@@ -11337,9 +11337,9 @@ export const vocab = [
     "tl": "naḥnu jāhizūn li-ṭ-ṭalab",
     "ex": [
       "— نَحْنُ جَاهِزُونَ لِلطَّلَبِ. — تَفَضَّلُوا، مَاذَا تُحِبُّونَ؟",
-      "— We’re ready to order. — Go ahead, what would you like?"
+      "- We’re ready to order. - Go ahead, what would you like?"
     ],
-    "note": "The waiter may ask: مَاذَا تَطْلُبُونَ؟ (mādhā taṭlubūn) — in Egypt تُطْلُبُوا إِيه؟ (tuṭlubu ʾēh).",
+    "note": "The waiter may ask: مَاذَا تَطْلُبُونَ؟ (mādhā taṭlubūn) - in Egypt تُطْلُبُوا إِيه؟ (tuṭlubu ʾēh).",
     "pair": {
       "tr": "عَايْزِين نُطْلُب لَوْ سَمَحْت.",
       "reg": "polite",
@@ -11381,7 +11381,7 @@ export const vocab = [
     "tl": "hal fī hādhā-ṭ-ṭabaq laḥm",
     "ex": [
       "— هَلْ فِي هَذَا الطَّبَقِ لَحْمٌ؟ — لَا، هُوَ نَبَاتِيٌّ تَمَامًا.",
-      "— Is there meat in this dish? — No, it’s completely vegetarian."
+      "- Is there meat in this dish? - No, it’s completely vegetarian."
     ],
     "note": "Ask about stock too: مَرَقُ لَحْمٍ (maraq laḥm) is ‘meat stock’. Egyptians say لَحْمَة (laḥma) for meat.",
     "pair": {
@@ -11440,7 +11440,7 @@ export const vocab = [
     "tl": "al-ḥisāb min faḍlik",
     "ex": [
       "— الْحِسَابُ، مِنْ فَضْلِكَ. — حَالًا يَا سَيِّدِي.",
-      "— The bill, please. — Right away, sir."
+      "- The bill, please. - Right away, sir."
     ],
     "note": "You’ll also hear الشِّيك (ish-shēk), ‘the check’. Egyptian waiters often answer حَاضِر يَا فَنْدِم (ḥāḍir ya fandim).",
     "reg": "polite",
@@ -11498,7 +11498,7 @@ export const vocab = [
     "tl": "hal yumkinunī ʾan ʾarā-sh-shaqqa",
     "ex": [
       "— هَلْ يُمْكِنُنِي أَنْ أَرَى الشَّقَّةَ؟ — نَعَمْ، غَدًا فِي الْخَامِسَةِ.",
-      "— Can I see the flat? — Yes, tomorrow at five."
+      "- Can I see the flat? - Yes, tomorrow at five."
     ],
     "note": "An estate agent is a سِمْسَار (simsār); he usually takes a commission, عُمُولَة (ʿumūla).",
     "reg": "polite",
@@ -11555,7 +11555,7 @@ export const vocab = [
     "tl": "ash-shaqqa fī ʾayy ṭābiq",
     "ex": [
       "— الشَّقَّةُ فِي أَيِّ طَابِقٍ؟ — فِي الطَّابِقِ الرَّابِعِ، وَيُوجَدُ مِصْعَدٌ.",
-      "— Which floor is the flat on? — On the fourth floor, and there’s a lift."
+      "- Which floor is the flat on? - On the fourth floor, and there’s a lift."
     ],
     "note": "Egyptians say دُور (dōr) for ‘floor’ and أَسَانْسِير (ʾasansēr) for ‘lift’. The ground floor: الطَّابِقُ الْأَرْضِيُّ.",
     "pair": {
@@ -11612,7 +11612,7 @@ export const vocab = [
     "en": "Could you send someone to fix it?",
     "cat": "p-housing",
     "tl": "hal yumkin ʾan tursil ʾaḥadan li-ʾiṣlāḥih",
-    "note": "Say it to the landlord — or to the بَوَّاب (bawwāb), the doorman who looks after most Egyptian buildings.",
+    "note": "Say it to the landlord - or to the بَوَّاب (bawwāb), the doorman who looks after most Egyptian buildings.",
     "reg": "polite",
     "pair": {
       "tr": "مُمْكِن تِبْعَت حَدّ يِصَلَّحُه؟",
@@ -11641,7 +11641,7 @@ export const vocab = [
     "tl": "ʾanā jārukumu-l-jadīd",
     "ex": [
       "— أَنَا جَارُكُمُ الْجَدِيدُ. — أَهْلًا وَسَهْلًا، نَوَّرْتَ الْعِمَارَةَ!",
-      "— I’m your new neighbour. — Welcome! You’ve brightened up the building!"
+      "- I’m your new neighbour. - Welcome! You’ve brightened up the building!"
     ],
     "note": "A woman says جَارَتُكُمُ الْجَدِيدَةُ (jāratukumu-l-jadīda). Proverb: الْجَارُ قَبْلَ الدَّارِ, ‘(choose) the neighbour before the house’.",
     "pair": {
@@ -11659,7 +11659,7 @@ export const vocab = [
     "tl": "ʾurīd ʾan ʾaftaḥ ḥisāban",
     "ex": [
       "— أُرِيدُ أَنْ أَفْتَحَ حِسَابًا. — جَوَازُ سَفَرِكَ، مِنْ فَضْلِكَ.",
-      "— I’d like to open an account. — Your passport, please."
+      "- I’d like to open an account. - Your passport, please."
     ],
     "note": "A current account: حِسَابٌ جَارٍ (ḥisāb jārī); a savings account: حِسَابُ تَوْفِيرٍ. A woman says عَايْزَة (ʿayza).",
     "reg": "polite",
@@ -11704,7 +11704,7 @@ export const vocab = [
     "tl": "ʾurīd ʾan ʾughayyir dūlārāt ʾilā junayhāt",
     "ex": [
       "— أُرِيدُ أَنْ أُغَيِّرَ دُولَارَاتٍ إِلَى جُنَيْهَاتٍ. — كَمْ دُولَارًا مَعَكَ؟",
-      "— I’d like to change dollars into pounds. — How many dollars do you have?"
+      "- I’d like to change dollars into pounds. - How many dollars do you have?"
     ],
     "note": "An exchange office is مَكْتَبُ صِرَافَةٍ (maktab ṣirāfa). Keep the receipt: الْإِيصَال.",
     "reg": "polite",
@@ -11751,7 +11751,7 @@ export const vocab = [
     "tl": "ʾayna ʾuwaqqiʿ",
     "ex": [
       "— أَيْنَ أُوَقِّعُ؟ — هُنَا، فِي أَسْفَلِ الصَّفْحَةِ.",
-      "— Where do I sign? — Here, at the bottom of the page."
+      "- Where do I sign? - Here, at the bottom of the page."
     ],
     "note": "A signature: تَوْقِيع (tawqīʿ); Egyptian إِمْضَا (ʾimḍa).",
     "pair": {
@@ -11847,7 +11847,7 @@ export const vocab = [
     "en": "I have one bag to check in.",
     "cat": "p-airport",
     "tl": "ʿindī ḥaqība wāḥida li-sh-shaḥn",
-    "note": "الشَّحْن (ash-shaḥn) is ‘shipping; loading’ — and also charging a phone. Hand luggage: حَقِيبَةُ يَدٍ (ḥaqībat yad).",
+    "note": "الشَّحْن (ash-shaḥn) is ‘shipping; loading’ - and also charging a phone. Hand luggage: حَقِيبَةُ يَدٍ (ḥaqībat yad).",
     "pair": {
       "tr": "مَعَايَا شَنْطَة وَاحْدَة هَتِتْشِحِن.",
       "reg": "casual",
@@ -11875,7 +11875,7 @@ export const vocab = [
     "tl": "min ʾayy bawwāba tuqliʿ aṭ-ṭāʾira",
     "ex": [
       "— مِنْ أَيِّ بَوَّابَةٍ تُقْلِعُ الطَّائِرَةُ؟ — مِنَ الْبَوَّابَةِ السَّابِعَةِ.",
-      "— Which gate does the plane leave from? — From gate seven."
+      "- Which gate does the plane leave from? - From gate seven."
     ],
     "note": "تُقْلِعُ (tuqliʿ) is ‘takes off’; ‘lands’ is تَهْبِطُ (tahbiṭ). Departures: الْمُغَادَرَة; arrivals: الْوُصُول.",
     "pair": {
@@ -11918,7 +11918,7 @@ export const vocab = [
     "tl": "mā sabab ziyāratik",
     "ex": [
       "— مَا سَبَبُ زِيَارَتِكَ؟ — السِّيَاحَةُ.",
-      "— What’s the purpose of your visit? — Tourism."
+      "- What’s the purpose of your visit? - Tourism."
     ],
     "note": "Asked at passport control. To a woman: زِيَارَتِكِ (ziyāratiki). Other answers: الْعَمَل ‘work’, الدِّرَاسَة ‘study’.",
     "reg": "formal",
@@ -11949,7 +11949,7 @@ export const vocab = [
     "tl": "saʾabqā ʾusbūʿayn",
     "ex": [
       "— كَمْ سَتَبْقَى فِي مِصْرَ؟ — سَأَبْقَى أُسْبُوعَيْنِ.",
-      "— How long will you stay in Egypt? — I’m staying for two weeks."
+      "- How long will you stay in Egypt? - I’m staying for two weeks."
     ],
     "note": "The officer may also ask: أَيْنَ سَتُقِيمُ؟ (ʾayna satuqīm), ‘where will you be staying?’.",
     "pair": {
@@ -12007,7 +12007,7 @@ export const vocab = [
     "tl": "ʿafwan lam ʾaṭlub hādhā",
     "ex": [
       "— عَفْوًا، لَمْ أَطْلُبْ هَذَا. — آسِفٌ جِدًّا، سَأُغَيِّرُهُ حَالًا.",
-      "— Excuse me, I didn’t order this. — I’m so sorry, I’ll change it right away."
+      "- Excuse me, I didn’t order this. - I’m so sorry, I’ll change it right away."
     ],
     "note": "Add what you did order: طَلَبْتُ… (ṭalabtu…). Opening with عَفْوًا or لَوْ سَمَحْتَ keeps it polite.",
     "reg": "polite",
@@ -12080,7 +12080,7 @@ export const vocab = [
     "tl": "hal yumkin ʾan ʾastabdilah",
     "ex": [
       "— هَلْ يُمْكِنُ أَنْ أَسْتَبْدِلَهُ؟ — نَعَمْ، إِذَا كَانَ مَعَكَ الْإِيصَالُ.",
-      "— Can I exchange it? — Yes, if you have the receipt."
+      "- Can I exchange it? - Yes, if you have the receipt."
     ],
     "note": "Many shops offer an exchange rather than a refund: الِاسْتِبْدَال (al-istibdāl).",
     "reg": "polite",
@@ -12098,7 +12098,7 @@ export const vocab = [
     "tl": "hunāka khaṭaʾ fī-l-fātūra",
     "ex": [
       "— هُنَاكَ خَطَأٌ فِي الْفَاتُورَةِ، لَمْ نَطْلُبْ عَصِيرًا. — مَعَكَ حَقٌّ، آسِفٌ.",
-      "— There’s a mistake in the bill; we didn’t order any juice. — You’re right, sorry."
+      "- There’s a mistake in the bill; we didn’t order any juice. - You’re right, sorry."
     ],
     "note": "‘You’re right’ is مَعَكَ حَقٌّ (maʿaka ḥaqq), literally ‘right is with you’; Egyptian عَنْدَك حَقّ (ʿandak ḥaʾʾ).",
     "pair": {
@@ -12198,7 +12198,7 @@ export const vocab = [
     "tl": "ʾanā fakhūr bik",
     "ex": [
       "— نَجَحْتُ فِي الِامْتِحَانِ! — أَنَا فَخُورٌ بِكَ!",
-      "— I passed the exam! — I’m proud of you!"
+      "- I passed the exam! - I’m proud of you!"
     ],
     "note": "A woman says فَخُورَةٌ (fakhūra). To a woman: بِكِ (biki) / بِيكِي (bīki).",
     "pair": {
@@ -12228,7 +12228,7 @@ export const vocab = [
     "tl": "mā bik",
     "ex": [
       "— مَا بِكَ؟ تَبْدُو حَزِينًا. — لَا شَيْءَ، أَنَا مُتْعَبٌ فَقَطْ.",
-      "— What’s wrong? You look sad. — Nothing, I’m just tired."
+      "- What’s wrong? You look sad. - Nothing, I’m just tired."
     ],
     "note": "Literally ‘what is with you?’. To a woman: مَا بِكِ؟ (mā biki) / مَالِك؟ (mālik).",
     "pair": {
@@ -12314,7 +12314,7 @@ export const vocab = [
     "tl": "lā ʿalayk",
     "ex": [
       "— آسِفٌ عَلَى مَا حَدَثَ. — لَا عَلَيْكَ، انْتَهَى الْأَمْرُ.",
-      "— I’m sorry about what happened. — Don’t worry about it, it’s over."
+      "- I’m sorry about what happened. - Don’t worry about it, it’s over."
     ],
     "note": "A way to accept an apology. To a woman: لَا عَلَيْكِ (lā ʿalayki) / وَلَا يِهِمِّك (wala yhimmik). Also حَصَل خِير (ḥaṣal khēr), ‘no harm done’.",
     "pair": {
@@ -12439,7 +12439,7 @@ export const vocab = [
     "en": "Stop here, please.",
     "cat": "p-handy",
     "tl": "qif hunā min faḍlik",
-    "note": "For a taxi. The Egyptian phrase means “on the side, please” — every driver knows it.",
+    "note": "For a taxi. The Egyptian phrase means “on the side, please” - every driver knows it.",
     "reg": "polite",
     "pair": {
       "tr": "عَلَى جَنْب لَوْ سَمَحْت.",
@@ -12761,7 +12761,7 @@ export const vocab = [
       "السَّيَّارَةُ تَحْتَاجُ إِلَى بَنْزِينٍ.",
       "The car needs petrol."
     ],
-    "note": "Fuel in general: وَقُود (waqūd). ‘Fill it up, please’: اِمْلَأِ الْخَزَّانَ، مِنْ فَضْلِكَ (imlaʾi-l-khazzān) — in Egypt فَوِّلْهَا (fawwilha)."
+    "note": "Fuel in general: وَقُود (waqūd). ‘Fill it up, please’: اِمْلَأِ الْخَزَّانَ، مِنْ فَضْلِكَ (imlaʾi-l-khazzān) - in Egypt فَوِّلْهَا (fawwilha)."
   },
   {
     "tr": "مَحَطَّةُ بَنْزِينٍ",
@@ -13014,7 +13014,7 @@ export const vocab = [
     "tl": "ḍayf",
     "ex": [
       "أَنْتَ ضَيْفُنَا الْيَوْمَ، لَنْ تَدْفَعَ شَيْئًا.",
-      "You’re our guest today — you’re not paying for anything."
+      "You’re our guest today - you’re not paying for anything."
     ],
     "note": "Plural ضُيُوف (ḍuyūf). Hospitality: ضِيَافَة (ḍiyāfa). The guest of honour: ضَيْفُ الشَّرَفِ (ḍayf ash-sharaf).",
     "pair": {
@@ -13096,7 +13096,7 @@ export const vocab = [
       "عَلَى الْكَعْكَةِ ثَلَاثُونَ شَمْعَةً.",
       "There are thirty candles on the cake."
     ],
-    "note": "Plural شُمُوع (shumūʿ). ‘Blow out the candles!’: أَطْفِئِ الشُّمُوعَ (ʾaṭfiʾi-sh-shumūʿ). After the numbers 11–99 the noun stays singular: ثَلَاثُونَ شَمْعَةً."
+    "note": "Plural شُمُوع (shumūʿ). ‘Blow out the candles!’: أَطْفِئِ الشُّمُوعَ (ʾaṭfiʾi-sh-shumūʿ). After the numbers 11-99 the noun stays singular: ثَلَاثُونَ شَمْعَةً."
   },
   {
     "tr": "كَعْكَة",
@@ -13198,7 +13198,7 @@ export const vocab = [
       "يَقْرَأُ جَدِّي الْجَرِيدَةَ كُلَّ صَبَاحٍ.",
       "My grandfather reads the newspaper every morning."
     ],
-    "note": "Plural جَرَائِد (jarāʾid). Also صَحِيفَة (ṣaḥīfa), plural صُحُف (ṣuḥuf) — hence صَحَفِيّ, ‘journalist’.",
+    "note": "Plural جَرَائِد (jarāʾid). Also صَحِيفَة (ṣaḥīfa), plural صُحُف (ṣuḥuf) - hence صَحَفِيّ, ‘journalist’.",
     "pair": {
       "tr": "جُرْنَال",
       "reg": "casual",
@@ -13326,7 +13326,7 @@ export const vocab = [
       "أَسْتَمِعُ إِلَى بُودْكَاسْتٍ عَرَبِيٍّ فِي الطَّرِيقِ إِلَى الْعَمَلِ.",
       "I listen to an Arabic podcast on the way to work."
     ],
-    "note": "A loanword. An episode: حَلْقَة (ḥalqa), plural حَلَقَات (ḥalaqāt) — the same word as for an episode of a TV series."
+    "note": "A loanword. An episode: حَلْقَة (ḥalqa), plural حَلَقَات (ḥalaqāt) - the same word as for an episode of a TV series."
   },
   {
     "tr": "مُذِيع",
@@ -13445,7 +13445,7 @@ export const vocab = [
       "نَقْضِي الصَّيْفَ عَلَى السَّاحِلِ الشَّمَالِيِّ.",
       "We spend the summer on the north coast."
     ],
-    "note": "Plural سَوَاحِل (sawāḥil). السَّاحِلُ الشَّمَالِيُّ, ‘the North Coast’, is Egypt’s Mediterranean shore west of Alexandria — full of holidaymakers every summer."
+    "note": "Plural سَوَاحِل (sawāḥil). السَّاحِلُ الشَّمَالِيُّ, ‘the North Coast’, is Egypt’s Mediterranean shore west of Alexandria - full of holidaymakers every summer."
   },
   {
     "tr": "شَاطِئ",
@@ -13484,7 +13484,7 @@ export const vocab = [
       "صَوَّرْنَا الشَّلَّالَ مِنْ فَوْقِ الْجِسْرِ.",
       "We photographed the waterfall from the bridge."
     ],
-    "note": "Plural شَلَّالَات (shallālāt). The rapids of the Nile, like the one at Aswan, are called شَلَّالَات too — the ‘cataracts’."
+    "note": "Plural شَلَّالَات (shallālāt). The rapids of the Nile, like the one at Aswan, are called شَلَّالَات too - the ‘cataracts’."
   },
   {
     "tr": "قَرْيَة",
@@ -13550,7 +13550,7 @@ export const vocab = [
       "اِرْمِ الْوَرَقَةَ فِي سَلَّةِ الْمُهْمَلَاتِ.",
       "Throw the paper in the bin."
     ],
-    "note": "سَلَّة (salla) is a basket — كُرَةُ السَّلَّةِ is basketball. A big street bin is صُنْدُوقُ قُمَامَةٍ (ṣundūq qumāma).",
+    "note": "سَلَّة (salla) is a basket - كُرَةُ السَّلَّةِ is basketball. A big street bin is صُنْدُوقُ قُمَامَةٍ (ṣundūq qumāma).",
     "pair": {
       "tr": "سَلِّة الزِّبَالَة",
       "reg": "casual",
@@ -13613,7 +13613,7 @@ export const vocab = [
       "هَذِهِ الْحَقِيبَةُ ثَقِيلَةٌ جِدًّا.",
       "This suitcase is very heavy."
     ],
-    "note": "Also of food that sits heavily, and of a tiresome person: دَمُّهُ ثَقِيلٌ, ‘his blood is heavy’ — the opposite of funny. Weight: وَزْن (wazn).",
+    "note": "Also of food that sits heavily, and of a tiresome person: دَمُّهُ ثَقِيلٌ, ‘his blood is heavy’ - the opposite of funny. Weight: وَزْن (wazn).",
     "pair": {
       "tr": "تِقِيل",
       "reg": "casual",
@@ -13650,7 +13650,7 @@ export const vocab = [
     "tl": "ʿamīq",
     "ex": [
       "الْمَاءُ هُنَا عَمِيقٌ جِدًّا، لَا تَسْبَحْ بَعِيدًا!",
-      "The water is very deep here — don’t swim far out!"
+      "The water is very deep here - don’t swim far out!"
     ],
     "note": "Depth: عُمْق (ʿumq). Also of sleep, a voice or an idea: نَوْمٌ عَمِيقٌ, ‘deep sleep’. Shallow: ضَحْل (ḍaḥl).",
     "pair": {
@@ -13799,7 +13799,7 @@ export const vocab = [
     "tl": "tadhkiratān min faḍlik",
     "ex": [
       "— تَذْكِرَتَانِ، مِنْ فَضْلِكَ. — لِلْمِصْرِيِّينَ أَمْ لِلْأَجَانِبِ؟",
-      "— Two tickets, please. — For Egyptians or for foreigners?"
+      "- Two tickets, please. - For Egyptians or for foreigners?"
     ],
     "note": "The dual ending ـَانِ does the counting, so no number is needed. Many Egyptian sites have one price for locals and another for foreigners: أَجَانِب (ʾajānib).",
     "reg": "polite",
@@ -13830,7 +13830,7 @@ export const vocab = [
     "tl": "matā yaftaḥ al-matḥaf",
     "ex": [
       "— مَتَى يَفْتَحُ الْمَتْحَفُ؟ — فِي التَّاسِعَةِ صَبَاحًا.",
-      "— What time does the museum open? — At nine in the morning."
+      "- What time does the museum open? - At nine in the morning."
     ],
     "note": "Opening hours: مَوَاعِيدُ الزِّيَارَةِ (mawāʿīd az-ziyāra), literally ‘visiting times’. Open: مَفْتُوح (maftūḥ); closed: مُغْلَق (mughlaq).",
     "pair": {
@@ -13888,7 +13888,7 @@ export const vocab = [
     "tl": "min ʾayna tabdaʾ al-jawla",
     "ex": [
       "— مِنْ أَيْنَ تَبْدَأُ الْجَوْلَةُ؟ — مِنْ أَمَامِ الْبَابِ الرَّئِيسِيِّ.",
-      "— Where does the tour start? — From in front of the main gate."
+      "- Where does the tour start? - From in front of the main gate."
     ],
     "note": "جَوْلَة (jawla) is a tour or a look round. The meeting point: نُقْطَةُ اللِّقَاءِ (nuqṭat al-liqāʾ).",
     "pair": {
@@ -13970,7 +13970,7 @@ export const vocab = [
     "tl": "mā tārīkh al-yawm",
     "ex": [
       "— مَا تَارِيخُ الْيَوْمِ؟ — الْخَامِسُ مِنْ مَايُو.",
-      "— What’s the date today? — The fifth of May."
+      "- What’s the date today? - The fifth of May."
     ],
     "note": "Dates use ordinal numbers: الْخَامِسُ مِنْ مَايُو, ‘the fifth of May’. In everyday Egyptian you just say خَمْسَة مَايُو (khamsa māyu).",
     "pair": {
@@ -13988,7 +13988,7 @@ export const vocab = [
     "tl": "ʾurīd ʾan ʾaḥjiz mawʿidan",
     "ex": [
       "— أُرِيدُ أَنْ أَحْجِزَ مَوْعِدًا مَعَ الطَّبِيبِ. — هَلْ يُنَاسِبُكَ يَوْمُ الثُّلَاثَاءِ؟",
-      "— I’d like to make an appointment with the doctor. — Does Tuesday suit you?"
+      "- I’d like to make an appointment with the doctor. - Does Tuesday suit you?"
     ],
     "note": "مَوْعِد (mawʿid) is an appointment, a date or any fixed time; plural مَوَاعِيد (mawāʿīd). In the Egyptian form a woman says عَايْزَة (ʿayza).",
     "reg": "polite",
@@ -14033,7 +14033,7 @@ export const vocab = [
     "tl": "hal yunāsibuk hādhā-l-mawʿid",
     "ex": [
       "— هَلْ يُنَاسِبُكَ هَذَا الْمَوْعِدُ؟ — نَعَمْ، يُنَاسِبُنِي تَمَامًا.",
-      "— Does that time suit you? — Yes, it suits me perfectly."
+      "- Does that time suit you? - Yes, it suits me perfectly."
     ],
     "note": "مُنَاسِب (munāsib) is ‘suitable’. If it isn’t: لِلْأَسَفِ لَا يُنَاسِبُنِي (li-l-ʾasaf lā yunāsibunī), ‘unfortunately that doesn’t suit me’.",
     "reg": "polite",
@@ -14144,7 +14144,7 @@ export const vocab = [
     "tl": "ʾurīd ʾan ʾaquṣṣ shaʿrī",
     "ex": [
       "— أُرِيدُ أَنْ أَقُصَّ شَعْرِي. — تَفَضَّلْ، كَيْفَ تُرِيدُهُ؟",
-      "— I’d like a haircut. — Have a seat. How would you like it?"
+      "- I’d like a haircut. - Have a seat. How would you like it?"
     ],
     "note": "A barber is a حَلَّاق (ḥallāq); a women’s hairdresser is a كُوَافِير (kuwafēr). After a haircut Egyptians tell you نَعِيمًا (naʿīman).",
     "reg": "polite",
@@ -14176,7 +14176,7 @@ export const vocab = [
     "tl": "lā ʾurīduh qaṣīran jiddan",
     "ex": [
       "— كَيْفَ تُرِيدُ شَعْرَكَ؟ — لَا أُرِيدُهُ قَصِيرًا جِدًّا.",
-      "— How would you like your hair? — Not too short."
+      "- How would you like your hair? - Not too short."
     ],
     "note": "Short: قَصِير (qaṣīr); long: طَوِيل (ṭawīl). ‘A little shorter’: أَقْصَرَ قَلِيلًا (ʾaqṣar qalīlan).",
     "pair": {
@@ -14189,14 +14189,14 @@ export const vocab = [
   },
   {
     "tr": "شَاشَةُ هَاتِفِي مَكْسُورَةٌ، هَلْ يُمْكِنُ إِصْلَاحُهَا؟",
-    "en": "My phone screen is broken — can it be fixed?",
+    "en": "My phone screen is broken - can it be fixed?",
     "cat": "p-services",
     "tl": "shāshat hātifī maksūra hal yumkin ʾiṣlāḥuhā",
     "note": "A repair shop: مَحَلُّ تَصْلِيحٍ (maḥall taṣlīḥ). Spare parts: قِطَعُ غِيَارٍ (qiṭaʿ ghiyār).",
     "pair": {
       "tr": "شَاشِة الْمُوبَايِل مَكْسُورَة، مُمْكِن تِصَلَّحْهَا؟",
       "reg": "casual",
-      "en": "My phone screen is broken — can you fix it?",
+      "en": "My phone screen is broken - can you fix it?",
       "tl": "shāshit il-mobāyl maksūra mumkin tiṣallaḥha",
       "dialect": "Egyptian"
     }
@@ -14206,7 +14206,7 @@ export const vocab = [
     "en": "How long will the repair take?",
     "cat": "p-services",
     "tl": "kam sayastaghriq al-ʾiṣlāḥ",
-    "note": "Possible answers: سَاعَة (sāʿa), ‘an hour’; يَوْمَيْنِ (yawmayn), ‘two days’ — or simply بُكْرَة إِنْ شَاءَ اللَّهُ, ‘tomorrow, God willing’.",
+    "note": "Possible answers: سَاعَة (sāʿa), ‘an hour’; يَوْمَيْنِ (yawmayn), ‘two days’ - or simply بُكْرَة إِنْ شَاءَ اللَّهُ, ‘tomorrow, God willing’.",
     "pair": {
       "tr": "التَّصْلِيح هَيَاخُد قَدّ إِيه؟",
       "reg": "casual",
@@ -14221,7 +14221,7 @@ export const vocab = [
     "tl": "matā sayakūn jāhizan",
     "ex": [
       "— مَتَى سَيَكُونُ جَاهِزًا؟ — غَدًا بَعْدَ الظُّهْرِ.",
-      "— When will it be ready? — Tomorrow afternoon."
+      "- When will it be ready? - Tomorrow afternoon."
     ],
     "note": "For a feminine thing (السَّيَّارَة, السَّاعَة): مَتَى سَتَكُونُ جَاهِزَةً؟ (matā satakūn jāhiza).",
     "pair": {
@@ -14320,7 +14320,7 @@ export const vocab = [
     "tl": "hal ʾanta min hunā",
     "ex": [
       "— هَلْ أَنْتَ مِنْ هُنَا؟ — لَا، أَنَا مِنَ الْإِسْكَنْدَرِيَّةِ.",
-      "— Are you from around here? — No, I’m from Alexandria."
+      "- Are you from around here? - No, I’m from Alexandria."
     ],
     "note": "An easy opener anywhere. To a woman: أَنْتِ (ʾanti) / إِنْتِي (ʾinti).",
     "pair": {
@@ -14350,7 +14350,7 @@ export const vocab = [
     "tl": "mādhā tafʿal fī waqt farāghik",
     "ex": [
       "— مَاذَا تَفْعَلُ فِي وَقْتِ فَرَاغِكَ؟ — أَلْعَبُ كُرَةَ الْقَدَمِ وَأَقْرَأُ كَثِيرًا.",
-      "— What do you do in your free time? — I play football and read a lot."
+      "- What do you do in your free time? - I play football and read a lot."
     ],
     "note": "To a woman: تَفْعَلِينَ … فَرَاغِكِ (tafʿalīn … farāghiki) / بِتِعْمِلِي … فَرَاغِك (bitiʿmili … farāghik).",
     "pair": {
@@ -14433,7 +14433,7 @@ export const vocab = [
     "en": "You’re so funny!",
     "cat": "p-friends",
     "tl": "ʾanta khafīf aẓ-ẓill",
-    "note": "Literally ‘you are light of shadow’ — good company. Egyptians say ‘your blood is light’. To a woman: خَفِيفَةُ الظِّلِّ (khafīfat aẓ-ẓill) / دَمِّك خَفِيف (dammik khafīf).",
+    "note": "Literally ‘you are light of shadow’ - good company. Egyptians say ‘your blood is light’. To a woman: خَفِيفَةُ الظِّلِّ (khafīfat aẓ-ẓill) / دَمِّك خَفِيف (dammik khafīf).",
     "pair": {
       "tr": "دَمَّك خَفِيف أَوِي!",
       "reg": "casual",
@@ -14461,7 +14461,7 @@ export const vocab = [
     "en": "Let’s keep in touch.",
     "cat": "p-friends",
     "tl": "li-nabqa ʿalā tawāṣul",
-    "note": "لِـ + verb = ‘let’s…’. تَوَاصُل (tawāṣul) is ‘contact, staying connected’ — the same word as in وَسَائِلُ التَّوَاصُلِ, ‘social media’.",
+    "note": "لِـ + verb = ‘let’s…’. تَوَاصُل (tawāṣul) is ‘contact, staying connected’ - the same word as in وَسَائِلُ التَّوَاصُلِ, ‘social media’.",
     "pair": {
       "tr": "خَلِّينَا عَلَى تَوَاصُل.",
       "reg": "casual",

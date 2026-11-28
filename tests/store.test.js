@@ -164,7 +164,7 @@ test('own spellings for the voice: kept per language on this device, in backups 
   // resetting a language's progress leaves them (they are about the voice, not about learning)
   store.resetProgress('ja');
   assert.equal(store.getSay('ja').今日, 'きょう');
-  // a backup file has them, and brings them back — checked on the way in
+  // a backup file has them, and brings them back - checked on the way in
   const backup = JSON.parse(store.exportData());
   assert.equal(backup.say.ja.今日, 'きょう');
   backup.say.ja.bad = { not: 'a string' };

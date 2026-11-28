@@ -978,7 +978,7 @@ export const vocab = [
       "Evde oturmaktan sıkıldım.",
       "I'm bored of sitting at home."
     ],
-    "note": "Past tense of sıkılmak — Turkish says “I got bored”."
+    "note": "Past tense of sıkılmak - Turkish says “I got bored”."
   },
   {
     "tr": "sıkıcı",
@@ -1089,7 +1089,7 @@ export const vocab = [
       "Sanırım yağmur yağacak.",
       "I think it's going to rain."
     ],
-    "note": "Softer than bence — for guesses, not strong opinions. galiba is similar."
+    "note": "Softer than bence - for guesses, not strong opinions. galiba is similar."
   },
   {
     "tr": "katılıyorum",
@@ -1372,7 +1372,7 @@ export const vocab = [
       "Hâlâ bekliyorum.",
       "I'm still waiting."
     ],
-    "note": "Often written hala, but hala also means “father's sister” — the hats tell them apart.",
+    "note": "Often written hala, but hala also means “father's sister” - the hats tell them apart.",
     "alt": [
       "hala"
     ]
@@ -1807,7 +1807,7 @@ export const vocab = [
     "s": 1,
     "ex": [
       "— Nasılsınız? — İyiyim, teşekkür ederim. Siz nasılsınız?",
-      "— How are you? — I'm fine, thank you. And you?"
+      "- How are you? - I'm fine, thank you. And you?"
     ],
     "note": "Use with strangers, elders and at work. With friends: “Nasılsın?” or “Naber?”",
     "reg": "polite",
@@ -1824,7 +1824,7 @@ export const vocab = [
     "cat": "p-smalltalk",
     "ex": [
       "— Adınız ne? — Benim adım Tom.",
-      "— What's your name? — My name is Tom."
+      "- What's your name? - My name is Tom."
     ],
     "note": "Introduce yourself with “Benim adım …” or simply “Ben …”: Ben Tom.",
     "reg": "polite",
@@ -1852,7 +1852,7 @@ export const vocab = [
     "s": 1,
     "ex": [
       "— Nerelisiniz? — İngiltereliyim, Londra'dan geliyorum.",
-      "— Where are you from? — I'm from England, I come from London."
+      "- Where are you from? - I'm from England, I come from London."
     ],
     "note": "Answer with -li/-lı/-lu/-lü: Amerikalıyım, Kanadalıyım, İngiltereliyim.",
     "reg": "polite",
@@ -1869,7 +1869,7 @@ export const vocab = [
     "cat": "p-smalltalk",
     "ex": [
       "— Ne iş yapıyorsunuz? — Mühendisim.",
-      "— What do you do? — I'm an engineer."
+      "- What do you do? - I'm an engineer."
     ],
     "note": "No “a/an” before jobs: Öğretmenim (I'm a teacher), Doktorum (I'm a doctor).",
     "reg": "polite",
@@ -1885,7 +1885,7 @@ export const vocab = [
     "cat": "p-smalltalk",
     "ex": [
       "— Nerede oturuyorsunuz? — Kadıköy'de oturuyorum.",
-      "— Where do you live? — I live in Kadıköy."
+      "- Where do you live? - I live in Kadıköy."
     ],
     "note": "“Oturmak” means to sit, but also to live somewhere. “Yaşamak” (to live) works too.",
     "reg": "polite",
@@ -1900,9 +1900,9 @@ export const vocab = [
     "cat": "p-smalltalk",
     "ex": [
       "— Türkiye'ye ilk gelişiniz mi? — Hayır, üçüncü gelişim.",
-      "— Is this your first time in Türkiye? — No, it's my third visit."
+      "- Is this your first time in Türkiye? - No, it's my third visit."
     ],
-    "note": "Lit. “Is it your first coming to Türkiye?” — a question visitors hear all the time.",
+    "note": "Lit. “Is it your first coming to Türkiye?” - a question visitors hear all the time.",
     "reg": "polite",
     "pair": {
       "tr": "Türkiye'ye ilk gelişin mi?",
@@ -1917,7 +1917,7 @@ export const vocab = [
       "Biraz Türkçe biliyorum, ama yavaş konuşursanız anlarım.",
       "I know a little Turkish, but if you speak slowly I'll understand."
     ],
-    "note": "Expect a delighted “Aa, ne güzel!” — Turks love it when visitors try."
+    "note": "Expect a delighted “Aa, ne güzel!” - Turks love it when visitors try."
   },
   {
     "tr": "Hava çok güzel, değil mi?",
@@ -1940,7 +1940,7 @@ export const vocab = [
     "cat": "p-smalltalk",
     "ex": [
       "— Gününüz nasıl geçti? — Yoğundu ama güzeldi.",
-      "— How was your day? — Busy, but good."
+      "- How was your day? - Busy, but good."
     ],
     "note": "Lit. “How did your day pass?” Common replies: “İyi geçti” (it went well), “Yoğundu” (it was busy).",
     "reg": "polite",
@@ -2009,7 +2009,7 @@ export const vocab = [
       "Ben vejetaryenim. Etsiz ne var?",
       "I'm vegetarian. What do you have without meat?"
     ],
-    "note": "Also ask “İçinde et suyu var mı?” (Is there meat stock in it?) — many soups and vegetable dishes use it."
+    "note": "Also ask “İçinde et suyu var mı?” (Is there meat stock in it?) - many soups and vegetable dishes use it."
   },
   {
     "tr": "Yer fıstığı alerjim var.",
@@ -2065,7 +2065,7 @@ export const vocab = [
     "tr": "Elinize sağlık, çok lezzetliydi.",
     "en": "Thank you, it was delicious. (to the cook)",
     "cat": "p-cafe",
-    "note": "Lit. “Health to your hands.” Say it to whoever cooked — a host, a friend's mum. The reply: “Afiyet olsun.”",
+    "note": "Lit. “Health to your hands.” Say it to whoever cooked - a host, a friend's mum. The reply: “Afiyet olsun.”",
     "reg": "polite",
     "pair": {
       "tr": "Eline sağlık!",
@@ -2079,7 +2079,7 @@ export const vocab = [
     "cat": "p-shop",
     "ex": [
       "— Affedersiniz, bu ne kadar? — Yüz elli lira.",
-      "— Excuse me, how much is this? — A hundred and fifty lira."
+      "- Excuse me, how much is this? - A hundred and fifty lira."
     ],
     "note": "In markets you'll also hear “Kaça?” and “Kaç para?”",
     "pair": {
@@ -2156,7 +2156,7 @@ export const vocab = [
     "cat": "p-shop",
     "ex": [
       "— Poşet ister misiniz? — Yok, gerek yok, teşekkürler.",
-      "— Would you like a bag? — No, no need, thanks."
+      "- Would you like a bag? - No, no need, thanks."
     ],
     "note": "Plastic bags cost a small fee in Türkiye, so cashiers always ask.",
     "reg": "polite"
@@ -2194,7 +2194,7 @@ export const vocab = [
     "tr": "Tuvalet nerede?",
     "en": "Where is the toilet?",
     "cat": "p-directions",
-    "note": "In cafés and restaurants many people ask for the “lavabo” (washbasin) instead — it sounds a little more polite.",
+    "note": "In cafés and restaurants many people ask for the “lavabo” (washbasin) instead - it sounds a little more polite.",
     "pair": {
       "tr": "Lavabo ne tarafta?",
       "reg": "polite",
@@ -2207,7 +2207,7 @@ export const vocab = [
     "cat": "p-directions",
     "ex": [
       "— Taksim'e nasıl gidebilirim? — Metroyla iki durak.",
-      "— How can I get to Taksim? — It's two stops on the metro."
+      "- How can I get to Taksim? - It's two stops on the metro."
     ],
     "note": "Place names take -(y)e/-(y)a (“to”) after an apostrophe: Taksim'e, Kadıköy'e, Ankara'ya.",
     "reg": "polite",
@@ -2223,7 +2223,7 @@ export const vocab = [
     "cat": "p-directions",
     "ex": [
       "— Buradan uzak mı? — Yok, yürüyerek beş dakika.",
-      "— Is it far from here? — No, five minutes on foot."
+      "- Is it far from here? - No, five minutes on foot."
     ],
     "note": "Locals ask “Yürünür mü?” (Can you walk it?). Walking distance = “yürüme mesafesi”.",
     "pair": {
@@ -2254,7 +2254,7 @@ export const vocab = [
     "tr": "Bu otobüs Kadıköy'e gidiyor mu?",
     "en": "Does this bus go to Kadıköy?",
     "cat": "p-directions",
-    "note": "Ask the driver as you get on — the short form is perfectly normal.",
+    "note": "Ask the driver as you get on - the short form is perfectly normal.",
     "pair": {
       "tr": "Bu Kadıköy'e gider mi?",
       "reg": "casual",
@@ -2289,7 +2289,7 @@ export const vocab = [
     "tr": "Taksimetreyi açar mısınız?",
     "en": "Could you turn on the meter?",
     "cat": "p-directions",
-    "note": "Perfectly normal to ask — taxi fares should follow the meter.",
+    "note": "Perfectly normal to ask - taxi fares should follow the meter.",
     "reg": "polite",
     "pair": {
       "tr": "Abi, taksimetreyi açar mısın?",
@@ -2351,7 +2351,7 @@ export const vocab = [
     "cat": "p-plans",
     "ex": [
       "— Nerede buluşalım? — Metro çıkışında olur mu?",
-      "— Where shall we meet? — How about at the metro exit?"
+      "- Where shall we meet? - How about at the metro exit?"
     ]
   },
   {
@@ -2401,7 +2401,7 @@ export const vocab = [
   },
   {
     "tr": "Biraz gecikeceğim, on dakikaya oradayım.",
-    "en": "I'll be a bit late — I'll be there in ten minutes.",
+    "en": "I'll be a bit late - I'll be there in ten minutes.",
     "cat": "p-plans",
     "note": "Running joke: “Çıktım, yoldayım!” (I've left, I'm on my way!) often means someone has barely left the house.",
     "pair": {
@@ -2431,7 +2431,7 @@ export const vocab = [
     "cat": "p-reactions",
     "ex": [
       "— Yarın kar yağacakmış. — Gerçekten mi?",
-      "— Apparently it's going to snow tomorrow. — Really?"
+      "- Apparently it's going to snow tomorrow. - Really?"
     ],
     "pair": {
       "tr": "Cidden mi?",
@@ -2457,7 +2457,7 @@ export const vocab = [
     "cat": "p-reactions",
     "ex": [
       "— İşe kabul edildim! — Ne güzel, çok sevindim!",
-      "— I got the job! — That's great, I'm so happy for you!"
+      "- I got the job! - That's great, I'm so happy for you!"
     ],
     "pair": {
       "tr": "Süper!",
@@ -2490,9 +2490,9 @@ export const vocab = [
     "cat": "p-reactions",
     "ex": [
       "— Kusura bakma, geç kaldım. — Önemli değil.",
-      "— Sorry I'm late. — Never mind."
+      "- Sorry I'm late. - Never mind."
     ],
-    "note": "“Boş ver” = let it go, don't worry about it — very common among friends.",
+    "note": "“Boş ver” = let it go, don't worry about it - very common among friends.",
     "pair": {
       "tr": "Boş ver.",
       "reg": "casual",
@@ -2541,7 +2541,7 @@ export const vocab = [
   },
   {
     "tr": "Kayboldum, bana yardım edebilir misiniz?",
-    "en": "I'm lost — could you help me?",
+    "en": "I'm lost - could you help me?",
     "cat": "p-help",
     "reg": "polite",
     "pair": {
@@ -2560,7 +2560,7 @@ export const vocab = [
     "tr": "Pardon, anlamadım.",
     "en": "Sorry, I didn't catch that.",
     "cat": "p-help",
-    "note": "“Efendim?” is the polite “Sorry, what was that?” — it's also how many Turks answer the phone.",
+    "note": "“Efendim?” is the polite “Sorry, what was that?” - it's also how many Turks answer the phone.",
     "pair": {
       "tr": "Efendim?",
       "reg": "polite",
@@ -2594,7 +2594,7 @@ export const vocab = [
     "tr": "İngilizce biliyor musunuz?",
     "en": "Do you speak English?",
     "cat": "p-help",
-    "note": "Lit. “Do you know English?” — the most common way to ask. “İngilizce konuşuyor musunuz?” is fine too.",
+    "note": "Lit. “Do you know English?” - the most common way to ask. “İngilizce konuşuyor musunuz?” is fine too.",
     "reg": "polite",
     "pair": {
       "tr": "İngilizce biliyor musun?",
@@ -2611,7 +2611,7 @@ export const vocab = [
     "tr": "Kendimi iyi hissetmiyorum.",
     "en": "I don't feel well.",
     "cat": "p-help",
-    "note": "“Rahatsızım” is the polite, slightly vague way to say you're unwell — handy at work or with a host.",
+    "note": "“Rahatsızım” is the polite, slightly vague way to say you're unwell - handy at work or with a host.",
     "pair": {
       "tr": "Biraz rahatsızım.",
       "reg": "polite",
@@ -2630,14 +2630,14 @@ export const vocab = [
     "cat": "p-help",
     "ex": [
       "Odamda bir sorun var, sıcak su akmıyor.",
-      "There's a problem in my room — there's no hot water."
+      "There's a problem in my room - there's no hot water."
     ]
   },
   {
     "tr": "Bakar mısınız?",
     "en": "Excuse me! (to call a waiter or staff)",
     "cat": "p-polite",
-    "note": "Lit. “Would you look?” — the standard way to get a waiter's or shop assistant's attention.",
+    "note": "Lit. “Would you look?” - the standard way to get a waiter's or shop assistant's attention.",
     "reg": "polite",
     "pair": {
       "tr": "Abi, bakar mısın?",
@@ -2726,7 +2726,7 @@ export const vocab = [
     "tr": "Kusura bakmayın.",
     "en": "Sorry. / Please excuse me.",
     "cat": "p-polite",
-    "note": "Lit. “don't look at the fault”. Lighter than “Özür dilerim” — for small things like being late or bumping into someone.",
+    "note": "Lit. “don't look at the fault”. Lighter than “Özür dilerim” - for small things like being late or bumping into someone.",
     "reg": "polite",
     "pair": {
       "tr": "Kusura bakma.",
@@ -2739,7 +2739,7 @@ export const vocab = [
     "en": "Here you are. / Go ahead. / Come in.",
     "cat": "p-polite",
     "s": 2,
-    "note": "Said when handing something over, inviting someone in or to speak — and a shopkeeper's “How can I help?”",
+    "note": "Said when handing something over, inviting someone in or to speak - and a shopkeeper's “How can I help?”",
     "reg": "polite",
     "pair": {
       "tr": "Buyur.",
@@ -2786,7 +2786,7 @@ export const vocab = [
     "cat": "everyday",
     "ex": [
       "— İşler nasıl? — İdare eder.",
-      "— How's work? — Getting by."
+      "- How's work? - Getting by."
     ],
     "note": "Lit. “it manages”: neither good nor bad. A modest, very common reply among friends.",
     "reg": "casual",
@@ -2966,7 +2966,7 @@ export const vocab = [
     "cat": "everyday",
     "ex": [
       "— Çay ister misin? — Yok, sağ ol, yeni içtim.",
-      "— Do you want some tea? — Nah, thanks, I just had one."
+      "- Do you want some tea? - Nah, thanks, I just had one."
     ],
     "note": "In casual speech “yok” often replaces “hayır” (no). “Sağ ol” keeps it friendly; a bare “Yok, istemem” can sound blunt.",
     "reg": "casual",
@@ -2997,7 +2997,7 @@ export const vocab = [
       "Otobüsü kaçırdık. Napalım, bir sonrakini bekleriz.",
       "We missed the bus. Oh well, we'll wait for the next one."
     ],
-    "note": "Spoken “ne yapalım” (what shall we do). A shrug of acceptance — or, as a real question, “What shall we do?”",
+    "note": "Spoken “ne yapalım” (what shall we do). A shrug of acceptance - or, as a real question, “What shall we do?”",
     "reg": "casual",
     "alt": [
       "n'apalım"
@@ -3024,7 +3024,7 @@ export const vocab = [
     "tr": "Şey, nasıl desem…",
     "en": "Um, how can I put it…",
     "cat": "everyday",
-    "note": "“Şey” (thing) is the go-to filler — like “um” or “whatsit” when a word escapes you.",
+    "note": "“Şey” (thing) is the go-to filler - like “um” or “whatsit” when a word escapes you.",
     "reg": "casual",
     "pair": {
       "tr": "Nasıl ifade etsem…",
@@ -3072,7 +3072,7 @@ export const vocab = [
     "tr": "İşte böyle.",
     "en": "So that's how it is.",
     "cat": "everyday",
-    "note": "“İşte” (here / you see / well) is a top filler. “İşte böyle” wraps up a story — often with a sigh.",
+    "note": "“İşte” (here / you see / well) is a top filler. “İşte böyle” wraps up a story - often with a sigh.",
     "reg": "casual",
     "pair": {
       "tr": "Durum bundan ibaret.",
@@ -3096,7 +3096,7 @@ export const vocab = [
     "tr": "Cık.",
     "en": "Nope. (tongue click)",
     "cat": "everyday",
-    "note": "A tongue click with raised eyebrows, or a slight head tilt back, means “no” in Türkiye — easy to miss!",
+    "note": "A tongue click with raised eyebrows, or a slight head tilt back, means “no” in Türkiye - easy to miss!",
     "reg": "casual",
     "pair": {
       "tr": "Hayır, maalesef.",
@@ -3125,7 +3125,7 @@ export const vocab = [
     "en": "Exactly! / Totally!",
     "cat": "slang",
     "s": 1,
-    "note": "The all-purpose “yep, exactly” of everyday chat — some people say it every other sentence.",
+    "note": "The all-purpose “yep, exactly” of everyday chat - some people say it every other sentence.",
     "reg": "casual",
     "pair": {
       "tr": "Kesinlikle.",
@@ -3141,7 +3141,7 @@ export const vocab = [
     "s": 1,
     "ex": [
       "Valla bilmiyorum, ben de yeni duydum.",
-      "Honestly, I don't know — I've only just heard myself."
+      "Honestly, I don't know - I've only just heard myself."
     ],
     "note": "Short for “vallahi” (by God), but used as light everyday emphasis, not as a religious oath.",
     "reg": "casual",
@@ -3161,7 +3161,7 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "— Sınavı geçtim! — Hadi ya, süper!",
-      "— I passed the exam! — No way, awesome!"
+      "- I passed the exam! - No way, awesome!"
     ],
     "note": "Surprise or disbelief, good or bad. In a whiny tone it means “Oh, come on!”",
     "reg": "casual",
@@ -3179,7 +3179,7 @@ export const vocab = [
       "Dünkü konser efsaneydi!",
       "Yesterday's concert was epic!"
     ],
-    "note": "Lit. “legend”. Youth slang for anything amazing — food, a match, a night out.",
+    "note": "Lit. “legend”. Youth slang for anything amazing - food, a match, a night out.",
     "reg": "slang",
     "pair": {
       "tr": "Harika!",
@@ -3194,7 +3194,7 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "— Geç kaldım, kusura bakma. — Sıkıntı yok.",
-      "— Sorry I'm late. — No worries."
+      "- Sorry I'm late. - No worries."
     ],
     "note": "Lit. “no distress”. A hugely popular laid-back reply among young people.",
     "reg": "slang",
@@ -3222,7 +3222,7 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "Maratonu bitirmiş, helal olsun!",
-      "She finished the marathon — good on her!"
+      "She finished the marathon - good on her!"
     ],
     "note": "Warm praise for effort or a good deed. Very common; fine with anyone in an informal setting.",
     "reg": "casual",
@@ -3240,7 +3240,7 @@ export const vocab = [
       "Hocam, bir sorum var.",
       "Hey, I've got a question."
     ],
-    "note": "Said to teachers and doctors, but also a friendly, respectful way to address almost anyone — colleagues, shopkeepers, friends.",
+    "note": "Said to teachers and doctors, but also a friendly, respectful way to address almost anyone - colleagues, shopkeepers, friends.",
     "reg": "casual",
     "pair": {
       "tr": "Beyefendi",
@@ -3299,7 +3299,7 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "Ali çok kafa dengi biri, hemen anlaştık.",
-      "Ali's really on my wavelength — we clicked straight away."
+      "Ali's really on my wavelength - we clicked straight away."
     ],
     "note": "Someone who thinks like you and is fun to be around. Casual and positive.",
     "reg": "slang",
@@ -3315,9 +3315,9 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "— Sen kıskanıyorsun! — Ne alaka?",
-      "— You're jealous! — Where did that come from?"
+      "- You're jealous! - Where did that come from?"
     ],
-    "note": "“Alaka” = connection. A quick “that's random!” — informal, and it can sound a bit sharp.",
+    "note": "“Alaka” = connection. A quick “that's random!” - informal, and it can sound a bit sharp.",
     "reg": "slang",
     "pair": {
       "tr": "Bunun konuyla ne ilgisi var?",
@@ -3365,7 +3365,7 @@ export const vocab = [
     "cat": "slang",
     "ex": [
       "— Yarın hava güzel olur mu? — İnşallah!",
-      "— Will the weather be nice tomorrow? — Hopefully!"
+      "- Will the weather be nice tomorrow? - Hopefully!"
     ],
     "note": "The everyday “hopefully”, used by religious and secular Turks alike. Plain “Umarım” (I hope so) works too."
   },
@@ -3376,7 +3376,7 @@ export const vocab = [
     "s": 2,
     "ex": [
       "Hayırdır, bu saatte neden aradın?",
-      "What's up — why are you calling at this hour?"
+      "What's up - why are you calling at this hour?"
     ],
     "note": "Lit. “it's good (I hope)?” Asked when something seems unusual. Friendly, but in a sharp tone it means “What's your problem?”",
     "reg": "casual",
@@ -3774,7 +3774,7 @@ export const vocab = [
       "Ablam haziranda evleniyor.",
       "My older sister is getting married in June."
     ],
-    "note": "To marry someone: biriyle evlenmek — Ali ile evlendi (she married Ali)."
+    "note": "To marry someone: biriyle evlenmek - Ali ile evlendi (she married Ali)."
   },
   {
     "tr": "nişanlı",
@@ -4226,7 +4226,7 @@ export const vocab = [
       "Dedem her akşam tavla oynar.",
       "My grandfather plays backgammon every evening."
     ],
-    "note": "Hugely popular in Türkiye — played in cafés and on balconies over tea."
+    "note": "Hugely popular in Türkiye - played in cafés and on balconies over tea."
   },
   {
     "tr": "ülke",
@@ -4499,7 +4499,7 @@ export const vocab = [
       "Akşamları hava serin oluyor.",
       "It gets cool in the evenings."
     ],
-    "note": "Pleasantly cool — milder than “soğuk” (cold)."
+    "note": "Pleasantly cool - milder than “soğuk” (cold)."
   },
   {
     "tr": "nemli",
@@ -4528,7 +4528,7 @@ export const vocab = [
       "Hava durumuna baktın mı?",
       "Did you check the weather forecast?"
     ],
-    "note": "Literally “weather situation” — what TV and weather apps call the forecast."
+    "note": "Literally “weather situation” - what TV and weather apps call the forecast."
   },
   {
     "tr": "şemsiye",
@@ -4981,7 +4981,7 @@ export const vocab = [
     "cat": "health",
     "ex": [
       "Sanırım bir şey dokundu, ishal oldum.",
-      "I think something disagreed with me — I've got diarrhoea."
+      "I think something disagreed with me - I've got diarrhoea."
     ],
     "note": "“Dokunmak” (to touch) is also used for food that disagrees with you."
   },
@@ -5717,7 +5717,7 @@ export const vocab = [
       "Garson hemen menüyü getirdi.",
       "The waiter brought the menu right away."
     ],
-    "note": "Don't shout “Garson!” — say “Bakar mısınız?” to get their attention."
+    "note": "Don't shout “Garson!” - say “Bakar mısınız?” to get their attention."
   },
   {
     "tr": "polis",
@@ -5779,7 +5779,7 @@ export const vocab = [
       "Babam devlet memuru.",
       "My father is a civil servant."
     ],
-    "note": "Devlet memuru = government employee — a secure, sought-after job in Türkiye."
+    "note": "Devlet memuru = government employee - a secure, sought-after job in Türkiye."
   },
   {
     "tr": "işçi",
@@ -5815,7 +5815,7 @@ export const vocab = [
     "cat": "p-language",
     "ex": [
       "— “Umbrella” Türkçede nasıl denir? — “Şemsiye” denir.",
-      "— How do you say “umbrella” in Turkish? — You say “şemsiye”."
+      "- How do you say “umbrella” in Turkish? - You say “şemsiye”."
     ],
     "note": "Point at something, or say the English word first.",
     "pair": {
@@ -5838,7 +5838,7 @@ export const vocab = [
     "tr": "Bunu yazabilir misiniz?",
     "en": "Could you write it down?",
     "cat": "p-language",
-    "note": "Hand over your phone or notebook — Turkish is spelled as it sounds, so seeing a word helps a lot.",
+    "note": "Hand over your phone or notebook - Turkish is spelled as it sounds, so seeing a word helps a lot.",
     "reg": "polite",
     "pair": {
       "tr": "Şuraya yazar mısın?",
@@ -5852,7 +5852,7 @@ export const vocab = [
     "cat": "p-language",
     "ex": [
       "— Adım Gökçe. — Nasıl yazılıyor?",
-      "— My name is Gökçe. — How do you spell it?"
+      "- My name is Gökçe. - How do you spell it?"
     ],
     "note": "Consonants are named with an “e”: be, ce, çe, de… Vowels are just themselves, and ğ is “yumuşak ge”."
   },
@@ -5860,7 +5860,7 @@ export const vocab = [
     "tr": "Bu nasıl okunuyor?",
     "en": "How do you pronounce this?",
     "cat": "p-language",
-    "note": "Lit. “How is this read?” — handy when pointing at a sign or a menu."
+    "note": "Lit. “How is this read?” - handy when pointing at a sign or a menu."
   },
   {
     "tr": "Doğru mu söyledim?",
@@ -5868,14 +5868,14 @@ export const vocab = [
     "cat": "p-language",
     "ex": [
       "— “Teşekkürler.” Doğru mu söyledim? — Evet, çok güzel!",
-      "— “Teşekkürler.” Did I say it right? — Yes, very good!"
+      "- “Teşekkürler.” Did I say it right? - Yes, very good!"
     ]
   },
   {
     "tr": "Yanlış söylersem düzeltir misiniz?",
     "en": "Would you correct me if I say something wrong?",
     "cat": "p-language",
-    "note": "Turks are often too polite to correct a learner — asking like this gives them permission.",
+    "note": "Turks are often too polite to correct a learner - asking like this gives them permission.",
     "reg": "polite",
     "pair": {
       "tr": "Yanlışım olursa düzelt, olur mu?",
@@ -5887,7 +5887,7 @@ export const vocab = [
     "tr": "Türkçe öğrenmeye yeni başladım.",
     "en": "I've just started learning Turkish.",
     "cat": "p-language",
-    "note": "People are usually delighted — expect “Aferin!” (Well done!) or “Çok güzel konuşuyorsunuz!”"
+    "note": "People are usually delighted - expect “Aferin!” (Well done!) or “Çok güzel konuşuyorsunuz!”"
   },
   {
     "tr": "Türkçem pek iyi değil.",
@@ -5928,7 +5928,7 @@ export const vocab = [
     "cat": "p-language",
     "ex": [
       "— Yarın saat beşte, kafede. — Anladım, görüşürüz.",
-      "— Tomorrow at five, at the café. — Got it, see you."
+      "- Tomorrow at five, at the café. - Got it, see you."
     ],
     "note": "When something has just become clear, Turks use the past tense (lit. “I understood”). “Anlıyorum” is more “I understand / I see how you feel”."
   },
@@ -5936,7 +5936,7 @@ export const vocab = [
     "tr": "Benim adım Emma.",
     "en": "My name is Emma.",
     "cat": "p-intro",
-    "note": "Ask back: “Ya sizin?” (And yours? — polite) or “Ya senin?” (casual). Often shortened to just “Adım Emma.”",
+    "note": "Ask back: “Ya sizin?” (And yours? - polite) or “Ya senin?” (casual). Often shortened to just “Adım Emma.”",
     "pair": {
       "tr": "Ben Emma.",
       "reg": "casual",
@@ -5949,7 +5949,7 @@ export const vocab = [
     "cat": "p-intro",
     "ex": [
       "— Nerelisiniz? — Amerikalıyım, Boston'dan geliyorum.",
-      "— Where are you from? — I'm American, I come from Boston."
+      "- Where are you from? - I'm American, I come from Boston."
     ],
     "note": "Add -lı/-li/-lu/-lü to the country: Kanadalı, Avustralyalı, İrlandalı. Some have their own word: İngilizim (I'm English)."
   },
@@ -5971,14 +5971,14 @@ export const vocab = [
     "cat": "p-intro",
     "ex": [
       "— Kaç yaşındasınız? — Otuz yaşındayım.",
-      "— How old are you? — I'm thirty."
+      "- How old are you? - I'm thirty."
     ]
   },
   {
     "tr": "Evliyim, iki çocuğum var.",
     "en": "I'm married and I have two children.",
     "cat": "p-intro",
-    "note": "Bekârım = I'm single. Çocuğum yok = I don't have children. Turks ask about family early — it's friendly, not nosy."
+    "note": "Bekârım = I'm single. Çocuğum yok = I don't have children. Turks ask about family early - it's friendly, not nosy."
   },
   {
     "tr": "Kardeşiniz var mı?",
@@ -5986,7 +5986,7 @@ export const vocab = [
     "cat": "p-intro",
     "ex": [
       "— Kardeşiniz var mı? — Evet, bir ablam var.",
-      "— Do you have any siblings? — Yes, I have an older sister."
+      "- Do you have any siblings? - Yes, I have an older sister."
     ],
     "reg": "polite",
     "pair": {
@@ -6021,7 +6021,7 @@ export const vocab = [
   },
   {
     "tr": "Tanıştırayım, bu arkadaşım Ayşe.",
-    "en": "Let me introduce you — this is my friend Ayşe.",
+    "en": "Let me introduce you - this is my friend Ayşe.",
     "cat": "p-intro"
   },
   {
@@ -6042,9 +6042,9 @@ export const vocab = [
     "cat": "p-guest",
     "ex": [
       "— Hoş geldiniz! — Hoş bulduk!",
-      "— Welcome! — Glad to be here!"
+      "- Welcome! - Glad to be here!"
     ],
-    "note": "The fixed reply to “Hoş geldin(iz)” — lit. “we found it pleasant”. Say it even if you came alone."
+    "note": "The fixed reply to “Hoş geldin(iz)” - lit. “we found it pleasant”. Say it even if you came alone."
   },
   {
     "tr": "Buyurun, içeri geçin.",
@@ -6079,7 +6079,7 @@ export const vocab = [
     "tr": "Zahmet ettiniz, ne gerek vardı!",
     "en": "You shouldn't have! (receiving a gift)",
     "cat": "p-guest",
-    "note": "Lit. “You went to trouble — there was no need!” What hosts always say when handed a gift.",
+    "note": "Lit. “You went to trouble - there was no need!” What hosts always say when handed a gift.",
     "reg": "polite",
     "pair": {
       "tr": "Ne gerek vardı ya!",
@@ -6113,7 +6113,7 @@ export const vocab = [
   },
   {
     "tr": "Çok güzel olmuş, tarifini alabilir miyim?",
-    "en": "This is delicious — could I have the recipe?",
+    "en": "This is delicious - could I have the recipe?",
     "cat": "p-guest",
     "note": "“Güzel olmuş” (it turned out great) is the go-to food compliment. Then add “Elinize sağlık!”",
     "reg": "polite",
@@ -6139,7 +6139,7 @@ export const vocab = [
     "tr": "Allah bereket versin.",
     "en": "Thank you for the meal. (lit. “May God give abundance.”)",
     "cat": "p-guest",
-    "note": "Said after a meal to thank the host — more traditional than “Elinize sağlık”. Shopkeepers also say it when you pay."
+    "note": "Said after a meal to thank the host - more traditional than “Elinize sağlık”. Shopkeepers also say it when you pay."
   },
   {
     "tr": "Artık müsaadenizi isteyelim.",
@@ -6222,7 +6222,7 @@ export const vocab = [
     "tr": "Bir yastıkta kocayın!",
     "en": "May you grow old together! (to newlyweds)",
     "cat": "p-wishes",
-    "note": "A classic wedding wish — lit. “grow old on one pillow”. Also: “Mutluluklar dilerim!” (I wish you happiness!)"
+    "note": "A classic wedding wish - lit. “grow old on one pillow”. Also: “Mutluluklar dilerim!” (I wish you happiness!)"
   },
   {
     "tr": "Acil şifalar dilerim.",
@@ -6240,7 +6240,7 @@ export const vocab = [
     "tr": "Başınız sağ olsun.",
     "en": "My condolences.",
     "cat": "p-wishes",
-    "note": "Lit. “May your head be healthy.” The usual reply: “Dostlar sağ olsun.” (Thank you — lit. “may friends be well”.)",
+    "note": "Lit. “May your head be healthy.” The usual reply: “Dostlar sağ olsun.” (Thank you - lit. “may friends be well”.)",
     "reg": "polite",
     "pair": {
       "tr": "Başın sağ olsun.",
@@ -6323,7 +6323,7 @@ export const vocab = [
     "cat": "p-doctor",
     "ex": [
       "— Ne zamandır böyle? — Üç gündür devam ediyor.",
-      "— How long has it been like this? — It's been going on for three days."
+      "- How long has it been like this? - It's been going on for three days."
     ]
   },
   {
@@ -6393,7 +6393,7 @@ export const vocab = [
   },
   {
     "tr": "Şu an konuşamıyorum, sizi sonra arayayım.",
-    "en": "I can't talk right now — let me call you back later.",
+    "en": "I can't talk right now - let me call you back later.",
     "cat": "p-phone",
     "reg": "polite",
     "pair": {
@@ -6536,7 +6536,7 @@ export const vocab = [
     "cat": "p-hotel",
     "ex": [
       "— Kahvaltı saat kaçtan kaça kadar? — Yediden ona kadar.",
-      "— What time is breakfast? — From seven to ten."
+      "- What time is breakfast? - From seven to ten."
     ]
   },
   {
@@ -6788,7 +6788,7 @@ export const vocab = [
     "cat": "p-work",
     "ex": [
       "— Toplantı saat kaçta? — Öğleden sonra üçte.",
-      "— What time is the meeting? — At three in the afternoon."
+      "- What time is the meeting? - At three in the afternoon."
     ]
   },
   {
@@ -6839,7 +6839,7 @@ export const vocab = [
     "tr": "Size en kısa sürede dönüş yapacağım.",
     "en": "I'll get back to you as soon as possible.",
     "cat": "p-work",
-    "note": "“Dönüş yapmak” = to get back to someone — very common office Turkish.",
+    "note": "“Dönüş yapmak” = to get back to someone - very common office Turkish.",
     "reg": "polite",
     "pair": {
       "tr": "Sana sonra dönerim.",
@@ -6860,7 +6860,7 @@ export const vocab = [
   },
   {
     "tr": "Ben çıkıyorum, yarın görüşürüz.",
-    "en": "I'm heading off — see you tomorrow.",
+    "en": "I'm heading off - see you tomorrow.",
     "cat": "p-work",
     "note": "Colleagues answer “İyi akşamlar!” or “Güle güle!”"
   },
@@ -6919,7 +6919,7 @@ export const vocab = [
     "cat": "p-opinions",
     "ex": [
       "— Çay mı, kahve mi? — Fark etmez.",
-      "— Tea or coffee? — Either is fine."
+      "- Tea or coffee? - Either is fine."
     ],
     "note": "Written as two words (often misspelled “farketmez”). Also: “Hangisi olursa.” (Whichever.)",
     "pair": {
@@ -7025,7 +7025,7 @@ export const vocab = [
     "tr": "Sıhhatler olsun!",
     "en": "Looking fresh! (after a haircut or a shower)",
     "cat": "p-social",
-    "note": "Lit. “health to you” — said after a haircut, a shave, a bath or a shower. Reply: “Teşekkürler!”"
+    "note": "Lit. “health to you” - said after a haircut, a shave, a bath or a shower. Reply: “Teşekkürler!”"
   },
   {
     "tr": "Çok naziksiniz.",
@@ -7054,7 +7054,7 @@ export const vocab = [
     "tr": "Bir ara kahve içelim!",
     "en": "Let's grab a coffee sometime!",
     "cat": "p-social",
-    "note": "A friendly “let's keep in touch” — not always a firm plan. To make it real: “Ne zaman müsaitsin?”",
+    "note": "A friendly “let's keep in touch” - not always a firm plan. To make it real: “Ne zaman müsaitsin?”",
     "reg": "casual"
   },
   {
@@ -7065,13 +7065,13 @@ export const vocab = [
   },
   {
     "tr": "Moralini bozma, her şey düzelecek.",
-    "en": "Don't be down — everything will be fine.",
+    "en": "Don't be down - everything will be fine.",
     "cat": "p-social",
     "reg": "casual",
     "pair": {
       "tr": "Moralinizi bozmayın, her şey düzelecek.",
       "reg": "polite",
-      "en": "Don't lose heart — everything will be fine."
+      "en": "Don't lose heart - everything will be fine."
     }
   },
   {
@@ -7140,7 +7140,7 @@ export const vocab = [
       "Köyde yirmi koyunumuz var.",
       "We have twenty sheep in the village."
     ],
-    "note": "Kuzu = lamb — and “kuzum” (my lamb) is a common term of endearment."
+    "note": "Kuzu = lamb - and “kuzum” (my lamb) is a common term of endearment."
   },
   {
     "tr": "keçi",
@@ -7319,7 +7319,7 @@ export const vocab = [
     "cat": "school",
     "ex": [
       "Bu cümleyi anlamadım, tekrar okur musunuz?",
-      "I didn't understand this sentence — could you read it again?"
+      "I didn't understand this sentence - could you read it again?"
     ]
   },
   {
@@ -7451,7 +7451,7 @@ export const vocab = [
       "Sınavda sadece iki hata yaptım.",
       "I only made two mistakes in the exam."
     ],
-    "note": "Hata yapmak = to make a mistake. “Yanlış” = wrong, incorrect — and also a mistake."
+    "note": "Hata yapmak = to make a mistake. “Yanlış” = wrong, incorrect - and also a mistake."
   },
   {
     "tr": "mezun olmak",
@@ -7502,7 +7502,7 @@ export const vocab = [
       "Bu ay elektrik faturası çok yüksek geldi.",
       "The electricity bill was very high this month."
     ],
-    "note": "For electricity, water, gas, phone — and an invoice. In a restaurant you ask for the “hesap”, not the fatura."
+    "note": "For electricity, water, gas, phone - and an invoice. In a restaurant you ask for the “hesap”, not the fatura."
   },
   {
     "tr": "kira",
@@ -7562,7 +7562,7 @@ export const vocab = [
       "Kirayı her ayın birinde bankaya yatırıyorum.",
       "I pay the rent into the bank on the first of every month."
     ],
-    "note": "Lit. “to lay down” — it also means to put a child to bed. Yatırım = investment."
+    "note": "Lit. “to lay down” - it also means to put a child to bed. Yatırım = investment."
   },
   {
     "tr": "döviz",
@@ -7582,7 +7582,7 @@ export const vocab = [
       "Yüz dolar bozdurmak istiyorum.",
       "I'd like to change a hundred dollars."
     ],
-    "note": "Lit. “to have (money) broken” — into lira, or a big note into small ones. Asking someone to do it: Yüz lira bozabilir misiniz? (Can you change a hundred?)"
+    "note": "Lit. “to have (money) broken” - into lira, or a big note into small ones. Asking someone to do it: Yüz lira bozabilir misiniz? (Can you change a hundred?)"
   },
   {
     "tr": "ücret",
@@ -7702,7 +7702,7 @@ export const vocab = [
       "Önce birkaç meze söyleyelim.",
       "Let's order a few mezes first."
     ],
-    "note": "Small dishes to share, cold ones first — the heart of a meal at a “meyhane”. In everyday speech “söylemek” (to say) also means to order."
+    "note": "Small dishes to share, cold ones first - the heart of a meal at a “meyhane”. In everyday speech “söylemek” (to say) also means to order."
   },
   {
     "tr": "ana yemek",
@@ -7722,7 +7722,7 @@ export const vocab = [
       "Tatlı olarak ne var?",
       "What is there for dessert?"
     ],
-    "note": "Also the adjective “sweet” — and, of people, “cute; lovely”: Ne tatlı bir bebek!"
+    "note": "Also the adjective “sweet” - and, of people, “cute; lovely”: Ne tatlı bir bebek!"
   },
   {
     "tr": "içecek",
@@ -7742,7 +7742,7 @@ export const vocab = [
       "Garsona bahşiş bıraktık.",
       "We left a tip for the waiter."
     ],
-    "note": "Not obligatory, but 5–10% is usual in restaurants when service isn't included. “Üstü kalsın” = Keep the change."
+    "note": "Not obligatory, but 5-10% is usual in restaurants when service isn't included. “Üstü kalsın” = Keep the change."
   },
   {
     "tr": "peçete",
@@ -7753,7 +7753,7 @@ export const vocab = [
       "Bir peçete daha alabilir miyim?",
       "Could I have another napkin?"
     ],
-    "note": "Islak mendil = wet wipe — often handed out after a meal, especially after kebab or fish."
+    "note": "Islak mendil = wet wipe - often handed out after a meal, especially after kebab or fish."
   },
   {
     "tr": "acı",
@@ -7781,7 +7781,7 @@ export const vocab = [
     "cat": "restaurant",
     "ex": [
       "Çok açım, hemen bir şeyler yiyelim.",
-      "I'm starving — let's eat something right away."
+      "I'm starving - let's eat something right away."
     ],
     "note": "“Karnım aç” (lit. my belly is hungry) is very common. Acıkmak = to get hungry: Acıktım! “Aç!” is also “Open!” (from açmak)."
   },
@@ -7793,7 +7793,7 @@ export const vocab = [
       "Teşekkürler, ben tokum.",
       "Thanks, I'm full."
     ],
-    "note": "“Tokum” or “Doydum” (I've had enough) is how you turn down a second helping — expect to be offered it again anyway."
+    "note": "“Tokum” or “Doydum” (I've had enough) is how you turn down a second helping - expect to be offered it again anyway."
   },
   {
     "tr": "susamak",
@@ -7801,7 +7801,7 @@ export const vocab = [
     "cat": "restaurant",
     "ex": [
       "Çok susadım, bir su alabilir miyim?",
-      "I'm really thirsty — could I have some water?"
+      "I'm really thirsty - could I have some water?"
     ],
     "note": "For a state you're in now Turkish uses the past: Susadım = I'm thirsty, Acıktım = I'm hungry, Yoruldum = I'm tired."
   },
@@ -7889,7 +7889,7 @@ export const vocab = [
       "Çocuklar sokakta top oynuyor.",
       "The children are playing ball in the street."
     ],
-    "note": "Top oynamak = to play ball — usually a kickabout."
+    "note": "Top oynamak = to play ball - usually a kickabout."
   },
   {
     "tr": "sporcu",
@@ -7909,7 +7909,7 @@ export const vocab = [
       "Salı ve perşembe akşamları antrenmanım var.",
       "I have training on Tuesday and Thursday evenings."
     ],
-    "note": "Antrenman yapmak = to train. Antrenör = coach — though players usually call their coach “hocam”."
+    "note": "Antrenman yapmak = to train. Antrenör = coach - though players usually call their coach “hocam”."
   },
   {
     "tr": "kazanmak",
@@ -7927,7 +7927,7 @@ export const vocab = [
     "cat": "sports",
     "ex": [
       "Takımımız maçı 2-1 kaybetti.",
-      "Our team lost the match 2–1."
+      "Our team lost the match 2-1."
     ],
     "note": "Kayıp (loss) + etmek, written as one word; t → d before a vowel: kaybediyor. Also for things: Anahtarımı kaybettim."
   },
@@ -7939,7 +7939,7 @@ export const vocab = [
       "Bu akşam onları kesin yeneriz!",
       "We'll definitely beat them tonight!"
     ],
-    "note": "Takes a direct object: onları yenmek. To be beaten is yenilmek: Dün 2-0 yenildik (We lost 2–0 yesterday)."
+    "note": "Takes a direct object: onları yenmek. To be beaten is yenilmek: Dün 2-0 yenildik (We lost 2-0 yesterday)."
   },
   {
     "tr": "berabere",
@@ -7947,9 +7947,9 @@ export const vocab = [
     "cat": "sports",
     "ex": [
       "Maç 1-1 berabere bitti.",
-      "The match ended in a 1–1 draw."
+      "The match ended in a 1-1 draw."
     ],
-    "note": "Berabere kalmak = to draw. To ask the score: “Maç kaç kaç?” — “İki bir.” (2–1). Compare “beraber” (together)."
+    "note": "Berabere kalmak = to draw. To ask the score: “Maç kaç kaç?” - “İki bir.” (2-1). Compare “beraber” (together)."
   },
   {
     "tr": "gol",
@@ -7959,7 +7959,7 @@ export const vocab = [
       "Son dakikada gol attık!",
       "We scored in the last minute!"
     ],
-    "note": "Gol atmak (lit. to throw a goal) = to score; gol yemek (lit. to eat a goal) = to concede. The goal itself — posts and net — is the “kale”."
+    "note": "Gol atmak (lit. to throw a goal) = to score; gol yemek (lit. to eat a goal) = to concede. The goal itself - posts and net - is the “kale”."
   },
   {
     "tr": "taraftar",
@@ -8027,7 +8027,7 @@ export const vocab = [
     "cat": "culture",
     "ex": [
       "Bu şarkıyı çok seviyorum, sesini açar mısın?",
-      "I love this song — can you turn it up?"
+      "I love this song - can you turn it up?"
     ],
     "note": "Şarkıcı = singer. A “türkü” is a Turkish folk song."
   },
@@ -8040,7 +8040,7 @@ export const vocab = [
       "Ayda bir tiyatroya gidiyoruz.",
       "We go to the theatre once a month."
     ],
-    "note": "A play is an “oyun” — the same word as “game”: tiyatro oyunu."
+    "note": "A play is an “oyun” - the same word as “game”: tiyatro oyunu."
   },
   {
     "tr": "sergi",
@@ -8130,7 +8130,7 @@ export const vocab = [
       "Modern sanattan pek anlamıyorum.",
       "I don't know much about modern art."
     ],
-    "note": "Sanatçı = artist — also used for singers and actors. “-dan anlamak” = to know about, to have an eye for."
+    "note": "Sanatçı = artist - also used for singers and actors. “-dan anlamak” = to know about, to have an eye for."
   },
   {
     "tr": "gitar",
@@ -8200,7 +8200,7 @@ export const vocab = [
       "Diziyi Türkçe altyazıyla izliyorum.",
       "I watch the series with Turkish subtitles."
     ],
-    "note": "Alt (under) + yazı (writing). At the cinema a foreign film is either altyazılı (subtitled) or dublajlı (dubbed) — check before you buy a ticket."
+    "note": "Alt (under) + yazı (writing). At the cinema a foreign film is either altyazılı (subtitled) or dublajlı (dubbed) - check before you buy a ticket."
   },
   {
     "tr": "nazik",
@@ -8238,7 +8238,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Dayım çok komik, hepimizi güldürüyor.",
-      "My uncle is very funny — he makes us all laugh."
+      "My uncle is very funny - he makes us all laugh."
     ],
     "note": "Said flatly, “Çok komik!” is sarcastic, just like “Very funny!”. Gülmek = to laugh; güldürmek = to make (someone) laugh."
   },
@@ -8248,7 +8248,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Oğlum biraz utangaç, yabancılarla pek konuşmaz.",
-      "My son is a bit shy — he doesn't really talk to strangers."
+      "My son is a bit shy - he doesn't really talk to strangers."
     ],
     "note": "From utanmak (to be embarrassed; to feel shy). “Utanma!” = Don't be shy!"
   },
@@ -8258,7 +8258,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "O çok dürüst biri, asla yalan söylemez.",
-      "He's a very honest person — he never lies."
+      "He's a very honest person - he never lies."
     ],
     "note": "Yalan söylemek = to lie; yalancı = liar. “Dürüst olmak gerekirse…” = To be honest…"
   },
@@ -8268,7 +8268,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Bugün çok tembelim, hiçbir şey yapmak istemiyorum.",
-      "I'm so lazy today — I don't want to do anything."
+      "I'm so lazy today - I don't want to do anything."
     ],
     "note": "Tembellik yapmak = to laze around: Pazar günleri tembellik yapıyorum."
   },
@@ -8288,7 +8288,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Babam çok inatçı, fikrini kolay kolay değiştirmez.",
-      "My dad is very stubborn — he doesn't change his mind easily."
+      "My dad is very stubborn - he doesn't change his mind easily."
     ],
     "note": "İnat = stubbornness; inat etmek = to dig your heels in. “İnadına” = out of spite, just to be difficult."
   },
@@ -8318,7 +8318,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Çok akıllı bir çocuk, her şeyi hemen öğreniyor.",
-      "She's a very clever child — she picks everything up straight away."
+      "She's a very clever child - she picks everything up straight away."
     ],
     "note": "Akıl (mind; sense) + -lı. Akıllı telefon = smartphone. Zeki = intelligent. “Akıllı ol!” = Behave yourself!"
   },
@@ -8338,7 +8338,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Bugün çok neşelisin, ne oldu?",
-      "You're very cheerful today — what's happened?"
+      "You're very cheerful today - what's happened?"
     ],
     "note": "Neşe = joy; good spirits. Opposite: neşesiz. Neşe is also a woman's name."
   },
@@ -8360,7 +8360,7 @@ export const vocab = [
       "Buradaki insanlar çok cana yakın.",
       "The people here are very friendly."
     ],
-    "note": "Lit. “close to the soul” — someone you warm to at once. Similar: sıcakkanlı (lit. warm-blooded)."
+    "note": "Lit. “close to the soul” - someone you warm to at once. Similar: sıcakkanlı (lit. warm-blooded)."
   },
   {
     "tr": "ciddi",
@@ -8368,7 +8368,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Şaka yapmıyorum, ciddiyim.",
-      "I'm not joking — I'm serious."
+      "I'm not joking - I'm serious."
     ],
     "note": "“Ciddi misin?” = Are you serious? Also of problems: ciddi bir sorun = a serious problem."
   },
@@ -8378,7 +8378,7 @@ export const vocab = [
     "cat": "character",
     "ex": [
       "Kedimiz çok meraklı, her kutunun içine giriyor.",
-      "Our cat is very curious — it gets into every box."
+      "Our cat is very curious - it gets into every box."
     ],
     "note": "Merak (curiosity) + -lı. With -e/-a it means keen on: futbola meraklı. It can also mean nosy."
   },
@@ -8388,7 +8388,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Menüden bir tatlı seç, ben ısmarlıyorum.",
-      "Pick a dessert from the menu — it's on me."
+      "Pick a dessert from the menu - it's on me."
     ],
     "note": "Seçim = choice; election. Seçenek = option."
   },
@@ -8398,7 +8398,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Henüz karar vermedim, biraz düşüneceğim.",
-      "I haven't decided yet — I'll think about it a bit."
+      "I haven't decided yet - I'll think about it a bit."
     ],
     "note": "Lit. “to give a decision”. With a verb use -meye/-maya: Taşınmaya karar verdik (We've decided to move)."
   },
@@ -8408,7 +8408,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Bu gömleği değiştirmek istiyorum, küçük geldi.",
-      "I'd like to exchange this shirt — it's too small."
+      "I'd like to exchange this shirt - it's too small."
     ],
     "note": "To change something. When a thing changes by itself it is değişmek: Hava değişti (The weather has changed)."
   },
@@ -8440,7 +8440,7 @@ export const vocab = [
       "Söz veriyorum, bir daha geç kalmayacağım.",
       "I promise I won't be late again."
     ],
-    "note": "Söz = word; promise. Between friends: “Söz mü?” — “Söz!” (Promise? — Promise!) Sözünü tutmak = to keep your word."
+    "note": "Söz = word; promise. Between friends: “Söz mü?” - “Söz!” (Promise? - Promise!) Sözünü tutmak = to keep your word."
   },
   {
     "tr": "ummak",
@@ -8468,7 +8468,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Fiyatta anlaştık, yarın taşınıyorum.",
-      "We've agreed on the price — I'm moving in tomorrow."
+      "We've agreed on the price - I'm moving in tomorrow."
     ],
     "note": "Anla- (understand) + -ş- (each other). Also “to get along”: Ev arkadaşımla çok iyi anlaşıyoruz. “Anlaştık!” = It's a deal!"
   },
@@ -8488,7 +8488,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Bu kutu çok ağır, tek başıma taşıyamam.",
-      "This box is very heavy — I can't carry it on my own."
+      "This box is very heavy - I can't carry it on my own."
     ],
     "note": "Taşınmak = to move house: Yeni eve taşındık. Toplu taşıma = public transport."
   },
@@ -8498,7 +8498,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Kusura bakma, trafik yüzünden geç kaldım.",
-      "Sorry I'm late — it was the traffic."
+      "Sorry I'm late - it was the traffic."
     ],
     "note": "Lit. “to stay late”. What you're late for takes -e/-a: İşe geç kaldım (I'm late for work). Turkish uses the past tense here."
   },
@@ -8518,7 +8518,7 @@ export const vocab = [
     "cat": "verbs3",
     "ex": [
       "Son metroyu kaçırdık, taksiyle dönelim.",
-      "We've missed the last metro — let's take a taxi back."
+      "We've missed the last metro - let's take a taxi back."
     ],
     "note": "From kaçmak (to escape): lit. “to let get away”. Fırsatı kaçırma! = Don't miss the chance! To miss a person is özlemek."
   },
@@ -8568,7 +8568,7 @@ export const vocab = [
     "cat": "p-restaurant",
     "ex": [
       "— Bu akşam için rezervasyon yaptırmak istiyorum. — Tabii, kaç kişilik ve saat kaçta?",
-      "— I'd like to book a table for this evening. — Certainly, for how many and at what time?"
+      "- I'd like to book a table for this evening. - Certainly, for how many and at what time?"
     ],
     "note": "On the phone, give the day, the time and the number of people: “Cuma akşamı, saat sekiz, dört kişi.”",
     "reg": "polite",
@@ -8614,7 +8614,7 @@ export const vocab = [
     "cat": "p-restaurant",
     "ex": [
       "— Ne alırsınız? — Ben bir mercimek çorbası alayım.",
-      "— What would you like? — I'll have a lentil soup."
+      "- What would you like? - I'll have a lentil soup."
     ],
     "note": "“Alayım” (lit. let me take) is the most natural way to order. More formal: “… alabilir miyim?”",
     "pair": {
@@ -8625,7 +8625,7 @@ export const vocab = [
   },
   {
     "tr": "Et yemiyorum, etsiz ne var?",
-    "en": "I don't eat meat — what do you have without meat?",
+    "en": "I don't eat meat - what do you have without meat?",
     "cat": "p-restaurant",
     "note": "Etsiz = meatless. “Zeytinyağlılar” (vegetables cooked in olive oil, served cold) are usually a safe choice."
   },
@@ -8662,7 +8662,7 @@ export const vocab = [
     "tr": "Hesabı bölüşelim mi?",
     "en": "Shall we split the bill?",
     "cat": "p-restaurant",
-    "note": "Said to friends. People often argue over who pays — “Bu sefer ben ödüyorum!” Each paying their own share is called “Alman usulü” (German style).",
+    "note": "Said to friends. People often argue over who pays - “Bu sefer ben ödüyorum!” Each paying their own share is called “Alman usulü” (German style).",
     "reg": "casual",
     "pair": {
       "tr": "Hesabı ayrı ayrı ödeyeceğiz.",
@@ -8674,7 +8674,7 @@ export const vocab = [
     "tr": "Servis dâhil mi?",
     "en": "Is service included?",
     "cat": "p-restaurant",
-    "note": "Some places add a “servis ücreti” or a “kuver” (cover charge). If not, a tip of 5–10% is usual. “Üstü kalsın” = Keep the change."
+    "note": "Some places add a “servis ücreti” or a “kuver” (cover charge). If not, a tip of 5-10% is usual. “Üstü kalsın” = Keep the change."
   },
   {
     "tr": "Yemekler harikaydı, çok teşekkür ederiz.",
@@ -8682,7 +8682,7 @@ export const vocab = [
     "cat": "p-restaurant",
     "ex": [
       "— Yemekler harikaydı, çok teşekkür ederiz. — Afiyet olsun, yine bekleriz.",
-      "— The food was wonderful, thank you very much. — Glad you enjoyed it; do come again."
+      "- The food was wonderful, thank you very much. - Glad you enjoyed it; do come again."
     ],
     "note": "To the person who cooked, add “Elinize sağlık” (health to your hands). The reply is “Afiyet olsun.”",
     "reg": "polite",
@@ -8710,7 +8710,7 @@ export const vocab = [
     "cat": "p-housing",
     "ex": [
       "— Daireyi ne zaman görebilirim? — Yarın öğleden sonra uygun mu?",
-      "— When can I see the flat? — Would tomorrow afternoon suit you?"
+      "- When can I see the flat? - Would tomorrow afternoon suit you?"
     ],
     "pair": {
       "tr": "Eve ne zaman bakabiliriz?",
@@ -8722,7 +8722,7 @@ export const vocab = [
     "tr": "Kira ne kadar?",
     "en": "How much is the rent?",
     "cat": "p-housing",
-    "note": "Ask about the deposit too: “Depozito ne kadar?” — usually one or two months' rent.",
+    "note": "Ask about the deposit too: “Depozito ne kadar?” - usually one or two months' rent.",
     "pair": {
       "tr": "Kirası kaç para?",
       "reg": "casual",
@@ -8760,7 +8760,7 @@ export const vocab = [
   },
   {
     "tr": "Kombi bozuldu, sıcak su yok.",
-    "en": "The boiler has broken down — there's no hot water.",
+    "en": "The boiler has broken down - there's no hot water.",
     "cat": "p-housing",
     "note": "Kombi = the gas boiler that runs both the heating and the hot water. Other classics: Musluk damlatıyor (The tap is dripping), Lavabo tıkandı (The sink is blocked)."
   },
@@ -8782,7 +8782,7 @@ export const vocab = [
     "cat": "p-housing",
     "ex": [
       "— Elektrikler kesildi, sizde de yok mu? — Yok, bütün sokakta kesik.",
-      "— The power's gone out; don't you have any either? — No, it's off in the whole street."
+      "- The power's gone out; don't you have any either? - No, it's off in the whole street."
     ],
     "note": "Kesilmek = to be cut off. Also: Su kesildi (The water's off), İnternet kesildi (The internet's down)."
   },
@@ -8814,7 +8814,7 @@ export const vocab = [
     "tr": "Hesap açtırmak istiyorum.",
     "en": "I'd like to open an account.",
     "cat": "p-bank",
-    "note": "“Açtırmak” = to have (it) opened — the bank does it for you. Foreigners need a passport, a tax number (vergi numarası) and usually proof of address.",
+    "note": "“Açtırmak” = to have (it) opened - the bank does it for you. Foreigners need a passport, a tax number (vergi numarası) and usually proof of address.",
     "reg": "polite"
   },
   {
@@ -8840,7 +8840,7 @@ export const vocab = [
     "cat": "p-bank",
     "ex": [
       "— Bu paketi Almanya'ya göndermek istiyorum. — Tabii, içinde ne var?",
-      "— I'd like to send this parcel to Germany. — Sure, what's inside?"
+      "- I'd like to send this parcel to Germany. - Sure, what's inside?"
     ],
     "note": "Paket or koli = parcel; kargo = courier delivery. Inside Türkiye most people send things by “kargo” rather than by post.",
     "reg": "polite",
@@ -8879,7 +8879,7 @@ export const vocab = [
     "cat": "p-bank",
     "ex": [
       "— Nereyi imzalamam gerekiyor? — Şurayı ve arka sayfayı, lütfen.",
-      "— Where do I need to sign? — Here and on the back page, please."
+      "- Where do I need to sign? - Here and on the back page, please."
     ],
     "note": "İmzalamak = to sign; in speech also “imza atmak” (lit. to throw a signature).",
     "pair": {
@@ -8920,7 +8920,7 @@ export const vocab = [
     "cat": "p-bank",
     "ex": [
       "— Kimliğinizi görebilir miyim? — Tabii, buyurun.",
-      "— May I see your ID, please? — Of course, here you are."
+      "- May I see your ID, please? - Of course, here you are."
     ],
     "note": "What officials and bank clerks ask. Kimlik = ID card (k → ğ: kimliğiniz); as a foreigner you show your passport or residence card.",
     "reg": "polite",
@@ -8948,7 +8948,7 @@ export const vocab = [
     "cat": "p-airport",
     "ex": [
       "— Bagajınız var mı? — Evet, iki valiz vereceğim.",
-      "— Do you have any luggage? — Yes, I'm checking in two suitcases."
+      "- Do you have any luggage? - Yes, I'm checking in two suitcases."
     ],
     "note": "Bagaja vermek = to check (a bag) in. Bagaj hakkı = baggage allowance; fazla bagaj = excess baggage."
   },
@@ -8983,13 +8983,13 @@ export const vocab = [
   },
   {
     "tr": "Uçuşum iptal edildi, ne yapmam gerekiyor?",
-    "en": "My flight has been cancelled — what do I need to do?",
+    "en": "My flight has been cancelled - what do I need to do?",
     "cat": "p-airport",
     "note": "Ask to be rebooked: “Beni bir sonraki uçuşa alabilir misiniz?” If you've missed a connection: “Aktarmamı kaçırdım.”",
     "pair": {
       "tr": "Uçuşum iptal oldu, şimdi ne yapacağım?",
       "reg": "casual",
-      "en": "My flight's been cancelled — what am I going to do now?"
+      "en": "My flight's been cancelled - what am I going to do now?"
     }
   },
   {
@@ -9010,7 +9010,7 @@ export const vocab = [
     "cat": "p-airport",
     "ex": [
       "— Türkiye'ye geliş amacınız nedir? — Turist olarak geldim.",
-      "— What is the purpose of your visit to Türkiye? — I'm here as a tourist."
+      "- What is the purpose of your visit to Türkiye? - I'm here as a tourist."
     ],
     "note": "Other answers: İş için geldim (I'm here on business), Ailemi ziyarete geldim (I've come to visit my family), Burada okuyorum (I'm studying here)."
   },
@@ -9020,7 +9020,7 @@ export const vocab = [
     "cat": "p-airport",
     "ex": [
       "— Ne kadar kalacaksınız? — İki hafta kalacağım.",
-      "— How long will you be staying? — I'll be staying for two weeks."
+      "- How long will you be staying? - I'll be staying for two weeks."
     ],
     "note": "Answer with a length of time + kalacağım: on gün kalacağım, üç ay kalacağım.",
     "reg": "polite",
@@ -9050,9 +9050,9 @@ export const vocab = [
   },
   {
     "tr": "Valizim kayboldu, nereye başvurmam gerekiyor?",
-    "en": "My suitcase is lost — where do I need to report it?",
+    "en": "My suitcase is lost - where do I need to report it?",
     "cat": "p-airport",
-    "note": "Look for “kayıp bagaj” (lost baggage). Keep your “bagaj etiketi” (baggage tag) — they'll ask for it.",
+    "note": "Look for “kayıp bagaj” (lost baggage). Keep your “bagaj etiketi” (baggage tag) - they'll ask for it.",
     "pair": {
       "tr": "Valizim çıkmadı.",
       "reg": "casual",
@@ -9065,7 +9065,7 @@ export const vocab = [
     "cat": "p-complaints",
     "ex": [
       "— Affedersiniz, ben bunu sipariş etmedim. — Çok özür dilerim, hemen değiştiriyorum.",
-      "— Excuse me, I didn't order this. — I'm so sorry, I'll change it right away."
+      "- Excuse me, I didn't order this. - I'm so sorry, I'll change it right away."
     ],
     "note": "Then say what you did order: “Ben tavuk istemiştim.” (I'd asked for chicken.)",
     "reg": "polite",
@@ -9083,14 +9083,14 @@ export const vocab = [
   },
   {
     "tr": "Yemeğim soğumuş, ısıtabilir misiniz?",
-    "en": "My food has gone cold — could you heat it up?",
+    "en": "My food has gone cold - could you heat it up?",
     "cat": "p-complaints",
     "note": "-muş/-müş: you've just noticed it. Likewise: Bu bozulmuş (This has gone off).",
     "reg": "polite",
     "pair": {
       "tr": "Bu soğumuş, ısıtır mısın?",
       "reg": "casual",
-      "en": "This has gone cold — can you heat it up?"
+      "en": "This has gone cold - can you heat it up?"
     }
   },
   {
@@ -9099,7 +9099,7 @@ export const vocab = [
     "cat": "p-complaints",
     "ex": [
       "— Bunu dün aldım ama çalışmıyor. — Fişiniz yanınızda mı?",
-      "— I bought this yesterday, but it doesn't work. — Do you have the receipt with you?"
+      "- I bought this yesterday, but it doesn't work. - Do you have the receipt with you?"
     ],
     "note": "Çalışmak = to work, of people and of machines. Bozuk = broken; faulty: Bozuk çıktı (It turned out to be faulty)."
   },
@@ -9107,7 +9107,7 @@ export const vocab = [
     "tr": "Bunu iade etmek istiyorum.",
     "en": "I'd like to return this.",
     "cat": "p-complaints",
-    "note": "İade = return (for a refund); değişim = exchange. Keep the “fiş” — you'll be asked for it.",
+    "note": "İade = return (for a refund); değişim = exchange. Keep the “fiş” - you'll be asked for it.",
     "reg": "polite",
     "pair": {
       "tr": "Bunu geri vereceğim.",
@@ -9132,7 +9132,7 @@ export const vocab = [
     "cat": "p-complaints",
     "ex": [
       "— Hesapta bir yanlışlık var galiba; biz iki çay içtik. — Haklısınız, hemen düzeltiyorum.",
-      "— I think there's a mistake in the bill; we had two teas. — You're right, I'll fix it right away."
+      "- I think there's a mistake in the bill; we had two teas. - You're right, I'll fix it right away."
     ],
     "note": "“Galiba” (I think; it seems) softens it, so nobody loses face.",
     "reg": "polite",
@@ -9144,7 +9144,7 @@ export const vocab = [
   },
   {
     "tr": "Çok gürültü var, sesi biraz kısabilir misiniz?",
-    "en": "It's very noisy — could you turn it down a little?",
+    "en": "It's very noisy - could you turn it down a little?",
     "cat": "p-complaints",
     "note": "Gürültü = noise. Sesi kısmak = to turn the sound down; sesi açmak = to turn it up. At a hotel: “Yan oda çok gürültülü.” (The room next door is very noisy.)",
     "reg": "polite",
@@ -9170,7 +9170,7 @@ export const vocab = [
     "tr": "Bu kabul edilemez.",
     "en": "This is unacceptable.",
     "cat": "p-complaints",
-    "note": "Strong and cold — keep it for when politeness has failed.",
+    "note": "Strong and cold - keep it for when politeness has failed.",
     "reg": "formal",
     "pair": {
       "tr": "Böyle şey olmaz!",
@@ -9194,7 +9194,7 @@ export const vocab = [
     "tr": "Bu konuda bana yardımcı olabilir misiniz?",
     "en": "Could you help me with this?",
     "cat": "p-complaints",
-    "note": "A good opener for any problem. “Yardımcı olmak” sounds a little more formal than “yardım etmek” — it's what you say at a service desk.",
+    "note": "A good opener for any problem. “Yardımcı olmak” sounds a little more formal than “yardım etmek” - it's what you say at a service desk.",
     "reg": "polite"
   },
   {
@@ -9213,7 +9213,7 @@ export const vocab = [
     "tr": "Sizinle gurur duyuyorum.",
     "en": "I'm proud of you.",
     "cat": "p-feelings",
-    "note": "Lit. “I feel pride with you” — the person takes -le/-la: Kızımla gurur duyuyorum (I'm proud of my daughter).",
+    "note": "Lit. “I feel pride with you” - the person takes -le/-la: Kızımla gurur duyuyorum (I'm proud of my daughter).",
     "reg": "polite",
     "pair": {
       "tr": "Seninle gurur duyuyorum.",
@@ -9226,7 +9226,7 @@ export const vocab = [
     "cat": "p-feelings",
     "ex": [
       "— Sizi çok özledim! — Biz de seni çok özledik, hoş geldin!",
-      "— I've missed you all so much! — We've missed you too — welcome back!"
+      "- I've missed you all so much! - We've missed you too - welcome back!"
     ],
     "note": "Past tense in Turkish: the missing began earlier. “Sizi” is for more than one person, or for someone you address formally.",
     "reg": "polite",
@@ -9237,14 +9237,14 @@ export const vocab = [
   },
   {
     "tr": "Üzülmeyin, her şey yoluna girecek.",
-    "en": "Don't be sad — everything will work out.",
+    "en": "Don't be sad - everything will work out.",
     "cat": "p-feelings",
     "note": "Yoluna girmek = to get back on track (lit. to enter its road). Üzülmek = to be sad; to be upset.",
     "reg": "polite",
     "pair": {
       "tr": "Üzülme, her şey yoluna girecek.",
       "reg": "casual",
-      "en": "Don't be sad — it'll all work out."
+      "en": "Don't be sad - it'll all work out."
     }
   },
   {
@@ -9263,7 +9263,7 @@ export const vocab = [
     "tr": "Yapabileceğim bir şey var mı?",
     "en": "Is there anything I can do?",
     "cat": "p-feelings",
-    "note": "A simple, warm offer of help. It works with anyone — there is no “you” in it, so no sen/siz to choose."
+    "note": "A simple, warm offer of help. It works with anyone - there is no “you” in it, so no sen/siz to choose."
   },
   {
     "tr": "Başaracağınıza eminim.",
@@ -9279,11 +9279,11 @@ export const vocab = [
   },
   {
     "tr": "Çok özür dilerim, benim hatamdı.",
-    "en": "I'm so sorry — it was my fault.",
+    "en": "I'm so sorry - it was my fault.",
     "cat": "p-feelings",
     "ex": [
       "— Çok özür dilerim, benim hatamdı. — Sorun değil, olur böyle şeyler.",
-      "— I'm so sorry — it was my fault. — No problem, these things happen."
+      "- I'm so sorry - it was my fault. - No problem, these things happen."
     ],
     "note": "Hata = mistake; fault. For a small slip “Kusura bakmayın” or “Pardon” is enough; this one is for when you really mean it.",
     "pair": {
@@ -9296,7 +9296,7 @@ export const vocab = [
     "tr": "Sizi kırmak istemedim.",
     "en": "I didn't mean to hurt your feelings.",
     "cat": "p-feelings",
-    "note": "Kırmak = to break — and to hurt someone's feelings. “Kırıldım” = I'm hurt.",
+    "note": "Kırmak = to break - and to hurt someone's feelings. “Kırıldım” = I'm hurt.",
     "reg": "polite",
     "pair": {
       "tr": "Seni kırmak istemedim.",
@@ -9306,9 +9306,9 @@ export const vocab = [
   },
   {
     "tr": "Sorun değil, olur böyle şeyler.",
-    "en": "No problem — these things happen.",
+    "en": "No problem - these things happen.",
     "cat": "p-feelings",
-    "note": "A gracious way to accept an apology. If something got broken or lost, add “Canın sağ olsun” (lit. may your soul be well — what matters is that you're all right).",
+    "note": "A gracious way to accept an apology. If something got broken or lost, add “Canın sağ olsun” (lit. may your soul be well - what matters is that you're all right).",
     "pair": {
       "tr": "Boş ver, kafana takma.",
       "reg": "casual",
@@ -9333,7 +9333,7 @@ export const vocab = [
     "cat": "p-feelings",
     "ex": [
       "— Yarın iş görüşmem var, biraz gerginim. — Merak etme, çok iyi geçecek.",
-      "— I've got a job interview tomorrow and I'm a bit nervous. — Don't worry, it'll go really well."
+      "- I've got a job interview tomorrow and I'm a bit nervous. - Don't worry, it'll go really well."
     ],
     "note": "Gergin = tense; on edge (lit. stretched tight). Stresliyim = I'm stressed; heyecanlıyım = I'm excited (or nervous)."
   },
@@ -9343,7 +9343,7 @@ export const vocab = [
     "cat": "p-handy",
     "ex": [
       "— Affedersiniz, saat kaç? — Dörde on var.",
-      "— Excuse me, what time is it? — It’s ten to four."
+      "- Excuse me, what time is it? - It’s ten to four."
     ],
     "note": "Answers: Saat üç (three o’clock), üç buçuk (half past three), üçü çeyrek geçiyor (quarter past three)."
   },
@@ -9383,7 +9383,7 @@ export const vocab = [
     "cat": "p-handy",
     "ex": [
       "— Türkçeniz çok güzel! — Teşekkürler, Türkçe öğreniyorum.",
-      "— Your Turkish is very good! — Thanks, I’m learning Turkish."
+      "- Your Turkish is very good! - Thanks, I’m learning Turkish."
     ],
     "note": "A good way to ask for patience. Add: “Biraz yavaş konuşur musunuz?” (Could you speak a little slowly?)"
   },
@@ -9496,9 +9496,9 @@ export const vocab = [
     "cat": "chores",
     "ex": [
       "Elektrik süpürgesi bozuldu, tamire verdik.",
-      "The vacuum cleaner broke down — we've taken it in for repair."
+      "The vacuum cleaner broke down - we've taken it in for repair."
     ],
-    "note": "Lit. “electric broom” — a compound, so the second word takes -si. In speech often just “süpürge”."
+    "note": "Lit. “electric broom” - a compound, so the second word takes -si. In speech often just “süpürge”."
   },
   {
     "tr": "çöp",
@@ -9526,7 +9526,7 @@ export const vocab = [
     "cat": "chores",
     "ex": [
       "Bulaşık süngeri eskimiş, yenisini alalım.",
-      "The washing-up sponge is worn out — let's get a new one."
+      "The washing-up sponge is worn out - let's get a new one."
     ],
     "note": "Bulaşık süngeri = washing-up sponge. Also “foam”: sünger yatak = foam mattress."
   },
@@ -9556,7 +9556,7 @@ export const vocab = [
     "cat": "chores",
     "ex": [
       "Çamaşır deterjanı bitmiş, markete gidiyorum.",
-      "We're out of laundry detergent — I'm going to the shop."
+      "We're out of laundry detergent - I'm going to the shop."
     ],
     "note": "Çamaşır deterjanı = laundry detergent; bulaşık deterjanı = washing-up liquid; yumuşatıcı = fabric softener."
   },
@@ -9581,7 +9581,7 @@ export const vocab = [
     "cat": "chores",
     "ex": [
       "Asansör yine bozuk, merdivenden çıkacağız.",
-      "The lift is out of order again — we'll take the stairs."
+      "The lift is out of order again - we'll take the stairs."
     ],
     "note": "Of things that don't work; bozulmak = to break down. Something snapped or cracked is “kırık” (kırık bardak). Also of food that has gone off: Süt bozuk. Bozuk para = small change."
   },
@@ -9611,7 +9611,7 @@ export const vocab = [
     "cat": "chores",
     "ex": [
       "Banyodaki ampul patlamış, değiştirmemiz lazım.",
-      "The bulb in the bathroom has blown — we need to change it."
+      "The bulb in the bathroom has blown - we need to change it."
     ],
     "note": "Takes front-vowel endings in spite of its u: ampulü, ampuller. Ampul patladı = the bulb has blown (lit. burst)."
   },
@@ -9648,7 +9648,7 @@ export const vocab = [
       "Araba kullanmayı on sekiz yaşında öğrendim.",
       "I learned to drive at eighteen."
     ],
-    "note": "Lit. “to use a car” — the usual way to say “drive”. Also araba sürmek. Fren = brake; gaz = accelerator; direksiyon = steering wheel.",
+    "note": "Lit. “to use a car” - the usual way to say “drive”. Also araba sürmek. Fren = brake; gaz = accelerator; direksiyon = steering wheel.",
     "alt": [
       "araba sürmek"
     ]
@@ -9673,7 +9673,7 @@ export const vocab = [
     "cat": "driving",
     "ex": [
       "Benzin bitmek üzere, bir yerde duralım.",
-      "We're about to run out of petrol — let's stop somewhere."
+      "We're about to run out of petrol - let's stop somewhere."
     ],
     "note": "Benzin almak = to get petrol; depo = tank. Diesel is “dizel”, in everyday speech “mazot”. -mek üzere = about to."
   },
@@ -9793,7 +9793,7 @@ export const vocab = [
     "cat": "driving",
     "ex": [
       "Otoyolda kaza olmuş, yol kapalı.",
-      "There's been an accident on the motorway — the road is closed."
+      "There's been an accident on the motorway - the road is closed."
     ],
     "note": "Kaza yapmak = to have an accident (as the driver); trafik kazası = road accident. Kazayla = by accident. To someone who has had one: “Geçmiş olsun.”"
   },
@@ -9823,7 +9823,7 @@ export const vocab = [
     "cat": "celebrations",
     "ex": [
       "Yarın resmî tatil, bankalar kapalı.",
-      "Tomorrow is a public holiday — the banks are closed."
+      "Tomorrow is a public holiday - the banks are closed."
     ],
     "note": "Resmî = official. In everyday writing the circumflex is often dropped: resmi tatil.",
     "alt": [
@@ -9838,7 +9838,7 @@ export const vocab = [
       "Kuzenimin düğünü gelecek cumartesi.",
       "My cousin's wedding is next Saturday."
     ],
-    "note": "Düğün is the party; the short legal ceremony is the “nikâh”. Gelin = bride; damat = groom. Guests pin gold or money on the couple — the “takı” ceremony."
+    "note": "Düğün is the party; the short legal ceremony is the “nikâh”. Gelin = bride; damat = groom. Guests pin gold or money on the couple - the “takı” ceremony."
   },
   {
     "tr": "yıl dönümü",
@@ -10076,7 +10076,7 @@ export const vocab = [
     "cat": "media",
     "ex": [
       "Sadece başlıkları okudum, haberin devamını okumadım.",
-      "I only read the headlines — I didn't read the rest of the story."
+      "I only read the headlines - I didn't read the rest of the story."
     ],
     "note": "Baş (head) + -lık. k → ğ: başlığı. The main front-page headline is the “manşet”."
   },
@@ -10199,7 +10199,7 @@ export const vocab = [
       "Çölde gündüzler çok sıcak, geceler soğuk olur.",
       "In the desert the days are very hot and the nights are cold."
     ],
-    "note": "Not “dessert” — that is “tatlı”. Kum = sand; deve = camel."
+    "note": "Not “dessert” - that is “tatlı”. Kum = sand; deve = camel."
   },
   {
     "tr": "tarla",
@@ -10283,7 +10283,7 @@ export const vocab = [
       "Çocuklar göle taş atıyor.",
       "The children are throwing stones into the lake."
     ],
-    "note": "Kaya = rock; çakıl = pebbles. Taş ev = stone house. “Taş gibi” = rock hard — said of stale bread, for example."
+    "note": "Kaya = rock; çakıl = pebbles. Taş ev = stone house. “Taş gibi” = rock hard - said of stale bread, for example."
   },
   {
     "tr": "çim",
@@ -10311,7 +10311,7 @@ export const vocab = [
     "cat": "describe2",
     "ex": [
       "Şişe boş, yenisini açalım.",
-      "The bottle is empty — let's open a new one."
+      "The bottle is empty - let's open a new one."
     ],
     "note": "Also free or vacant: Bu masa boş mu? (Is this table free?); boş zaman = free time. Boşaltmak = to empty. “Boş ver!” = Never mind!"
   },
@@ -10321,7 +10321,7 @@ export const vocab = [
     "cat": "describe2",
     "ex": [
       "Otobüs çok doluydu, binemedik.",
-      "The bus was very full — we couldn't get on."
+      "The bus was very full - we couldn't get on."
     ],
     "note": "Full of = -le dolu: Oda insanlarla dolu. Doldurmak = to fill. For “I'm full” after a meal say “Doydum”. Dolu is also “hail” (the weather)."
   },
@@ -10331,7 +10331,7 @@ export const vocab = [
     "cat": "describe2",
     "ex": [
       "Bu valiz çok ağır, taşıyamıyorum.",
-      "This suitcase is very heavy — I can't carry it."
+      "This suitcase is very heavy - I can't carry it."
     ],
     "note": "Also “serious; severe”: ağır hasta (seriously ill), and of rich food: ağır bir yemek. Ağır ağır = slowly. Ağırlık = weight."
   },
@@ -10401,7 +10401,7 @@ export const vocab = [
     "cat": "describe2",
     "ex": [
       "Saçım hâlâ ıslak, dışarı çıkamam.",
-      "My hair is still wet — I can't go out."
+      "My hair is still wet - I can't go out."
     ],
     "note": "Islanmak = to get wet: Yağmurda ıslandık. Islak mendil = wet wipe. Damp is “nemli”. The capital of ı is I, without a dot."
   },
@@ -10461,7 +10461,7 @@ export const vocab = [
     "cat": "describe2",
     "ex": [
       "Yemek hazır, sofraya gelin!",
-      "Dinner's ready — come to the table!"
+      "Dinner's ready - come to the table!"
     ],
     "note": "“Hazır mısın?” = Are you ready? Hazırlamak = to prepare. Also “ready-made”: hazır çorba = packet soup."
   },
@@ -10471,7 +10471,7 @@ export const vocab = [
     "cat": "p-sightseeing",
     "ex": [
       "— İki bilet alabilir miyim? — Tabii. Tam mı, öğrenci mi?",
-      "— Could I have two tickets? — Of course. Full price or student?"
+      "- Could I have two tickets? - Of course. Full price or student?"
     ],
     "note": "Tam (bilet) = full price; indirimli = reduced; öğrenci = student. Gişe = ticket office. After a number the noun stays singular: iki bilet.",
     "reg": "polite",
@@ -10504,7 +10504,7 @@ export const vocab = [
     "cat": "p-sightseeing",
     "ex": [
       "— Saat kaça kadar açıksınız? — Yediye kadar, ama gişe altıda kapanıyor.",
-      "— Until what time are you open? — Until seven, but the ticket office closes at six."
+      "- Until what time are you open? - Until seven, but the ticket office closes at six."
     ],
     "note": "-e kadar = until: altıya kadar, yediye kadar. The ticket office often closes before the site itself does.",
     "reg": "polite",
@@ -10538,7 +10538,7 @@ export const vocab = [
     "cat": "p-sightseeing",
     "ex": [
       "— Tur nereden başlıyor? — Ana girişin önünden, saat onda.",
-      "— Where does the tour start? — In front of the main entrance, at ten."
+      "- Where does the tour start? - In front of the main entrance, at ten."
     ],
     "note": "Turkish asks “from where” (nereden) it starts. Also useful: “Tur ne kadar sürüyor?” (How long does the tour last?)"
   },
@@ -10595,7 +10595,7 @@ export const vocab = [
     "cat": "p-appointments",
     "ex": [
       "— Bugün ayın kaçı? — On beşi.",
-      "— What's the date today? — The fifteenth."
+      "- What's the date today? - The fifteenth."
     ],
     "note": "Lit. “Today is the how-many-th of the month?” The answer takes the same ending: ayın üçü, yirmi biri. For the day of the week: “Bugün günlerden ne?”",
     "pair": {
@@ -10681,7 +10681,7 @@ export const vocab = [
     "cat": "p-appointments",
     "ex": [
       "— Yarın akşam sekiz uygun mu? — Uygun. Sekizde görüşürüz.",
-      "— Does eight tomorrow evening work? — It does. See you at eight."
+      "- Does eight tomorrow evening work? - It does. See you at eight."
     ],
     "note": "“At” a time is -de/-da/-te/-ta: birde, üçte, altıda, sekizde. With half hours: sekiz buçukta (at half past eight).",
     "pair": {
@@ -10714,15 +10714,15 @@ export const vocab = [
     "cat": "p-appointments",
     "ex": [
       "— Merhaba, saat üçte randevum var. — Hoş geldiniz, adınız neydi?",
-      "— Hello, I have an appointment at three. — Welcome. What was your name, please?"
+      "- Hello, I have an appointment at three. - Welcome. What was your name, please?"
     ],
-    "note": "What you say at reception. “Adınız neydi?” (lit. What was your name?) is a polite way of asking your name — the past tense softens it."
+    "note": "What you say at reception. “Adınız neydi?” (lit. What was your name?) is a polite way of asking your name - the past tense softens it."
   },
   {
     "tr": "Ne zaman müsaitsiniz?",
     "en": "When are you available?",
     "cat": "p-appointments",
-    "note": "Müsait = available; free — more polite than “boş”. On the phone: “Müsait misiniz?” (Is this a good time?)",
+    "note": "Müsait = available; free - more polite than “boş”. On the phone: “Müsait misiniz?” (Is this a good time?)",
     "reg": "polite",
     "pair": {
       "tr": "Ne zaman boşsun?",
@@ -10760,20 +10760,20 @@ export const vocab = [
     "cat": "p-services",
     "ex": [
       "— Nasıl keselim? — Çok kısa olmasın, yanlardan biraz alın.",
-      "— How shall we cut it? — Not too short; take a little off the sides."
+      "- How shall we cut it? - Not too short; take a little off the sides."
     ],
     "note": "Olmasın = let it not be. More instructions: “Üstler uzun kalsın” (Leave the top long), “Sakalı da düzeltir misiniz?” (Could you tidy the beard too?)"
   },
   {
     "tr": "Telefonumun ekranı kırıldı, tamir edebilir misiniz?",
-    "en": "My phone screen is broken — can you fix it?",
+    "en": "My phone screen is broken - can you fix it?",
     "cat": "p-services",
     "note": "Kırılmak = to break; to crack. If something just stops working, say “bozuldu”. In everyday speech yapmak (to do) also means “to fix”.",
     "reg": "polite",
     "pair": {
       "tr": "Ekranım kırıldı, yapabilir misin?",
       "reg": "casual",
-      "en": "My screen's cracked — can you fix it?"
+      "en": "My screen's cracked - can you fix it?"
     }
   },
   {
@@ -10788,7 +10788,7 @@ export const vocab = [
     "cat": "p-services",
     "ex": [
       "— Ne zaman hazır olur? — Yarın öğleden sonra gelip alabilirsiniz.",
-      "— When will it be ready? — You can come and collect it tomorrow afternoon."
+      "- When will it be ready? - You can come and collect it tomorrow afternoon."
     ],
     "note": "You may hear “Yarına hazır olur” (It'll be ready by tomorrow) or “İki güne hazır olur” (in two days)."
   },
@@ -10826,7 +10826,7 @@ export const vocab = [
     "tr": "Yarın gelip alabilir miyim?",
     "en": "Can I pick it up tomorrow?",
     "cat": "p-services",
-    "note": "Gelip almak = to come and collect: -ip links two actions. They may give you a slip (fiş) — keep it.",
+    "note": "Gelip almak = to come and collect: -ip links two actions. They may give you a slip (fiş) - keep it.",
     "reg": "polite",
     "pair": {
       "tr": "Yarın uğrayıp alsam olur mu?",
@@ -10858,7 +10858,7 @@ export const vocab = [
     "cat": "p-friends",
     "ex": [
       "— Buraya sık sık gelir misiniz? — Evet, neredeyse her hafta sonu.",
-      "— Do you come here often? — Yes, almost every weekend."
+      "- Do you come here often? - Yes, almost every weekend."
     ],
     "note": "Sık sık = often. The -ir/-er present (gelir) is the tense for habits.",
     "reg": "polite",
@@ -10883,7 +10883,7 @@ export const vocab = [
     "tr": "Numaranızı alabilir miyim?",
     "en": "Could I have your number?",
     "cat": "p-friends",
-    "note": "Numara = (phone) number. People then say “Sizi çaldırıyorum” — I'm giving you a missed call (so that you have my number too).",
+    "note": "Numara = (phone) number. People then say “Sizi çaldırıyorum” - I'm giving you a missed call (so that you have my number too).",
     "reg": "polite",
     "pair": {
       "tr": "Numaranı alayım mı?",
@@ -10920,7 +10920,7 @@ export const vocab = [
     "cat": "p-friends",
     "ex": [
       "— Türkçeyi çok güzel konuşuyorsunuz. — Teşekkür ederim, hâlâ öğreniyorum.",
-      "— You speak Turkish really well. — Thank you, I'm still learning."
+      "- You speak Turkish really well. - Thank you, I'm still learning."
     ],
     "note": "You will hear this a lot! To return the compliment: “İngilizceniz de çok iyi.” Language names take no apostrophe before an ending: Türkçeyi.",
     "reg": "polite",

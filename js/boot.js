@@ -69,7 +69,7 @@ function watchStorage(ctx) {
   const tell = () => {
     if (told || !ctx.store.storageProblem()) return;
     told = true;
-    ctx.toast('Progress can’t be saved on this device — see Settings.');
+    ctx.toast('Progress can’t be saved on this device - see Settings.');
   };
   window.addEventListener('lisan:storage', tell);
   // Blocked storage is known from the start; say so once the first screen is up.

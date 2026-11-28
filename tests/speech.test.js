@@ -159,7 +159,7 @@ test('ja: the reading is split between kanji at its word breaks when several spl
     ['せんげつ', 'かぞく', 'きょうと', 'りょこう', 'い']);
   assert.deepEqual(kanjiReadings('母は台所にいます。', 'はは は だいどころ に います'), ['はは', 'だいどころ']);
   assert.deepEqual(kanjiReadings('このお店、雰囲気いいね。', 'この おみせ ふんいき いい ね'), ['みせ', 'ふんいき']);
-  // A break inside a kanji run (さんねん まえ): the split with 1–3 kana per kanji wins.
+  // A break inside a kanji run (さんねん まえ): the split with 1-3 kana per kanji wins.
   assert.deepEqual(kanjiReadings('三年前、彼から電話があった。', 'さんねん まえ かれ から でんわ が あった'), ['さんねんまえ', 'かれ', 'でんわ']);
   // So a comma no longer hides an ambiguous word, and pauses fall after the particles.
   assert.equal(ja.speech({ tr: '明日、時間がありますか。', kana: 'あした じかん が あります か' }).text, 'あした、時間がありますか。');
@@ -399,7 +399,7 @@ test('sayFor: no voice for the language → silence and a platform hint, never a
   assert.equal(utterances.length, before, 'nothing was sent to the engine');
   await tick();
   assert.equal(hints.length, 1);
-  assert.equal(hints[0], 'No Ukrainian voice on this device — see Settings to add one.');
+  assert.equal(hints[0], 'No Ukrainian voice on this device - see Settings to add one.');
   assert.match(uk.voiceHelp.windows, /^Windows has no Ukrainian voice of its own/, 'Windows: the Edge hint, not “Add voices → Ukrainian”');
   // A second tap a moment later doesn't repeat the toast.
   await speech.sayFor(uk, uk.words[0], { onNoVoice: (m) => hints.push(m) });

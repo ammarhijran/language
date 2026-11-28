@@ -62,7 +62,7 @@ export function languagesToSummarise() {
 export const XP = {
   correct: 10, // right answer
   hard: 6, // right, with a struggle (or only the special letters wrong)
-  again: 2, // wrong — effort still counts
+  again: 2, // wrong - effort still counts
   combo: 5, // bonus per right answer while on a combo of 5+
   learned: 15, // each new word finished in a lesson
   speakGreat: 8, // pronunciation drill outside a session, ≥ 90%
@@ -479,7 +479,7 @@ const addOnce = (list, key) => { if (!list.includes(key)) list.push(key); };
  * for the weekly challenge for the first time today), so repeating one word
  * doesn't farm points but improving it is rewarded. The "different words"
  * achievements use the sets of words ever said with 90%+ and 100%. XP only
- * outside sessions — inside, the exercise's own answer already earns it.
+ * outside sessions - inside, the exercise's own answer already earns it.
  */
 export function spoke({ lang, wordId, score, inSession = false }) {
   const s = g();
@@ -600,8 +600,8 @@ export function textPractised({ lang, id, mode, own = false }) {
 
 /**
  * Count something an achievement is measured by: 'handsFree' (a finished
- * hands-free round), 'dictations' (a sentence built by ear), or — with
- * `once` — 'kitDone' (the trip essentials of a language are all learned).
+ * hands-free round), 'dictations' (a sentence built by ear), or - with
+ * `once` - 'kitDone' (the trip essentials of a language are all learned).
  */
 export function count({ lang, key, by = 1, once = false }) {
   if (!COUNTERS.includes(key)) return;
@@ -699,7 +699,7 @@ export function personalGoal(lang, now = new Date()) {
   return { goal, learned, remaining, rate, eta, perDayNeeded, pct: Math.min(100, Math.round((learned / goal.words) * 100)) };
 }
 
-/** Re-check achievements, challenges and goals — e.g. after merging progress from another device. */
+/** Re-check achievements, challenges and goals - e.g. after merging progress from another device. */
 export function refresh(lang = 'tr') {
   evaluate(lang);
 }

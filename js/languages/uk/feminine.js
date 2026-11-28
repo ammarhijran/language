@@ -1,7 +1,7 @@
 // What a woman says where the course gives the form a man says (first-person
 // phrases: past tense and short adjectives agree with the speaker). Applied
 // when the learner chooses “I speak as a woman” (see pack.speakAs in common.js).
-// Keyed by word id: { tr?, s?, pair?: { tr, s } } — `s` is the stress, as in
+// Keyed by word id: { tr?, s?, pair?: { tr, s } } - `s` is the stress, as in
 // the vocabulary. Written and proofread with AI assistance; not yet reviewed
 // by native speakers.
 export const feminine = {

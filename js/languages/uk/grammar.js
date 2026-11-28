@@ -227,7 +227,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Де мій телефон? — Він на столі.",
-            "en": "Where’s my phone? — It’s on the table.",
+            "en": "Where’s my phone? - It’s on the table.",
             "note": "телефон is masculine, so “it” is він."
           }
         ]
@@ -517,7 +517,7 @@ export const lessons = [
               "eye → eyes"
             ],
             [
-              "—",
+              "-",
               "двері, гроші, ліки",
               "door, money, medicine (plural only)"
             ]
@@ -970,7 +970,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Звідки ви? — Я з Канади.",
-            "en": "Where are you from? — I’m from Canada.",
+            "en": "Where are you from? - I’m from Canada.",
             "note": "звідки asks “from where”; з Канади answers it."
           },
           {
@@ -1142,7 +1142,7 @@ export const lessons = [
             ],
             [
               "Vocative",
-              "—",
+              "-",
               "calling someone",
               "**Мамо!** **Олено!**"
             ]
@@ -1622,7 +1622,7 @@ export const lessons = [
       },
       {
         "heading": "Numbers and nouns",
-        "body": "After numbers, nouns follow a **1 / 2–4 / 5+** pattern. **1** takes the singular, and один agrees in gender: **один, одна, одне**. **2, 3, 4** take the nominative plural, and 2 becomes **дві** with feminine nouns. **5 and up** take the **genitive plural**.\n\nThe last word of the number decides: **21** behaves like 1 (**двадцять один рік**), **22–24** like 2 (**двадцять два роки**), but **11–14** take the genitive plural (**одинадцять років**).",
+        "body": "After numbers, nouns follow a **1 / 2-4 / 5+** pattern. **1** takes the singular, and один agrees in gender: **один, одна, одне**. **2, 3, 4** take the nominative plural, and 2 becomes **дві** with feminine nouns. **5 and up** take the **genitive plural**.\n\nThe last word of the number decides: **21** behaves like 1 (**двадцять один рік**), **22-24** like 2 (**двадцять два роки**), but **11-14** take the genitive plural (**одинадцять років**).",
         "table": {
           "head": [
             "Number",
@@ -1708,7 +1708,7 @@ export const lessons = [
           "два каву"
         ],
         "answer": 1,
-        "explain": "кава is feminine, so 2 is дві, and 2–4 take the nominative plural."
+        "explain": "кава is feminine, so 2 is дві, and 2-4 take the nominative plural."
       },
       {
         "q": "How do you say “she has”?",
@@ -2494,7 +2494,7 @@ export const lessons = [
           },
           {
             "tr": "Кому ти пишеш? — Братові.",
-            "en": "Who are you writing to? — My brother.",
+            "en": "Who are you writing to? - My brother.",
             "note": "хто → кому; the answer is in the dative too."
           }
         ]
@@ -2520,7 +2520,7 @@ export const lessons = [
           },
           {
             "tr": "Скільки вам років? — Мені тридцять чотири роки.",
-            "en": "How old are you? — I’m thirty-four.",
+            "en": "How old are you? - I’m thirty-four.",
             "note": "34 ends in 4, so роки."
           },
           {
@@ -2541,7 +2541,7 @@ export const lessons = [
           },
           {
             "tr": "Тобі не холодно? — Ні, мені тепло.",
-            "en": "Aren’t you cold? — No, I’m warm.",
+            "en": "Aren’t you cold? - No, I’m warm.",
             "note": "Literally “Is it not cold to you?”"
           },
           {
@@ -2635,7 +2635,7 @@ export const lessons = [
         "examples": [
           {
             "tr": "Куди ти йдеш? — Я йду в аптеку.",
-            "en": "Where are you going? — I’m going to the pharmacy.",
+            "en": "Where are you going? - I’m going to the pharmacy.",
             "note": "On foot, one trip, right now: іти / йти."
           },
           {
