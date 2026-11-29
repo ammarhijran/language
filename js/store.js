@@ -28,6 +28,7 @@ const DEFAULTS = {
   lessonSize: 5,
   sessionSize: 25,
   autoplay: true,
+  sounds: true, // little game sounds: right, wrong, combo, rewards (js/sfx.js)
   dailyGoal: 20, // exercises per day (reviews + new words + practice)
   onboarded: false,
   gameOn: true, // XP, levels, achievements, challenges and celebrations

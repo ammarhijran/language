@@ -3,6 +3,7 @@
 // so they never interrupt an exercise; they appear on the summary screen.
 import { h, icon } from './ui.js';
 import * as game from './game.js';
+import { sfx } from './sfx.js';
 
 const BIG = new Set(['level', 'achievement', 'challenge', 'goal', 'repair', 'personal-goal', 'flawless']);
 
@@ -17,6 +18,16 @@ export function initCelebrations(ctx) {
       const chip = document.querySelector('.session-xp');
       if (chip && ctx.inSession) bumpChip(chip, r.amount);
       else if (r.reason === 'speak' || r.reason === 'ear') ctx.toast(`+${r.amount} XP`);
+      return;
+    }
+    if (r.kind === 'quest') {
+      if (!on) return;
+      ctx.toast(`${r.quest.emoji} Quest done: ${r.quest.text} · +${r.xp} XP`);
+      if (!ctx.inSession) sfx('quest');
+      return;
+    }
+    if (r.kind === 'chest-ready') {
+      if (on) ctx.toast('🎁 All three quests done: your chest is ready on Home');
       return;
     }
     if (!BIG.has(r.kind)) return;
@@ -70,6 +81,7 @@ function content(r) {
 }
 
 function show(batch, done) {
+  sfx(batch.some((x) => x.kind === 'level' || x.kind === 'achievement' || x.kind === 'challenge') ? 'level' : 'complete');
   const [r, ...more] = batch;
   const c = content(r);
   const extraXp = more.reduce((sum, x) => sum + (content(x).xp || 0), 0);

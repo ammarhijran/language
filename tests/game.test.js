@@ -330,3 +330,37 @@ test('achievements for the newer features: in context, sound questions, own word
   }
   store._resetAll();
 });
+
+test('daily quests: three a day from the date, never two near-twins, done once, then a chest', () => {
+  for (const day of ['2026-11-29', '2026-11-30', '2026-12-01', '2027-01-15', '2027-06-30']) {
+    const picks = game.questsForDay(day);
+    assert.equal(picks.length, 3, day);
+    assert.equal(new Set(picks).size, 3, `${day}: three different quests`);
+    assert.ok(picks.every((id) => game.QUESTS.some((q) => q.id === id)), day);
+    assert.ok(!(picks.includes('answers') && picks.includes('right')), `${day}: not "answer 20" and "get 15 right" together`);
+    assert.deepEqual(game.questsForDay(day), picks, 'the same day gives the same quests');
+  }
+  const { quests, chest } = game.dailyQuests();
+  assert.equal(quests.length, 3);
+  assert.equal(chest, '');
+  // Play enough to finish anything: rounds, answers in a long combo, new words.
+  for (let i = 1; i <= 25; i++) game.answer({ lang: 'tr', rating: GOOD, combo: i });
+  game.learned({ lang: 'tr', count: 5 });
+  game.sessionEnd({ lang: 'tr', answered: 10, firstTryCorrect: 10 });
+  game.sessionEnd({ lang: 'tr', answered: 10, firstTryCorrect: 10 });
+  const after = game.dailyQuests();
+  assert.ok(after.quests.every((q) => q.done), JSON.stringify(after.quests));
+  assert.equal(rewards.filter((r) => r.kind === 'quest').length, 3, 'each quest rewarded once');
+  assert.equal(after.chest, 'ready');
+  const xp = game.totalXp();
+  assert.equal(game.openChest('tr'), game.CHEST_XP);
+  assert.equal(game.totalXp(), xp + game.CHEST_XP);
+  assert.equal(game.openChest('tr'), 0, 'a chest opens once a day');
+  assert.equal(game.dailyQuests().chest, 'open');
+  // The day survives a reload (a backup's round trip through the sanitizer).
+  const saved = store.exportData();
+  store._resetAll();
+  store.importData(saved);
+  assert.equal(game.dailyQuests().chest, 'open');
+  assert.ok(game.dailyQuests().quests.every((q) => q.done));
+});

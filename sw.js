@@ -50,6 +50,7 @@ const ASSETS = [
   'js/compare.js',
   'js/components.js',
   'js/panel.js',
+  'js/sfx.js',
   'js/exercises.js',
   'js/native.js',
   'js/reader.js',

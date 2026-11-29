@@ -3,6 +3,7 @@ import * as store from './store.js';
 import * as speech from './speech.js';
 import { h, icon, toast, set, applyLooks } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
+import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { onBackButton, backAction, leaveApp, systemBars } from './native.js';
@@ -439,6 +440,7 @@ if (!store.getSettings().onboarded) {
   else if (!location.hash || location.hash === '#/') history.replaceState(null, '', '#/welcome');
 }
 initCelebrations(ctx);
+initSfx({ isOn: () => store.getSettings().sounds !== false, isSpeaking: () => typeof speechSynthesis !== 'undefined' && !!speechSynthesis.speaking });
 window.addEventListener('lisan:goal-reached', (e) => game.goalMet(e.detail?.lang || lang.code));
 
 // Daily reminders (apps only): re-planned at start, when settings change and

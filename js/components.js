@@ -633,6 +633,68 @@ export function topicTile(ctx, cat, counts, { current = false, href } = {}) {
       h('span', { class: 'mini-meter' }, h('span', { style: { width: `${pct}%` } }))));
 }
 
+// ---------- Topic path ----------
+
+/** How far each step of the path swings from the middle, in px (a gentle wave). */
+const PATH_SWING = [0, 56, 84, 56, 0, -56, -84, -56];
+
+/**
+ * Topics as a winding path of round nodes (Learn): a ring around each node
+ * fills as its words are learned, a finished topic turns gold with a crown,
+ * and the topic to continue pulses with a "Start" bubble. A dotted trail
+ * joins the nodes; it is drawn from where the nodes really are (labels grow
+ * with the text size), and again when the layout changes.
+ */
+export function topicPath(ctx, cats, counts, { current = null } = {}) {
+  const steps = cats.map((c, i) => {
+    const { learned = 0, total = 0 } = counts.get(c.id) || {};
+    const done = total > 0 && learned >= total;
+    const pct = total ? Math.round((learned / total) * 100) : 0;
+    const here = current === c.id;
+    return h('li', { class: `path-step${done ? ' done' : ''}${here ? ' current' : ''}`, style: { '--x': `${PATH_SWING[i % PATH_SWING.length]}px` } },
+      here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, learned ? 'Continue' : 'Start') : null,
+      h('a', {
+        class: 'path-node', href: `#/topic/${encodeURIComponent(c.id)}`, style: { '--pct': pct },
+        'aria-label': `${c.name}: ${done ? 'all learned' : `${learned} of ${total} learned`}${here ? ', continue here' : ''}`,
+      },
+      h('span', { class: 'path-face', 'aria-hidden': 'true' }, c.emoji),
+      done ? h('span', { class: 'path-crown', 'aria-hidden': 'true' }, '👑') : null),
+      h('span', { class: 'path-label', 'aria-hidden': 'true' },
+        h('b', null, c.name),
+        h('small', null, done ? 'Done' : `${learned}/${total}`)));
+  });
+  const line = svgEl('polyline', { fill: 'none' });
+  const trail = svgEl('svg', { class: 'path-trail', 'aria-hidden': 'true' }, line);
+  const list = h('ol', { class: 'path-list' }, steps);
+  const box = h('div', { class: 'topic-path' }, trail, list);
+  const draw = () => {
+    if (!box.isConnected) return;
+    const at = box.getBoundingClientRect();
+    trail.setAttribute('width', String(Math.round(at.width)));
+    trail.setAttribute('height', String(Math.round(at.height)));
+    line.setAttribute('points', [...list.querySelectorAll('.path-node')].map((n) => {
+      const r = n.getBoundingClientRect();
+      return `${Math.round(r.left + r.width / 2 - at.left)},${Math.round(r.top + r.height / 2 - at.top)}`;
+    }).join(' '));
+  };
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => requestAnimationFrame(draw));
+    ro.observe(box);
+    ctx.onCleanup?.(() => ro.disconnect());
+  }
+  // After the entrance animation, the nodes are where they stay.
+  setTimeout(draw, 0);
+  setTimeout(draw, 700);
+  return box;
+}
+
+function svgEl(tag, attrs, ...children) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const c of children) el.append(c);
+  return el;
+}
+
 // ---------- Saved entries and phrase rows ----------
 
 /**

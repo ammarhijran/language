@@ -2,7 +2,8 @@
 // while it runs, body.in-session hides the app's top bar and tab bar and the
 // session head (✕, progress, XP) stays at the top (css/session.css). The bars
 // come back on the summary, and whenever the screen goes away (✕, back, a link).
-import { h, icon, set } from './ui.js';
+import { h, icon, set, motionOff } from './ui.js';
+import { sfx } from './sfx.js';
 import { EXERCISES } from './exercises.js';
 import { AGAIN } from './srs.js';
 import { skillOf } from './skills.js';
@@ -164,6 +165,9 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     if (!firstTry.has(item.word.id)) firstTry.set(item.word.id, right);
     comboEl.hidden = !gameOn || combo < 3;
     comboEl.textContent = `🔥 ${combo}`;
+    if (combo >= 3) { comboEl.classList.remove('pop'); void comboEl.offsetWidth; comboEl.classList.add('pop'); }
+    // The sound of the answer; a combo milestone gets a banner and a run up the scale instead.
+    if (gameOn && isMilestone(combo)) { comboBurst(stage, combo); sfx('combo', combo); } else sfx(right ? 'right' : 'wrong');
     game.answer({ lang: ctx.lang.code, rating: result.rating, combo });
     // Filed under the skill the exercise trains (Progress → Your skills). A wrong tap taken back says nothing.
     const skill = skillOf(item.type, item.meta);
@@ -177,10 +181,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     const firstTryCorrect = [...firstTry.values()].filter(Boolean).length;
     const xp = game.totalXp() - xpStart;
     if (!gameOn || !answered) return null;
-    return h('div', { class: 'session-rewards' },
-      h('span', null, h('b', null, `+${xp}`), ' XP'),
-      bestCombo >= 3 ? h('span', null, '🔥 best combo ', h('b', null, String(bestCombo))) : null,
-      h('span', null, h('b', null, `${firstTryCorrect}/${firstTry.size}`), ' right first time'));
+    return roundResult({ xp, right: firstTryCorrect, total: firstTry.size, bestCombo });
   }
 
   function next() {
@@ -202,6 +203,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
       const end = onFinish();
       const rewards = summary();
       if (rewards) end.prepend(rewards);
+      if (answered) sfx('complete');
       set(stage, end);
       ctx.flushRewards?.();
       return;
@@ -229,4 +231,53 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
 
   next();
   return root;
+}
+
+// ---------- Game moments ----------
+
+/** Combos that get a banner: 3, 5, 10, then every 5. */
+export const isMilestone = (n) => n === 3 || n === 5 || (n >= 10 && n % 5 === 0);
+
+/** "🔥 5 in a row!" bursting over the exercise for a moment. */
+function comboBurst(stage, n) {
+  const text = n >= 10 ? `🔥 ${n} in a row! On fire!` : `🔥 ${n} in a row!`;
+  const el = h('div', { class: 'combo-burst', role: 'status' }, text);
+  stage.parentElement?.append(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+/** Stars for a round: three from 90 % right first time, two from 70 %, one for finishing. */
+export const starsFor = (right, total) => (!total ? 0 : right / total >= 0.9 ? 3 : right / total >= 0.7 ? 2 : 1);
+
+/**
+ * The results card on top of a round's summary: stars, a word of praise, and
+ * the XP (counting up), how many were right first time and the best combo.
+ */
+export function roundResult({ xp, right, total, bestCombo }) {
+  const stars = starsFor(right, total);
+  const perfect = total > 0 && right === total;
+  const title = perfect ? 'Perfect round!' : stars === 3 ? 'Brilliant!' : stars === 2 ? 'Great work!' : 'Round done!';
+  const xpNum = h('b', { class: 'count-up' }, '+0');
+  const card = h('div', { class: `round-result${perfect ? ' perfect' : ''}`, 'aria-label': `${title} ${stars} of 3 stars` },
+    h('div', { class: 'round-stars', 'aria-hidden': 'true' },
+      [1, 2, 3].map((i) => h('span', { class: `round-star${i <= stars ? ' on' : ''}`, style: { '--i': i } }, '★'))),
+    h('p', { class: 'round-title' }, title),
+    h('div', { class: 'round-tiles' },
+      h('div', { class: 'round-tile xp' }, xpNum, h('span', null, 'XP')),
+      h('div', { class: 'round-tile acc' }, h('b', null, `${total ? Math.round((right / total) * 100) : 0}%`), h('span', null, `${right}/${total} right first time`)),
+      bestCombo >= 3 ? h('div', { class: 'round-tile combo' }, h('b', null, `🔥 ${bestCombo}`), h('span', null, 'best combo')) : null));
+  countUp(xpNum, xp);
+  return card;
+}
+
+/** Count a number up to `to` over most of a second (straight to it when motion is off). */
+function countUp(el, to) {
+  if (motionOff() || typeof requestAnimationFrame !== 'function' || to <= 0) { el.textContent = `+${to}`; return; }
+  const start = performance.now() + 250;
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - start) / 700));
+    el.textContent = `+${Math.round(to * (1 - (1 - k) ** 3))}`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }

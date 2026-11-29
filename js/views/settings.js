@@ -8,6 +8,7 @@ import { remindersSupported, askPermission, parseTime, DEFAULT_TIME } from '../r
 import { saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
+import { sfx } from '../sfx.js';
 import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolveMode, accentKey, backgroundKey, backgroundName, hueOf, palette, presetOf } from '../themes.js';
 
 export default function settings(ctx, section = '') {
@@ -95,6 +96,10 @@ export default function settings(ctx, section = '') {
   const voiceOption = lang.voiceOption || null;
   const voiceSample = voiceOption ? lang.words.find((w) => w.tr === voiceOption.sample) || null : null;
   const autoplay = h('input', { type: 'checkbox', checked: s.autoplay, onchange: (e) => store.updateSettings({ autoplay: e.target.checked }) });
+  const sounds = h('input', {
+    type: 'checkbox', id: 'set-sounds', checked: s.sounds !== false,
+    onchange: (e) => { store.updateSettings({ sounds: e.target.checked }); if (e.target.checked) sfx('right'); },
+  });
 
   const fileInput = h('input', {
     type: 'file', accept: 'application/json,.json', hidden: true,
@@ -311,12 +316,13 @@ export default function settings(ctx, section = '') {
       languageCards(ctx, { path: '/settings' })),
     group('audio', 'Audio', () => {
       const now = store.getSettings();
-      return [`Speed ${Number(now.rate).toFixed(1)}×`, now.autoplay ? 'words play by themselves' : null].filter(Boolean).join(' · ');
+      return [`Speed ${Number(now.rate).toFixed(1)}×`, now.autoplay ? 'words play by themselves' : null, now.sounds === false ? 'sounds off' : null].filter(Boolean).join(' · ');
     },
       h('label', { class: 'field', for: 'voice' }, h('span', null, `${lang.name} voice`), voiceSelect),
       voiceList,
       h('label', { class: 'field', for: 'rate' }, h('span', null, 'Speaking speed ', rateOut), rate),
       h('label', { class: 'field inline' }, autoplay, h('span', null, 'Play words automatically')),
+      h('label', { class: 'field inline' }, sounds, h('span', null, 'Sounds for right and wrong answers, combos and rewards')),
       h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(lang.sampleSentence) }, icon('volume', 16), 'Test voice'),
       // The pack's own way of helping the voice (Ukrainian stress marks, Japanese kana): a switch to try.
       voiceOption ? [

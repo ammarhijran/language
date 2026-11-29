@@ -397,6 +397,13 @@ function sanitizeGame(g, device) {
     out.spoken = { day: g.spoken.day, ids: strList(g.spoken.ids, 5000), best: numMap(g.spoken.best, 1) };
   }
   if (isObj(g.said)) out.said = { great: strList(g.said.great), perfect: strList(g.said.perfect) };
+  // Today's quests (game.js): only a well-formed day is kept; anything else starts the day afresh.
+  const d = g.daily;
+  if (isObj(d) && typeof d.day === 'string' && DATE_RE.test(d.day) && Array.isArray(d.picks) && d.picks.length === 3 && d.picks.every((x) => typeof x === 'string' && ID_RE.test(x))) {
+    const done = {};
+    for (const [id, v] of pairs(d.done, 10)) if (v === true && ID_RE.test(id)) done[id] = true;
+    out.daily = { day: d.day, picks: [...d.picks], p: numMap(d.p, 1e6), done, chest: ['ready', 'open'].includes(d.chest) ? d.chest : '' };
+  }
   return out;
 }
 

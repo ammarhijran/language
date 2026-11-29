@@ -248,6 +248,13 @@ function g() {
   // A week from a sync code must name three real challenges.
   if (s.week.picks?.length !== 3 || !s.week.picks.every((id) => CHALLENGES.some((x) => x.id === id))) s.week.picks = challengesForWeek(s.week.key);
   s.week.p[me] ??= {};
+  const day = store.dayKey();
+  if (!s.daily || s.daily.day !== day || !Array.isArray(s.daily.picks) || s.daily.picks.length !== 3
+    || !s.daily.picks.every((id) => QUESTS.some((q) => q.id === id))) {
+    s.daily = { day, picks: questsForDay(day), p: {}, done: {}, chest: '' };
+  }
+  s.daily.p ??= {};
+  s.daily.done ??= {};
   return s;
 }
 
@@ -289,6 +296,74 @@ function weekValue(metric) {
   return metric === 'combo' ? Math.max(0, ...vals) : vals.reduce((a, b) => a + b, 0);
 }
 
+// ---------- Daily quests ----------
+// Three small goals a day, the same three for everyone on that day (picked
+// from the date). Each one done earns QUEST_XP; all three open the day's
+// chest (CHEST_XP), which the learner opens on Home with a tap. They start
+// again each day; nothing is lost by missing one.
+
+export const QUESTS = [
+  { id: 'answers', emoji: '✏️', text: 'Answer 20 questions', metric: 'answers', target: 20 },
+  { id: 'right', emoji: '🎯', text: 'Get 15 answers right', metric: 'right', target: 15 },
+  { id: 'combo', emoji: '🔥', text: 'Reach a combo of 8', metric: 'combo', target: 8 },
+  { id: 'learn', emoji: '🌱', text: 'Learn 5 new words', metric: 'learned', target: 5 },
+  { id: 'rounds', emoji: '🏁', text: 'Finish 2 rounds', metric: 'sessions', target: 2 },
+  { id: 'xp', emoji: '⚡', text: 'Earn 150 XP', metric: 'xp', target: 150 },
+];
+export const QUEST_XP = 15;
+export const CHEST_XP = 40;
+
+/** The day's three quests: a fixed shuffle of the list, seeded by the date. */
+export function questsForDay(day) {
+  let seed = [...String(day)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
+  const ids = QUESTS.map((q) => q.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  // Never both "answer 20" and "get 15 right" on one day: they are nearly the same task.
+  const picks = [];
+  for (const id of ids) {
+    if (picks.length === 3) break;
+    if ((id === 'right' && picks.includes('answers')) || (id === 'answers' && picks.includes('right'))) continue;
+    picks.push(id);
+  }
+  return picks;
+}
+
+/** Today's quests with progress: [{ ...quest, value, done }], and the chest: '' (closed), 'ready' or 'open'. */
+export function dailyQuests() {
+  const d = g().daily;
+  const quests = d.picks.map((id) => {
+    const q = QUESTS.find((x) => x.id === id);
+    const value = Math.min(q.target, d.p[q.metric] || 0);
+    return { ...q, value, done: !!d.done[id] };
+  });
+  return { quests, chest: d.chest || '', day: d.day };
+}
+
+function bumpDay(lang, metric, by = 1, best = false) {
+  const d = g().daily;
+  d.p[metric] = best ? Math.max(d.p[metric] || 0, by) : (d.p[metric] || 0) + by;
+  for (const id of d.picks) {
+    const q = QUESTS.find((x) => x.id === id);
+    if (d.done[id] || q.metric !== metric || (d.p[metric] || 0) < q.target) continue;
+    d.done[id] = true;
+    emit({ kind: 'quest', quest: q, xp: QUEST_XP });
+    addXp(lang, QUEST_XP, 'quest');
+  }
+  if (!d.chest && d.picks.every((id) => d.done[id])) { d.chest = 'ready'; emit({ kind: 'chest-ready' }); }
+}
+
+/** Open today's chest (all three quests done). Returns the XP it gave, or 0. */
+export function openChest(lang) {
+  const d = g().daily;
+  if (d.chest !== 'ready') return 0;
+  d.chest = 'open';
+  c().chests = (c().chests || 0) + 1;
+  addXp(lang, CHEST_XP, 'chest');
+  store.persist();
+  return CHEST_XP;
+}
+
 // ---------- Rewards ----------
 
 const listeners = new Set();
@@ -308,6 +383,7 @@ function addXp(lang, amount, reason) {
   me.xpBy[lang] = (me.xpBy[lang] || 0) + amount;
   bumpWeek('xp', amount);
   emit({ kind: 'xp', amount, reason, lang });
+  if (reason !== 'quest' && reason !== 'chest') bumpDay(lang, 'xp', amount);
   const after = level();
   if (after.level > before) emit({ kind: 'level', level: after.level, title: after.title });
   return amount;
@@ -433,6 +509,9 @@ export function answer({ lang, rating, combo = 0, now = new Date() }) {
   c().bestCombo = Math.max(c().bestCombo, combo);
   bumpWeek('answers');
   maxWeek('combo', combo);
+  bumpDay(lang, 'answers');
+  if (correct) bumpDay(lang, 'right');
+  bumpDay(lang, 'combo', combo, true);
   const hour = now.getHours();
   if (hour < 8 && hour >= 4) c().early++;
   if (hour >= 22 || hour < 4) c().night++;
@@ -448,6 +527,7 @@ export function sessionEnd({ lang, answered, firstTryCorrect }) {
   const s = g();
   if (answered < 1) return 0;
   c().sessions++;
+  bumpDay(lang, 'sessions');
   let xp = 0;
   if (answered >= 5) xp += addXp(lang, XP.session, 'session');
   if (answered >= 10 && firstTryCorrect === answered) {
@@ -465,6 +545,7 @@ export function learned({ lang, count }) {
   if (!count) return 0;
   c().lessons++;
   bumpWeek('learned', count);
+  bumpDay(lang, 'learned', count);
   const xp = addXp(lang, XP.learned * count, 'learned');
   evaluate(lang);
   return xp;

@@ -9,6 +9,8 @@ import { computeStats, nextTopics, topicCounts, wordOfTheDay, learnedWords } fro
 import { challengeList, repairBanner } from './journey.js';
 import { newsToShow } from '../news.js';
 import { tripKit } from '../kit.js';
+import { sfx } from '../sfx.js';
+import { QUEST_XP } from '../game.js';
 
 /** The news items: the newest few, and a button for the rest, so the card never fills the screen. */
 const NEWS_SHOWN = 3;
@@ -121,12 +123,16 @@ export default function home(ctx) {
     newsList(ctx, news)) : null;
 
   return h('div', { class: 'view home today' },
-    h('section', { class: 'hello' },
+    h('section', { class: 'hello hero' },
       h('div', null,
         h('h1', null, h('span', { lang: lang.code }, `${lang.greeting}!`), ' 👋'),
-        h('p', { class: 'muted' },
-          s.streak ? [icon('flame', 16), ` ${s.streak}-day streak · `] : null,
-          done >= goal ? 'Daily goal met - nice work!' : done ? `${goal - done} more for today’s goal` : `Today’s goal: ${goal} exercises`)),
+        h('p', { class: 'hero-line' },
+          done >= goal ? 'Daily goal met - nice work!' : done ? `${goal - done} more for today’s goal` : `Today’s goal: ${goal} exercises`),
+        h('div', { class: 'hero-chips' },
+          h('span', { class: `hero-chip streak${s.streak ? ' lit' : ''}`, title: 'Day streak' },
+            h('span', { class: 'flame', 'aria-hidden': 'true' }, '🔥'), h('b', null, String(s.streak || 0)), h('small', null, s.streak === 1 ? 'day' : 'days')),
+          gameOn ? h('a', { class: 'hero-chip level', href: '#/journey', title: 'Level and achievements' },
+            h('span', { 'aria-hidden': 'true' }, '⚡'), h('b', null, `Lv ${ctx.game.level().level}`), h('small', null, `${ctx.game.totalXp()} XP`)) : null)),
       h('a', {
         class: `goal-ring${done >= goal ? ' done' : ''}`, href: '#/journey', style: { '--pct': pct },
         title: 'Daily goal - see your goals',
@@ -136,6 +142,7 @@ export default function home(ctx) {
     voiceBanner(ctx),
     repairBanner(ctx),
     cta,
+    gameOn ? questsCard(ctx) : null,
     newsCard,
     after
       ? h('a', { class: 'up-next', href: `#/learn/${encodeURIComponent(after.cat.id)}` },
@@ -173,6 +180,46 @@ export default function home(ctx) {
       : null,
     h('a', { class: 'all-topics', href: '#/learn' }, `All ${lang.categories.filter((c) => !c.own).length} topics, grammar and texts`, icon('arrow', 18)),
   );
+}
+
+/**
+ * Today's three quests and the chest they open (js/game.js). The chest is
+ * grey until all three are done, wiggles when it is ready, and bursts open
+ * on a tap: CHEST_XP, a sound, sparkles. Then it waits for tomorrow.
+ */
+function questsCard(ctx) {
+  const { quests, chest } = ctx.game.dailyQuests();
+  const done = quests.filter((q) => q.done).length;
+  const state = chest || 'locked';
+  const label = state === 'ready' ? 'Open today’s chest' : state === 'open' ? 'Chest opened: new quests tomorrow' : `Chest: ${done} of 3 quests done`;
+  const chestBtn = h('button', {
+    type: 'button', class: `chest ${state}`, 'aria-label': label, title: label,
+    onclick: () => {
+      if (state !== 'ready') { sfx('tap'); chestBtn.classList.remove('nudge'); void chestBtn.offsetWidth; chestBtn.classList.add('nudge'); return; }
+      const xp = ctx.game.openChest(ctx.lang.code);
+      if (!xp) return;
+      sfx('chest');
+      chestBtn.classList.add('opening');
+      chestBtn.append(...Array.from({ length: 10 }, (_, i) => h('i', { class: 'spark', style: { '--a': `${i * 36}deg`, '--d': `${(i % 3) * 40}ms` }, 'aria-hidden': 'true' })));
+      chestBtn.append(h('span', { class: 'chest-xp', 'aria-hidden': 'true' }, `+${xp} XP`));
+      ctx.toast(`🎁 Chest opened: +${xp} XP`);
+      setTimeout(() => { if (card.isConnected) card.replaceWith(questsCard(ctx)); }, 1500);
+    },
+  }, h('span', { class: 'chest-emoji', 'aria-hidden': 'true' }, state === 'open' ? '✨' : '🎁'));
+  const card = h('section', { class: `card quests${state === 'ready' ? ' ready' : ''}`, 'aria-labelledby': 'quests-title' },
+    h('div', { class: 'quests-head' },
+      h('div', null,
+        h('h2', { class: 'card-title', id: 'quests-title' }, 'Daily quests'),
+        h('p', { class: 'muted small' }, state === 'open' ? 'All done! New quests tomorrow.' : state === 'ready' ? 'All three done: open your chest!' : `${done} of 3 done · each gives +${QUEST_XP} XP`)),
+      chestBtn),
+    h('ul', { class: 'quest-list' }, quests.map((q) => h('li', { class: `quest${q.done ? ' done' : ''}` },
+      h('span', { class: 'quest-emoji', 'aria-hidden': 'true' }, q.done ? '✅' : q.emoji),
+      h('span', { class: 'quest-text' },
+        h('b', null, q.text),
+        h('span', { class: 'quest-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(q.target), 'aria-valuenow': String(q.value), 'aria-label': q.text },
+          h('span', { style: { width: `${Math.round((q.value / q.target) * 100)}%` } }))),
+      h('span', { class: 'quest-count' }, `${q.value}/${q.target}`)))));
+  return card;
 }
 
 function ctaLink(href, ic, title, sub) {

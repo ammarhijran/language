@@ -189,7 +189,7 @@ body.in-session .session-head {
 .session-confirm-q { font-weight: 700; font-size: var(--fs-md); margin-bottom: .25rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .session .exercise, .answer-sheet, .session-confirm-card, .option, .tile, .answer-input, .build-line, .session-xp {
+  .session .exercise, .answer-sheet, .session-confirm-card, .option, .tile, .answer-input, .build-line, .session-xp, .session-combo, .combo-burst, .round-star {
     animation: none !important;
   }
   .session-meter .meter-fill { transition: none !important; }
@@ -217,3 +217,44 @@ body.in-session .session-head {
 /* a phone number: the digits typed differently - colour and a line under them, not colour alone */
 .numbers-answer .digit-miss { background: none; color: var(--bad); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
 .numbers .section-title { margin-top: var(--sp-5); }
+
+/* ---------- Game moments (js/session.js) ---------- */
+/* The combo counter pops each time it grows. */
+.session-combo.pop { animation: combo-pop .35s var(--ease-spring, ease); }
+@keyframes combo-pop { 40% { transform: scale(1.35); } }
+/* "🔥 5 in a row!" over the exercise for a moment. */
+.combo-burst {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 72px); z-index: 40;
+  padding: .45rem 1rem; border-radius: var(--r-pill);
+  background: linear-gradient(90deg, #f97316, #f43f5e); color: #fff; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 8px 24px rgb(244 63 94 / 35%); pointer-events: none;
+  transform: translateX(-50%); animation: combo-burst 1.4s var(--ease-out, ease) forwards;
+}
+@keyframes combo-burst {
+  0% { opacity: 0; transform: translate(-50%, 12px) scale(.6); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+  25% { transform: translate(-50%, 0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -16px) scale(.95); }
+}
+
+/* The results card of a round: stars, praise, XP counting up, accuracy, combo. */
+.round-result {
+  text-align: center; padding: var(--sp-5) var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4);
+  border-radius: var(--r-xl); color: #fff;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--action) 70%, #fff) 0%, var(--action) 55%, color-mix(in srgb, var(--action) 70%, #000) 100%);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--action) 35%, transparent);
+}
+.round-result.perfect { background: radial-gradient(circle at 50% 0%, #fde68a 0%, #f59e0b 55%, #b45309 100%); color: #2e1065; }
+.round-stars { display: flex; justify-content: center; gap: var(--sp-2); font-size: calc(var(--fs-hero) * 1.1); line-height: 1; }
+.round-star { color: rgb(255 255 255 / 30%); animation: star-in .5s var(--ease-spring, ease) backwards; animation-delay: calc(var(--i) * .18s + .1s); }
+.round-star.on { color: #fde047; text-shadow: 0 2px 10px rgb(250 204 21 / 60%); }
+.round-result.perfect .round-star.on { color: #fff; text-shadow: 0 2px 10px rgb(255 255 255 / 70%); }
+.round-star:nth-child(2) { transform: translateY(-8px); font-size: 1.15em; }
+@keyframes star-in { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
+.round-title { margin: var(--sp-2) 0 var(--sp-3); font: 800 var(--fs-2xl) var(--font-display); }
+.round-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: var(--sp-2); }
+.round-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2); border-radius: var(--r-md); background: rgb(255 255 255 / 16%); }
+.round-result.perfect .round-tile { background: rgb(255 255 255 / 35%); }
+.round-tile b { font: 800 var(--fs-xl) var(--font-display); font-variant-numeric: tabular-nums; }
+.round-tile span { font-size: var(--fs-2xs); opacity: .9; }

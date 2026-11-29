@@ -1,6 +1,6 @@
 import { studyMode, typeInMode } from '../stats.js';
 import { h, icon, shuffle, set } from '../ui.js';
-import { GROUPS, topicTile, devicePref, setDevicePref } from '../components.js';
+import { GROUPS, topicTile, topicPath, devicePref, setDevicePref } from '../components.js';
 import { runSession } from '../session.js';
 import { newCard, review, markKnown, GOOD, HARD, AGAIN } from '../srs.js';
 import { recognitionSupported } from '../speech.js';
@@ -18,6 +18,17 @@ export const SECTIONS = [
   { id: 'grammar', title: 'Grammar' },
   { id: 'read', title: 'Read & Listen' },
 ];
+
+/** Path (the default) or grid: how Learn shows its topics, remembered on this device. */
+const learnView = () => (devicePref('learnView') === 'grid' ? 'grid' : 'path');
+function viewSwitch(ctx) {
+  const now = learnView();
+  return h('div', { class: 'view-switch', role: 'group', 'aria-label': 'Show topics as' },
+    [['path', '🗺️ Path'], ['grid', '▦ Grid']].map(([id, label]) => h('button', {
+      type: 'button', class: `pill${now === id ? ' selected' : ''}`, 'aria-pressed': String(now === id),
+      onclick: () => { if (id !== now) { setDevicePref('learnView', id); ctx.rerender(); } },
+    }, label)));
+}
 
 function stagedTopics(cats, grid) {
   const stages = stagesOf(cats);
@@ -178,9 +189,15 @@ function picker(ctx, wanted) {
     const g = GROUPS.find((x) => x.id === section);
     const cats = lang.categories.filter((c) => !c.own && (c.group || 'words') === section);
     const own = section === 'words' ? lang.categories.find((c) => c.own) : null;
+    // The node that pulses on the path: the topic to resume, or else the first one not finished.
+    const unfinished = (c) => { const n = counts.get(c.id); return !n || n.learned < n.total; };
+    const pathCurrent = cats.some((c) => c.id === resume?.id) ? resume.id : cats.find(unfinished)?.id;
     body = h('section', { class: 'learn-section' },
       h('p', { class: 'hint' }, g.hint, section === 'words' ? '' : ' · ', section === 'words' ? null : h('a', { href: section === 'talk' ? `#/phrases/${encodeURIComponent(cats[0]?.id || '')}` : '#/phrases' }, 'Open the phrasebook')),
-      stagedTopics(cats, (list) => h('div', { class: 'topic-grid' }, list.map((c) => topicTile(ctx, c, counts.get(c.id), { current: resume?.id === c.id })))),
+      viewSwitch(ctx),
+      stagedTopics(cats, (list) => (learnView() === 'path'
+        ? topicPath(ctx, list, counts, { current: pathCurrent })
+        : h('div', { class: 'topic-grid' }, list.map((c) => topicTile(ctx, c, counts.get(c.id), { current: resume?.id === c.id }))))),
       // The learner's own words: their topic once there are some, and where to add more.
       section === 'words' ? [
         own ? h('h2', { class: 'stage-title' }, 'Your own') : null,
