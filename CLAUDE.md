@@ -193,9 +193,11 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
   the run number, so it always rises; versionName stays 1.0.0.
-- Work the owner wants to review before it reaches testers goes on the working branch only, with
-  a pull request into `main`; the owner (through "app") says when it merges. Until then `main`
-  stays behind. Otherwise:
+- The owner's standing rule since 29 November 2026: merge every change into `main` without
+  asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
+  320 px pass for layout, monkey after a batch) first, then push the working branch and `main`
+  together. An open pull request is merged by that push. Sending a Play release for review is
+  still the owner's word, through the desktop session.
 - `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
