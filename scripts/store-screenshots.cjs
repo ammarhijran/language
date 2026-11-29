@@ -159,7 +159,7 @@ async function compose(browser, t, shot, png) {
 }
 
 // The name on the feature graphic.
-const APP_NAME = 'Four Tongues';
+const APP_NAME = 'Verbuzo';
 
 async function graphics(browser) {
   const dir = path.join(OUT, 'graphics');

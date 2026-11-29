@@ -1,6 +1,6 @@
-# Four Tongues: vocabulary & pronunciation
+# Verbuzo: vocabulary & pronunciation
 
-*(Called Lisan until November 2026; the repository, the package ID `com.ammarmahdi.lisan` and internal names keep the old word.)*
+*(Called Lisan, then Four Tongues, until 29 November 2026; the repository, the package ID `com.ammarmahdi.lisan` and internal names keep the old word, so existing installs keep updating.)*
 
 A language-learning app focused on **vocabulary** and **pronunciation** in four languages: **Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**.
 
@@ -93,7 +93,7 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 - Everything is on the **Journey** page (under **Me**). Game features can be switched off in Settings; the daily goal, streaks and personal goals stay (the page is then called Goals).
 
 ### Sync between devices - without accounts or servers
-Four Tongues has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
+Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
@@ -206,7 +206,7 @@ js/skills.js, letterquiz.js    which exercise trains which skill (Progress → Y
 js/themes.js, wordlist.js      themes (accent colours, backgrounds) · word lists as CSV and text
 js/kit.js, placement.js        the trip-essentials list · the placement check
 js/sounddrill.js               which course words contain the sound of a sound tip
-js/reminders.js, news.js       daily reminders (apps) · the “New in Four Tongues” card
+js/reminders.js, news.js       daily reminders (apps) · the “New in Verbuzo” card
 js/components.js               pronunciation panel, speak-and-score, recorder
 js/srs.js                      spaced-repetition scheduler
 js/game.js, celebrate.js       XP, levels, achievements, challenges, goals · reward overlays

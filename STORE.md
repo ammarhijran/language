@@ -1,4 +1,4 @@
-# Publishing Four Tongues to Google Play and the App Store
+# Publishing Verbuzo to Google Play and the App Store
 
 Everything the stores ask for is prepared in this repo. This guide walks through what's left: the decisions only you can make, your developer accounts, and clicking through each store console.
 
@@ -20,7 +20,7 @@ Everything the stores ask for is prepared in this repo. This guide walks through
 
 To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Four Tongues: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
+**Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
 
 **New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -37,7 +37,7 @@ These are hard or impossible to change after your first upload.
    - `namespace` in `android/app/build.gradle`, `package_name` and `custom_url_scheme` in `android/app/src/main/res/values/strings.xml`, and the package (and folder) of `MainActivity.java`
 
    > **Test builds and the new ID.** Android treats a different ID as a different app. A test APK from before the change stays installed next to the new one, with its own progress. To move progress across: in the old app, Settings → Your data → export a backup (or make a sync code), import it in the new app, then uninstall the old one.
-2. **App name.** "Four Tongues: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Four Tongues". App Store names must be unique, so check it's free when you create the app record (step 3.3).
+2. **App name.** "Verbuzo: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Verbuzo". App Store names must be unique, so check it's free when you create the app record (step 3.3).
 3. **Contact email.** `privacy.html` shows info@ammarmahdi.com (the address on the Play developer account). Both stores also show a support email publicly.
 4. **Privacy policy URL.** Done: GitHub Pages publishes from `main` (Settings → Pages → Source: GitHub Actions; the `github-pages` environment allows `main`), and every push to `main` redeploys it.
 
@@ -69,7 +69,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
 
 ### 2.3 Create the app in Play Console
 1. **Create app:**
-   - App name: `Four Tongues: Speak & Learn` (see `store/listing.md`)
+   - App name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
    - Default language: English (US)
    - App or game: App
    - Free or paid: Free
@@ -92,7 +92,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    | Data safety | Collects data: **No**. Shares data: **No**. See the note below. |
    | Government / financial / health apps | No / none / no |
 
-   > **Data safety note:** Four Tongues never sends progress or anything else to you or to any server you run; it saves progress on the device. That's why "No data collected" is accurate. Things to know when you answer:
+   > **Data safety note:** Verbuzo never sends progress or anything else to you or to any server you run; it saves progress on the device. That's why "No data collected" is accurate. Things to know when you answer:
    > - **Device backups.** The app allows Android's own backup (`android:allowBackup="true"`), so Android may copy the app's data into the user's Google account backup and restore it when the app is reinstalled. Android does this under the user's account; you never receive the data. The privacy policy says so.
    > - **Deleting data.** *Settings → Reset progress* clears only the current language's words and daily history. *Settings → Delete all my data* erases everything the app stored on that device. There's no data on your side to delete.
    > - **Speech.** Speech is turned into text by Android's own speech-recognition service, and the app only keeps the resulting text in memory to score it. If you'd rather be conservative, you can declare *Audio → Voice or sound recordings*, processed ephemerally, not shared, for app functionality.
@@ -141,7 +141,7 @@ npm run ios:open
 ### 3.3 Create the app record
 In App Store Connect, go to **Apps → + → New App**:
 - Platform: iOS
-- Name: `Four Tongues: Speak & Learn` (see `store/listing.md`)
+- Name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
 - Primary language: English (U.S.)
 - Bundle ID: `com.ammarmahdi.lisan` (step 1.1). It appears after you register it, which Xcode or the workflow does automatically.
 - SKU: `lisan`
@@ -160,7 +160,7 @@ In App Store Connect, go to **Apps → + → New App**:
 Then fill in these App-level pages:
 - **App Privacy:**
   1. Privacy policy URL.
-  2. *Data collection*: "No, we do not collect data from this app". Four Tongues sends nothing to you; the user's own iCloud or computer backup of the phone can include the app's data, which the privacy policy explains. The bundled `PrivacyInfo.xcprivacy` matches this, and also declares the "required reason" APIs the plugins use (UserDefaults for saved progress, file timestamps for sync files). Without those declarations App Store Connect rejects the upload (ITMS-91053).
+  2. *Data collection*: "No, we do not collect data from this app". Verbuzo sends nothing to you; the user's own iCloud or computer backup of the phone can include the app's data, which the privacy policy explains. The bundled `PrivacyInfo.xcprivacy` matches this, and also declares the "required reason" APIs the plugins use (UserDefaults for saved progress, file timestamps for sync files). Without those declarations App Store Connect rejects the upload (ITMS-91053).
 - **Age Rating:** answer *None* / *No* throughout. The result is 4+.
 - **Pricing and Availability:** Free, all countries (or your choice).
 - **Export compliance:** already answered. `ITSAppUsesNonExemptEncryption = NO` is in `Info.plist`, so Apple won't ask on every upload.

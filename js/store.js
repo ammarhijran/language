@@ -49,8 +49,8 @@ const DEFAULTS = {
   corners: 'round', // 'round' or 'square'
   headings: 'rounded', // 'rounded' or 'serif': the face of titles and big words
   theme: 'system', // 'system' (follow the device), 'light' or 'dark' - see js/themes.js
-  accent: 'tea', // a key of ACCENTS, or 'custom' (then accentHue, 0-359, is the colour)
-  colours: 2, // 2 since Tea became the default colour (see cleanSettings)
+  accent: 'violet', // a key of ACCENTS, or 'custom' (then accentHue, 0-359, is the colour)
+  colours: 3, // which default colour these settings were saved under (see cleanSettings)
   accentHue: 200,
   background: 'warm', // a key of BACKGROUNDS
 };
@@ -172,10 +172,13 @@ function cleanSettings(raw) {
       out[k] = v;
     }
   }
-  // Indigo was the default colour until 26 November 2026. Settings saved before
-  // then (no `colours`) hold it whether or not it was picked, so they move to
-  // the new default, Tea; any other colour stays, and so does indigo picked since.
-  if (raw.colours !== 2 && out.accent === 'indigo') out.accent = DEFAULTS.accent;
+  // The default colour was indigo until 26 November 2026 (settings with no
+  // `colours`), then Tea (`colours: 2`), and Verbuzo's violet since 29 November
+  // (`colours: 3`). Saved settings hold the default whether or not it was
+  // picked, so whoever has the default of their time moves to today's; any
+  // other colour stays, and so does a colour picked under the current marker.
+  const was = raw.colours === 2 ? 'tea' : raw.colours === 3 ? null : 'indigo';
+  if (was && out.accent === was) out.accent = DEFAULTS.accent;
   return out;
 }
 
@@ -687,7 +690,7 @@ export function exportData() {
 export function importData(text) {
   let d;
   try { d = JSON.parse(text); } catch { d = null; }
-  if (!isObj(d) || !isObj(d.progress)) throw new Error('That file is not a Four Tongues backup.');
+  if (!isObj(d) || !isObj(d.progress)) throw new Error('That file is not a Verbuzo backup.');
   state = fromData(d);
   save();
   flush();

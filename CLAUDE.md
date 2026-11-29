@@ -5,7 +5,7 @@ file is about how to work on it without repeating mistakes already made.
 
 ## What it is
 
-Four Tongues (called Lisan until November 2026): a zero-dependency PWA (plain ES modules, no build
+Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
 step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
 Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
 
@@ -65,14 +65,17 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `devicePref` / `setDevicePref` in `js/components.js`.
 - Voice respellings are keyed by entry id, or by `text:<sentence>` for sentences without an id.
 - A setting whose default changes needs a marker: saved settings hold every default, so an old
-  default cannot be told from a pick. Tea replaced indigo with `colours: 2` for that (store.js
-  `cleanSettings`); copy the pattern for the next default that changes.
+  default cannot be told from a pick. `colours` records which default colour settings were saved
+  under (none: indigo, 2: Tea, 3: violet); `cleanSettings` in store.js moves each old default to
+  today's. Copy the pattern for the next default that changes.
 
 ## Design and motion
 
-- Colour roles are tested (`tests/styles.test.js`): the tap colour (`--action`, Tea terracotta by
-  default since 26 November 2026) must stay 60 degrees of hue from `--bad`. That is why wrong
-  answers are magenta, not red. Changing either colour means checking the other.
+- Colour roles are tested (`tests/styles.test.js`): the tap colour (`--action`, violet by default
+  since 29 November 2026) must stay 60 degrees of hue from `--bad` (red). Under Tea terracotta
+  wrong answers had to be magenta; with violet they are red again. Changing either colour means
+  checking the other. The brand colour (`--accent`, badges and the toolbar) is the icon's violet
+  in light mode and its yellow in dark mode.
 - Motion lives in the "Motion" section at the end of `css/styles.css`. `app.js` adds `.enter` to
   a screen only when the route changes, so a rerender (a switch, a filter) stays still; gate new
   entrance animations on `.view.enter`. Sessions (`.view.session`) animate on their own. The
@@ -83,7 +86,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   keep the two in step (`tests/themes.test.js` runs the inline script). JS that scrolls smoothly
   asks `motionOff()` from `js/ui.js`, which covers the app's setting and the device's.
 - Ready-made themes are `PRESETS` in `js/themes.js`; a test keeps each one's colour 60 degrees of
-  hue from the wrong-answer magenta, which is why Rose and Purple are swatches but not presets.
+  hue from the wrong-answer red, which is why Tea, Orange and Rose are swatches but not presets.
   The settings panel's Display group (`#/settings/display`) holds them; Me has no Looks row.
 - Settings are a side panel (`js/panel.js`), not a page. `#/settings[/<group>]` means "panel
   open over the screen that was showing": `render()` in `app.js` opens it without touching the
@@ -92,7 +95,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   game, display, reminder, lessons, data, delete, about); link to a group, not to the bare panel.
   Me holds progress and profile only. A cold start at `#/settings` draws Home underneath first.
 - The start screen is the loading screen in `index.html` with class `intro`: the icon's
-  foreground (`icons/splash-mark.svg`, written by `scripts/icons.cjs`) at 288 px on `#7A2F1F`,
+  foreground (`icons/splash-mark.svg`, written by `scripts/icons.cjs`) at 288 px on `#4C1D95`,
   matching Android 12's system splash (styles.xml `windowSplashScreen*`) and the pre-12
   `splash.png` files, which `icons.cjs` re-renders at their own sizes. The page hides the native
   splash once it has painted. `js/boot.js` `introWait` keeps it about a second, no wait for a
@@ -127,11 +130,15 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 
 ## Name, icon and identity
 
-- The app is **Four Tongues** (since 24 November 2026; "Lisan" is crowded on Google Play). Only what
-  people see was renamed. The package ID `com.ammarmahdi.lisan`, the storage key `lisan:v1`, the
+- The app is **Verbuzo** (since 29 November 2026; before that Four Tongues, and Lisan, which is
+  crowded on Google Play). The owner wanted a unique one-word name: before a name is suggested it
+  must be free as .com, .app and .io (RDAP: rdap.verisign.com, pubapi.registry.google,
+  rdap.identitydigital.services, allowed in this environment) and have no app, site or service
+  of that exact name in web searches. Only what people see was renamed. The package ID `com.ammarmahdi.lisan`, the storage key `lisan:v1`, the
   sync payload's `app: 'lisan'`, the repository and the test APK's file name keep the old word:
   do not "finish" the rename there, existing installs and backups depend on it.
-- Icon: sources in `design/icons/` (tea glass, steam into a speech bubble, on `#7A2F1F`).
+- Icon: sources in `design/icons/` (a glowing yellow V with buzz lines on violet, `#4C1D95`; the
+  owner turned down bee designs).
   `node scripts/icons.cjs` renders every web, Android and iOS icon from them;
   `node scripts/store-screenshots.cjs` renders the store screenshots and feature graphic
   (`graphics` as an argument for only the latter; it needs `LISAN_URL` when the app is not served

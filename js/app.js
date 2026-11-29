@@ -161,8 +161,8 @@ function shell() {
       onclick: (e) => { e.preventDefault(); document.getElementById('view').focus(); },
     }, 'Skip to content'),
     h('header', { class: 'topbar' },
-      h('a', { href: '#/', class: 'brand', 'aria-label': 'Four Tongues home' },
-        h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Four Tongues')),
+      h('a', { href: '#/', class: 'brand', 'aria-label': 'Verbuzo home' },
+        h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
       h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
       h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings' }, icon('settings'))),
@@ -403,11 +403,11 @@ function render() {
     badge.title = `${due} to review`;
   }
   const title = titleOf(name, params);
-  track(name, params, title || 'Four Tongues', tab);
-  document.title = title ? `${title} · Four Tongues ${lang.name}` : `Four Tongues · ${lang.name}`;
+  track(name, params, title || 'Verbuzo', tab);
+  document.title = title ? `${title} · Verbuzo ${lang.name}` : `Verbuzo · ${lang.name}`;
   window.scrollTo(0, keepScroll ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
-  if (lastView !== null) focusView(main, { restoreKey, title: title || 'Four Tongues' });
+  if (lastView !== null) focusView(main, { restoreKey, title: title || 'Verbuzo' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   lastView = name;

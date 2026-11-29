@@ -19,15 +19,15 @@ test('the start screen: about a second, a short beat after a slow start, none fo
 test('the start screen and the Android splash show the same picture', () => {
   const html = read('index.html');
   assert.match(html, /<div id="boot" class="boot intro"/, 'the loading screen starts as the intro');
-  assert.match(html, /\.boot\.intro \{ background: #7A2F1F;/, 'on the icon’s terracotta');
+  assert.match(html, /\.boot\.intro \{ background: #4C1D95;/, 'on the icon’s violet');
   assert.match(html, /\.boot\.intro \.boot-mark \{[^}]*width: 288px; height: 288px/, 'the mark at the size Android 12 draws it');
   assert.match(html, /nativePromise\('SplashScreen', 'hide'/, 'the system splash goes once the page has painted');
   const styles = read('android/app/src/main/res/values/styles.xml');
   assert.match(styles, /windowSplashScreenBackground">@color\/splash_background/);
   assert.match(styles, /windowSplashScreenAnimatedIcon">@mipmap\/ic_launcher_foreground/);
-  assert.match(read('android/app/src/main/res/values/splash_colors.xml'), /#7A2F1F/);
+  assert.match(read('android/app/src/main/res/values/splash_colors.xml'), /#4C1D95/);
   const cap = JSON.parse(read('capacitor.config.json'));
-  assert.equal(cap.plugins.SplashScreen.backgroundColor, '#7A2F1F');
+  assert.equal(cap.plugins.SplashScreen.backgroundColor, '#4C1D95');
   assert.ok(cap.plugins.SplashScreen.launchShowDuration <= 3000, 'a safety limit, not a delay: the page hides it sooner');
   assert.equal(read('icons/splash-mark.svg'), read('design/icons/app-adaptive-foreground.svg'), 'the mark is the icon’s own foreground');
 });

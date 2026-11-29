@@ -122,8 +122,8 @@ test('what the settings come to', () => {
   assert.equal(darkMedia('light'), 'not all');
   assert.equal(darkMedia('nonsense'), DARK_QUERY);
   assert.equal(accentKey({ accent: 'teal' }), 'teal');
-  assert.equal(accentKey({ accent: 'toString' }), 'tea');
-  assert.equal(accentKey({}), 'tea');
+  assert.equal(accentKey({ accent: 'toString' }), 'violet');
+  assert.equal(accentKey({}), 'violet');
   assert.equal(backgroundKey({ background: 'cool' }), 'cool');
   assert.equal(backgroundKey({ background: '__proto__' }), 'warm');
 });
@@ -131,7 +131,7 @@ test('what the settings come to', () => {
 test('the standard look sets nothing; other looks set only what differs', () => {
   for (const mode of ['light', 'dark']) {
     assert.deepEqual(themeVars({}, mode), {});
-    assert.deepEqual(themeVars({ theme: 'dark', accent: 'tea', background: 'warm' }, mode), {});
+    assert.deepEqual(themeVars({ theme: 'dark', accent: 'violet', background: 'warm' }, mode), {});
     const colour = themeVars({ accent: 'teal' }, mode);
     assert.deepEqual(Object.keys(colour).sort(), ['--action', '--action-hover', '--action-ink', '--action-soft']);
     assert.equal(colour['--action'], ACCENTS.teal[mode][0]);
@@ -157,7 +157,7 @@ function page({ prefersDark = false, stored = {} } = {}) {
     'dark-css': { media: DARK_QUERY },
     'boot-dark': { media: DARK_QUERY },
   };
-  const metas = { dark: { content: '#121110' }, other: { content: '#c8102e' } };
+  const metas = { dark: { content: '#121110' }, other: { content: '#4c1d95' } };
   const local = new Map(Object.entries(stored));
   const mq = { matches: prefersDark, addEventListener: (type, fn) => listeners.push(fn) };
   const document = {
@@ -210,13 +210,13 @@ test('applyTheme switches the dark stylesheet, sets the colours and remembers th
     assert.equal(p.els['dark-css'].media, 'not all');
     assert.equal(p.style.has('--bg'), false, 'the background went back to the stylesheet’s');
     assert.equal(p.style.get('--action'), ACCENTS.teal.light[0]);
-    assert.equal(p.metas.dark.content, '#c8102e');
+    assert.equal(p.metas.dark.content, '#4c1d95');
 
     applyTheme({});
     assert.equal(p.style.size, 0);
     assert.equal(p.local.has(THEME_KEY), false, 'nothing is kept for the standard look');
     assert.equal(p.metas.dark.content, '#121110');
-    assert.equal(p.metas.other.content, '#c8102e');
+    assert.equal(p.metas.other.content, '#4c1d95');
   });
 });
 
@@ -282,7 +282,7 @@ test('the loading screen shows a chosen background', () => {
   assert.match(boot, /background: var\(--bg, var\(--boot-bg\)\)/, 'the page colour, or the built-in one if no stylesheet loaded');
 });
 
-test('ready-made themes: real choices, the standard one first, and every colour far from the wrong-answer magenta', () => {
+test('ready-made themes: real choices, the standard one first, and every colour far from the wrong-answer red', () => {
   const hue = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
     const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
@@ -301,7 +301,7 @@ test('ready-made themes: real choices, the standard one first, and every colour 
       assert.ok(gap(ACCENTS[p.accent][mode][0], TOKENS[mode]['--bad']) >= 60, `${p.id} (${mode}): the colour does not look like a wrong answer`);
     }
   }
-  assert.equal(presetOf({}), 'tea', 'nothing chosen is the standard theme');
+  assert.equal(presetOf({}), 'verbuzo', 'nothing chosen is the standard theme');
   assert.equal(presetOf({ theme: 'light', accent: 'rose', background: 'warm' }), null, 'a mix of one\'s own is no preset');
 });
 

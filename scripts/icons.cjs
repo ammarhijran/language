@@ -5,7 +5,7 @@
 // - the sources Capacitor's asset tool reads (assets/icon-*.png) and the iOS app icon
 // - the start screen's mark (icons/splash-mark.svg) and Android's launch splash for
 //   versions before 12 (every res/drawable*/splash.png, at its own size): the tea glass
-//   at 288 dp on terracotta, where Android 12's system splash and index.html put it
+//   at 288 dp on violet, where Android 12's system splash and index.html put it
 // The store graphics (Play icon, feature graphic) are made by scripts/store-screenshots.cjs.
 // Needs Playwright (the SVGs are plain paths, so no fonts are involved).
 const fs = require('fs');
@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'design', 'icons');
-const BACKGROUND = '#7A2F1F';
+const BACKGROUND = '#4C1D95';
 const read = (name) => fs.readFileSync(path.join(SRC, name), 'utf8');
 // An SVG at a given pixel size (its own width/height attributes are replaced).
 const sized = (svg, px) => svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/, `<svg $1width="${px}" height="${px}"`);
@@ -50,7 +50,7 @@ const sized = (svg, px) => svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/, 
     await render(`${dir}/ic_launcher_monochrome.png`, monochrome, Math.round(108 * scale));
     // Before Android 8 (and where a launcher asks for it): a plain square and a round icon.
     await render(`${dir}/ic_launcher.png`, full, Math.round(48 * scale), { background: BACKGROUND });
-    await render(`${dir}/ic_launcher_round.png`, foreground.replace('scale(0.76)', 'scale(0.9)'), Math.round(48 * scale), { background: BACKGROUND, round: true });
+    await render(`${dir}/ic_launcher_round.png`, foreground.replace('scale(0.62)', 'scale(0.8)'), Math.round(48 * scale), { background: BACKGROUND, round: true });
   }
 
   // The start screen (index.html) and the launch splash before Android 12.

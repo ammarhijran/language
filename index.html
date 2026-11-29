@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Four Tongues</title>
+  <title>Verbuzo</title>
   <meta name="description" content="Learn vocabulary and pronunciation in Turkish, Ukrainian, Japanese and Arabic with spaced repetition, native-voice audio, syllable and stress breakdowns, and speech-recognition feedback.">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#c8102e">
+  <meta name="theme-color" content="#4c1d95">
   <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Four Tongues">
+  <meta name="apple-mobile-web-app-title" content="Verbuzo">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -29,7 +29,7 @@
   <style>
     .boot {
       --boot-bg: #faf7f2; --boot-surface: #ffffff; --boot-text: #1f1b16; --boot-muted: #6c645a;
-      --boot-border: #e7e0d5; --boot-accent: #c8102e; --boot-accent-ink: #ffffff;
+      --boot-border: #e7e0d5; --boot-accent: #4c1d95; --boot-accent-ink: #ffffff;
       position: fixed; inset: 0; z-index: 1000;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
       padding: 24px 16px; text-align: center;
@@ -63,7 +63,7 @@
        or Animations off it stands still (css/styles.css turns animations off).
        If starting fails, the class becomes "boot failed" and the normal
        colours return for the message. */
-    .boot.intro { background: #7A2F1F; color: #FBEFDC; --boot-text: #FBEFDC; --boot-muted: rgba(251, 239, 220, .82); --boot-border: rgba(251, 239, 220, .3); --boot-accent: #FBEFDC; cursor: pointer; }
+    .boot.intro { background: #4C1D95; color: #FBEFDC; --boot-text: #FBEFDC; --boot-muted: rgba(251, 239, 220, .82); --boot-border: rgba(251, 239, 220, .3); --boot-accent: #FBEFDC; cursor: pointer; }
     .boot-mark { display: none; }
     .boot.intro .boot-mark { display: block; position: absolute; top: 50%; left: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; }
     .boot.intro .boot-brand { position: absolute; top: calc(50% + 116px); left: 0; right: 0; justify-content: center; font-size: 1.9rem; animation: boot-rise .45s cubic-bezier(.2, .8, .2, 1) .12s backwards; }
@@ -77,7 +77,7 @@
   <style id="boot-dark" media="(prefers-color-scheme: dark)">
     .boot {
       --boot-bg: #121110; --boot-surface: #27231e; --boot-text: #f3eee6; --boot-muted: #a89f93;
-      --boot-border: #443d35; --boot-accent: #ff4d63; --boot-accent-ink: #1b0207;
+      --boot-border: #443d35; --boot-accent: #fcd34d; --boot-accent-ink: #2e1065;
     }
   </style>
   <!-- Before the first paint: the chosen theme. And start fetching the pack
@@ -114,7 +114,7 @@
 <body>
   <div id="boot" class="boot intro" role="status" aria-live="polite">
     <img class="boot-mark" src="icons/splash-mark.svg" alt="" width="288" height="288">
-    <p class="boot-brand"><img class="boot-icon" src="icons/icon.svg" alt="" width="40" height="40">Four Tongues</p>
+    <p class="boot-brand"><img class="boot-icon" src="icons/icon.svg" alt="" width="40" height="40">Verbuzo</p>
     <div class="boot-spinner" aria-hidden="true"></div>
     <p class="boot-text" id="boot-text">Loading…</p>
     <div class="boot-actions" id="boot-actions" hidden>
@@ -163,9 +163,9 @@
       function fail(err) {
         if (failed || window.__lisanBooted) return;
         failed = true;
-        console.error('Four Tongues could not start:', err);
+        console.error('Verbuzo could not start:', err);
         var load = err && err.lisanLoad;
-        show('Four Tongues couldn’t start',
+        show('Verbuzo couldn’t start',
           navigator.onLine === false ? 'You’re offline, and part of the app isn’t saved on this device yet. Connect to the internet and try again.'
             : load ? 'Part of the app didn’t load. Check your connection and try again.'
             : 'Something went wrong while starting. Try again - your progress on this device is safe.');
@@ -211,7 +211,7 @@
 
       if (!('noModule' in document.createElement('script'))) {
         failed = true;
-        show('This browser can’t run Four Tongues', 'Please update it, or open Four Tongues in a current version of Chrome, Edge, Firefox or Safari.');
+        show('This browser can’t run Verbuzo', 'Please update it, or open Verbuzo in a current version of Chrome, Edge, Firefox or Safari.');
         $('boot-actions').hidden = true;
         return;
       }
@@ -232,7 +232,7 @@
       }, 250);
     })();
   </script>
-  <noscript><p style="padding:2rem">Four Tongues needs JavaScript to run.</p></noscript>
+  <noscript><p style="padding:2rem">Verbuzo needs JavaScript to run.</p></noscript>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

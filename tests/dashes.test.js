@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url);
 const DASH = /[\u2013\u2014]/;
 const TEXT = /\.(js|cjs|mjs|css|html|md|json|webmanifest|txt|svg|xml)$/;
-const SKIP = new Set(['node_modules', 'www', 'dist', 'android', 'ios', '.git', 'shots']);
+const SKIP = new Set(['node_modules', 'www', 'dist', 'android', 'ios', '.git', '.claude', 'shots']);
 // Not yet: these wait for the owner's own word (CLAUDE.md, CI and git config).
 const LATER = new Set(['CLAUDE.md', '.github', '.gitignore']);
 const COURSE = /^js\/languages\/(tr|uk|ar)\/(more|texts|readings|grammar)\.js$/;

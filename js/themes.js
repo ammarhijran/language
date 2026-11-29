@@ -24,6 +24,7 @@ export const MODES = [['system', 'Same as device'], ['light', 'Light'], ['dark',
 
 /** Colours for buttons, links and highlights: [--action, --action-hover, --action-ink] per mode. */
 export const ACCENTS = {
+  violet: { name: 'Violet', light: ['#6d28d9', '#5b21b6', '#ffffff'], dark: ['#c4b5fd', '#ddd6fe', '#2e1065'] },
   tea: { name: 'Tea', light: ['#8a3a22', '#6e2c18', '#ffffff'], dark: ['#eea98e', '#f8cdb9', '#3a1308'] },
   indigo: { name: 'Indigo', light: ['#4338ca', '#3730a3', '#ffffff'], dark: ['#a5b4fc', '#c7d2fe', '#0d1030'] },
   blue: { name: 'Blue', light: ['#1d4ed8', '#1e40af', '#ffffff'], dark: ['#8dbdf3', '#bfdbfe', '#0b1b3a'] },
@@ -33,7 +34,7 @@ export const ACCENTS = {
   rose: { name: 'Rose', light: ['#be185d', '#9d174d', '#ffffff'], dark: ['#efa1cc', '#fbcfe8', '#3b0a22'] },
   purple: { name: 'Purple', light: ['#7e22ce', '#6b21a8', '#ffffff'], dark: ['#cfadf4', '#e9d5ff', '#2a0a45'] },
 };
-export const DEFAULT_ACCENT = 'tea';
+export const DEFAULT_ACCENT = 'violet';
 /** "Your own colour": a hue picked on a slider; the shades are worked out by accentFromHue(). */
 export const CUSTOM_ACCENT = 'custom';
 export const DEFAULT_HUE = 200;
@@ -51,16 +52,16 @@ export const DEFAULT_BACKGROUND = 'warm';
 /**
  * Ready-made themes: a mode, a colour and a background picked to go together,
  * set with one tap (Settings → Display). The first is the standard look. Each
- * colour stays well away from the magenta of wrong answers in its mode
- * (tests/themes.test.js), so rose and purple are left to the single swatches.
+ * colour stays well away from the red of wrong answers in its mode
+ * (tests/themes.test.js), so Tea, Orange and Rose are left to the single swatches.
  */
 export const PRESETS = [
-  { id: 'tea', name: 'Tea house', theme: 'system', accent: 'tea', background: 'warm' },
-  { id: 'night-tea', name: 'Night tea', theme: 'dark', accent: 'tea', background: 'warm' },
+  { id: 'verbuzo', name: 'Verbuzo', theme: 'system', accent: 'violet', background: 'warm' },
+  { id: 'night-violet', name: 'Night violet', theme: 'dark', accent: 'violet', background: 'warm' },
+  { id: 'lavender', name: 'Lavender', theme: 'light', accent: 'purple', background: 'cool' },
   { id: 'library', name: 'Library', theme: 'light', accent: 'teal', background: 'paper' },
   { id: 'sea', name: 'Sea breeze', theme: 'light', accent: 'blue', background: 'cool' },
   { id: 'garden', name: 'Garden', theme: 'light', accent: 'green', background: 'neutral' },
-  { id: 'orange', name: 'Orange grove', theme: 'light', accent: 'orange', background: 'plain' },
   { id: 'deep-sea', name: 'Deep sea', theme: 'dark', accent: 'teal', background: 'cool' },
   { id: 'midnight', name: 'Midnight', theme: 'dark', accent: 'indigo', background: 'plain' },
 ];
@@ -160,7 +161,7 @@ export function themeVars(settings = {}, mode = 'light') {
 
 // ---------- Putting it on the page ----------
 
-const LIGHT_BAR = '#c8102e'; // the browser's toolbar in the light theme: the brand red
+const LIGHT_BAR = '#4c1d95'; // the browser's toolbar in the light theme: the brand violet
 let settingsNow = {};
 let watching = false;
 

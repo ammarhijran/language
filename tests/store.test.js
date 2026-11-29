@@ -258,8 +258,8 @@ test('import: old backups are converted, malformed values never reach the app', 
   assert.equal(g.dev[store.deviceId()].xp, 120, 'pre-per-device XP belongs to this device');
   assert.deepEqual(g.goals, {});
   assert.deepEqual(g.week.p, { [store.deviceId()]: { xp: 5 } });
-  assert.throws(() => store.importData('{"app":"lisan","progress":null}'), /not a Four Tongues backup/);
-  assert.throws(() => store.importData('not json'), /not a Four Tongues backup/);
+  assert.throws(() => store.importData('{"app":"lisan","progress":null}'), /not a Verbuzo backup/);
+  assert.throws(() => store.importData('not json'), /not a Verbuzo backup/);
 });
 
 test('import: a backup made by the previous build', () => {
@@ -389,13 +389,15 @@ test('native mirror: when the WebView storage fills up, the next launch gets the
   assert.ok(store.getCard('tr', 'before'));
 });
 
-test('Tea is the default colour; settings saved before it move from indigo, picks made since stay', () => {
+test('violet is the default colour; settings saved under an older default move to it, picks made since stay', () => {
   const load = (settings) => { store.importData(JSON.stringify({ settings, progress: {} })); return store.getSettings(); };
-  assert.equal(load({}).accent, 'tea');
-  assert.equal(load({ accent: 'indigo' }).accent, 'tea', 'old default (or an old pick, which looks the same)');
+  assert.equal(load({}).accent, 'violet');
+  assert.equal(load({ accent: 'indigo' }).accent, 'violet', 'the first default (or an old pick, which looks the same)');
+  assert.equal(load({ accent: 'tea', colours: 2 }).accent, 'violet', 'the Tea default of 26 November');
+  assert.equal(load({ accent: 'indigo', colours: 2 }).accent, 'indigo', 'indigo picked in the Tea days stays');
   assert.equal(load({ accent: 'teal' }).accent, 'teal', 'another colour is kept');
   assert.equal(load({ accent: 'custom', accentHue: 40 }).accent, 'custom');
-  const now = load({ accent: 'indigo', colours: 2 });
-  assert.equal(now.accent, 'indigo', 'indigo picked after the change is kept');
-  assert.equal(now.colours, 2);
+  const now = load({ accent: 'tea', colours: 3 });
+  assert.equal(now.accent, 'tea', 'Tea picked since the change is kept');
+  assert.equal(now.colours, 3);
 });

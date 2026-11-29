@@ -1,8 +1,8 @@
 {
   "appId": "com.ammarmahdi.lisan",
-  "appName": "Four Tongues",
+  "appName": "Verbuzo",
   "webDir": "www",
-  "backgroundColor": "#7A2F1F",
+  "backgroundColor": "#4C1D95",
   "android": {
     "allowMixedContent": false
   },
@@ -14,12 +14,12 @@
       "launchShowDuration": 3000,
       "launchAutoHide": true,
       "launchFadeOutDuration": 0,
-      "backgroundColor": "#7A2F1F",
+      "backgroundColor": "#4C1D95",
       "showSpinner": false
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_lisan",
-      "iconColor": "#7A2F1F"
+      "iconColor": "#4C1D95"
     }
   }
 }

@@ -119,7 +119,7 @@ export default function settings(ctx, section = '') {
   const backupText = () => `Last backup or sync code from this device: ${agoText(store.lastBackup())}.`;
   const backupLine = h('p', { class: 'hint', 'aria-live': 'polite' }, backupText());
   function exportProgress() {
-    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: 'Save your Four Tongues backup' })
+    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: 'Save your Verbuzo backup' })
       .then(() => { store.noteBackup(); backupLine.textContent = backupText(); })
       .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
   }
@@ -139,7 +139,7 @@ export default function settings(ctx, section = '') {
 
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
-    if (!confirm('Delete ALL your Four Tongues data on this device - every language’s words and streaks, XP, achievements, goals, settings and sync history? This can’t be undone.')) return;
+    if (!confirm('Delete ALL your Verbuzo data on this device - every language’s words and streaks, XP, achievements, goals, settings and sync history? This can’t be undone.')) return;
     await store.deleteAllData();
     history.replaceState(null, '', '#/welcome');
     location.reload();
@@ -158,7 +158,7 @@ export default function settings(ctx, section = '') {
       const box = e.target;
       if (box.checked && !(await askPermission())) {
         box.checked = false;
-        reminderNote.textContent = 'Notifications are turned off for Four Tongues. Allow them in your phone’s Settings → Apps → Four Tongues → Notifications, then switch this on again.';
+        reminderNote.textContent = 'Notifications are turned off for Verbuzo. Allow them in your phone’s Settings → Apps → Verbuzo → Notifications, then switch this on again.';
       } else {
         reminderNote.textContent = box.checked ? `You’ll get one reminder a day at ${reminderTime.value} - skipped once you’ve met your goal.` : '';
       }
@@ -175,7 +175,7 @@ export default function settings(ctx, section = '') {
         h('p', { class: 'hint' }, 'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
         reminderNote,
       ]
-      : h('p', { class: 'hint' }, 'Daily reminders are available in the Four Tongues app for Android and iOS. A website can’t reliably notify you while it is closed.'));
+      : h('p', { class: 'hint' }, 'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.'));
 
   // Display: text size for everyone; reading aids for scripts that have them.
   const pick = (key, options) => h('select', {
@@ -199,7 +199,7 @@ export default function settings(ctx, section = '') {
         class: 'select', id: 'set-speakAs',
         onchange: (e) => { store.updateSettings({ speakAs: e.target.value }); store.flush?.(); location.reload(); },
       }, [['m', 'A man'], ['f', 'A woman']].map(([value, label]) => h('option', { value, selected: (s.speakAs || 'm') === value }, label)))),
-    h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). Four Tongues shows, says and checks the form you choose; the other one still counts as right.`)]
+    h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.`)]
     : null;
   // Theme: light or dark, the colour of buttons and links, and the page
   // background. Everything applies at once; the swatches show the colours of
@@ -283,7 +283,7 @@ export default function settings(ctx, section = '') {
     h('div', { class: 'field' }, h('span', { id: 'set-accent-label' }, 'Colour: ', accentName), accentRow),
     hueField,
     h('div', { class: 'field' }, h('span', { id: 'set-background-label' }, 'Background: ', bgName), bgRow),
-    h('p', { class: 'hint' }, 'The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones magenta.'),
+    h('p', { class: 'hint' }, 'The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.'),
   ];
   const displayCard = group('display', 'Display', () => {
     const now = store.getSettings();
@@ -395,11 +395,11 @@ export default function settings(ctx, section = '') {
       h('p', { class: 'hint' }, `Reset clears only your ${lang.name} words and daily history; XP, achievements and other languages stay.`),
       fileInput),
     group('delete', 'Delete all my data', null,
-      h('p', { class: 'hint' }, 'Removes everything Four Tongues has stored on this device: all languages, XP, achievements, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
+      h('p', { class: 'hint' }, 'Removes everything Verbuzo has stored on this device: all languages, XP, achievements, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
       h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Delete all my data')),
     group('about', 'About the lessons', null,
-      h('p', { class: 'hint' }, 'Four Tongues’ words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
-    h('p', { class: 'hint center' }, 'Four Tongues · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
+      h('p', { class: 'hint' }, 'Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
+    h('p', { class: 'hint center' }, 'Verbuzo · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
   );
   showValues();
   for (const type of ['change', 'input', 'click']) root.addEventListener(type, () => setTimeout(showValues, 0));
