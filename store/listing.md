@@ -42,7 +42,7 @@ turkish,ukrainian,japanese,arabic,learn,vocabulary,pronunciation,phrases,flashca
 ```
 
 ## Full description (App Store & Google Play)
-_3065 / 4000 characters_
+_3071 / 4000 characters_
 
 ```
 Learn Turkish, Ukrainian, Japanese or Arabic: the words people really use, and how to say them properly.
@@ -50,7 +50,7 @@ Learn Turkish, Ukrainian, Japanese or Arabic: the words people really use, and h
 Verbuzo teaches everyday language one small step at a time, and helps you pronounce every word with confidence.
 
 WORDS AND PHRASES THAT STICK
-• 1,180 to 1,310 everyday words and phrases per language in 77 topics, chosen by how often people use them
+• 1,180 to 1,480 everyday words and phrases per language in 77 to 87 topics, chosen by how often people use them
 • Short lessons with audio, example sentences and usage notes
 • Spaced repetition brings each word back right before you'd forget it
 • Exercises grow with you: listening, reading, multiple choice, typing, speaking, words in context and building sentences

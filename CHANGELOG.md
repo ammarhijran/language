@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- **168 more Turkish words and phrases in ten new topics:** Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail (20 words each), and four phrase situations: At the Market & Bakery, Talking About the Weather, Around the House and On the Road. Turkish now has 1,483 entries in 87 topics. Written and checked with AI, not yet by a native speaker.
+
 ### Changed
 - **New name: Verbuzo, and a new icon:** a glowing yellow V with little buzz lines on deep violet. The launcher label, titles, messages, the start screen, the launch splash, the web app, the privacy policy and the store listing all say Verbuzo. Existing installs update as before: the app's ID and your saved progress don't change.
 - **Violet is the new standard colour**, to match the icon, and **wrong answers are red again** (violet and red never look alike). If you had the standard colour you move to violet once; a colour you picked yourself stays. Two ready-made themes join (Night violet, Lavender); Tea house and Orange grove leave the themes, as they sat too close to the red of wrong answers, but Tea and Orange are still single colours.

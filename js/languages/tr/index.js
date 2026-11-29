@@ -77,7 +77,7 @@ const TIME_WORDS = ['bugün', 'yarın', 'dün', 'şimdi', 'artık', 'bazen', 'he
 const KEEP_TOGETHER = ['çok', 'daha', 'en', 'biraz', 'hiç', 'az', 'pek', 'gayet', 'bir', 'bu', 'şu', 'o', 'her', 'hangi', 'ne', 'nerede', 'nereye', 'nereden',
   'kim', 'nasıl', 'kaç', 'neden', 'niye', 'niçin', 've', 'ama', 'ile', 'de', 'da', 'ki', 'sabah', 'akşam', 'öğle', 'öğleden', 'gece', 'saat', 'geçen', 'gelecek', 'sonra', 'önce', 'içinde'];
 // Topics whose words are nouns: such a word, a name or a pronoun can stand before a time word.
-const NOUN_TOPICS = new Set(['people', 'food', 'travel', 'home', 'body', 'nature', 'family2', 'clothes', 'hobbies', 'countries', 'weather', 'groceries', 'health', 'tech', 'town', 'kitchen', 'jobs']);
+const NOUN_TOPICS = new Set(['people', 'food', 'travel', 'home', 'body', 'nature', 'family2', 'clothes', 'hobbies', 'countries', 'weather', 'groceries', 'health', 'tech', 'town', 'kitchen', 'jobs', 'flights', 'body2']);
 const PRONOUNS = new Set(['ben', 'sen', 'biz', 'siz', 'onlar', 'beni', 'seni', 'bizi', 'sizi', 'onları', 'bana', 'sana', 'bize', 'size', 'onlara']);
 // A case or possessive ending, taken off to find the noun (plajda → plaj, öğretmenimiz → öğretmen).
 const ENDING = /(?:n?[dt][ae]n?|y?l[ae]|n?[ıiuü]n|[ıiuü]?m[ıiuü]z|[ıiuü]?m|n[ae]|y?[ae]|n[ıiuü]|y?[ıiuü])$/;
