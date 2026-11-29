@@ -505,6 +505,86 @@ export const categories = [
     "emoji": "🤝",
     "group": "phrases",
     "stage": 4
+  },
+  {
+    "id": "flights",
+    "name": "Flights & Hotels",
+    "native": "Uçuş ve Konaklama",
+    "emoji": "✈️",
+    "group": "words",
+    "stage": 2
+  },
+  {
+    "id": "position",
+    "name": "Directions & Position",
+    "native": "Yönler ve Konum",
+    "emoji": "📍",
+    "group": "words",
+    "stage": 2
+  },
+  {
+    "id": "timewords",
+    "name": "Time Words & Adverbs",
+    "native": "Zaman İfadeleri",
+    "emoji": "⏳",
+    "group": "words",
+    "stage": 2
+  },
+  {
+    "id": "p-market",
+    "name": "At the Market & Bakery",
+    "native": "Pazarda ve Fırında",
+    "emoji": "🥖",
+    "group": "phrases",
+    "stage": 2
+  },
+  {
+    "id": "p-weather",
+    "name": "Talking About the Weather",
+    "native": "Hava Nasıl?",
+    "emoji": "☀️",
+    "group": "phrases",
+    "stage": 2
+  },
+  {
+    "id": "moods",
+    "name": "Moods & Emotions",
+    "native": "Ruh Hâli ve Duygular",
+    "emoji": "😌",
+    "group": "words",
+    "stage": 3
+  },
+  {
+    "id": "tastes",
+    "name": "Tastes & Cooking",
+    "native": "Tatlar ve Pişirme",
+    "emoji": "🧂",
+    "group": "words",
+    "stage": 3
+  },
+  {
+    "id": "body2",
+    "name": "The Body in Detail",
+    "native": "Vücudun Bölümleri",
+    "emoji": "💪",
+    "group": "words",
+    "stage": 3
+  },
+  {
+    "id": "p-home",
+    "name": "Around the House",
+    "native": "Evde",
+    "emoji": "🛋️",
+    "group": "phrases",
+    "stage": 3
+  },
+  {
+    "id": "p-driving",
+    "name": "On the Road",
+    "native": "Arabayla Yolda",
+    "emoji": "🚙",
+    "group": "phrases",
+    "stage": 4
   }
 ];
 
@@ -10997,6 +11077,1608 @@ export const vocab = [
       "tr": "Harika görünüyorsun!",
       "reg": "casual",
       "en": "You look great!"
+    }
+  },
+  {
+    "tr": "uçak",
+    "en": "plane",
+    "cat": "flights",
+    "ex": [
+      "Uçak saat onda kalkıyor.",
+      "The plane takes off at ten."
+    ],
+    "note": "k becomes ğ before a vowel: uçağım = my plane, my flight."
+  },
+  {
+    "tr": "uçuş",
+    "en": "flight",
+    "cat": "flights",
+    "ex": [
+      "Uçuşumuz üç saat sürüyor.",
+      "Our flight takes three hours."
+    ]
+  },
+  {
+    "tr": "pasaport",
+    "en": "passport",
+    "cat": "flights",
+    "ex": [
+      "Pasaportunuzu görebilir miyim?",
+      "May I see your passport?"
+    ]
+  },
+  {
+    "tr": "valiz",
+    "en": "suitcase",
+    "cat": "flights",
+    "alt": [
+      "bavul"
+    ],
+    "ex": [
+      "Valizim çok ağır, yardım eder misin?",
+      "My suitcase is very heavy, can you help me?"
+    ],
+    "note": "Bavul is just as common."
+  },
+  {
+    "tr": "bagaj",
+    "en": "luggage; car boot",
+    "cat": "flights",
+    "ex": [
+      "Bagajımızı nereden alıyoruz?",
+      "Where do we collect our luggage?"
+    ],
+    "note": "Also the boot (trunk) of a car."
+  },
+  {
+    "tr": "biniş kartı",
+    "en": "boarding pass",
+    "cat": "flights",
+    "ex": [
+      "Biniş kartınızı telefondan da gösterebilirsiniz.",
+      "You can also show your boarding pass on your phone."
+    ]
+  },
+  {
+    "tr": "gümrük",
+    "en": "customs",
+    "cat": "flights",
+    "ex": [
+      "Gümrükte uzun bir sıra vardı.",
+      "There was a long queue at customs."
+    ]
+  },
+  {
+    "tr": "rötar",
+    "en": "delay (of a flight or train)",
+    "cat": "flights",
+    "ex": [
+      "Rötar yüzünden aktarmayı kaçırdık.",
+      "We missed our connection because of the delay."
+    ],
+    "note": "Rötar yapmak = to be delayed. Gecikme is the everyday word for any delay."
+  },
+  {
+    "tr": "kalkış",
+    "en": "departure; take-off",
+    "cat": "flights",
+    "ex": [
+      "Kalkıştan önce kemerlerinizi bağlayın.",
+      "Fasten your seatbelts before take-off."
+    ],
+    "note": "The opposite is iniş (landing). Varış = arrival."
+  },
+  {
+    "tr": "yolcu",
+    "en": "passenger; traveller",
+    "cat": "flights",
+    "ex": [
+      "Uçakta iki yüz yolcu vardı.",
+      "There were two hundred passengers on the plane."
+    ]
+  },
+  {
+    "tr": "koltuk",
+    "en": "seat; armchair",
+    "cat": "flights",
+    "ex": [
+      "Koltuğum cam kenarında.",
+      "My seat is by the window."
+    ],
+    "note": "k becomes ğ before a vowel: koltuğum = my seat."
+  },
+  {
+    "tr": "resepsiyon",
+    "en": "reception (desk)",
+    "cat": "flights",
+    "ex": [
+      "Anahtarı resepsiyona bırakabilirsiniz.",
+      "You can leave the key at reception."
+    ]
+  },
+  {
+    "tr": "oda servisi",
+    "en": "room service",
+    "cat": "flights",
+    "ex": [
+      "Oda servisi gece de var mı?",
+      "Is there room service at night too?"
+    ]
+  },
+  {
+    "tr": "asansör",
+    "en": "lift; elevator",
+    "cat": "flights",
+    "ex": [
+      "Asansör çalışmıyor, merdivenden çıkalım.",
+      "The lift isn't working, let's take the stairs."
+    ]
+  },
+  {
+    "tr": "kat",
+    "en": "floor (of a building)",
+    "cat": "flights",
+    "ex": [
+      "Odanız üçüncü katta.",
+      "Your room is on the third floor."
+    ],
+    "note": "Zemin kat = ground floor."
+  },
+  {
+    "tr": "havlu",
+    "en": "towel",
+    "cat": "flights",
+    "ex": [
+      "Banyoda temiz havlu yok.",
+      "There are no clean towels in the bathroom."
+    ]
+  },
+  {
+    "tr": "çift kişilik oda",
+    "en": "double room",
+    "cat": "flights",
+    "ex": [
+      "Üç gece için çift kişilik bir oda istiyoruz.",
+      "We'd like a double room for three nights."
+    ],
+    "note": "Tek kişilik oda = single room."
+  },
+  {
+    "tr": "turist",
+    "en": "tourist",
+    "cat": "flights",
+    "ex": [
+      "Yazın burada çok turist oluyor.",
+      "There are a lot of tourists here in summer."
+    ]
+  },
+  {
+    "tr": "vize",
+    "en": "visa",
+    "cat": "flights",
+    "s": 1,
+    "ex": [
+      "Türkiye için vize gerekiyor mu?",
+      "Do I need a visa for Türkiye?"
+    ]
+  },
+  {
+    "tr": "pansiyon",
+    "en": "guesthouse",
+    "cat": "flights",
+    "ex": [
+      "Sahilde küçük bir pansiyonda kaldık.",
+      "We stayed at a small guesthouse by the sea."
+    ]
+  },
+  {
+    "tr": "üst",
+    "en": "top; upper side",
+    "cat": "position",
+    "ex": [
+      "Kitaplar dolabın üstünde.",
+      "The books are on top of the cupboard."
+    ],
+    "note": "Say where with -in and üstünde: masanın üstünde = on (top of) the table."
+  },
+  {
+    "tr": "alt",
+    "en": "bottom; underneath",
+    "cat": "position",
+    "ex": [
+      "Kedi yatağın altında uyuyor.",
+      "The cat is sleeping under the bed."
+    ],
+    "note": "yatağın altında = under the bed. Alt kat = the floor below."
+  },
+  {
+    "tr": "ön",
+    "en": "front",
+    "cat": "position",
+    "ex": [
+      "Otelin önünde bir taksi bekliyor.",
+      "A taxi is waiting in front of the hotel."
+    ],
+    "note": "otelin önünde = in front of the hotel."
+  },
+  {
+    "tr": "arka",
+    "en": "back; behind",
+    "cat": "position",
+    "ex": [
+      "Market okulun arkasında.",
+      "The shop is behind the school."
+    ],
+    "note": "okulun arkasında = behind the school. Arka koltuk = back seat."
+  },
+  {
+    "tr": "yan",
+    "en": "side; next to",
+    "cat": "position",
+    "ex": [
+      "Eczane bankanın yanında.",
+      "The pharmacy is next to the bank."
+    ],
+    "note": "Also \"with you, on you\": Yanında para var mı? = Do you have any money on you?"
+  },
+  {
+    "tr": "iç",
+    "en": "inside; interior",
+    "cat": "position",
+    "ex": [
+      "Çantanın içinde ne var?",
+      "What's in the bag?"
+    ],
+    "note": "içinde = inside. For a direction use içeri: İçeri gel = Come in."
+  },
+  {
+    "tr": "dış",
+    "en": "outside; exterior",
+    "cat": "position",
+    "ex": [
+      "Binanın dışı eski ama içi çok güzel.",
+      "The outside of the building is old, but the inside is lovely."
+    ],
+    "note": "For a direction use dışarı: Dışarı çıkalım = Let's go out."
+  },
+  {
+    "tr": "karşı",
+    "en": "opposite; across from",
+    "cat": "position",
+    "ex": [
+      "Durak caminin tam karşısında.",
+      "The stop is right opposite the mosque."
+    ],
+    "note": "Karşıya geçmek = to cross (the street). Also means \"against\"."
+  },
+  {
+    "tr": "ara",
+    "en": "space between; gap",
+    "cat": "position",
+    "ex": [
+      "Postane, banka ile otel arasında.",
+      "The post office is between the bank and the hotel."
+    ],
+    "note": "X ile Y arasında = between X and Y. Bir ara = sometime."
+  },
+  {
+    "tr": "orta",
+    "en": "middle",
+    "cat": "position",
+    "ex": [
+      "Meydanın ortasında büyük bir çeşme var.",
+      "There's a big fountain in the middle of the square."
+    ],
+    "note": "For the city centre say şehir merkezi."
+  },
+  {
+    "tr": "yukarı",
+    "en": "up; upstairs",
+    "cat": "position",
+    "s": 1,
+    "ex": [
+      "Asansörle yukarı çıkın.",
+      "Take the lift up."
+    ],
+    "note": "yukarıda = upstairs; up there."
+  },
+  {
+    "tr": "aşağı",
+    "en": "down; downstairs",
+    "cat": "position",
+    "s": 1,
+    "ex": [
+      "Aşağıda biri seni bekliyor.",
+      "Someone is waiting for you downstairs."
+    ],
+    "note": "aşağıda = downstairs; down there."
+  },
+  {
+    "tr": "ileri",
+    "en": "forward; further on",
+    "cat": "position",
+    "s": 1,
+    "ex": [
+      "Biraz ileride bir eczane var.",
+      "There's a pharmacy a little further on."
+    ]
+  },
+  {
+    "tr": "kuzey",
+    "en": "north",
+    "cat": "position",
+    "ex": [
+      "Karadeniz Türkiye'nin kuzeyinde.",
+      "The Black Sea is to the north of Türkiye."
+    ]
+  },
+  {
+    "tr": "güney",
+    "en": "south",
+    "cat": "position",
+    "ex": [
+      "Antalya, Türkiye'nin güneyinde.",
+      "Antalya is in the south of Türkiye."
+    ]
+  },
+  {
+    "tr": "doğu",
+    "en": "east",
+    "cat": "position",
+    "ex": [
+      "Güneş doğudan doğar.",
+      "The sun rises in the east."
+    ],
+    "note": "Doğmak = to be born; to rise (the sun)."
+  },
+  {
+    "tr": "batı",
+    "en": "west",
+    "cat": "position",
+    "ex": [
+      "İzmir, Türkiye'nin batısında.",
+      "İzmir is in the west of Türkiye."
+    ],
+    "note": "Batmak = to set (the sun); to sink."
+  },
+  {
+    "tr": "yön",
+    "en": "direction",
+    "cat": "position",
+    "ex": [
+      "Yanlış yöne gidiyoruz.",
+      "We're going the wrong way."
+    ]
+  },
+  {
+    "tr": "giriş",
+    "en": "entrance; entry",
+    "cat": "position",
+    "ex": [
+      "Müzenin girişi ne tarafta?",
+      "Which way is the entrance to the museum?"
+    ]
+  },
+  {
+    "tr": "çıkış",
+    "en": "exit",
+    "cat": "position",
+    "ex": [
+      "Acil çıkış nerede?",
+      "Where's the emergency exit?"
+    ]
+  },
+  {
+    "tr": "hemen",
+    "en": "right away; immediately",
+    "cat": "timewords",
+    "s": 1,
+    "ex": [
+      "Doktoru hemen arayalım.",
+      "Let's call the doctor right away."
+    ],
+    "note": "Hemen hemen = almost."
+  },
+  {
+    "tr": "artık",
+    "en": "now (from now on); not anymore",
+    "cat": "timewords",
+    "s": 1,
+    "ex": [
+      "Artık sigara içmiyorum.",
+      "I don't smoke anymore."
+    ],
+    "note": "With a positive verb it means \"it is time now\": Artık gidelim = Let's go now."
+  },
+  {
+    "tr": "henüz",
+    "en": "yet; just",
+    "cat": "timewords",
+    "s": 1,
+    "ex": [
+      "Henüz karar vermedim.",
+      "I haven't decided yet."
+    ],
+    "note": "With a negative verb: not yet. Henüz geldim = I have just arrived."
+  },
+  {
+    "tr": "yakında",
+    "en": "soon",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Yakında yeni bir eve taşınıyoruz.",
+      "We're moving to a new house soon."
+    ]
+  },
+  {
+    "tr": "az önce",
+    "en": "just now; a moment ago",
+    "cat": "timewords",
+    "ex": [
+      "Ali az önce aradı, birazdan gelecek.",
+      "Ali called just now, he'll be here shortly."
+    ],
+    "note": "Demin means the same and is a little more casual."
+  },
+  {
+    "tr": "birazdan",
+    "en": "in a moment; shortly",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Film birazdan başlıyor, telefonları kapatalım.",
+      "The film starts in a moment, let's switch our phones off."
+    ]
+  },
+  {
+    "tr": "şu an",
+    "en": "right now; at the moment",
+    "cat": "timewords",
+    "ex": [
+      "Şu an çok meşgulüm, sonra konuşalım mı?",
+      "I'm very busy right now, shall we talk later?"
+    ]
+  },
+  {
+    "tr": "eskiden",
+    "en": "in the past; used to",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Eskiden İzmir'de oturuyorduk.",
+      "We used to live in İzmir."
+    ]
+  },
+  {
+    "tr": "genellikle",
+    "en": "usually",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Genellikle sabah yedide kalkarım.",
+      "I usually get up at seven in the morning."
+    ],
+    "note": "Genelde means the same."
+  },
+  {
+    "tr": "hep",
+    "en": "always; all the time",
+    "cat": "timewords",
+    "ex": [
+      "Hep aynı şarkıyı dinliyorsun!",
+      "You always listen to the same song!"
+    ],
+    "note": "A little more casual than her zaman. Hep birlikte = all together."
+  },
+  {
+    "tr": "ara sıra",
+    "en": "now and then; occasionally",
+    "cat": "timewords",
+    "alt": [
+      "arada sırada"
+    ],
+    "ex": [
+      "Ara sıra sinemaya gideriz.",
+      "We go to the cinema now and then."
+    ]
+  },
+  {
+    "tr": "nadiren",
+    "en": "rarely",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Babam nadiren televizyon izler.",
+      "My father rarely watches TV."
+    ]
+  },
+  {
+    "tr": "sonunda",
+    "en": "finally; in the end",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Sonunda tatile çıkıyoruz!",
+      "We're finally going on holiday!"
+    ]
+  },
+  {
+    "tr": "birden",
+    "en": "suddenly",
+    "cat": "timewords",
+    "s": 0,
+    "ex": [
+      "Birden yağmur başladı.",
+      "Suddenly it started to rain."
+    ],
+    "note": "Aniden means the same."
+  },
+  {
+    "tr": "hafta sonu",
+    "en": "weekend",
+    "cat": "timewords",
+    "ex": [
+      "Hafta sonu ne yapıyorsun?",
+      "What are you doing at the weekend?"
+    ],
+    "note": "İyi hafta sonları! = Have a nice weekend!"
+  },
+  {
+    "tr": "öğleden sonra",
+    "en": "(in the) afternoon",
+    "cat": "timewords",
+    "ex": [
+      "Öğleden sonra evde olacağım.",
+      "I'll be at home in the afternoon."
+    ]
+  },
+  {
+    "tr": "bu akşam",
+    "en": "this evening",
+    "cat": "timewords",
+    "ex": [
+      "Bu akşam ne yemek yapalım?",
+      "What shall we cook this evening?"
+    ],
+    "note": "Bu gece = tonight (later, at night)."
+  },
+  {
+    "tr": "gece yarısı",
+    "en": "midnight",
+    "cat": "timewords",
+    "ex": [
+      "Eve gece yarısı döndük.",
+      "We got home at midnight."
+    ]
+  },
+  {
+    "tr": "öbür gün",
+    "en": "the day after tomorrow",
+    "cat": "timewords",
+    "ex": [
+      "Yarın değil, öbür gün gidiyoruz.",
+      "We're not going tomorrow, we're going the day after."
+    ],
+    "note": "Also yarından sonra."
+  },
+  {
+    "tr": "son zamanlarda",
+    "en": "lately; recently",
+    "cat": "timewords",
+    "ex": [
+      "Son zamanlarda çok yorgunum.",
+      "I've been very tired lately."
+    ]
+  },
+  {
+    "tr": "kızgın",
+    "en": "angry",
+    "cat": "moods",
+    "ex": [
+      "Neden bana kızgınsın?",
+      "Why are you angry with me?"
+    ]
+  },
+  {
+    "tr": "kızmak",
+    "en": "to get angry",
+    "cat": "moods",
+    "ex": [
+      "Lütfen kızma, bilerek yapmadım.",
+      "Please don't be angry, I didn't do it on purpose."
+    ],
+    "note": "The person takes -(y)A: bana kızma = don't be angry with me."
+  },
+  {
+    "tr": "endişeli",
+    "en": "worried",
+    "cat": "moods",
+    "ex": [
+      "Annen çok endişeli, ona bir mesaj at.",
+      "Your mother is very worried, send her a message."
+    ]
+  },
+  {
+    "tr": "şaşırmak",
+    "en": "to be surprised",
+    "cat": "moods",
+    "ex": [
+      "Haberi duyunca çok şaşırdım.",
+      "I was very surprised when I heard the news."
+    ],
+    "note": "Also \"to get confused\": Yolu şaşırdım = I lost my way."
+  },
+  {
+    "tr": "utanmak",
+    "en": "to be embarrassed; to be shy",
+    "cat": "moods",
+    "ex": [
+      "Utanma, Türkçen çok iyi!",
+      "Don't be shy, your Turkish is very good!"
+    ],
+    "note": "Utandım = I was embarrassed."
+  },
+  {
+    "tr": "rahat",
+    "en": "comfortable; relaxed",
+    "cat": "moods",
+    "ex": [
+      "Bu yatak çok rahat, hemen uyudum.",
+      "This bed is very comfortable, I fell asleep right away."
+    ],
+    "note": "Rahat ol! = Relax! Rahatsız = uncomfortable; unwell."
+  },
+  {
+    "tr": "gergin",
+    "en": "tense; nervous",
+    "cat": "moods",
+    "ex": [
+      "Toplantıdan önce herkes çok gergindi.",
+      "Everyone was very tense before the meeting."
+    ]
+  },
+  {
+    "tr": "mutsuz",
+    "en": "unhappy",
+    "cat": "moods",
+    "ex": [
+      "İşinde mutsuz, yeni bir iş arıyor.",
+      "She's unhappy at work and is looking for a new job."
+    ]
+  },
+  {
+    "tr": "yalnız",
+    "en": "alone; lonely",
+    "cat": "moods",
+    "ex": [
+      "Yeni şehirde kendimi biraz yalnız hissediyorum.",
+      "I feel a bit lonely in the new city."
+    ],
+    "note": "At the start of a sentence it means \"but; just one thing\": Yalnız, geç kalma."
+  },
+  {
+    "tr": "kıskanç",
+    "en": "jealous",
+    "cat": "moods",
+    "ex": [
+      "Kedimiz çok kıskanç, köpeği hiç sevmiyor.",
+      "Our cat is very jealous, it doesn't like the dog at all."
+    ]
+  },
+  {
+    "tr": "gurur duymak",
+    "en": "to be proud (of)",
+    "cat": "moods",
+    "ex": [
+      "Annesi onunla çok gurur duyuyor.",
+      "His mother is very proud of him."
+    ],
+    "note": "The person takes ile: seninle gurur duyuyorum = I'm proud of you."
+  },
+  {
+    "tr": "pişman",
+    "en": "sorry; regretful",
+    "cat": "moods",
+    "ex": [
+      "Bu karara hiç pişman değilim.",
+      "I don't regret this decision at all."
+    ],
+    "note": "Pişman olmak = to regret; the thing takes -(y)A."
+  },
+  {
+    "tr": "sabırsız",
+    "en": "impatient",
+    "cat": "moods",
+    "ex": [
+      "Çocuklar çok sabırsız, hemen gitmek istiyorlar.",
+      "The kids are very impatient, they want to go right now."
+    ]
+  },
+  {
+    "tr": "rahatlamak",
+    "en": "to relax; to feel relieved",
+    "cat": "moods",
+    "ex": [
+      "Sınav bitti, sonunda rahatladım.",
+      "The exam is over, I'm finally relieved."
+    ]
+  },
+  {
+    "tr": "stresli",
+    "en": "stressed; stressful",
+    "cat": "moods",
+    "ex": [
+      "Bu hafta işte çok stresliyim.",
+      "I'm very stressed at work this week."
+    ]
+  },
+  {
+    "tr": "ağlamak",
+    "en": "to cry",
+    "cat": "moods",
+    "ex": [
+      "Bebek neden ağlıyor?",
+      "Why is the baby crying?"
+    ]
+  },
+  {
+    "tr": "gülmek",
+    "en": "to laugh",
+    "cat": "moods",
+    "ex": [
+      "Şakasına herkes güldü.",
+      "Everyone laughed at his joke."
+    ],
+    "note": "What you laugh at takes -(y)A. Gülümsemek = to smile."
+  },
+  {
+    "tr": "hayal kırıklığı",
+    "en": "disappointment",
+    "cat": "moods",
+    "ex": [
+      "Film tam bir hayal kırıklığıydı.",
+      "The film was a real disappointment."
+    ],
+    "note": "Hayal kırıklığına uğradım = I was disappointed."
+  },
+  {
+    "tr": "üzülmek",
+    "en": "to be sad; to be upset",
+    "cat": "moods",
+    "ex": [
+      "Üzülme, yarın tekrar deneriz.",
+      "Don't be sad, we'll try again tomorrow."
+    ],
+    "note": "Üzgün describes the state; üzülmek is becoming sad. Buna çok üzüldüm = I'm very sorry about this."
+  },
+  {
+    "tr": "özlemek",
+    "en": "to miss (someone or something)",
+    "cat": "moods",
+    "ex": [
+      "Ailemi çok özlüyorum.",
+      "I miss my family a lot."
+    ],
+    "note": "Seni özledim (lit. I have missed you) is the usual way to say \"I miss you\"."
+  },
+  {
+    "tr": "ekşi",
+    "en": "sour",
+    "cat": "tastes",
+    "ex": [
+      "Bu erik çok ekşi.",
+      "This plum is very sour."
+    ]
+  },
+  {
+    "tr": "tatsız",
+    "en": "tasteless; bland",
+    "cat": "tastes",
+    "ex": [
+      "Çorba biraz tatsız, tuz ekler misin?",
+      "The soup is a bit bland, can you add some salt?"
+    ],
+    "note": "Also \"unpleasant\": tatsız bir olay = an unpleasant incident."
+  },
+  {
+    "tr": "baharatlı",
+    "en": "spicy (well spiced)",
+    "cat": "tastes",
+    "ex": [
+      "Baharatlı yemekleri çok severim.",
+      "I love spicy food."
+    ],
+    "note": "Acı is chilli-hot; baharatlı means full of spices."
+  },
+  {
+    "tr": "yağlı",
+    "en": "oily; fatty",
+    "cat": "tastes",
+    "ex": [
+      "Bu yemek benim için biraz yağlı.",
+      "This dish is a bit too oily for me."
+    ]
+  },
+  {
+    "tr": "taze",
+    "en": "fresh",
+    "cat": "tastes",
+    "ex": [
+      "Bu sabah taze ekmek aldım.",
+      "I bought fresh bread this morning."
+    ]
+  },
+  {
+    "tr": "bayat",
+    "en": "stale",
+    "cat": "tastes",
+    "ex": [
+      "Bu ekmek bayat, yenisini alalım.",
+      "This bread is stale, let's buy a fresh one."
+    ]
+  },
+  {
+    "tr": "çiğ",
+    "en": "raw",
+    "cat": "tastes",
+    "ex": [
+      "Tavuk hâlâ çiğ, biraz daha pişsin.",
+      "The chicken is still raw, let it cook a bit longer."
+    ]
+  },
+  {
+    "tr": "tat",
+    "en": "taste; flavour",
+    "cat": "tastes",
+    "ex": [
+      "Bu çayın tadı çok güzel.",
+      "This tea tastes really good."
+    ],
+    "note": "t becomes d before a vowel: tadı = its taste."
+  },
+  {
+    "tr": "koku",
+    "en": "smell",
+    "cat": "tastes",
+    "ex": [
+      "Mutfaktan güzel bir koku geliyor.",
+      "There's a lovely smell coming from the kitchen."
+    ]
+  },
+  {
+    "tr": "kokmak",
+    "en": "to smell (of)",
+    "cat": "tastes",
+    "ex": [
+      "Burası çok güzel kokuyor.",
+      "It smells really nice in here."
+    ],
+    "note": "Ev kahve kokuyor = The house smells of coffee. To sniff something yourself: koklamak."
+  },
+  {
+    "tr": "pişmek",
+    "en": "to cook; to be done (food)",
+    "cat": "tastes",
+    "ex": [
+      "Pilav pişti mi?",
+      "Is the rice done?"
+    ],
+    "note": "Pişmek: the food cooks. Pişirmek: you cook it."
+  },
+  {
+    "tr": "yanmak",
+    "en": "to burn; to get burnt",
+    "cat": "tastes",
+    "ex": [
+      "Eyvah, yemek yandı!",
+      "Oh no, the food has burnt!"
+    ],
+    "note": "Also \"to be on\" for lights: Işık yanıyor = The light is on."
+  },
+  {
+    "tr": "haşlamak",
+    "en": "to boil (food in water)",
+    "cat": "tastes",
+    "ex": [
+      "Yumurtaları on dakika haşla.",
+      "Boil the eggs for ten minutes."
+    ],
+    "note": "Haşlanmış yumurta = boiled egg. Kaynatmak is bringing a liquid to the boil."
+  },
+  {
+    "tr": "rendelemek",
+    "en": "to grate",
+    "cat": "tastes",
+    "ex": [
+      "Peyniri rendeleyip makarnanın üstüne koy.",
+      "Grate the cheese and put it on the pasta."
+    ]
+  },
+  {
+    "tr": "süzmek",
+    "en": "to drain; to strain",
+    "cat": "tastes",
+    "ex": [
+      "Makarnayı süzüp biraz tereyağı ekle.",
+      "Drain the pasta and add a little butter."
+    ],
+    "note": "Süzme yoğurt = strained yogurt."
+  },
+  {
+    "tr": "dökmek",
+    "en": "to pour; to spill",
+    "cat": "tastes",
+    "ex": [
+      "Kahveyi masaya döktüm, özür dilerim!",
+      "I spilled coffee on the table, I'm sorry!"
+    ],
+    "note": "Pour: Suyu bardağa dök = Pour the water into the glass."
+  },
+  {
+    "tr": "kavurmak",
+    "en": "to fry lightly; to roast",
+    "cat": "tastes",
+    "ex": [
+      "Soğanları biraz yağda kavur.",
+      "Fry the onions in a little oil."
+    ],
+    "note": "Also for roasting nuts or coffee beans."
+  },
+  {
+    "tr": "çırpmak",
+    "en": "to whisk; to beat (eggs)",
+    "cat": "tastes",
+    "ex": [
+      "Yumurtaları şekerle iyice çırp.",
+      "Beat the eggs well with the sugar."
+    ]
+  },
+  {
+    "tr": "erimek",
+    "en": "to melt",
+    "cat": "tastes",
+    "ex": [
+      "Güneşte dondurma hemen eridi.",
+      "The ice cream melted right away in the sun."
+    ]
+  },
+  {
+    "tr": "dilim",
+    "en": "slice",
+    "cat": "tastes",
+    "ex": [
+      "Bir dilim ekmek daha alabilir miyim?",
+      "Could I have another slice of bread?"
+    ],
+    "note": "Dilimlemek = to slice."
+  },
+  {
+    "tr": "vücut",
+    "en": "body",
+    "cat": "body2",
+    "ex": [
+      "Yüzmek bütün vücut için çok iyi.",
+      "Swimming is very good for the whole body."
+    ],
+    "note": "t becomes d before a vowel: vücudum. Beden also means body."
+  },
+  {
+    "tr": "boyun",
+    "en": "neck",
+    "cat": "body2",
+    "ex": [
+      "Bütün gün bilgisayar başındayım, boynum ağrıyor.",
+      "I'm at the computer all day, my neck hurts."
+    ],
+    "note": "The second vowel drops before an ending: boyun, boynum."
+  },
+  {
+    "tr": "omuz",
+    "en": "shoulder",
+    "cat": "body2",
+    "ex": [
+      "Çantayı taşımaktan omzum ağrıyor.",
+      "My shoulder hurts from carrying the bag."
+    ],
+    "note": "The second vowel drops before an ending: omuz, omzum."
+  },
+  {
+    "tr": "göğüs",
+    "en": "chest",
+    "cat": "body2",
+    "ex": [
+      "Göğsümde bir ağrı var.",
+      "I have a pain in my chest."
+    ],
+    "note": "The second vowel drops before an ending: göğüs, göğsüm."
+  },
+  {
+    "tr": "karın",
+    "en": "belly; stomach",
+    "cat": "body2",
+    "ex": [
+      "Karnım ağrıyor, bugün bir şey yemeyeceğim.",
+      "I've got a stomach ache, I won't eat anything today."
+    ],
+    "note": "karın, karnım. Karnım aç = I'm hungry; karnım tok = I'm full."
+  },
+  {
+    "tr": "bel",
+    "en": "waist; lower back",
+    "cat": "body2",
+    "ex": [
+      "Belim ağrıyor, ağır bir şey kaldıramam.",
+      "My lower back hurts, I can't lift anything heavy."
+    ]
+  },
+  {
+    "tr": "diz",
+    "en": "knee",
+    "cat": "body2",
+    "ex": [
+      "Koşunca dizim ağrıyor.",
+      "My knee hurts when I run."
+    ]
+  },
+  {
+    "tr": "dirsek",
+    "en": "elbow",
+    "cat": "body2",
+    "ex": [
+      "Kapıya çarptım, dirseğim çok acıyor.",
+      "I banged into the door, my elbow really hurts."
+    ],
+    "note": "k becomes ğ before a vowel: dirseğim."
+  },
+  {
+    "tr": "bilek",
+    "en": "wrist",
+    "cat": "body2",
+    "ex": [
+      "Düştüm ve bileğimi incittim.",
+      "I fell and hurt my wrist."
+    ],
+    "note": "k becomes ğ before a vowel: bileğim."
+  },
+  {
+    "tr": "ayak bileği",
+    "en": "ankle",
+    "cat": "body2",
+    "ex": [
+      "Merdivende ayak bileğimi burktum.",
+      "I twisted my ankle on the stairs."
+    ]
+  },
+  {
+    "tr": "dudak",
+    "en": "lip",
+    "cat": "body2",
+    "ex": [
+      "Kışın dudaklarım çatlıyor.",
+      "My lips get chapped in winter."
+    ]
+  },
+  {
+    "tr": "yanak",
+    "en": "cheek",
+    "cat": "body2",
+    "ex": [
+      "Soğuktan yanakları kıpkırmızı oldu.",
+      "Her cheeks went bright red from the cold."
+    ]
+  },
+  {
+    "tr": "çene",
+    "en": "chin; jaw",
+    "cat": "body2",
+    "ex": [
+      "Çenem ağrıyor, ağzımı açamıyorum.",
+      "My jaw hurts, I can't open my mouth."
+    ],
+    "note": "Çenesi düşük = chatty, talks a lot."
+  },
+  {
+    "tr": "kaş",
+    "en": "eyebrow",
+    "cat": "body2",
+    "ex": [
+      "Babamın kaşları çok kalın.",
+      "My father's eyebrows are very thick."
+    ]
+  },
+  {
+    "tr": "tırnak",
+    "en": "nail (finger or toe)",
+    "cat": "body2",
+    "ex": [
+      "Tırnaklarımı kesmem lazım.",
+      "I need to cut my nails."
+    ]
+  },
+  {
+    "tr": "kemik",
+    "en": "bone",
+    "cat": "body2",
+    "ex": [
+      "Balığın kemiklerine dikkat et.",
+      "Watch out for the fish bones."
+    ]
+  },
+  {
+    "tr": "kan",
+    "en": "blood",
+    "cat": "body2",
+    "ex": [
+      "Yarın sabah kan tahlili yaptıracağım.",
+      "I'm having a blood test tomorrow morning."
+    ],
+    "note": "Kan grubu = blood type."
+  },
+  {
+    "tr": "cilt",
+    "en": "skin",
+    "cat": "body2",
+    "ex": [
+      "Güneşten cildim kızardı.",
+      "My skin went red from the sun."
+    ],
+    "note": "t becomes d before a vowel: cildim. Deri also means skin (and leather)."
+  },
+  {
+    "tr": "kas",
+    "en": "muscle",
+    "cat": "body2",
+    "ex": [
+      "Spordan sonra bütün kaslarım ağrıyor.",
+      "All my muscles ache after exercise."
+    ]
+  },
+  {
+    "tr": "topuk",
+    "en": "heel",
+    "cat": "body2",
+    "ex": [
+      "Yeni ayakkabılarım topuğumu vurdu.",
+      "My new shoes have rubbed my heel."
+    ],
+    "note": "Ayakkabı vurmak = shoes rubbing. Topuklu ayakkabı = high heels."
+  },
+  {
+    "tr": "Bir kilo domates, lütfen.",
+    "en": "A kilo of tomatoes, please.",
+    "cat": "p-market",
+    "ex": [
+      "— Bir kilo domates, lütfen. — Tabii, buyurun. Başka?",
+      "- A kilo of tomatoes, please. - Sure, here you are. Anything else?"
+    ],
+    "note": "Nouns stay singular after an amount: bir kilo domates, iki kilo elma."
+  },
+  {
+    "tr": "Yarım kilo yeter.",
+    "en": "Half a kilo is enough.",
+    "cat": "p-market",
+    "ex": [
+      "— Kaç kilo vereyim? — Yarım kilo yeter.",
+      "- How many kilos shall I give you? - Half a kilo is enough."
+    ],
+    "note": "Yarım = half (before a noun); buçuk = and a half: bir buçuk kilo = one and a half kilos."
+  },
+  {
+    "tr": "Bunlar taze mi?",
+    "en": "Are these fresh?",
+    "cat": "p-market",
+    "ex": [
+      "— Bunlar taze mi? — Tabii, bu sabah geldi.",
+      "- Are these fresh? - Of course, they came in this morning."
+    ]
+  },
+  {
+    "tr": "Tadına bakabilir miyim?",
+    "en": "Can I taste it?",
+    "cat": "p-market",
+    "ex": [
+      "— Tadına bakabilir miyim? — Buyurun, bir tane alın.",
+      "- Can I taste it? - Go ahead, take one."
+    ]
+  },
+  {
+    "tr": "Kilosu kaç lira?",
+    "en": "How much is it per kilo?",
+    "cat": "p-market",
+    "note": "Kaça? (lit. for how much?) is the quick market way to ask a price.",
+    "pair": {
+      "tr": "Kilosu kaça?",
+      "reg": "casual",
+      "en": "How much a kilo?"
+    }
+  },
+  {
+    "tr": "En tazesi hangisi?",
+    "en": "Which one is the freshest?",
+    "cat": "p-market",
+    "note": "En + adjective = the most: en taze, en ucuz. The ending -si makes it \"the freshest one\"."
+  },
+  {
+    "tr": "Biraz daha koyar mısınız?",
+    "en": "Could you put in a little more?",
+    "cat": "p-market",
+    "reg": "polite",
+    "pair": {
+      "tr": "Biraz daha koyar mısın?",
+      "reg": "casual"
+    }
+  },
+  {
+    "tr": "Başka bir şey ister misiniz?",
+    "en": "Would you like anything else?",
+    "cat": "p-market",
+    "ex": [
+      "— Başka bir şey ister misiniz? — Hayır, bu kadar, teşekkürler.",
+      "- Would you like anything else? - No, that's all, thanks."
+    ],
+    "note": "What a seller asks. The short form is \"Başka?\"",
+    "reg": "polite"
+  },
+  {
+    "tr": "Bir ekmek alabilir miyim?",
+    "en": "Could I have a loaf of bread?",
+    "cat": "p-market",
+    "ex": [
+      "— Bir ekmek alabilir miyim? — Tabii, buyurun. Sıcak sıcak!",
+      "- Could I have a loaf of bread? - Of course, here you are. Fresh out of the oven!"
+    ],
+    "note": "Bread is counted without a word for \"loaf\": bir ekmek, iki ekmek."
+  },
+  {
+    "tr": "Ekmek kaçta çıkıyor?",
+    "en": "What time does the bread come out of the oven?",
+    "cat": "p-market",
+    "note": "Fırın means both \"oven\" and \"bakery\". Many bakeries bake several times a day."
+  },
+  {
+    "tr": "Hepsi ne kadar?",
+    "en": "How much is it altogether?",
+    "cat": "p-market",
+    "ex": [
+      "— Hepsi ne kadar? — Toplam yüz yirmi lira.",
+      "- How much is it altogether? - A hundred and twenty lira in total."
+    ],
+    "pair": {
+      "tr": "Hepsi kaç para?",
+      "reg": "casual"
+    }
+  },
+  {
+    "tr": "Üstü kalsın.",
+    "en": "Keep the change.",
+    "cat": "p-market",
+    "note": "Para üstü = change (money back)."
+  },
+  {
+    "tr": "Bugün hava nasıl?",
+    "en": "What's the weather like today?",
+    "cat": "p-weather",
+    "ex": [
+      "— Bugün hava nasıl? — Güneşli ama biraz rüzgârlı.",
+      "- What's the weather like today? - Sunny, but a bit windy."
+    ]
+  },
+  {
+    "tr": "Bugün hava çok sıcak.",
+    "en": "It's very hot today.",
+    "cat": "p-weather",
+    "note": "Bunalmak = to feel overwhelmed; people say it about stuffy, humid heat.",
+    "pair": {
+      "tr": "Sıcaktan bunaldım!",
+      "reg": "casual",
+      "en": "I'm melting in this heat!"
+    }
+  },
+  {
+    "tr": "Dışarısı buz gibi.",
+    "en": "It's freezing outside.",
+    "cat": "p-weather",
+    "ex": [
+      "Dışarısı buz gibi, kalın bir mont giy.",
+      "It's freezing outside, wear a warm coat."
+    ],
+    "note": "Buz gibi (lit. like ice) is also said of cold drinks: buz gibi bir ayran."
+  },
+  {
+    "tr": "Yağmur yağacak gibi.",
+    "en": "It looks like it's going to rain.",
+    "cat": "p-weather",
+    "ex": [
+      "Yağmur yağacak gibi, şemsiyeni yanına al.",
+      "It looks like rain, take your umbrella with you."
+    ]
+  },
+  {
+    "tr": "Yarın hava nasıl olacak?",
+    "en": "What will the weather be like tomorrow?",
+    "cat": "p-weather",
+    "ex": [
+      "— Yarın hava nasıl olacak? — Hava durumuna göre kar yağacak.",
+      "- What will the weather be like tomorrow? - According to the forecast, it's going to snow."
+    ]
+  },
+  {
+    "tr": "Kaç derece?",
+    "en": "What's the temperature?",
+    "cat": "p-weather",
+    "ex": [
+      "— Kaç derece? — Otuz beş derece, çok sıcak!",
+      "- What's the temperature? - Thirty-five degrees, it's very hot!"
+    ],
+    "note": "Lit. \"How many degrees?\" Temperatures are in Celsius."
+  },
+  {
+    "tr": "Hava açtı.",
+    "en": "It has cleared up.",
+    "cat": "p-weather",
+    "ex": [
+      "Hava açtı, yürüyüşe çıkalım mı?",
+      "It has cleared up, shall we go for a walk?"
+    ],
+    "note": "Açmak = to open: the sky \"opens\" when the clouds go."
+  },
+  {
+    "tr": "Hava kapalı.",
+    "en": "It's overcast.",
+    "cat": "p-weather",
+    "ex": [
+      "Bugün hava kapalı, belki yağmur yağar.",
+      "It's overcast today, maybe it'll rain."
+    ],
+    "note": "Kapalı = closed; said of the sky, it means cloudy."
+  },
+  {
+    "tr": "Sırılsıklam oldum!",
+    "en": "I'm soaked!",
+    "cat": "p-weather",
+    "ex": [
+      "Şemsiyem yoktu, sırılsıklam oldum!",
+      "I didn't have an umbrella, I got soaked!"
+    ]
+  },
+  {
+    "tr": "Çok üşüdüm.",
+    "en": "I'm really cold.",
+    "cat": "p-weather",
+    "ex": [
+      "Çok üşüdüm, pencereyi kapatır mısın?",
+      "I'm really cold, could you close the window?"
+    ],
+    "note": "Turkish uses the past here: üşüdüm (lit. I got cold) for how you feel now."
+  },
+  {
+    "tr": "Kar yağıyor!",
+    "en": "It's snowing!",
+    "cat": "p-weather",
+    "ex": [
+      "Bak, kar yağıyor! Yarın okullar tatil olabilir.",
+      "Look, it's snowing! The schools might be closed tomorrow."
+    ]
+  },
+  {
+    "tr": "Havalar ısındı.",
+    "en": "The weather has warmed up.",
+    "cat": "p-weather",
+    "note": "The plural havalar is used for the weather over a period: Havalar soğudu = It has turned cold."
+  },
+  {
+    "tr": "Sofrayı kurar mısın?",
+    "en": "Could you set the table?",
+    "cat": "p-home",
+    "ex": [
+      "— Sofrayı kurar mısın? — Tamam, hemen kuruyorum.",
+      "- Could you set the table? - OK, I'm doing it now."
+    ],
+    "note": "Sofra kurmak = to set the table; sofrayı toplamak = to clear it.",
+    "reg": "casual"
+  },
+  {
+    "tr": "Işığı kapatır mısın?",
+    "en": "Could you turn the light off?",
+    "cat": "p-home",
+    "ex": [
+      "Işığı kapatır mısın? Uyumak istiyorum.",
+      "Could you turn the light off? I want to sleep."
+    ],
+    "note": "Işığı açar mısın? = Could you turn the light on?",
+    "reg": "casual"
+  },
+  {
+    "tr": "Çöpü atar mısın?",
+    "en": "Could you take the rubbish out?",
+    "cat": "p-home",
+    "note": "Atmak = to throw (away).",
+    "reg": "casual"
+  },
+  {
+    "tr": "Anahtarını aldın mı?",
+    "en": "Have you got your key?",
+    "cat": "p-home",
+    "ex": [
+      "— Anahtarını aldın mı? — Evet, çantamda.",
+      "- Have you got your key? - Yes, it's in my bag."
+    ],
+    "reg": "casual"
+  },
+  {
+    "tr": "Kapıyı kilitledin mi?",
+    "en": "Did you lock the door?",
+    "cat": "p-home",
+    "ex": [
+      "— Kapıyı kilitledin mi? — Galiba kilitledim, bir bakayım.",
+      "- Did you lock the door? - I think so, let me check."
+    ],
+    "reg": "casual"
+  },
+  {
+    "tr": "Bulaşıkları ben yıkarım.",
+    "en": "I'll do the washing-up.",
+    "cat": "p-home",
+    "ex": [
+      "— Bulaşıkları ben yıkarım. — Sağ ol, ben de kurularım.",
+      "- I'll do the washing-up. - Thanks, I'll dry."
+    ],
+    "note": "The -r present offers to do something: Ben yaparım = I'll do it."
+  },
+  {
+    "tr": "Kumandayı gördün mü?",
+    "en": "Have you seen the remote?",
+    "cat": "p-home",
+    "ex": [
+      "— Kumandayı gördün mü? — Koltuğun altına bak.",
+      "- Have you seen the remote? - Look under the sofa."
+    ],
+    "reg": "casual"
+  },
+  {
+    "tr": "Ben çıkıyorum, bir şey lazım mı?",
+    "en": "I'm going out, do you need anything?",
+    "cat": "p-home",
+    "ex": [
+      "— Ben çıkıyorum, bir şey lazım mı? — Ekmek alır mısın?",
+      "- I'm going out, do you need anything? - Could you get some bread?"
+    ]
+  },
+  {
+    "tr": "Akşam yemeğinde ne var?",
+    "en": "What's for dinner?",
+    "cat": "p-home",
+    "ex": [
+      "— Akşam yemeğinde ne var? — Mercimek çorbası ve pilav.",
+      "- What's for dinner? - Lentil soup and rice."
+    ]
+  },
+  {
+    "tr": "Ben geldim!",
+    "en": "I'm home!",
+    "cat": "p-home",
+    "note": "Lit. \"I have come.\" The usual answer is \"Hoş geldin!\""
+  },
+  {
+    "tr": "Kapı çalıyor, bakar mısın?",
+    "en": "Someone's at the door, can you get it?",
+    "cat": "p-home",
+    "note": "Kapı çalıyor = the doorbell is ringing, or someone is knocking.",
+    "reg": "casual"
+  },
+  {
+    "tr": "Uykum geldi, ben yatıyorum.",
+    "en": "I'm sleepy, I'm off to bed.",
+    "cat": "p-home",
+    "ex": [
+      "— Uykum geldi, ben yatıyorum. — İyi geceler, tatlı rüyalar!",
+      "- I'm sleepy, I'm off to bed. - Good night, sweet dreams!"
+    ],
+    "note": "Uykum geldi (lit. my sleep has come) = I'm sleepy."
+  },
+  {
+    "tr": "Depoyu doldurur musunuz?",
+    "en": "Could you fill up the tank?",
+    "cat": "p-driving",
+    "ex": [
+      "— Depoyu doldurur musunuz? — Tabii, benzin mi, motorin mi?",
+      "- Could you fill up the tank? - Sure, petrol or diesel?"
+    ],
+    "note": "At most petrol stations in Türkiye an attendant fills the tank for you. Motorin = diesel.",
+    "reg": "polite"
+  },
+  {
+    "tr": "Lastiğim patladı.",
+    "en": "I've got a flat tyre.",
+    "cat": "p-driving",
+    "ex": [
+      "Lastiğim patladı, buralarda lastikçi var mı?",
+      "I've got a flat tyre, is there a tyre shop around here?"
+    ],
+    "note": "Patlamak = to burst."
+  },
+  {
+    "tr": "Arabam bozuldu.",
+    "en": "My car has broken down.",
+    "cat": "p-driving",
+    "ex": [
+      "Arabam bozuldu, bir çekici çağırabilir misiniz?",
+      "My car has broken down, could you call a tow truck?"
+    ]
+  },
+  {
+    "tr": "Buraya park edebilir miyim?",
+    "en": "Can I park here?",
+    "cat": "p-driving",
+    "ex": [
+      "— Buraya park edebilir miyim? — Hayır, burada park yasak. Otopark biraz ileride.",
+      "- Can I park here? - No, parking isn't allowed here. The car park is a bit further on."
+    ]
+  },
+  {
+    "tr": "Otopark ücretli mi?",
+    "en": "Do you have to pay for the car park?",
+    "cat": "p-driving",
+    "ex": [
+      "— Otopark ücretli mi? — İlk bir saat ücretsiz.",
+      "- Do you have to pay for the car park? - The first hour is free."
+    ]
+  },
+  {
+    "tr": "Buralarda benzinlik var mı?",
+    "en": "Is there a petrol station around here?",
+    "cat": "p-driving"
+  },
+  {
+    "tr": "Bu yol nereye çıkıyor?",
+    "en": "Where does this road go?",
+    "cat": "p-driving",
+    "note": "Çıkmak here means \"to lead (to)\"."
+  },
+  {
+    "tr": "Yanlış yola girdik.",
+    "en": "We've taken the wrong road.",
+    "cat": "p-driving",
+    "ex": [
+      "Yanlış yola girdik, geri dönelim.",
+      "We've taken the wrong road, let's turn back."
+    ]
+  },
+  {
+    "tr": "Trafik çok sıkışık.",
+    "en": "The traffic is really heavy.",
+    "cat": "p-driving",
+    "ex": [
+      "Trafik çok sıkışık, yarım saat geç kalacağız.",
+      "The traffic is really heavy, we'll be half an hour late."
+    ]
+  },
+  {
+    "tr": "Araba kiralamak istiyorum.",
+    "en": "I'd like to rent a car.",
+    "cat": "p-driving",
+    "ex": [
+      "— Araba kiralamak istiyorum. — Kaç günlüğüne?",
+      "- I'd like to rent a car. - For how many days?"
+    ]
+  },
+  {
+    "tr": "Ehliyetinizi görebilir miyim?",
+    "en": "May I see your driving licence?",
+    "cat": "p-driving",
+    "note": "What a traffic officer asks. Ruhsat = the car's registration papers.",
+    "reg": "polite"
+  },
+  {
+    "tr": "Biraz yavaş gider misiniz?",
+    "en": "Could you drive a little slower?",
+    "cat": "p-driving",
+    "note": "Said to a taxi or bus driver.",
+    "reg": "polite",
+    "pair": {
+      "tr": "Abi, biraz yavaş gider misin?",
+      "reg": "casual"
     }
   }
 ];

@@ -6,8 +6,8 @@ export const meta = {
     "name": "Turkish",
     "nativeName": "Türkçe",
     "flag": "🇹🇷",
-    "words": 1315,
-    "topics": 77,
+    "words": 1483,
+    "topics": 87,
     "alphabet": 29,
     "grammar": [
       "vowel-harmony",
