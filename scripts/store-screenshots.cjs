@@ -23,7 +23,7 @@ const SHOTS = [
   { id: '01-home', lang: 'tr', title: 'Four languages, fully offline', sub: 'Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
   { id: '02-lesson', lang: 'ja', title: 'Hear it, read it, learn it', sub: 'Every word with its sound, reading and an example', go: 'lesson' },
   { id: '03-speak', lang: 'tr', title: 'See which sounds to fix', sub: 'Say a word and the letters to work on light up', go: 'speak' },
-  { id: '04-busy', lang: 'tr', title: 'Practise anywhere, even in silence', sub: 'Listening only for busy places, speaking only on walks', go: '#/practice', settings: { studyMode: 'listen' } },
+  { id: '04-path', lang: 'tr', title: 'Follow your path, win the day', sub: 'Daily quests, combos, stars and a reward chest', go: '#/learn' },
   { id: '05-phrasebook', lang: 'ar', title: 'Phrases for real situations', sub: 'Standard and Egyptian Arabic, polite and everyday', go: '#/phrases' },
   { id: '06-read', lang: 'uk', title: 'Read and listen, line by line', sub: 'Dialogues and stories with tap a word help', go: '#/read/uk-the-mitten-tale' },
   { id: '07-themes', lang: 'tr', title: 'Your colours, light or dark', sub: 'Eight ready-made themes, or make your own', go: '#/settings/display', settings: { theme: 'dark' }, dark: true },
@@ -78,7 +78,11 @@ function seedState(lang, extra = {}) {
   }
   // (newsSeen: the “New in …” card is not what a store screenshot should show)
   // (motion off: every screen is captured at rest, never half-way through an animation)
-  return JSON.stringify({ settings: { autoplay: false, onboarded: true, lang, newsSeen: NEWS_ID, motion: 'off', ...extra }, progress: { tr: { cards, days } } });
+  // Some XP and today's quests under way, so Home shows the game as a learner a week in sees it.
+  const t = new Date(now);
+  const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const game = { xp: 1240, xpBy: { tr: 1240 }, daily: { day: today, picks: ['learn', 'combo', 'xp'], p: { learned: 5, combo: 6, xp: 95 }, done: { learn: true }, chest: '' } };
+  return JSON.stringify({ settings: { autoplay: false, onboarded: true, lang, newsSeen: NEWS_ID, motion: 'off', ...extra }, progress: { tr: { cards, days } }, game });
 }
 
 async function capture(browser, t, shot, state) {
@@ -140,7 +144,7 @@ async function compose(browser, t, shot, png) {
   const radius = Math.round(frameW * 0.075);
   const bar = Math.round(frameW * 0.075); // the status bar's height
   await page.setContent(`<!doctype html><html><body style="margin:0;width:${t.w}px;height:${t.h}px;overflow:hidden;
-      background:radial-gradient(circle at 20% 0%, #9a4130 0%, #7A2F1F 45%, #5a2014 100%);
+      background:radial-gradient(circle at 20% 0%, #6d28d9 0%, #4C1D95 45%, #2e1065 100%);
       font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;align-items:center">
     <h1 style="color:#fff;font-size:${t.title}px;font-weight:800;line-height:1.08;text-align:center;text-wrap:balance;letter-spacing:-.01em;margin:${Math.round(t.h * 0.055)}px ${Math.round(t.w * 0.07)}px 0">${shot.title}</h1>
     <p style="color:rgba(255,255,255,.86);font-size:${t.sub}px;line-height:1.3;text-align:center;text-wrap:balance;margin:${Math.round(t.sub * 0.6)}px ${Math.round(t.w * 0.09)}px 0">${shot.sub}</p>
@@ -164,7 +168,7 @@ const APP_NAME = 'Verbuzo';
 async function graphics(browser) {
   const dir = path.join(OUT, 'graphics');
   fs.mkdirSync(dir, { recursive: true });
-  // The app icon: a tea glass whose steam becomes a speech bubble, on terracotta (design/icons/, see its README).
+  // The app icon: a glowing yellow V with buzz lines on violet (design/icons/, see its README).
   const logo = fs.readFileSync(path.join(__dirname, '..', 'design', 'icons', 'app-icon-512.svg'), 'utf8');
   const sized = (px) => logo.replace(/<svg ([^>]*?)width="\d+" height="\d+"/, `<svg $1width="${px}" height="${px}"`);
 
@@ -180,12 +184,12 @@ async function graphics(browser) {
   await page.screenshot({ path: path.join(dir, 'app-store-icon-1024.png') });
   await page.close();
 
-  // Google Play feature graphic: 1024×500, on the icon's own terracotta.
+  // Google Play feature graphic: 1024×500, on the icon's own violet.
   page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
   await page.setContent(`<body style="margin:0;width:1024px;height:500px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-      background:#7A2F1F;display:flex;align-items:center;gap:12px;padding:0 56px 0 20px;box-sizing:border-box">
-    <div style="flex-shrink:0;width:360px;height:360px">${sized(360)}</div>
-    <div style="color:#FBEFDC">
+      background:radial-gradient(circle at 25% 20%, #6d28d9 0%, #4C1D95 50%, #2e1065 100%);display:flex;align-items:center;gap:12px;padding:0 56px 0 20px;box-sizing:border-box">
+    <div style="flex-shrink:0;width:300px;height:300px;margin:0 40px 0 30px;border-radius:66px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)">${sized(300)}</div>
+    <div style="color:#FEF3C7">
       <div style="font-size:84px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap">${APP_NAME}</div>
       <div style="font-size:29px;font-weight:600;margin-top:18px;white-space:nowrap">
         <span style="color:#F4958B">Turkish</span> · <span style="color:#8DBBEE">Ukrainian</span> · <span style="color:#F2B95E">Japanese</span> · <span style="color:#77CFAE">Arabic</span></div>
