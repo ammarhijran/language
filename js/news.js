@@ -1,8 +1,11 @@
 // "What's new": shown once on Home to people who already use the app, so new
 // features are not only found by accident. Bump `id` when the list changes.
 export const NEWS = {
-  id: '2026-11-u',
+  id: '2026-11-v',
   items: [
+    { emoji: '🎁', text: 'Daily quests and a reward chest', where: 'Home', href: '#/' },
+    { emoji: '🗺️', text: 'Your topics as a path', where: 'Learn', href: '#/learn' },
+    { emoji: '⭐', text: 'Stars, combos and sounds in every round', where: 'Practice', href: '#/practice' },
     { emoji: '⚙️', text: 'Settings in a side panel, from the gear at the top', where: 'Top right', href: '#/settings' },
     { emoji: '🎨', text: 'Ready-made themes, corners, headings, animations', where: 'Settings → Display', href: '#/settings/display' },
     { emoji: '🎧', text: 'Listening only · speaking only', where: 'Practice', href: '#/practice' },

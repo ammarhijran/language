@@ -1615,9 +1615,9 @@ html[data-motion="off"] .chest .spark { display: none; }
 .topic-path { position: relative; display: flex; justify-content: center; margin: var(--sp-3) 0 var(--sp-5); }
 .path-trail { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .path-trail polyline { stroke: color-mix(in srgb, var(--action) 35%, var(--border)); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 14; }
-.path-list { list-style: none; margin: 0; padding: 0; width: 100%; }
+.path-list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
 .path-step {
-  position: relative; display: flex; flex-direction: column; align-items: center;
+  position: relative; display: flex; flex-direction: column; align-items: center; width: max-content; max-width: 160px;
   padding: 34px 0 6px; translate: var(--x) 0;
 }
 .path-node {

@@ -575,7 +575,7 @@ test('the Tips page: every tip opens a real screen, and only what applies to the
     assert.ok(groups.length >= 5 && items.length >= 18);
     for (const it of items) {
       assert.ok(it.name && it.text.length > 20 && it.emoji, it.name);
-      assert.match(it.href, /^#\/[a-z]+(\/[a-z-]+)*$/, it.href);
+      assert.match(it.href, /^#\/([a-z]+(\/[a-z-]+)*)?$/, it.href); // #/ is Home
       assert.ok(routes.has(it.href.split('/')[1]), `${it.name}: ${it.href} is not a screen`);
     }
     assert.equal(new Set(items.map((x) => x.name)).size, items.length, 'no tip twice');

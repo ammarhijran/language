@@ -100,6 +100,14 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `splash.png` files, which `icons.cjs` re-renders at their own sizes. The page hides the native
   splash once it has painted. `js/boot.js` `introWait` keeps it about a second, no wait for a
   deep link or a tap; the fade-out uses Web Animations so it still runs with motion off.
+- Game feel (29 November 2026): `js/sfx.js` makes short Web Audio sounds (no files; off with
+  `settings.sounds`), played by `session.js` (right, wrong, combo milestones 3/5/10/every 5, round
+  done) and `celebrate.js`. Daily quests are `QUESTS` in `game.js`: three a day from the date
+  (`questsForDay`), counted by `bumpDay` from answers, learned words, rounds and XP; all three ready
+  a chest opened on Home (`openChest`). `daily` must pass the sanitizer in `sync.js` or a reload
+  drops it; quests stay per device through a sync. The round results card is `roundResult` in
+  `session.js`; the Learn path is `topicPath` in `components.js`, its trail drawn from the
+  measured node positions.
 - Store screenshots show the app's look: rerender them (`scripts/store-screenshots.cjs`) after a
   visual change, and remember the Play listing keeps the old ones until someone uploads the new.
 
