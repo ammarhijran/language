@@ -176,8 +176,10 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - On Play (29 November): build 240 (settings panel, start screen; commit 9ad14fa) passed review
   and went live on the closed test. Build 253 (Verbuzo: rename, violet, quests and chest, sounds,
   path, 168 Turkish entries; commit 738315f) was uploaded on the owner's word and sent for
-  review. The Play listing (name, icon, feature graphic, descriptions, screenshots) still says
-  Four Tongues: the new art is in `store/`, and changing the listing waits on the owner. A new
+  review. The Play listing then changed, on the owner's word, to "Verbuzo: Speak & Learn" with
+  the new icon, feature graphic, full description and the three screenshot sets from `store/`;
+  it passed review and is published. Play's AI declaration labels the icon and the feature
+  graphic as made with AI (Claude wrote them as code), not the screenshots. A new
   release does not restart the 14-day tester clock (it counts opted-in testers, not releases).
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
   "app" session's uploader takes the newest main-branch `lisan-play-store-bundle`). So a push to
