@@ -11191,6 +11191,7 @@ export const vocab = [
     "tr": "resepsiyon",
     "en": "reception (desk)",
     "cat": "flights",
+    "s": 0,
     "ex": [
       "Anahtarı resepsiyona bırakabilirsiniz.",
       "You can leave the key at reception."
@@ -11266,6 +11267,7 @@ export const vocab = [
     "tr": "pansiyon",
     "en": "guesthouse",
     "cat": "flights",
+    "s": 0,
     "ex": [
       "Sahilde küçük bir pansiyonda kaldık.",
       "We stayed at a small guesthouse by the sea."
@@ -11751,6 +11753,7 @@ export const vocab = [
     "tr": "yalnız",
     "en": "alone; lonely",
     "cat": "moods",
+    "s": 0,
     "ex": [
       "Yeni şehirde kendimi biraz yalnız hissediyorum.",
       "I feel a bit lonely in the new city."
@@ -11774,7 +11777,7 @@ export const vocab = [
       "Annesi onunla çok gurur duyuyor.",
       "His mother is very proud of him."
     ],
-    "note": "The person takes ile: seninle gurur duyuyorum = I'm proud of you."
+    "note": "The person takes ile or -dAn: seninle (or senden) gurur duyuyorum = I'm proud of you. A thing takes -dAn: başarından gurur duyuyorum = I'm proud of your success."
   },
   {
     "tr": "pişman",
@@ -12201,9 +12204,10 @@ export const vocab = [
     "en": "bone",
     "cat": "body2",
     "ex": [
-      "Balığın kemiklerine dikkat et.",
-      "Watch out for the fish bones."
-    ]
+      "Köpek kemiği bahçeye gömdü.",
+      "The dog buried the bone in the garden."
+    ],
+    "note": "Fish bones are kılçık: Balığın kılçıklarına dikkat et = Watch out for the fish bones."
   },
   {
     "tr": "kan",
