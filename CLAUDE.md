@@ -139,6 +139,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `android-test-build` release; one can fail with "Release.tag_name already exists" and then
   skips the Play bundle steps. Re-run its failed job (it keeps the run number and builds the
   bundle); 253 needed that on 29 November.
+- Reminders made with `send_later` fire but are refused for this session ("access denied"),
+  so they never wake it. To wait for a build, run `sleep 240` as a background command and check
+  when it ends. Unsubscribing from a PR needs a trusted device; a merged PR unsubscribes itself.
 
 ## Name, icon and identity
 
@@ -156,7 +159,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   (`graphics` as an argument for only the latter; it needs `LISAN_URL` when the app is not served
   on port 8000). Android uses the foreground without an inset, a colour background and a
   monochrome layer.
-- The owner's rule: plain hyphens, no em or en dashes, in store text and (since PR #2, open on 28
+- The owner's rule: plain hyphens, no em or en dashes, in store text and (since PR #2, merged on 29
   November) in the app, docs and comments. Course text in the four languages keeps the dialogue
   dashes those languages use (Ukrainian, Arabic and Turkish `tr` fields, the first line of each
   `ex` pair, `ar/readings.js`). `tests/dashes.test.js` guards it; code that must recognise a dash
@@ -201,9 +204,12 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   the run number, so it always rises; versionName stays 1.0.0.
 - The owner's standing rule since 29 November 2026: merge every change into `main` without
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
-  320 px pass for layout, monkey after a batch) first, then push the working branch and `main`
-  together. An open pull request is merged by that push. Sending a Play release for review is
-  still the owner's word, through the desktop session.
+  320 px pass for layout, monkey after a batch) first, then push the working branch, and `main`
+  about three minutes later (a background `sleep 180` before the push), so the two Android runs do
+  not race for the test release. An open pull request is merged by that push. Sending a Play
+  release for review is still the owner's word, through the desktop session, unless the owner
+  confirms here the rule App reported on 30 November (upload and send each new version without
+  asking; asked, not yet answered).
 - `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
@@ -211,7 +217,11 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - Both branches trigger the Android workflow, so one change takes two build numbers, and the
   `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
 - `store/listing.md` is the store copy, with character counts kept exact; the Play listing was
-  pasted from it.
+  pasted from it (App matches each field by SHA-256). The note at its top is not listing text.
+- Reporting a bundle to App: the versionCode (the run number), the run id, the
+  `lisan-play-store-bundle` artifact id and the zip's digest from the artifacts API, and that the
+  notes are `release-notes.txt` inside it (source `play/release-notes.txt`). A cloud session cannot
+  download artifacts, so App computes the .aab's own SHA-256 after unzipping.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -262,7 +272,12 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: twelve testers for 14 days on the closed test (1 opted in on 25 November).
-7. Merging PR #2 (plain hyphens), whether its 338 kept dialogue dashes stay, whether CLAUDE.md,
-   the workflows and `.gitignore` follow, and whether the test APK's file name should change from
-   `Lisan-…`.
+7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
+   whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
+   should change from `Lisan-…`.
 8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
+9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
+   reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
+   stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
+10. Whether App may upload and send each new version for review without asking (App reported
+   it as the owner's rule on 30 November; not confirmed here yet).
