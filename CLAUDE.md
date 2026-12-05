@@ -16,6 +16,8 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
+- `npm run words` — no word cut in two by the layout, every language at 320 to 1000 px and
+  text sizes m, l, xl (about five minutes). Run it after any change to widths, grids or type.
 - A new file under `js/` or `css/` must be listed in `sw.js` (a test enforces it).
 - A new exercise type must be mapped to a skill in `js/skills.js` (a test enforces it).
 - A new achievement changes the count asserted in `tests/game.test.js` and quoted in the README.
@@ -146,6 +148,10 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - `flex-shrink: 0` on a button in the reader's player bar overflows at 320 px with large text
   unless the row can wrap.
 - Two-glyph options (きゃ キャ) do not fit two columns on a narrow phone; use one column.
+- `overflow-wrap: anywhere` hides a squeeze: a tile too narrow for its longest word cuts it
+  ("Phraseboo/k" on the 10-inch tablet, 5 December, after Inter made labels wider). Give the
+  word room instead (fewer columns, the icon above, buttons under), and check with `npm run
+  words`. `hyphens: auto` is no fix: it hyphenates words that would fit on the next line.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.

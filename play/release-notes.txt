@@ -1,3 +1,3 @@
 <en-US>
-A cleaner look: English text in the Inter typeface, line icons for your streak, level, quests and challenges, rounder cards, bigger buttons and springier motion. The Home header is easier to read in dark mode. Tap a day in the Progress charts to see its number. In Settings (the sliders icon, top right), Display is now Appearance, Your data is Data and backup, and achievements are badges.
+Layout fixes for tablets and small phones: no word is cut in two any more. The Home shortcuts sit two by two unless there is room for four, the Speak tiles and Journey numbers get more space with larger text, and on a narrow phone the save and show buttons sit under each phrase.
 </en-US>

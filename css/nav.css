@@ -54,6 +54,10 @@ body.showing { overflow: hidden; }
 @media (max-width: 340px) {
   .shortcut { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 }
+/* Extra-large text on a phone: the icon above the words, so "Phrasebook" has the tile's width. */
+@media (max-width: 420px) {
+  html[data-text-size="xl"] .shortcut { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+}
 /* Practice → Speak & listen: four compact tiles in one row. */
 .shortcuts.speak-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* ...two by two where four would cut "Alphabet" or "training" (narrow phone, larger text). */
@@ -202,9 +206,13 @@ body.showing { overflow: hidden; }
 .phrase-list li.list-more { display: flex; justify-content: center; padding: .6rem; border-top: 1px solid var(--border); }
 .pr-main { display: flex; flex-direction: column; min-width: 0; padding: .35rem 0; color: var(--text); text-decoration: none; }
 .pr-main:hover .pr-tr { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); }
-.pr-tr { font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
-/* Larger text on a narrow phone: ★ and Show go under the phrase, so a long word
-   (вегетаріанські, anlamıyorum) keeps the row's width instead of being cut. */
+.pr-tr { font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; }
+/* A narrow phone, or larger text on a phone: ★ and Show go under the phrase, so a long
+   word (вегетаріанські, anlamıyorum) keeps the row's width instead of being cut. */
+@media (max-width: 360px) {
+  .phrase-row { grid-template-columns: var(--tap) minmax(0, 1fr); }
+  .phrase-row .pr-tools { grid-column: 2; margin-top: -.4rem; }
+}
 @media (max-width: 420px) {
   html:is([data-text-size="l"], [data-text-size="xl"]) .phrase-row { grid-template-columns: var(--tap) minmax(0, 1fr); }
   html:is([data-text-size="l"], [data-text-size="xl"]) .phrase-row .pr-tools { grid-column: 2; margin-top: -.4rem; }
