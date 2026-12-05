@@ -36,7 +36,9 @@ body.showing { overflow: hidden; }
 .up-next .icon { color: var(--muted); }
 
 .shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-@media (min-width: 640px) { .today .shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Four in a row only where a tile is wide enough for its longest word ("Phrasebook"): the
+   content is at its full 760px and the text is the standard size. A word is never cut. */
+@media (min-width: 760px) { html:not([data-text-size="l"], [data-text-size="xl"]) .today .shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .shortcut {
   display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; padding: .7rem .75rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
@@ -54,6 +56,10 @@ body.showing { overflow: hidden; }
 }
 /* Practice → Speak & listen: four compact tiles in one row. */
 .shortcuts.speak-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* ...two by two where four would cut "Alphabet" or "training" (narrow phone, larger text). */
+@media (max-width: 360px) { .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { html[data-text-size="l"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { html[data-text-size="xl"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .speak-links .shortcut { flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 72px; padding: .6rem .3rem; text-align: center; }
 .speak-links .shortcut b { font-size: var(--fs-xs); }
 .speak-links .shortcut small { display: none; }
@@ -196,7 +202,13 @@ body.showing { overflow: hidden; }
 .phrase-list li.list-more { display: flex; justify-content: center; padding: .6rem; border-top: 1px solid var(--border); }
 .pr-main { display: flex; flex-direction: column; min-width: 0; padding: .35rem 0; color: var(--text); text-decoration: none; }
 .pr-main:hover .pr-tr { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); }
-.pr-tr { font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; }
+.pr-tr { font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
+/* Larger text on a narrow phone: ★ and Show go under the phrase, so a long word
+   (вегетаріанські, anlamıyorum) keeps the row's width instead of being cut. */
+@media (max-width: 420px) {
+  html:is([data-text-size="l"], [data-text-size="xl"]) .phrase-row { grid-template-columns: var(--tap) minmax(0, 1fr); }
+  html:is([data-text-size="l"], [data-text-size="xl"]) .phrase-row .pr-tools { grid-column: 2; margin-top: -.4rem; }
+}
 .pr-tr[lang="ar"] { font-size: var(--fs-xl); line-height: 1.75; font-weight: 600; text-align: left; }
 .pr-reading { color: var(--muted); font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
 .pr-en { color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; overflow-wrap: anywhere; }

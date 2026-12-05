@@ -1142,8 +1142,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .medal-sheet-icon.unlocked { background: linear-gradient(135deg, #fbbf24, #f97316); }
 .medal-sheet .meter { margin: var(--sp-2) 0 var(--sp-1); }
 .medal-sheet h2 { margin-right: 3rem; }
-.journey .stat-row { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-.journey .stat span:last-child { overflow-wrap: anywhere; }
+.journey .stat-row { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.journey .stat span:last-child { overflow-wrap: break-word; }
 
 /* Celebration overlay */
 .celebrate {
