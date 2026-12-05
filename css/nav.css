@@ -58,6 +58,11 @@ body.showing { overflow: hidden; }
 @media (max-width: 420px) {
   html[data-text-size="xl"] .shortcut { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
 }
+/* ...and on the smallest phones one tile a row, icon beside the words again. */
+@media (max-width: 360px) {
+  html[data-text-size="xl"] .today .shortcuts { grid-template-columns: minmax(0, 1fr); }
+  html[data-text-size="xl"] .today .shortcut { flex-direction: row; align-items: center; gap: var(--sp-3); }
+}
 /* Practice → Speak & listen: four compact tiles in one row. */
 .shortcuts.speak-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* ...two by two where four would cut "Alphabet" or "training" (narrow phone, larger text). */
