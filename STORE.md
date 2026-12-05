@@ -89,13 +89,18 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    | App access | All functionality is available without special access |
    | Content rating | Run the questionnaire with category Education and answer **No** to everything. Result: Everyone / PEGI 3 |
    | Target audience | **13 and over** is simplest. Including under-13s opts you into the Families policy, which needs extra review. |
-   | Data safety | Collects data: **No**. Shares data: **No**. See the note below. |
+   | Data safety | Collects data: **Yes** (one type, below). Shares data: **No**. See the note below. |
    | Government / financial / health apps | No / none / no |
 
-   > **Data safety note:** Verbuzo never sends progress or anything else to you or to any server you run; it saves progress on the device. That's why "No data collected" is accurate. Things to know when you answer:
+   > **Data safety note (as entered in Play on 5 December 2026, on the owner's yes; it said "No data collected" before):** Verbuzo's own code sends nothing to any server: no analytics, ads, crash reporting or accounts, and progress stays on the device. But Google counts data that leaves the device for the app's features as collected, even when a third party's service handles it, and pronunciation scoring hands the microphone to the phone's speech service (usually Google's), which may send the audio to its servers. So the form declares:
+   > - **Audio → Voice or sound recordings:** collected; **not shared**; **optional** (only when the learner taps the microphone); purpose **App functionality**; **encrypted in transit: Yes** (resting on Google's own Data safety page for its speech service); **processed ephemerally: No** (we can't vouch for how the phone's speech service keeps the audio).
+   > - **Account creation:** none, and no sign-in with outside accounts. The optional data-deletion question was left blank (the app holds nothing on a server; *Delete all my data* clears the device).
+   > - Not declared: text read aloud. Course text and the learner's own words go to the device's text-to-speech engine, which may use an online voice if one is picked; the app itself sends nothing. "Record myself" stays on the device. Sync codes are shared only by the learner, through the share sheet.
+   >
+   > Things to know when you answer again:
    > - **Device backups.** The app allows Android's own backup (`android:allowBackup="true"`), so Android may copy the app's data into the user's Google account backup and restore it when the app is reinstalled. Android does this under the user's account; you never receive the data. The privacy policy says so.
    > - **Deleting data.** *Settings → Reset progress* clears only the current language's words and daily history. *Settings → Delete all my data* erases everything the app stored on that device. There's no data on your side to delete.
-   > - **Speech.** Speech is turned into text by Android's own speech-recognition service, and the app only keeps the resulting text in memory to score it. If you'd rather be conservative, you can declare *Audio → Voice or sound recordings*, processed ephemerally, not shared, for app functionality.
+   > - **Speech.** Speech is turned into text by Android's own speech-recognition service (the plugin starts `SpeechRecognizer` without an offline preference), and the app only keeps the resulting text in memory to score it. That is why audio is declared above.
    > - **Reminders.** The optional daily reminder is a local notification scheduled on the device (`POST_NOTIFICATIONS`, asked for only when the learner switches it on). No push service, no server, and no exact-alarm permission.
 4. **Testing → Internal testing:**
    1. Create a release and upload the `.aab`.

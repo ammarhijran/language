@@ -221,6 +221,10 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   deployed page is confirmed by the workflow result and by someone opening it.
 - Both branches trigger the Android workflow, so one change takes two build numbers, and the
   `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
+- Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
+  recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
+  service may send the microphone audio off the device. `STORE.md` records every answer; keep it,
+  the form and `privacy.html` in step if anything new leaves the device.
 - `store/listing.md` is the store copy, with character counts kept exact; the Play listing was
   pasted from it (App matches each field by SHA-256). The note at its top is not listing text.
 - Reporting a bundle to App: the versionCode (the run number), the run id, the
