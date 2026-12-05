@@ -369,7 +369,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 }
 
 .meter { height: 8px; background: var(--track); border-radius: var(--r-pill); overflow: hidden; }
-.meter-fill { height: 100%; background: var(--progress); border-radius: inherit; transition: width var(--time-move-slow-calm) var(--ease-calm); }
+.meter-fill { height: 100%; background: var(--progress); border-radius: inherit; transition: width var(--time-move-slow-calm) var(--ease-fill); }
 
 .badge {
   display: inline-block; padding: .1rem .55rem; border-radius: var(--r-pill); font-size: var(--fs-2xs); font-weight: 700;
@@ -1445,6 +1445,8 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
   --ease-bounce: cubic-bezier(.38, 1.21, .22, 1);
   --ease-bounce-slow: cubic-bezier(.39, 1.29, .35, .98);
   --ease-calm: cubic-bezier(.27, 1.06, .18, 1);
+  /* Bars, rings and charts: like calm, but it ends exactly on the value (calm passes it by 0.06%). */
+  --ease-fill: cubic-bezier(.27, 1, .18, 1);
   --ease-fade-fast: cubic-bezier(.31, .94, .34, 1);
   --ease-fade: cubic-bezier(.34, .8, .34, 1);
   --ease-fade-slow: cubic-bezier(.34, .88, .34, 1);
@@ -1453,7 +1455,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
   --move-ease-slow: var(--ease-bounce-slow);
   --move-slow: var(--time-move-slow);
   /* Older names, kept for the rules below: a fill, and a small spring. */
-  --ease-out: var(--ease-calm);
+  --ease-out: var(--ease-fill);
   --ease-spring: var(--move-ease-fast);
 }
 /* The rings' value can be animated once the browser knows it is a number. */
@@ -1478,9 +1480,9 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(n+7) { animation-delay: .3s; }
 
 /* Rings fill from empty to their value; meters grow from the start. */
-.view.enter :is(.goal-ring, .medal-ring), .score-ring { animation: ring-fill var(--time-move-slow-calm) var(--ease-calm) .15s backwards; }
+.view.enter :is(.goal-ring, .medal-ring), .score-ring { animation: ring-fill var(--time-move-slow-calm) var(--ease-fill) .15s backwards; }
 @keyframes ring-fill { from { --pct: 0; } }
-.view.enter :is(.meter-fill, .bar-fill) { animation: meter-grow var(--time-move-slow-calm) var(--ease-calm) .2s backwards; }
+.view.enter :is(.meter-fill, .bar-fill) { animation: meter-grow var(--time-move-slow-calm) var(--ease-fill) .2s backwards; }
 .view.enter .meter-fill { transform-origin: left center; }
 .view.enter .bar-fill { transform-origin: bottom center; --grow: scaleY(0); }
 @keyframes meter-grow { from { transform: var(--grow, scaleX(0)); } }
@@ -1572,7 +1574,7 @@ html.panel-open { overflow: hidden; }
   display: flex; flex-direction: column; background: var(--bg); color: var(--text);
   border-inline-start: 1px solid var(--border); box-shadow: -12px 0 40px rgb(20 16 12 / 22%);
   padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
-  animation: panel-in var(--time-move) var(--move-ease);
+  animation: panel-in var(--time-move) var(--ease-calm); /* fixed to an edge: a bounce would lift it off */
 }
 .panel-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--border); }
 .panel-title { flex: 1; margin: 0; font: 800 var(--fs-xl) var(--font-display); outline: none; }
@@ -1650,11 +1652,11 @@ html.panel-open { overflow: hidden; }
 .quest-text { display: grid; gap: 6px; min-width: 0; }
 .quest-text b { font-size: var(--fs-sm); }
 .quest-bar { display: block; height: 10px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
-.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width var(--time-move-slow-calm) var(--ease-calm); }
+.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width var(--time-move-slow-calm) var(--ease-fill); }
 .quest.done .quest-bar > span { background: var(--done); }
 .quest.done b { color: var(--muted); }
 .quest-count { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.view.enter .quest-bar > span { transform-origin: left center; animation: meter-grow var(--time-move-slow-calm) var(--ease-calm) .25s backwards; }
+.view.enter .quest-bar > span { transform-origin: left center; animation: meter-grow var(--time-move-slow-calm) var(--ease-fill) .25s backwards; }
 
 .chest {
   position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;

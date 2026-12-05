@@ -122,7 +122,8 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - Motion follows the system's tokens (`--time-*`, `--ease-*` in the Motion section of
   `css/styles.css`): Verbuzo is bouncy, so moves use `--move-ease*` (the bounce curves) with
   `--time-move*`; colour and fades use the fade tokens; every bar, ring and the session meter
-  fills with `--ease-calm` over `--time-move-slow-calm` and never overshoots. Staggered lists use
+  fills with `--ease-fill` over `--time-move-slow-calm` and ends exactly on its value; sheets and
+  the side panel, fixed to a screen edge, use `--ease-calm` (a bounce would lift them off it). Staggered lists use
   `sibling-index()` behind `@supports`, with the nth-child steps as the fallback. Charts use
   `--chart-1..3` (the first follows the chosen colour; never text, never --good/--bad), and
   `tappableBars` in `js/views/progress.js` says a day's value on tap; `tests/styles.test.js`

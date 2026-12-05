@@ -243,7 +243,7 @@ body.showing { overflow: hidden; }
   position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px);
   background: var(--bg); color: var(--text); outline: none; touch-action: pan-y;
-  animation: rise var(--time-move-fast) var(--move-ease-fast);
+  animation: rise var(--time-move-fast) var(--ease-calm);
 }
 .show-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .show-count { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }

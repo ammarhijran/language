@@ -34,7 +34,7 @@ body.in-session .session-head {
 .session-exit { width: var(--tap); height: var(--tap); margin-inline-start: -10px; flex-shrink: 0; }
 /* The XP chip appears with the first XP earned. */
 .session-xp[data-xp="0"] { display: none; }
-.session-meter .meter-fill { transition: width var(--time-move-slow-calm) var(--ease-calm); }
+.session-meter .meter-fill { transition: width var(--time-move-slow-calm) var(--ease-fill); }
 
 /* Cards fade in and rise by `top`, not a transform (a transform would pin the
    docked sheet to the card while it runs). */
@@ -76,7 +76,7 @@ body.in-session .session-head {
 .answer-sheet.good { background: var(--good-soft); border-top: 2px solid var(--good); }
 .answer-sheet.bad { background: var(--bad-soft); border-top: 2px solid var(--bad); }
 .answer-sheet.warn { background: var(--warn-soft); border-top: 2px solid var(--warn); }
-.answer-sheet:is(.good, .bad, .warn) { animation: sheet-up var(--time-move) var(--move-ease); }
+.answer-sheet:is(.good, .bad, .warn) { animation: sheet-up var(--time-move) var(--ease-calm); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
 /* A long answer (a phrase with its everyday form, a typing hint) scrolls
@@ -184,7 +184,7 @@ body.in-session .session-head {
   width: 100%; max-width: 728px;
   padding: 1.1rem 16px calc(1rem + env(safe-area-inset-bottom));
   background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow);
-  animation: sheet-up var(--time-move) var(--move-ease);
+  animation: sheet-up var(--time-move) var(--ease-calm);
 }
 .session-confirm-q { font-weight: 700; font-size: var(--fs-md); margin-bottom: .25rem; }
 
