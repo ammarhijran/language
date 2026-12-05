@@ -222,7 +222,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   it passed review and is published. Play's AI declaration labels the icon and the feature
   graphic as made with AI (Claude wrote them as code), not the screenshots. Build 272 (the
   shared design system, with motion and charts; commit 24cef58, 5 December UTC) was uploaded by
-  App under the owner's rule and sent for review; its .aab SHA-256 is d718e1f5...b0d55b1c. The
+  App under the owner's rule; its .aab SHA-256 is d718e1f5...b0d55b1c. It passed review and is
+  live on the closed test (5 December UTC), with 6 testers opted in. The new screenshot set
+  (d271a69) waits for the owner's yes before App uploads it. The
   Data safety form since 5 December declares voice recordings (below). A new
   release does not restart the 14-day tester clock (it counts opted-in testers, not releases).
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
@@ -322,7 +324,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 3. A check on a real phone — everything since build 46 has only run in desktop Chromium.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: twelve testers for 14 days on the closed test (1 opted in on 25 November).
+6. Store launch: twelve testers for 14 days on the closed test (6 opted in on 5 December).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
