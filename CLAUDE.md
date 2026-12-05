@@ -138,7 +138,12 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - Pushing both branches at once starts two Android runs that publish the same
   `android-test-build` release; one can fail with "Release.tag_name already exists" and then
   skips the Play bundle steps. Re-run its failed job (it keeps the run number and builds the
-  bundle); 253 needed that on 29 November.
+  bundle; `gh api -X POST repos/ammarhijran/language/actions/runs/<run id>/rerun-failed-jobs`);
+  253 needed that on 29 November.
+- GitHub from the cloud session (since December 2026): the GitHub MCP tools are retired and
+  GraphQL is refused, so `gh pr`, `gh release` and similar fail. `gh api` REST works, for example
+  `gh api "repos/ammarhijran/language/actions/workflows/android.yml/runs?per_page=4"` and
+  `gh api repos/ammarhijran/language/actions/runs/<run id>/artifacts`.
 - Reminders made with `send_later` fire but are refused for this session ("access denied"),
   so they never wake it. To wait for a build, run `sleep 240` as a background command and check
   when it ends. Unsubscribing from a PR needs a trusted device; a merged PR unsubscribes itself.
@@ -178,8 +183,8 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   on hold (no budget for the programme yet).
 - On Play (29 November): build 240 (settings panel, start screen; commit 9ad14fa) passed review
   and went live on the closed test. Build 253 (Verbuzo: rename, violet, quests and chest, sounds,
-  path, 168 Turkish entries; commit 738315f) was uploaded on the owner's word and sent for
-  review. The Play listing then changed, on the owner's word, to "Verbuzo: Speak & Learn" with
+  path, 168 Turkish entries; commit 738315f) was uploaded on the owner's word, passed review and
+  is live on the closed test (App, 5 December). The Play listing then changed, on the owner's word, to "Verbuzo: Speak & Learn" with
   the new icon, feature graphic, full description and the three screenshot sets from `store/`;
   it passed review and is published. Play's AI declaration labels the icon and the feature
   graphic as made with AI (Claude wrote them as code), not the screenshots. A new
@@ -219,7 +224,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - `store/listing.md` is the store copy, with character counts kept exact; the Play listing was
   pasted from it (App matches each field by SHA-256). The note at its top is not listing text.
 - Reporting a bundle to App: the versionCode (the run number), the run id, the
-  `lisan-play-store-bundle` artifact id and the zip's digest from the artifacts API, and that the
+  `lisan-play-store-bundle` artifact id and the zip's digest from the artifacts API (`gh api`), and that the
   notes are `release-notes.txt` inside it (source `play/release-notes.txt`). A cloud session cannot
   download artifacts, so App computes the .aab's own SHA-256 after unzipping.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
@@ -229,7 +234,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 
 ## Working with the owner's other sessions
 
-- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived)
+- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
+  its tag changes when it restarts, e.g. "App [e91a82]" then "App [a171bf]", while its session id
+  has stayed the same, so reply to the id a message comes from)
   that drives Chrome for the store consoles and GitHub
   settings. It can be messaged from here once the owner has allowed this session to reach their
   devices; look it up with the session list, since its id changes when it restarts. It is a
