@@ -215,7 +215,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `main` that changes the app is on its way to testers: run the full checks first. The Android
   workflow builds a Play bundle only when a push changes app files (what `scripts/build-web.js`
   copies, `android/`, the packages); docs, tests, store art and notes alone make only the test
-  APK. Whether a release is sent for review is still the owner's word, given through "app".
+  APK. App sends each new release for review without asking (the owner's rule, 5 December).
   The uploader takes a bundle only if it holds `build.txt` (main branch) and pastes its
   `release-notes.txt` as is; bundles from before 60acb05 (run 222 and older) are skipped.
 - Anything keyed by the build number cannot be committed for that build: the number exists only
@@ -232,10 +232,11 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
   320 px pass for layout, monkey after a batch) first, then push the working branch, and `main`
   about three minutes later (a background `sleep 180` before the push), so the two Android runs do
-  not race for the test release. An open pull request is merged by that push. Sending a Play
-  release for review is still the owner's word, through the desktop session, unless the owner
-  confirms here the rule App reported on 30 November (upload and send each new version without
-  asking; asked, not yet answered).
+  not race for the test release. An open pull request is merged by that push.
+- The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
+  uploads each new Play bundle and sends it for review without asking. Report every new bundle to
+  App (below) as soon as it is built. Store listing changes and anything else public still need
+  the owner's yes.
 - `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
@@ -311,5 +312,3 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
-10. Whether App may upload and send each new version for review without asking (App reported
-   it as the owner's rule on 30 November; not confirmed here yet).
