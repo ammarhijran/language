@@ -233,7 +233,8 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   two at any width; commit bec9f56) followed the same day; .aab SHA-256 d1623035...0b3f6dc; it
   passed review and is live on the closed test (5 December UTC). The owner said yes to the new
   screenshots: all 24 from bec9f56 (phone, 7-inch, 10-inch) were sent for review once 281 was
-  live (sending them while a build is in review would restart its review). The feature graphic
+  live (sending them while a build is in review would restart its review), passed and are
+  published (5 December UTC), so Play shows the design-system look. The feature graphic
   and listing text are unchanged (the graphic is byte for byte the 29 November one, still
   labelled AI-made). The
   Data safety form since 5 December declares voice recordings (below). A new
