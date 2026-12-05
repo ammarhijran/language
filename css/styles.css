@@ -109,6 +109,11 @@
      chosen colour so every theme keeps its own; dark.css swaps in deeper shades. */
   --hero: var(--action-hover);
   --hero-2: color-mix(in srgb, var(--action-hover) 65%, #000);
+  /* Chart series (the shared chart-1 to chart-3): the first follows the chosen colour.
+     Marks only, never text; done, warn and bad are never series. */
+  --chart-1: var(--action);
+  --chart-2: #c77b08;
+  --chart-3: #4393cf;
 
   --shadow: 0 1px 2px rgb(40 30 20 / 5%), 0 6px 20px rgb(40 30 20 / 6%);
   /* The Latin faces first; the script faces after them catch kana and Arabic
@@ -265,7 +270,7 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
   background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-pill);
-  font-size: var(--fs-sm); transition: opacity .2s, transform .2s; max-width: calc(100% - 32px);
+  font-size: var(--fs-sm); transition: opacity var(--time-fade) var(--ease-fade), transform var(--time-move-fast) var(--move-ease-fast); max-width: calc(100% - 32px);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -288,7 +293,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
   min-height: var(--tap); padding: .55rem 1rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
   font-weight: 600; text-decoration: none; color: var(--text); cursor: pointer;
-  transition: background .15s, border-color .15s, transform .05s;
+  transition: background var(--time-fade-fast) var(--ease-fade-fast), border-color var(--time-fade-fast) var(--ease-fade-fast), transform var(--time-move-fast) var(--move-ease-fast);
 }
 .btn:hover { border-color: color-mix(in srgb, var(--text) 25%, var(--border)); }
 .btn:active { transform: translateY(1px); }
@@ -364,7 +369,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 }
 
 .meter { height: 8px; background: var(--track); border-radius: var(--r-pill); overflow: hidden; }
-.meter-fill { height: 100%; background: var(--progress); border-radius: inherit; transition: width .3s ease; }
+.meter-fill { height: 100%; background: var(--progress); border-radius: inherit; transition: width var(--time-move-slow-calm) var(--ease-calm); }
 
 .badge {
   display: inline-block; padding: .1rem .55rem; border-radius: var(--r-pill); font-size: var(--fs-2xs); font-weight: 700;
@@ -936,8 +941,11 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   background: repeating-linear-gradient(to top, transparent 0, transparent calc(33.33% - 1px), color-mix(in srgb, var(--border) 70%, transparent) calc(33.33% - 1px), color-mix(in srgb, var(--border) 70%, transparent) 33.33%);
 }
 .bar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.bar-fill { width: 100%; max-width: 22px; min-height: 3px; background: color-mix(in srgb, var(--progress) 50%, var(--track)); border-radius: var(--r-xs) var(--r-xs) 0 0; }
-.bar.today .bar-fill { background: var(--progress); }
+.bar-fill { width: 100%; max-width: 22px; min-height: 3px; background: color-mix(in srgb, var(--chart-1) 50%, var(--track)); border-radius: var(--r-xs) var(--r-xs) 0 0; }
+.bar.today .bar-fill, .bar.picked .bar-fill { background: var(--chart-1); }
+/* A tap on a day (anywhere in its column) says its value in the line under the chart. */
+.bars[data-tap] .bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bars[data-tap] .bar:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; border-radius: var(--r-xs); }
 .bar.none .bar-fill { background: var(--track); }
 .bar-val { position: absolute; bottom: calc(var(--h) * 1% + 2px); font-size: var(--fs-2xs); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
 .bar-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: var(--sp-1); margin-top: var(--sp-1); }
@@ -946,9 +954,9 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .cal-head { margin-bottom: var(--sp-1); }
 .cal-head small { text-align: center; font-size: var(--fs-2xs); color: var(--muted); }
 .cal i, .cal-key i { display: block; aspect-ratio: 1; border-radius: var(--r-xs); background: var(--track); }
-.cal i.l1, .cal-key i.l1 { background: color-mix(in srgb, var(--progress) 30%, var(--track)); }
-.cal i.l2, .cal-key i.l2 { background: color-mix(in srgb, var(--progress) 62%, var(--track)); }
-.cal i.l3, .cal-key i.l3 { background: var(--progress); }
+.cal i.l1, .cal-key i.l1 { background: color-mix(in srgb, var(--chart-1) 30%, var(--track)); }
+.cal i.l2, .cal-key i.l2 { background: color-mix(in srgb, var(--chart-1) 62%, var(--track)); }
+.cal i.l3, .cal-key i.l3 { background: var(--chart-1); }
 .cal i.future { background: none; box-shadow: inset 0 0 0 1px var(--border); }
 .cal i.today { outline: 2px solid var(--text); outline-offset: 1px; }
 .cal-key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
@@ -1422,14 +1430,37 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    of it off (the rule further up), and every animation only adds to a layout
    that is complete without it. */
 :root {
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --ease-spring: cubic-bezier(.3, 1.45, .5, 1);
+  /* The shared design system's motion (Material 3 Expressive springs, as web curves).
+     Verbuzo is "bouncy": things that move overshoot a little and settle; colour and
+     fades never bounce; bars and rings fill with the calm curve, so a number never
+     shows past its value. */
+  --time-move-fast: 350ms;
+  --time-move: 500ms;
+  --time-move-slow: 650ms;
+  --time-move-slow-calm: 750ms;
+  --time-fade-fast: 150ms;
+  --time-fade: 200ms;
+  --time-fade-slow: 300ms;
+  --ease-bounce-fast: cubic-bezier(.42, 1.67, .21, .9);
+  --ease-bounce: cubic-bezier(.38, 1.21, .22, 1);
+  --ease-bounce-slow: cubic-bezier(.39, 1.29, .35, .98);
+  --ease-calm: cubic-bezier(.27, 1.06, .18, 1);
+  --ease-fade-fast: cubic-bezier(.31, .94, .34, 1);
+  --ease-fade: cubic-bezier(.34, .8, .34, 1);
+  --ease-fade-slow: cubic-bezier(.34, .88, .34, 1);
+  --move-ease-fast: var(--ease-bounce-fast);
+  --move-ease: var(--ease-bounce);
+  --move-ease-slow: var(--ease-bounce-slow);
+  --move-slow: var(--time-move-slow);
+  /* Older names, kept for the rules below: a fill, and a small spring. */
+  --ease-out: var(--ease-calm);
+  --ease-spring: var(--move-ease-fast);
 }
 /* The rings' value can be animated once the browser knows it is a number. */
 @property --pct { syntax: '<number>'; inherits: false; initial-value: 0; }
 
 /* A new screen: each block a moment after the one above it (sessions have their own). */
-.view.enter:not(.session) > * { animation: enter-up .38s var(--ease-out) backwards; }
+.view.enter:not(.session) > * { animation: enter-up var(--time-move) var(--move-ease) backwards; }
 .view.enter:not(.session) > :nth-child(2) { animation-delay: .04s; }
 .view.enter:not(.session) > :nth-child(3) { animation-delay: .08s; }
 .view.enter:not(.session) > :nth-child(4) { animation-delay: .12s; }
@@ -1438,7 +1469,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .view.enter:not(.session) > :nth-child(n+7) { animation-delay: .24s; }
 @keyframes enter-up { from { opacity: 0; transform: translateY(10px); } }
 /* Lists of cards inside a block (topics, tools, achievements) follow in a ripple. */
-.view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > * { animation: enter-up .34s var(--ease-out) backwards; }
+.view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > * { animation: enter-up var(--time-move) var(--move-ease) backwards; }
 .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(2) { animation-delay: .1s; }
 .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(3) { animation-delay: .14s; }
 .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(4) { animation-delay: .18s; }
@@ -1447,19 +1478,21 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(n+7) { animation-delay: .3s; }
 
 /* Rings fill from empty to their value; meters grow from the start. */
-.view.enter :is(.goal-ring, .medal-ring), .score-ring { animation: ring-fill .9s var(--ease-out) .15s backwards; }
+.view.enter :is(.goal-ring, .medal-ring), .score-ring { animation: ring-fill var(--time-move-slow-calm) var(--ease-calm) .15s backwards; }
 @keyframes ring-fill { from { --pct: 0; } }
-.view.enter .meter-fill { transform-origin: left center; animation: meter-grow .8s var(--ease-out) .2s backwards; }
-@keyframes meter-grow { from { transform: scaleX(0); } }
+.view.enter :is(.meter-fill, .bar-fill) { animation: meter-grow var(--time-move-slow-calm) var(--ease-calm) .2s backwards; }
+.view.enter .meter-fill { transform-origin: left center; }
+.view.enter .bar-fill { transform-origin: bottom center; --grow: scaleY(0); }
+@keyframes meter-grow { from { transform: var(--grow, scaleX(0)); } }
 /* The goal met: the tick lands with a bounce. */
-.goal-ring.done .icon { animation: pop-in .5s var(--ease-spring) .5s backwards; }
+.goal-ring.done .icon { animation: pop-in var(--time-move-fast) var(--move-ease-fast) .5s backwards; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.3); } }
 
 /* Pressing gives a little; letting go springs back. */
 .btn, .cta, .pill, .chip, .option, .tile, .theme-card, .cat-card, .shortcut, .quick-link, .up-next, .me-row, .lang-card, .medal, .news-list a, .tabbar a .icon {
   transition-property: background, border-color, color, box-shadow, transform;
-  transition-duration: .15s, .15s, .15s, .2s, .18s;
-  transition-timing-function: ease, ease, ease, ease, var(--ease-spring);
+  transition-duration: var(--time-fade-fast), var(--time-fade-fast), var(--time-fade-fast), var(--time-fade), var(--time-move-fast);
+  transition-timing-function: var(--ease-fade-fast), var(--ease-fade-fast), var(--ease-fade-fast), var(--ease-fade), var(--move-ease-fast);
 }
 :is(.btn, .cta, .pill, .chip, .option, .tile, .theme-card, .cat-card, .shortcut, .quick-link, .up-next, .me-row, .lang-card, .medal, .news-list a):active:not(:disabled) {
   transform: scale(.97); transition-duration: .1s, .1s, .1s, .1s, .06s;
@@ -1469,19 +1502,27 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
   :is(.cat-card, .shortcut, .quick-link, .lang-card, .cta):hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(31 27 22 / 10%); }
 }
 /* The arrow on a call to action leans the way it goes. */
-.cta > .icon:last-child { transition: transform .25s var(--ease-spring); }
+.cta > .icon:last-child { transition: transform var(--time-move-fast) var(--move-ease-fast); }
 .cta:hover > .icon:last-child, .cta:focus-visible > .icon:last-child { transform: translateX(4px); }
 .view.enter .cta .cta-icon .icon { animation: spin-in .7s var(--ease-out) .2s backwards; }
 @keyframes spin-in { from { transform: rotate(-180deg); opacity: 0; } }
 
 /* The tab you are on: its icon hops once. */
-.tabbar a.active .icon { animation: tab-hop .42s var(--ease-spring); }
+.tabbar a.active .icon { animation: tab-hop var(--time-move-fast) var(--move-ease-fast); }
 @keyframes tab-hop { 40% { transform: translateY(-4px) scale(1.12); } }
 /* A new number of words to review. */
-.tab-badge:not([hidden]) { animation: pop-in .35s var(--ease-spring); }
+.tab-badge:not([hidden]) { animation: pop-in var(--time-move-fast) var(--move-ease-fast); }
 
+/* Where the browser counts siblings itself (sibling-index(), Chrome 138+), the same
+   ripples come from one rule each, capped at the seventh; older WebViews keep the
+   nth-child steps above. */
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+  .view.enter:not(.session) > :nth-child(n) { animation-delay: calc((min(sibling-index(), 7) - 1) * 40ms); }
+  .view.enter :is(.cat-grid, .topic-grid, .shortcuts, .badge-grid, .news-list) > :nth-child(n) { animation-delay: calc((min(sibling-index(), 7) - 1) * 40ms + 60ms * min(sibling-index() - 1, 1)); }
+  .options > :nth-child(n) { animation-delay: calc((min(sibling-index(), 5) - 1) * 50ms); }
+}
 /* Choices in an exercise come in one after another. */
-.options > * { animation: enter-up .3s var(--ease-out) backwards; }
+.options > * { animation: enter-up var(--time-move-fast) var(--move-ease-fast) backwards; }
 .options > :nth-child(2) { animation-delay: .05s; }
 .options > :nth-child(3) { animation-delay: .1s; }
 .options > :nth-child(4) { animation-delay: .15s; }
@@ -1525,18 +1566,18 @@ html[data-headings="serif"] {
    phone, so on a tablet the screen stays in view beside it. */
 html.panel-open { overflow: hidden; }
 .panel-wrap { position: fixed; inset: 0; z-index: 48; }
-.panel-backdrop { position: absolute; inset: 0; background: rgb(20 16 12 / 45%); animation: fade .22s ease; }
+.panel-backdrop { position: absolute; inset: 0; background: rgb(20 16 12 / 45%); animation: fade var(--time-fade) var(--ease-fade); }
 .panel {
   position: absolute; inset-block: 0; inset-inline-end: 0; width: min(420px, 88vw);
   display: flex; flex-direction: column; background: var(--bg); color: var(--text);
   border-inline-start: 1px solid var(--border); box-shadow: -12px 0 40px rgb(20 16 12 / 22%);
   padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
-  animation: panel-in .3s var(--ease-out);
+  animation: panel-in var(--time-move) var(--move-ease);
 }
 .panel-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--border); }
 .panel-title { flex: 1; margin: 0; font: 800 var(--fs-xl) var(--font-display); outline: none; }
 .panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-3) var(--sp-3) var(--sp-5); }
-.panel.leaving { animation: panel-out .22s ease-in forwards; }
+.panel.leaving { animation: panel-out var(--time-fade) var(--ease-fade) forwards; }
 .panel-wrap.leaving { pointer-events: none; }
 .panel-wrap.leaving .panel-backdrop { animation: fade .22s ease reverse forwards; }
 @keyframes panel-in { from { transform: translateX(100%); } }
@@ -1558,7 +1599,7 @@ html.panel-open { overflow: hidden; }
 .set-group-title { grid-area: title; font-weight: 700; }
 .set-group-value { grid-area: value; color: var(--muted); font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .set-group-value:empty { display: none; }
-.set-group > summary .icon { grid-area: icon; color: var(--muted); transform: rotate(90deg); transition: transform .2s var(--ease-out); }
+.set-group > summary .icon { grid-area: icon; color: var(--muted); transform: rotate(90deg); transition: transform var(--time-move-fast) var(--move-ease-fast); }
 .set-group[open] > summary .icon { transform: rotate(-90deg); }
 .set-group[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--r-md) var(--r-md) 0 0; }
 .set-group-body { padding: var(--sp-3); }
@@ -1609,11 +1650,11 @@ html.panel-open { overflow: hidden; }
 .quest-text { display: grid; gap: 6px; min-width: 0; }
 .quest-text b { font-size: var(--fs-sm); }
 .quest-bar { display: block; height: 10px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
-.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width .6s var(--ease-out); }
+.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width var(--time-move-slow-calm) var(--ease-calm); }
 .quest.done .quest-bar > span { background: var(--done); }
 .quest.done b { color: var(--muted); }
 .quest-count { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.view.enter .quest-bar > span { transform-origin: left center; animation: meter-grow .8s var(--ease-out) .25s backwards; }
+.view.enter .quest-bar > span { transform-origin: left center; animation: meter-grow var(--time-move-slow-calm) var(--ease-calm) .25s backwards; }
 
 .chest {
   position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
@@ -1678,7 +1719,7 @@ html[data-motion="off"] .chest .spark { display: none; }
 .path-label b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-sm); }
 .path-label small { color: var(--muted); font-size: var(--fs-2xs); }
 .path-step.done .path-label small { color: var(--done); font-weight: 700; }
-.view.enter .path-step { animation: enter-up .4s var(--ease-out) backwards; }
+.view.enter .path-step { animation: enter-up var(--time-move) var(--move-ease) backwards; }
 .view.enter .path-step:nth-child(2) { animation-delay: .06s; }
 .view.enter .path-step:nth-child(3) { animation-delay: .12s; }
 .view.enter .path-step:nth-child(n+4) { animation-delay: .18s; }

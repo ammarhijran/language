@@ -136,17 +136,18 @@ export default function progress(ctx, catFilter) {
       : [
         h('section', { class: 'card' },
           h('h2', { class: 'card-title' }, 'Last 14 days'),
-          h('div', { class: 'bars', role: 'img', 'aria-label': `Exercises per day over the last 14 days: ${history.map((x) => `${dayName(x.d)} ${x.n}`).join(', ')}` },
-            history.map((x, k) => {
-              const pct = Math.round((x.n / maxN) * 100);
-              return h('div', { class: `bar${k === 13 ? ' today' : ''}${x.n ? '' : ' none'}`, title: `${dayName(x.d)}: ${x.n}`, style: { '--h': pct } },
-                labelled.has(k) && x.n ? h('b', { class: 'bar-val', 'aria-hidden': 'true' }, String(x.n)) : null,
-                h('span', { class: 'bar-fill', style: { height: `${pct}%` } }));
+          ...tappableBars({
+            label: `Exercises per day over the last 14 days: ${history.map((x) => `${dayName(x.d)} ${x.n}`).join(', ')}`,
+            items: history.map((x, k) => ({
+              pct: Math.round((x.n / maxN) * 100), n: x.n, today: k === 13,
+              value: labelled.has(k) && x.n ? String(x.n) : null,
+              say: `${k === 13 ? 'Today' : dayName(x.d)}: ${x.n} exercise${x.n === 1 ? '' : 's'}`,
             })),
-          h('div', { class: 'bar-days', 'aria-hidden': 'true' }, history.map((x, k) => h('small', { class: k === 13 ? 'today' : null }, x.d.toLocaleDateString(undefined, { weekday: 'narrow' })))),
-          h('p', { class: 'hint chart-note' }, history[13].n
-            ? `Today: ${history[13].n} exercise${history[13].n === 1 ? '' : 's'}${busiest > history[13].n ? ` · best day: ${busiest}` : ''}.`
-            : `Nothing yet today${busiest ? ` · best day: ${busiest}` : ''}.`)),
+            days: history.map((x, k) => h('small', { class: k === 13 ? 'today' : null }, x.d.toLocaleDateString(undefined, { weekday: 'narrow' }))),
+            note: history[13].n
+              ? `Today: ${history[13].n} exercise${history[13].n === 1 ? '' : 's'}${busiest > history[13].n ? ` · best day: ${busiest}` : ''}.`
+              : `Nothing yet today${busiest ? ` · best day: ${busiest}` : ''}.`,
+          })),
         h('section', { class: 'card' },
           h('h2', { class: 'card-title' }, 'Last 6 weeks'),
           h('div', { class: 'cal-head', 'aria-hidden': 'true' }, ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => h('small', null, x))),
@@ -159,17 +160,19 @@ export default function progress(ctx, catFilter) {
             h('span', { class: 'cal-key', 'aria-hidden': 'true' }, 'less ', h('i', { class: 'l0' }), h('i', { class: 'l1' }), h('i', { class: 'l2' }), h('i', { class: 'l3' }), ' goal met'))),
         aheadTotal ? h('section', { class: 'card' },
           h('h2', { class: 'card-title' }, 'Reviews coming up'),
-          h('div', { class: 'bars week', role: 'img', 'aria-label': `Words due for review over the next 7 days: ${ahead.map((x, k) => `${k === 0 ? 'today' : dayName(x.d)} ${x.n}`).join(', ')}` },
-            ahead.map((x, k) => {
-              const pct = Math.round((x.n / aheadMax) * 100);
-              return h('div', { class: `bar${k === 0 ? ' today' : ''}${x.n ? '' : ' none'}`, title: `${k === 0 ? 'Today' : dayName(x.d)}: ${x.n}`, style: { '--h': pct } },
-                x.n ? h('b', { class: 'bar-val', 'aria-hidden': 'true' }, String(x.n)) : null,
-                h('span', { class: 'bar-fill', style: { height: `${pct}%` } }));
+          ...tappableBars({
+            week: true,
+            label: `Words due for review over the next 7 days: ${ahead.map((x, k) => `${k === 0 ? 'today' : dayName(x.d)} ${x.n}`).join(', ')}`,
+            items: ahead.map((x, k) => ({
+              pct: Math.round((x.n / aheadMax) * 100), n: x.n, today: k === 0,
+              value: x.n ? String(x.n) : null,
+              say: `${k === 0 ? 'Today' : dayName(x.d)}: ${x.n} word${x.n === 1 ? '' : 's'} due`,
             })),
-          h('div', { class: 'bar-days week', 'aria-hidden': 'true' }, ahead.map((x, k) => h('small', { class: k === 0 ? 'today' : null }, k === 0 ? 'Today' : x.d.toLocaleDateString(undefined, { weekday: 'short' })))),
-          h('p', { class: 'hint chart-note' }, ahead[0].n
-            ? `${ahead[0].n} due today (overdue ones included) · ${aheadTotal} in the next 7 days.`
-            : `Nothing due today · ${aheadTotal} in the next 7 days.`)) : null,
+            days: ahead.map((x, k) => h('small', { class: k === 0 ? 'today' : null }, k === 0 ? 'Today' : x.d.toLocaleDateString(undefined, { weekday: 'short' }))),
+            note: ahead[0].n
+              ? `${ahead[0].n} due today (overdue ones included) · ${aheadTotal} in the next 7 days.`
+              : `Nothing due today · ${aheadTotal} in the next 7 days.`,
+          })) : null,
         skillsCard(ctx),
         h('section', { class: 'card' },
           h('h2', { class: 'card-title' }, 'Mastery'),
@@ -203,4 +206,36 @@ export default function progress(ctx, catFilter) {
 
 function stat(value, label) {
   return h('div', { class: 'stat' }, h('b', null, String(value)), h('span', null, label));
+}
+
+/**
+ * A column chart whose days say their value when tapped (the shared design
+ * system's Chart: the whole column is the touch area, the value goes in the
+ * line under the chart, and screen readers get every number in the label).
+ * Returns [bars, day names, note] to spread into a card.
+ */
+function tappableBars({ label, items, days, note, week = false }) {
+  const noteEl = h('p', { class: 'hint chart-note', 'aria-live': 'polite' }, note);
+  const bars = h('div', { class: `bars${week ? ' week' : ''}`, role: 'group', 'aria-label': label, 'data-tap': '' },
+    items.map((x) => h('div', {
+      class: `bar${x.today ? ' today' : ''}${x.n ? '' : ' none'}`, style: { '--h': x.pct },
+      tabindex: '0', role: 'button', 'aria-label': x.say, 'data-say': x.say,
+    },
+    x.value ? h('b', { class: 'bar-val', 'aria-hidden': 'true' }, x.value) : null,
+    h('span', { class: 'bar-fill', style: { height: `${x.pct}%` } }))));
+  const pick = (bar) => {
+    if (!bar) return;
+    const again = bar.classList.contains('picked');
+    bars.querySelectorAll('.bar.picked').forEach((b) => b.classList.remove('picked'));
+    if (again) { noteEl.textContent = note; return; }
+    bar.classList.add('picked');
+    noteEl.textContent = `${bar.dataset.say}.`;
+  };
+  bars.addEventListener('click', (e) => pick(e.target.closest('.bar')));
+  bars.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    pick(e.target.closest('.bar'));
+  });
+  return [bars, h('div', { class: `bar-days${week ? ' week' : ''}`, 'aria-hidden': 'true' }, days), noteEl];
 }

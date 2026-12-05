@@ -257,11 +257,19 @@ test('colour roles: buttons are --action, progress is --progress, red is for wro
   for (const sel of ['.btn.primary', '.pill.selected', '.choice.selected', '.cta', '.big-play', '.mic-btn', '.syl.stressed']) {
     assert.match(prop(sel, 'background-color') || prop(sel, 'border-color'), /var\(--action/, `${sel} uses the action colour`);
   }
-  for (const sel of ['.meter-fill', '.mini-meter span', '.bar.today .bar-fill']) {
+  for (const sel of ['.meter-fill', '.mini-meter span']) {
     assert.equal(prop(sel, 'background-color'), 'var(--progress)', `${sel} uses the progress colour`);
   }
   for (const sel of ['.meter.done .meter-fill', '.topic-tile.done .mini-meter span']) {
     assert.equal(prop(sel, 'background-color'), 'var(--done)', `${sel} shows done in green`);
+  }
+  // Charts take the shared series colours (chart-1 first), never a status colour, and
+  // no text is ever drawn in a series colour.
+  for (const sel of ['.bar.today .bar-fill', '.cal i.l3']) {
+    assert.equal(prop(sel, 'background-color'), 'var(--chart-1)', `${sel} uses the first chart colour`);
+  }
+  for (const { sels, body } of ALL_RULES) {
+    if (/(?:^|;)\s*color\s*:\s*var\(--chart-/.test(body)) assert.fail(`${sels.join(', ')}: text in a chart colour`);
   }
   // The brand red only marks the brand: notification badges and dots.
   const BRAND = new Set(['.tab-badge', '.tab-dot', '.trophy .dot']);

@@ -19,6 +19,9 @@
   /* The hero card: the deep shade of the chosen colour (its text colour on buttons), lit a little. */
   --hero: color-mix(in srgb, var(--action) 28%, var(--action-ink));
   --hero-2: var(--action-ink);
+  --chart-1: color-mix(in srgb, var(--action) 70%, var(--surface));
+  --chart-2: #d5871e;
+  --chart-3: #3687c2;
   --action-soft: #373234;
   --progress: #4fc08a;
   --track: color-mix(in srgb, var(--text) 16%, var(--surface));

@@ -34,11 +34,11 @@ body.in-session .session-head {
 .session-exit { width: var(--tap); height: var(--tap); margin-inline-start: -10px; flex-shrink: 0; }
 /* The XP chip appears with the first XP earned. */
 .session-xp[data-xp="0"] { display: none; }
-.session-meter .meter-fill { transition: width .45s cubic-bezier(.3, 1.4, .5, 1); }
+.session-meter .meter-fill { transition: width var(--time-move-slow-calm) var(--ease-calm); }
 
 /* Cards fade in and rise by `top`, not a transform (a transform would pin the
    docked sheet to the card while it runs). */
-.session .exercise { position: relative; animation: session-card-in .25s ease; }
+.session .exercise { position: relative; animation: session-card-in var(--time-move) var(--move-ease); }
 @keyframes session-card-in { from { opacity: 0; top: 6px; } }
 
 .session-sr {
@@ -76,7 +76,7 @@ body.in-session .session-head {
 .answer-sheet.good { background: var(--good-soft); border-top: 2px solid var(--good); }
 .answer-sheet.bad { background: var(--bad-soft); border-top: 2px solid var(--bad); }
 .answer-sheet.warn { background: var(--warn-soft); border-top: 2px solid var(--warn); }
-.answer-sheet:is(.good, .bad, .warn) { animation: sheet-up .24s cubic-bezier(.2, .8, .2, 1); }
+.answer-sheet:is(.good, .bad, .warn) { animation: sheet-up var(--time-move) var(--move-ease); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
 /* A long answer (a phrase with its everyday form, a typing hint) scrolls
@@ -153,7 +153,7 @@ body.in-session .session-head {
 .build-line.wrong { border-style: solid; border-color: var(--bad); }
 
 /* Motion: a pop and a glow for the right choice, a shake for a wrong one. */
-.option.correct.picked, .answer-input.right, .build-line.right { animation: answer-pop .45s ease-out; }
+.option.correct.picked, .answer-input.right, .build-line.right { animation: answer-pop var(--time-move-fast) var(--move-ease-fast); }
 .option.wrong, .answer-input.wrong, .build-line.wrong .tile.wrong { animation: answer-shake .4s ease; }
 @keyframes answer-pop {
   0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); }
@@ -166,7 +166,7 @@ body.in-session .session-head {
   40%, 80% { transform: translateX(6px); }
 }
 /* The XP chip pops (and glows) when XP comes in. */
-.session-xp.pop { animation: xp-pop .55s cubic-bezier(.3, 1.6, .5, 1); }
+.session-xp.pop { animation: xp-pop var(--time-move-fast) var(--move-ease-fast); }
 @keyframes xp-pop {
   0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--xp) 65%, transparent); }
   40% { transform: scale(1.3); }
@@ -184,7 +184,7 @@ body.in-session .session-head {
   width: 100%; max-width: 728px;
   padding: 1.1rem 16px calc(1rem + env(safe-area-inset-bottom));
   background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow);
-  animation: sheet-up .24s cubic-bezier(.2, .8, .2, 1);
+  animation: sheet-up var(--time-move) var(--move-ease);
 }
 .session-confirm-q { font-weight: 700; font-size: var(--fs-md); margin-bottom: .25rem; }
 

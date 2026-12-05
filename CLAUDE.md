@@ -119,6 +119,16 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   (Appearance, Data and backup, Erase all data, badge). Verbuzo keeps its own choosable themes,
   so the hero is made from the chosen colour, not the system's fixed violet; that and the extra
   font file were reported to App to fix the system.
+- Motion follows the system's tokens (`--time-*`, `--ease-*` in the Motion section of
+  `css/styles.css`): Verbuzo is bouncy, so moves use `--move-ease*` (the bounce curves) with
+  `--time-move*`; colour and fades use the fade tokens; every bar, ring and the session meter
+  fills with `--ease-calm` over `--time-move-slow-calm` and never overshoots. Staggered lists use
+  `sibling-index()` behind `@supports`, with the nth-child steps as the fallback. Charts use
+  `--chart-1..3` (the first follows the chosen colour; never text, never --good/--bad), and
+  `tappableBars` in `js/views/progress.js` says a day's value on tap; `tests/styles.test.js`
+  guards both. Not taken up: view transitions (screens already animate with `.enter`),
+  `@starting-style` (no display-toggled overlays left to need it) and `<meta name="text-scale">`
+  (the app has its own text size; doubling the system's would overscale).
 - Store screenshots show the app's look: rerender them (`scripts/store-screenshots.cjs`) after a
   visual change, and remember the Play listing keeps the old ones until someone uploads the new.
 

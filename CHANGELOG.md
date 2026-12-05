@@ -4,6 +4,8 @@
 
 ### Changed
 - **A cleaner look, shared with the developer's other apps:** English text is set in Inter (bundled, so it looks the same on every phone; Turkish ğ ş İ included), and Arabic, Japanese and Cyrillic keep their own faces. The streak, level, daily quests, weekly challenges and the chest use line icons instead of emoji (emoji stay as pictures of what you learn). Cards have rounder corners, buttons are at least 48px tall and the main button of a screen 56px. The Home header is a deep gradient of your colour, now easy to read in dark mode too.
+- **Springier motion, calm numbers:** sheets, new screens, presses and the tab you open move with a small bounce and settle, while colours and fades stay smooth and bars and rings fill without ever showing past their value. The device's reduce-motion setting still turns movement off.
+- **Progress charts:** the 14-day and review charts use the chart colour of your theme (no longer the green that means done), and tapping a day says its number under the chart; screen readers hear every day.
 - **Settings:** the button at the top right is a sliders icon, and some names changed to match the other apps: Display is now **Appearance**, Your data is **Data and backup**, Delete all my data is **Erase all data**, and achievements are **badges**.
 
 ### Added
