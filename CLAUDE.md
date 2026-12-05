@@ -230,9 +230,12 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   shared design system, with motion and charts; commit 24cef58, 5 December UTC) was uploaded by
   App under the owner's rule; its .aab SHA-256 is d718e1f5...b0d55b1c. It passed review and is
   live on the closed test (5 December UTC), with 6 testers opted in. Build 281 (no word cut in
-  two at any width; commit bec9f56) followed the same day, sent for review by App; .aab SHA-256
-  d1623035...0b3f6dc. The new screenshot set (d271a69, with the 10-inch 01 and 07 redone in
-  bec9f56) waits for the owner's yes; App uploads it once 281 is live. The
+  two at any width; commit bec9f56) followed the same day; .aab SHA-256 d1623035...0b3f6dc; it
+  passed review and is live on the closed test (5 December UTC). The owner said yes to the new
+  screenshots: all 24 from bec9f56 (phone, 7-inch, 10-inch) were sent for review once 281 was
+  live (sending them while a build is in review would restart its review). The feature graphic
+  and listing text are unchanged (the graphic is byte for byte the 29 November one, still
+  labelled AI-made). The
   Data safety form since 5 December declares voice recordings (below). A new
   release does not restart the 14-day tester clock (it counts opted-in testers, not releases).
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
