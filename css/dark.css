@@ -1,6 +1,6 @@
 /* Dark theme: the colour tokens and the few component rules that differ.
    index.html loads this sheet with media="(prefers-color-scheme: dark)", so it
-   follows the device by default; Settings → Display → Theme makes the app set
+   follows the device by default; Settings → Appearance → Theme makes the app set
    that media to "all" (always dark) or "not all" (always light) - see
    js/themes.js. Keep every dark-only rule in this file. */
 :root {
@@ -16,6 +16,9 @@
   --action: #c4b5fd;
   --action-hover: #ddd6fe;
   --action-ink: #2e1065;
+  /* The hero card: the deep shade of the chosen colour (its text colour on buttons), lit a little. */
+  --hero: color-mix(in srgb, var(--action) 28%, var(--action-ink));
+  --hero-2: var(--action-ink);
   --action-soft: #373234;
   --progress: #4fc08a;
   --track: color-mix(in srgb, var(--text) 16%, var(--surface));

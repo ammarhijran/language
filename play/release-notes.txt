@@ -1,3 +1,3 @@
 <en-US>
-Four Tongues is now Verbuzo, with a new icon and violet look. New: daily quests with a reward chest, stars and combo bursts in every round, sounds for right answers and rewards, and your topics as a path to follow. Turkish gets 168 new words and phrases in ten topics. Settings open in a side panel, and a short start screen greets you. Wrong answers are red again.
+A cleaner look: English text in the Inter typeface, line icons for your streak, level, quests and challenges, rounder cards and bigger buttons. The Home header is easier to read in dark mode. In Settings (the sliders icon, top right), Display is now Appearance, Your data is Data and backup, and achievements are now called badges.
 </en-US>

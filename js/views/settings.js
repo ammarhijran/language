@@ -144,7 +144,7 @@ export default function settings(ctx, section = '') {
 
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
-    if (!confirm('Delete ALL your Verbuzo data on this device - every language’s words and streaks, XP, achievements, goals, settings and sync history? This can’t be undone.')) return;
+    if (!confirm('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.')) return;
     await store.deleteAllData();
     history.replaceState(null, '', '#/welcome');
     location.reload();
@@ -290,7 +290,7 @@ export default function settings(ctx, section = '') {
     h('div', { class: 'field' }, h('span', { id: 'set-background-label' }, 'Background: ', bgName), bgRow),
     h('p', { class: 'hint' }, 'The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.'),
   ];
-  const displayCard = group('display', 'Display', () => {
+  const displayCard = group('display', 'Appearance', () => {
     const now = store.getSettings();
     const preset = PRESETS.find((p) => p.id === presetOf(now));
     const size = { l: 'large text', xl: 'extra large text' }[now.textSize];
@@ -359,7 +359,7 @@ export default function settings(ctx, section = '') {
         ? 'available ✓ (it may send your audio to an online service - Google, Apple or your browser maker - to transcribe it).'
         : 'not available in this browser - try Chrome, Edge or Safari to get pronunciation scores.')),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
-      h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, achievements and celebrations')),
+      h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),
     displayCard,
     reminderCard,
@@ -387,7 +387,7 @@ export default function settings(ctx, section = '') {
         h('select', { class: 'select', id: 'set-cardFront', onchange: (e) => store.updateSettings({ cardFront: e.target.value }) },
           h('option', { value: 'en', selected: s.cardFront !== 'word' }, 'The meaning - recall the word'),
           h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word - recall what it means`)))),
-    group('data', 'Your data', () => `Last backup: ${agoText(store.lastBackup())}`,
+    group('data', 'Data and backup', () => `Last backup: ${agoText(store.lastBackup())}`,
       h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), 'Sync between devices'),
       h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
       h('p', { class: 'hint' }, 'Progress is saved on this device and never sent to us. Export a backup, or use Sync, to move it to another device.'),
@@ -398,11 +398,11 @@ export default function settings(ctx, section = '') {
         h('button', { type: 'button', class: 'btn', onclick: exportWords }, 'Export my words (CSV)'),
         h('button', { type: 'button', class: 'btn danger', onclick: reset }, 'Reset progress')),
       h('p', { class: 'hint' }, `“Export my words” saves the ${lang.name} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.`),
-      h('p', { class: 'hint' }, `Reset clears only your ${lang.name} words and daily history; XP, achievements and other languages stay.`),
+      h('p', { class: 'hint' }, `Reset clears only your ${lang.name} words and daily history; XP, badges and other languages stay.`),
       fileInput),
-    group('delete', 'Delete all my data', null,
-      h('p', { class: 'hint' }, 'Removes everything Verbuzo has stored on this device: all languages, XP, achievements, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
-      h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Delete all my data')),
+    group('delete', 'Erase all data', null,
+      h('p', { class: 'hint' }, 'Removes everything Verbuzo has stored on this device: all languages, XP, badges, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
+      h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Erase all data')),
     group('about', 'About the lessons', null,
       h('p', { class: 'hint' }, 'Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
     h('p', { class: 'hint center' }, 'Verbuzo · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),

@@ -21,7 +21,7 @@ export function challengeList(ctx, { compact = false } = {}) {
   const list = ctx.game.challengeProgress();
   return h('ul', { class: `challenge-list${compact ? ' compact' : ''}` }, list.map((c) =>
     h('li', { class: c.done ? 'done' : '', 'aria-label': `${c.title}: ${c.done ? 'complete' : `${c.value} of ${c.target}`}` },
-      h('span', { class: 'challenge-icon', 'aria-hidden': 'true' }, c.done ? '✅' : c.icon),
+      h('span', { class: 'challenge-icon' }, icon(c.done ? 'check' : c.line || 'star', 22)),
       h('span', { class: 'challenge-body' },
         h('span', { class: 'challenge-title' }, c.title),
         meter(c.value, c.target, c.done ? 'done' : '')),
@@ -142,7 +142,7 @@ function achievementGrid(ctx, fresh) {
   };
   return h('section', null,
     h('div', { class: 'title-row' },
-      h('h2', { class: 'section-title' }, 'Achievements'),
+      h('h2', { class: 'section-title' }, 'Badges'),
       h('span', { class: 'muted small' }, `${unlocked} of ${all.length} unlocked`)),
     close.length
       ? h('section', { class: 'card next-up-card' },
@@ -182,7 +182,7 @@ export default function journey(ctx) {
     // With game features off this page is only about goals, and says so.
     h('h1', null, on ? 'Journey' : 'Goals'),
     repairBanner(ctx),
-    on ? levelCard(ctx) : h('div', { class: 'banner' }, 'Game features (XP, levels, challenges and achievements) are turned off. ', h('a', { href: '#/settings/game' }, 'Turn them on in Settings.')),
+    on ? levelCard(ctx) : h('div', { class: 'banner' }, 'Game features (XP, levels, challenges and badges) are turned off. ', h('a', { href: '#/settings/game' }, 'Turn them on in Settings.')),
     on && Object.keys(xpBy).length > 1
       ? h('div', { class: 'chip-row' }, Object.entries(xpBy).map(([code, xp]) =>
         h('span', { class: 'chip static' }, meta[code]?.flag, ' ', h('b', null, xp.toLocaleString()), ' XP')))

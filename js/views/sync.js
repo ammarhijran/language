@@ -244,7 +244,7 @@ export default function sync(ctx) {
 
   const sendCard = h('section', { class: 'card form' },
     h('h2', { class: 'card-title' }, '⬆️ Send this device’s progress'),
-    h('p', { class: 'hint' }, 'Creates a code containing your words, review schedule, streaks, XP and achievements (not your settings).'),
+    h('p', { class: 'hint' }, 'Creates a code containing your words, review schedule, streaks, XP and badges (not your settings).'),
     sendPass.el,
     passHint,
     createBtn,

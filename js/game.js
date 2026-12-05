@@ -174,15 +174,16 @@ export const ACHIEVEMENTS = [
 
 // ---------- Weekly challenges ----------
 
+// icon: the emoji on the celebration; line: the line icon in lists (js/ui.js).
 export const CHALLENGES = [
-  { id: 'xp', icon: '⭐', title: 'Earn 500 XP', metric: 'xp', target: 500 },
-  { id: 'learn', icon: '🌱', title: 'Learn 15 new words', metric: 'learned', target: 15 },
-  { id: 'speak', icon: '🎙️', title: 'Say 10 words with 80%+', metric: 'speak80', target: 10 },
-  { id: 'goal-days', icon: '✅', title: 'Meet your daily goal on 4 days', metric: 'goalDays', target: 4 },
-  { id: 'ear', icon: '👂', title: 'Finish 2 ear-training quizzes', metric: 'ear', target: 2 },
-  { id: 'reviews', icon: '🔁', title: 'Answer 80 exercises', metric: 'answers', target: 80 },
-  { id: 'combo', icon: '⚡', title: 'Get 15 right in a row', metric: 'combo', target: 15 },
-  { id: 'flawless', icon: '✨', title: 'Finish a flawless session', metric: 'flawless', target: 1 },
+  { id: 'xp', line: 'star', icon: '⭐', title: 'Earn 500 XP', metric: 'xp', target: 500 },
+  { id: 'learn', line: 'leaf', icon: '🌱', title: 'Learn 15 new words', metric: 'learned', target: 15 },
+  { id: 'speak', line: 'mic', icon: '🎙️', title: 'Say 10 words with 80%+', metric: 'speak80', target: 10 },
+  { id: 'goal-days', line: 'check', icon: '✅', title: 'Meet your daily goal on 4 days', metric: 'goalDays', target: 4 },
+  { id: 'ear', line: 'ear', icon: '👂', title: 'Finish 2 ear-training quizzes', metric: 'ear', target: 2 },
+  { id: 'reviews', line: 'repeat', icon: '🔁', title: 'Answer 80 exercises', metric: 'answers', target: 80 },
+  { id: 'combo', line: 'bolt', icon: '⚡', title: 'Get 15 right in a row', metric: 'combo', target: 15 },
+  { id: 'flawless', line: 'sparkle', icon: '✨', title: 'Finish a flawless session', metric: 'flawless', target: 1 },
 ];
 
 /** Monday of the week containing `now`, as YYYY-MM-DD. */
@@ -303,12 +304,12 @@ function weekValue(metric) {
 // again each day; nothing is lost by missing one.
 
 export const QUESTS = [
-  { id: 'answers', emoji: '✏️', text: 'Answer 20 questions', metric: 'answers', target: 20 },
-  { id: 'right', emoji: '🎯', text: 'Get 15 answers right', metric: 'right', target: 15 },
-  { id: 'combo', emoji: '🔥', text: 'Reach a combo of 8', metric: 'combo', target: 8 },
-  { id: 'learn', emoji: '🌱', text: 'Learn 5 new words', metric: 'learned', target: 5 },
-  { id: 'rounds', emoji: '🏁', text: 'Finish 2 rounds', metric: 'sessions', target: 2 },
-  { id: 'xp', emoji: '⚡', text: 'Earn 150 XP', metric: 'xp', target: 150 },
+  { id: 'answers', icon: 'list', emoji: '✏️', text: 'Answer 20 questions', metric: 'answers', target: 20 },
+  { id: 'right', icon: 'target', emoji: '🎯', text: 'Get 15 answers right', metric: 'right', target: 15 },
+  { id: 'combo', icon: 'flame', emoji: '🔥', text: 'Reach a combo of 8', metric: 'combo', target: 8 },
+  { id: 'learn', icon: 'leaf', emoji: '🌱', text: 'Learn 5 new words', metric: 'learned', target: 5 },
+  { id: 'rounds', icon: 'flag', emoji: '🏁', text: 'Finish 2 rounds', metric: 'sessions', target: 2 },
+  { id: 'xp', icon: 'bolt', emoji: '⚡', text: 'Earn 150 XP', metric: 'xp', target: 150 },
 ];
 export const QUEST_XP = 15;
 export const CHEST_XP = 40;

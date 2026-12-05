@@ -31,7 +31,7 @@ body.in-session .session-head {
   box-shadow: 0 0 0 100vmax var(--bg);
   clip-path: inset(0 -100vmax);
 }
-.session-exit { width: 44px; height: 44px; margin-inline-start: -10px; flex-shrink: 0; }
+.session-exit { width: var(--tap); height: var(--tap); margin-inline-start: -10px; flex-shrink: 0; }
 /* The XP chip appears with the first XP earned. */
 .session-xp[data-xp="0"] { display: none; }
 .session-meter .meter-fill { transition: width .45s cubic-bezier(.3, 1.4, .5, 1); }

@@ -13,13 +13,14 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
 - **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
 - **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
-- **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Display).
+- **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Appearance).
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
 - **Tips:** an in-app guide (Me → Tips) to every feature, with links.
 - **My note:** write your own memory hook on any word; it shows up after every answer about it.
 - **Themes:** light or dark (or whatever the device uses), nine colours for buttons and links - Tea (the terracotta of the icon, the standard), seven more presets, or any hue of your own - and five page backgrounds, including true black for OLED screens; eight ready-made themes set all three in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
 - **Game feel:** daily quests with a reward chest, stars and XP counting up at the end of each round, combo bursts, soft sounds for right answers and rewards (switchable), and topics laid out as a path to follow.
-- **Settings in a side panel:** the gear in the top bar opens them over the current screen, in groups that fold and show their current value. A short start screen (the icon's tea glass on terracotta, continuing Android's splash) greets every launch.
+- **Settings in a side panel:** the sliders icon in the top bar opens them over the current screen, in groups that fold and show their current value. A short start screen (the icon's V on violet, continuing Android's splash) greets every launch.
+- **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px.
 - **Motion:** screens come in block by block, rings and progress bars fill up, and buttons give a little when pressed; the device's reduce-motion setting turns it off.
 - **Display settings:** larger text for the whole app, and reading aids you can turn down as you learn the script - hide rōmaji (kana only) or all readings in Japanese, or the transliteration in Arabic. New words and answers always show the full reading.
 - **Daily reminder** (Android and iOS apps): one notification a day at the time you choose, saying what's waiting ("12 Turkish words are ready for review"), skipped once you've met your goal. Scheduled on the device; nothing is sent anywhere.
@@ -74,17 +75,17 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 - **Player:** Play all (line by line, current line highlighted), slow mode, a speed control, translation shown / on tap / hidden, readings on or off, "Listen first" with the text hidden, tap any line to hear it, **Keep playing** on to the next text, a **sleep timer**, and **continue where you stopped** (in the text, in the list and from Home).
 - **Tap-a-word glossary:** key words are underlined in the text; tap one for its meaning, reading and audio, and add it to your reviews.
 - **Fill the gaps:** each line with one glossary word left out and four words of the text to choose from - up to ten gaps a round, different ones each time; also for your own texts.
-- **Comprehension questions** with XP and achievements, synced between devices.
+- **Comprehension questions** with XP and badges, synced between devices.
 - **My texts:** paste your own speech or text and practise it with the same tools (line-by-line voice, listen & repeat, shadowing, recording). The app reads it as written; it doesn’t correct or translate it.
 - **Speech practice:** listen & repeat line by line (scored by speech recognition, or record yourself), shadowing with the text fading out over three rounds, and recording the whole speech (1:30 to 5:00, depending on its length) to compare with the model. Dialogues have a **role-play** mode: pick a speaker and say your lines.
 
-### Game mechanics, achievements and goals
+### Game mechanics, badges and goals
 - **XP and levels**:
   - Every answer earns XP: 10 for right, 6 for "almost", 2 for trying.
   - A combo of 5+ right answers in a row adds a bonus.
   - Bonuses for new words, finished and flawless sessions, the daily goal, speaking drills and ear training.
   - Levels come with titles: Beginner → Explorer → Word Collector → … → Polyglot.
-- **54 achievements** in six groups: Learning, Habits, Pronunciation, Skill, Grammar and Reading. Locked ones show "X of Y" progress.
+- **54 badges** in six groups: Learning, Habits, Pronunciation, Skill, Grammar and Reading. Locked ones show "X of Y" progress.
 - **Goals**:
   - a daily goal
   - three weekly challenges, new every Monday, +100 XP each
@@ -102,8 +103,8 @@ Verbuzo has no backend. To copy progress to another phone, tablet or computer, g
 Merging never overwrites:
 - **Words:** the most recently reviewed copy of each word wins. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
 - **Daily activity, XP and counters:** kept per device (G-counter CRDTs) and added up, so practice on two devices on the same day counts fully, and syncing in any order or repeatedly never double-counts.
-- **Achievements:** combined. A reward is never paid twice.
-- **Reset progress** stays on the device where you use it; **Delete all my data** (Settings) erases everything on that device.
+- **Badges:** combined. A reward is never paid twice.
+- **Reset progress** stays on the device where you use it; **Erase all data** (Settings) erases everything on that device.
 
 Every code is checked before merging: malformed or absurd values are dropped, so a damaged or crafted code can't break the app.
 

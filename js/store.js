@@ -715,7 +715,7 @@ export function resetProgress(lang) {
 }
 
 /**
- * "Delete all my data": every language's progress, game state, settings, the
+ * "Erase all data": every language's progress, game state, settings, the
  * device id and the sync log - in localStorage and in the native mirror.
  * The caller reloads the app afterwards.
  */

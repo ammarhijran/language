@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- **A cleaner look, shared with the developer's other apps:** English text is set in Inter (bundled, so it looks the same on every phone; Turkish ğ ş İ included), and Arabic, Japanese and Cyrillic keep their own faces. The streak, level, daily quests, weekly challenges and the chest use line icons instead of emoji (emoji stay as pictures of what you learn). Cards have rounder corners, buttons are at least 48px tall and the main button of a screen 56px. The Home header is a deep gradient of your colour, now easy to read in dark mode too.
+- **Settings:** the button at the top right is a sliders icon, and some names changed to match the other apps: Display is now **Appearance**, Your data is **Data and backup**, Delete all my data is **Erase all data**, and achievements are **badges**.
+
 ### Added
 - **168 more Turkish words and phrases in ten new topics:** Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail (20 words each), and four phrase situations: At the Market & Bakery, Talking About the Weather, Around the House and On the Road. Turkish now has 1,483 entries in 87 topics. Written and checked with AI, not yet by a native speaker.
 

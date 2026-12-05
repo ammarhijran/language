@@ -22,7 +22,7 @@ export function initCelebrations(ctx) {
     }
     if (r.kind === 'quest') {
       if (!on) return;
-      ctx.toast(`${r.quest.emoji} Quest done: ${r.quest.text} · +${r.xp} XP`);
+      ctx.toast(`Quest done: ${r.quest.text} · +${r.xp} XP`);
       if (!ctx.inSession) sfx('quest');
       return;
     }
@@ -70,7 +70,7 @@ function bumpChip(chip, amount) {
 function content(r) {
   switch (r.kind) {
     case 'level': return { emoji: '⭐', title: `Level ${r.level}!`, text: game.newTitleAt(r.level) ? `New title unlocked: ${r.title}.` : 'Every answer counts - keep going!' };
-    case 'achievement': return { emoji: r.achievement.icon, title: r.achievement.title, text: r.achievement.desc, kicker: 'Achievement unlocked', link: true };
+    case 'achievement': return { emoji: r.achievement.icon, title: r.achievement.title, text: r.achievement.desc, kicker: 'Badge earned', link: true };
     case 'challenge': return { emoji: r.challenge.icon, title: 'Weekly challenge complete!', text: r.challenge.title, xp: r.xp };
     case 'goal': return { emoji: '🎯', title: 'Daily goal reached!', text: 'That’s how habits are built - see you tomorrow.', xp: r.xp };
     case 'repair': return { emoji: '🔧', title: 'Streak saved!', text: `Your streak is back: ${r.streak} days.` };
@@ -131,7 +131,7 @@ function show(batch, done) {
         : null,
       h('div', { class: 'actions stack' },
         ok,
-        c.link || more.some((x) => content(x).link) ? h('button', { type: 'button', class: 'btn ghost wide', onclick: () => close('#/journey') }, 'See all achievements') : null)));
+        c.link || more.some((x) => content(x).link) ? h('button', { type: 'button', class: 'btn ghost wide', onclick: () => close('#/journey') }, 'See all badges') : null)));
   document.body.append(overlay);
   document.addEventListener('keydown', onKey, true);
   navigator.vibrate?.(30);

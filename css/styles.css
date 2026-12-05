@@ -10,6 +10,22 @@
    Sizes: type --fs-*, corner radii --r-*, spacing --sp-* (4px steps).
    tests/styles.test.js checks the contrast of these pairs and that no
    stylesheet sets a raw rem font size or px corner radius. */
+/* Inter (the shared design system's text face; SIL Open Font License, fonts/OFL.txt),
+   in two parts: Latin, and Latin Extended for Turkish ğ ş İ and the marked letters of
+   transliteration (the design system ships only the first, which would switch font in
+   the middle of a Turkish word). Cyrillic, Arabic and Japanese fall through to the faces
+   after Inter in --font, which cover them. */
+@font-face {
+  font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter"; src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   --bg: #faf7f2;
   --surface: #ffffff;
@@ -71,8 +87,8 @@
   --r-xs: 6px;
   --r-sm: 10px;
   --r-md: 14px;
-  --r-lg: 18px;
-  --r-xl: 24px;
+  --r-lg: 20px;
+  --r-xl: 26px;
   --r-pill: 999px;
   --radius: var(--r-lg);
   --radius-sm: var(--r-sm);
@@ -83,15 +99,23 @@
   --sp-4: 16px;
   --sp-5: 24px;
   --sp-6: 32px;
-  /* Smallest comfortable touch target */
-  --tap: 44px;
+  /* Smallest touch target (the shared design system's size-tap) */
+  --tap: 48px;
+  /* The main button of a screen */
+  --tap-main: 56px;
+  /* The ring, the streak flame and the level on the hero card */
+  --hero-accent: #fcd34d;
+  /* The hero card's gradient (the shared design system's hero and hero-2), made from the
+     chosen colour so every theme keeps its own; dark.css swaps in deeper shades. */
+  --hero: var(--action-hover);
+  --hero-2: color-mix(in srgb, var(--action-hover) 65%, #000);
 
   --shadow: 0 1px 2px rgb(40 30 20 / 5%), 0 6px 20px rgb(40 30 20 / 6%);
   /* The Latin faces first; the script faces after them catch kana and Arabic
      inside English text that isn't marked with its language (a reading line,
      a lesson title), so it never falls back to a Chinese or a Latin-only face. */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Noto Naskh Arabic", "Geeza Pro", sans-serif;
-  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Noto Naskh Arabic", "Geeza Pro", sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Noto Naskh Arabic", "Geeza Pro", sans-serif;
   /* Script fonts: Naskh (not a Latin face's fallback) for Arabic, a Japanese
      gothic for kana and kanji. Android ships Noto for both. */
   --font-ar: "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", "Arial", serif;
@@ -185,7 +209,7 @@ button, input, select { font: inherit; color: inherit; }
 .lang-pill {
   margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-1);
   min-height: var(--tap); padding: 0 var(--sp-3); font-size: var(--fs-sm);
-  /* A 36px pill drawn inside a 44px target: the transparent border is part of the tap area. */
+  /* A 40px pill drawn inside a 48px target: the transparent border is part of the tap area. */
   background: var(--surface) padding-box; border: 4px solid transparent; border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text); text-decoration: none;
@@ -261,7 +285,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: 44px; padding: .55rem 1rem;
+  min-height: var(--tap); padding: .55rem 1rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
   font-weight: 600; text-decoration: none; color: var(--text); cursor: pointer;
   transition: background .15s, border-color .15s, transform .05s;
@@ -273,12 +297,14 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 .btn.primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.danger { color: var(--bad); }
-/* Settings → Delete all my data: set apart from the everyday options. */
+/* Settings → Erase all data: set apart from the everyday options. */
 .card.danger-zone { border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
 .card.danger-zone .card-title { color: var(--bad); }
-/* Smaller text and padding, the same 44px target. */
+/* Smaller text and padding, the same 48px target. */
 .btn.small { min-height: var(--tap); padding: .3rem .75rem; font-size: var(--fs-sm); border-radius: var(--r-md); gap: var(--sp-1); }
 .btn.wide { width: 100%; }
+/* The one main button of a screen (full width and filled) is 56px tall, as in the shared design system. */
+.btn.primary.wide { min-height: var(--tap-main); font-weight: 700; }
 .btn.recording { color: var(--bad); border-color: var(--bad); animation: pulse 1.2s infinite; }
 
 /* Round icon-only buttons: always 44×44 and never squeezed by their row. */
@@ -350,7 +376,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 .badge.mastered { background: color-mix(in srgb, var(--st-mastered) 22%, transparent); color: var(--st-mastered-ink); }
 
 .select, .search, .num, .answer-input {
-  min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
+  min-height: var(--tap); padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface); width: 100%;
 }
 /* The browser's default placeholder grey is only ~3.7:1 on the dark surfaces
@@ -362,7 +388,7 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 .field.inline input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--action); }
 input[type="range"] { accent-color: var(--action); width: 100%; }
 
-/* Theme choices (Settings → Display): round colour swatches, pressed = chosen.
+/* Theme choices (Settings → Appearance): round colour swatches, pressed = chosen.
    The colours come from js/themes.js as --sw (fill), --sw-ink (the tick) and,
    for a page background, --sw-card / --sw-line (the little card drawn on it). */
 .swatches { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -599,7 +625,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .answer-input { font-size: var(--fs-xl); text-align: center; min-height: 56px; }
 .char-row { display: flex; gap: var(--sp-2); justify-content: center; flex-wrap: wrap; }
 .char {
-  width: 44px; height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border);
+  width: var(--tap); height: var(--tap); border-radius: var(--r-sm); border: 1px solid var(--border);
   background: var(--surface-2); font-size: var(--fs-lg); font-weight: 600; cursor: pointer;
 }
 .char:hover { border-color: var(--action); }
@@ -620,7 +646,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .build-empty { padding: 0 .4rem; color: var(--muted); font-size: var(--fs-sm); }
 .build-bank { justify-content: center; }
 .tile {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); max-width: 100%; min-width: var(--tap); min-height: 44px; padding: .3rem .75rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); max-width: 100%; min-width: var(--tap); min-height: var(--tap); padding: .3rem .75rem;
   background: var(--surface); color: var(--text); text-align: start; cursor: pointer;
   border: 2px solid var(--border); border-bottom-width: 4px; border-radius: var(--r-md);
   font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere;
@@ -1045,7 +1071,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* Challenges */
 .challenge-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-3); }
 .challenge-list li { display: flex; align-items: center; gap: var(--sp-3); }
-.challenge-icon { font-size: var(--fs-xl); width: 2rem; text-align: center; }
+.challenge-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--action-soft); color: var(--action); }
+.challenge-list li.done .challenge-icon { background: var(--good-soft); color: var(--good); }
 .challenge-body { flex: 1; display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .challenge-title { font-weight: 600; font-size: var(--fs-sm); }
 .challenge-reward { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: right; }
@@ -1338,7 +1365,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
   margin: 0 -16px; padding: var(--sp-3) 16px calc(var(--sp-3) + env(safe-area-inset-bottom));
   background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 22%);
 }
-.welcome-foot .btn.primary { min-height: 52px; font-size: var(--fs-md); }
+.welcome-foot .btn.primary { min-height: var(--tap-main); font-size: var(--fs-md); }
 
 /* ---------- Script text ----------
    Last in the file and a class stronger than any component rule (":root …"),
@@ -1460,7 +1487,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .options > :nth-child(4) { animation-delay: .15s; }
 .options > :nth-child(n+5) { animation-delay: .2s; }
 
-/* ---------- Looks (Settings → Display) ----------
+/* ---------- Looks (Settings → Appearance) ----------
    Set on <html> by js/ui.js applyLooks (and by the first-paint script in index.html). */
 /* Animations: Off, whatever the device says. */
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }
@@ -1471,7 +1498,7 @@ html[data-corners="square"] { --r-xs: 2px; --r-sm: 4px; --r-md: 6px; --r-lg: 8px
 html[data-headings="serif"] {
   --font-display: ui-serif, "New York", Georgia, "Noto Serif", "Droid Serif", "Times New Roman", "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", "Yu Mincho", "Noto Naskh Arabic", "Geeza Pro", serif;
 }
-/* Ready-made themes: a small picture of each look (Settings → Display). */
+/* Ready-made themes: a small picture of each look (Settings → Appearance). */
 .theme-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-2); }
 .theme-card {
   display: grid; gap: 2px; padding: var(--sp-2); text-align: start; cursor: pointer; color: var(--text);
@@ -1541,10 +1568,10 @@ html.panel-open { overflow: hidden; }
 
 /* ---------- Home: hero, daily quests and the chest ---------- */
 .hello.hero {
-  position: relative; overflow: hidden; padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5);
+  position: relative; overflow: hidden; padding: var(--sp-5) var(--sp-4) var(--sp-5) var(--sp-5);
   border-radius: var(--r-xl); color: #fff;
-  background: radial-gradient(circle at 85% -20%, color-mix(in srgb, var(--action) 55%, #fff) 0%, var(--action) 45%, color-mix(in srgb, var(--action) 65%, #000) 100%);
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--action) 30%, transparent);
+  background: linear-gradient(140deg, var(--hero), var(--hero-2));
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--hero) 30%, transparent);
 }
 .hello.hero::after {
   content: ""; position: absolute; right: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%;
@@ -1554,31 +1581,35 @@ html.panel-open { overflow: hidden; }
 .hero-line { margin: 0 0 var(--sp-2); color: rgb(255 255 255 / 88%); }
 .hero-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .hero-chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: .2rem .7rem; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: .2rem .65rem .2rem .5rem; border-radius: var(--r-pill);
   background: rgb(255 255 255 / 16%); color: #fff; text-decoration: none; font-size: var(--fs-sm);
 }
 .hero-chip b { font: 800 var(--fs-md) var(--font-display); }
 .hero-chip small { opacity: .85; }
 .hero-chip.streak.lit { background: linear-gradient(90deg, rgb(251 146 60 / 45%), rgb(244 63 94 / 35%)); }
-.hero-chip.streak .flame { display: inline-block; transform-origin: 50% 90%; }
+.hero-chip .icon { color: var(--hero-accent); }
+.hero-chip.streak .flame { display: inline-flex; transform-origin: 50% 90%; }
 .hero-chip.streak.lit .flame { animation: flicker 1.6s ease-in-out infinite; }
 @keyframes flicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 30% { transform: scale(1.12) rotate(3deg); } 60% { transform: scale(.96) rotate(-1deg); } }
-.hello.hero .goal-ring { --c: #fde047; background: conic-gradient(var(--c) calc(var(--pct) * 1%), rgb(255 255 255 / 22%) 0); color: #fff; }
+.hello.hero .goal-ring { --c: var(--hero-accent); background: conic-gradient(var(--c) calc(var(--pct) * 1%), rgb(255 255 255 / 22%) 0); color: #fff; }
 .hello.hero .goal-ring.done { --c: #86efac; }
-.hello.hero .goal-ring > span { background: color-mix(in srgb, var(--action) 80%, #000); }
+.hello.hero .goal-ring > span { background: var(--hero-2); }
 .hello.hero .goal-ring small { color: rgb(255 255 255 / 80%); }
 .hello.hero .goal-ring.done .icon { color: #86efac; }
 
 .quests-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .quests-head .card-title { margin-bottom: 2px; }
+.card-title.with-icon { display: flex; align-items: center; gap: var(--sp-2); }
+.card-title.with-icon .icon { color: var(--action); }
 .quests.ready { border-color: color-mix(in srgb, #f59e0b 60%, var(--border)); box-shadow: 0 0 0 3px rgb(245 158 11 / 18%), var(--shadow); }
 .quest-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
 .quest { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); }
-.quest-emoji { font-size: var(--fs-xl); width: 1.6em; text-align: center; }
+.quest-emoji { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--action-soft); color: var(--action); }
+.quest.done .quest-emoji { background: var(--good-soft); color: var(--good); }
 .quest-text { display: grid; gap: 6px; min-width: 0; }
 .quest-text b { font-size: var(--fs-sm); }
 .quest-bar { display: block; height: 10px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
-.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b, #f97316); transition: width .6s var(--ease-out); }
+.quest-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width .6s var(--ease-out); }
 .quest.done .quest-bar > span { background: var(--done); }
 .quest.done b { color: var(--muted); }
 .quest-count { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1588,10 +1619,10 @@ html.panel-open { overflow: hidden; }
   position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer;
   border-radius: var(--r-lg); border: 2px solid var(--border); background: var(--surface-2); font: inherit;
 }
-.chest-emoji { font-size: calc(var(--fs-2xl) * 1.1); line-height: 1; }
+.chest-emoji { display: grid; place-items: center; line-height: 1; color: var(--action); }
 .chest.locked .chest-emoji { filter: grayscale(1); opacity: .55; }
 .chest.ready { border-color: #f59e0b; background: radial-gradient(circle, rgb(253 224 71 / 45%), rgb(245 158 11 / 15%)); animation: chest-wiggle 1.8s ease-in-out infinite; }
-.chest.ready .chest-emoji { filter: drop-shadow(0 0 8px rgb(250 204 21 / 80%)); }
+.chest.ready .chest-emoji { color: #b45309; filter: drop-shadow(0 0 6px rgb(250 204 21 / 70%)); }
 .chest.nudge { animation: chest-nudge .4s ease; }
 .chest.opening { animation: none; }
 .chest.opening .chest-emoji { animation: chest-pop .6s var(--ease-spring) forwards; }

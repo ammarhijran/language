@@ -154,7 +154,7 @@ function shell() {
     TABS.map((t) => h('a', { href: `#/${t.id}`, dataset: { tab: t.id } },
       glyph(t.icon, 22), h('span', null, t.label),
       t.badge ? h('i', { class: 'tab-badge', hidden: true }) : null,
-      t.dot ? h('i', { class: 'tab-dot', hidden: true, title: 'New achievements' }) : null)));
+      t.dot ? h('i', { class: 'tab-dot', hidden: true, title: 'New badges' }) : null)));
 
   document.body.prepend(
     h('a', {

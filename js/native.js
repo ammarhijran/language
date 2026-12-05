@@ -120,7 +120,7 @@ export async function keepScreenOn(on) {
 let barsStyle = 'DEFAULT'; // what the bars are set to: the device's own style until the app says otherwise
 /**
  * Match the system bars (clock and battery icons, the gesture bar) to the app
- * when Settings → Display → Theme is Light or Dark while the phone is the
+ * when Settings → Appearance → Theme is Light or Dark while the phone is the
  * other way round - otherwise the icons would be dark on a dark page, or
  * light on a light one. 'system' hands them back to the device.
  *

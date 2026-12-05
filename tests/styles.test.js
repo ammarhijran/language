@@ -321,9 +321,9 @@ test('every corner radius comes from the radius scale', () => {
   }
 });
 
-test('controls are at least 44px tall (or wide and tall)', () => {
-  assert.equal(LIGHT['--tap'], '44px');
-  const tall = (v) => v === 'var(--tap)' || (/^(\d+)px$/.test(v ?? '') && Number(v.slice(0, -2)) >= 44);
+test('controls are at least 48px tall (or wide and tall), the shared design system\'s size-tap', () => {
+  assert.equal(LIGHT['--tap'], '48px');
+  const tall = (v) => v === 'var(--tap)' || v === 'var(--tap-main)' || (/^(\d+)px$/.test(v ?? '') && Number(v.slice(0, -2)) >= 48);
   for (const sel of ['.btn', '.btn.small', '.pill', '.chip', '.lang-pill', '.back-link', '.link-btn', '.tabs a', '.seg a', '.syl', '.word-chips a', '.g-nav button', '.medal', '.detail-topic', '.pair-btn', '.word-row']) {
     assert.ok(tall(prop(sel, 'min-height')), `${sel}: min-height ${prop(sel, 'min-height')}`);
   }
@@ -334,7 +334,7 @@ test('controls are at least 44px tall (or wide and tall)', () => {
   for (const { sels, body } of ALL_RULES) {
     if (sels.some((s) => /\.icon-btn\b/.test(s) && !/show-|\.big\b|session-exit/.test(s))) {
       for (const m of body.matchAll(/(?:^|;)\s*(width|height)\s*:\s*(\d+)px/g)) {
-        assert.ok(Number(m[2]) >= 44, `${sels.join(', ')}: ${m[1]} ${m[2]}px`);
+        assert.ok(Number(m[2]) >= 48, `${sels.join(', ')}: ${m[1]} ${m[2]}px`);
       }
     }
   }

@@ -130,9 +130,9 @@ export default function home(ctx) {
           done >= goal ? 'Daily goal met - nice work!' : done ? `${goal - done} more for today’s goal` : `Today’s goal: ${goal} exercises`),
         h('div', { class: 'hero-chips' },
           h('span', { class: `hero-chip streak${s.streak ? ' lit' : ''}`, title: 'Day streak' },
-            h('span', { class: 'flame', 'aria-hidden': 'true' }, '🔥'), h('b', null, String(s.streak || 0)), h('small', null, s.streak === 1 ? 'day' : 'days')),
-          gameOn ? h('a', { class: 'hero-chip level', href: '#/journey', title: 'Level and achievements' },
-            h('span', { 'aria-hidden': 'true' }, '⚡'), h('b', null, `Lv ${ctx.game.level().level}`), h('small', null, `${ctx.game.totalXp()} XP`)) : null)),
+            h('span', { class: 'flame' }, icon('flame', 18)), h('b', null, String(s.streak || 0)), h('small', null, s.streak === 1 ? 'day' : 'days')),
+          gameOn ? h('a', { class: 'hero-chip level', href: '#/journey', title: 'Level and badges' },
+            icon('bolt', 18), h('b', null, `Lv ${ctx.game.level().level}`), h('small', null, `${ctx.game.totalXp()} XP`)) : null)),
       h('a', {
         class: `goal-ring${done >= goal ? ' done' : ''}`, href: '#/journey', style: { '--pct': pct },
         title: 'Daily goal - see your goals',
@@ -157,8 +157,8 @@ export default function home(ctx) {
     ownRow,
     h('div', { class: 'shortcuts' },
       shortcut('#/phrases', glyph('chat', 22), 'Phrasebook', saved ? `★ ${saved} saved` : 'Ready-made phrases'),
-      talk ? shortcut('#/learn/g/talk', h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🗣️'), 'Talk like a local', 'Slang & everyday speech') : null,
-      shortcut('#/read', h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🎧'), 'Read & Listen', 'Dialogues & stories'),
+      talk ? shortcut('#/learn/g/talk', icon('wave', 22), 'Talk like a local', 'Slang & everyday speech') : null,
+      shortcut('#/read', icon('headphones', 22), 'Read & Listen', 'Dialogues & stories'),
       shortcut(`#/practice/build/${buildScope}`, icon('tiles', 22), 'Sentences', 'Put words in order')),
     h('section', { class: 'card wotd' },
       h('p', { class: 'kicker' }, 'Word of the day'),
@@ -174,7 +174,7 @@ export default function home(ctx) {
     gameOn
       ? h('section', { class: 'card' },
         h('div', { class: 'title-row' },
-          h('h2', { class: 'card-title' }, '⚔️ This week'),
+          h('h2', { class: 'card-title with-icon' }, icon('trophy', 22), 'This week'),
           h('a', { href: '#/journey', class: 'small' }, levelLine(ctx))),
         challengeList(ctx, { compact: true }))
       : null,
@@ -202,10 +202,10 @@ function questsCard(ctx) {
       chestBtn.classList.add('opening');
       chestBtn.append(...Array.from({ length: 10 }, (_, i) => h('i', { class: 'spark', style: { '--a': `${i * 36}deg`, '--d': `${(i % 3) * 40}ms` }, 'aria-hidden': 'true' })));
       chestBtn.append(h('span', { class: 'chest-xp', 'aria-hidden': 'true' }, `+${xp} XP`));
-      ctx.toast(`🎁 Chest opened: +${xp} XP`);
+      ctx.toast(`Chest opened: +${xp} XP`);
       setTimeout(() => { if (card.isConnected) card.replaceWith(questsCard(ctx)); }, 1500);
     },
-  }, h('span', { class: 'chest-emoji', 'aria-hidden': 'true' }, state === 'open' ? '✨' : '🎁'));
+  }, h('span', { class: 'chest-emoji' }, icon(state === 'open' ? 'sparkle' : 'gift', 30)));
   const card = h('section', { class: `card quests${state === 'ready' ? ' ready' : ''}`, 'aria-labelledby': 'quests-title' },
     h('div', { class: 'quests-head' },
       h('div', null,
@@ -213,7 +213,7 @@ function questsCard(ctx) {
         h('p', { class: 'muted small' }, state === 'open' ? 'All done! New quests tomorrow.' : state === 'ready' ? 'All three done: open your chest!' : `${done} of 3 done · each gives +${QUEST_XP} XP`)),
       chestBtn),
     h('ul', { class: 'quest-list' }, quests.map((q) => h('li', { class: `quest${q.done ? ' done' : ''}` },
-      h('span', { class: 'quest-emoji', 'aria-hidden': 'true' }, q.done ? '✅' : q.emoji),
+      h('span', { class: 'quest-emoji' }, icon(q.done ? 'check' : q.icon, 24)),
       h('span', { class: 'quest-text' },
         h('b', null, q.text),
         h('span', { class: 'quest-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(q.target), 'aria-valuenow': String(q.value), 'aria-label': q.text },

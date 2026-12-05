@@ -51,7 +51,7 @@ export const DEFAULT_BACKGROUND = 'warm';
 
 /**
  * Ready-made themes: a mode, a colour and a background picked to go together,
- * set with one tap (Settings → Display). The first is the standard look. Each
+ * set with one tap (Settings → Appearance). The first is the standard look. Each
  * colour stays well away from the red of wrong answers in its mode
  * (tests/themes.test.js), so Tea, Orange and Rose are left to the single swatches.
  */

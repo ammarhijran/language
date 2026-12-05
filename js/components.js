@@ -527,7 +527,7 @@ const GLYPHS = {
 export function glyph(name, size = 20) {
   if (!GLYPHS[name]) return icon(name, size);
   const span = h('span', { class: 'icon', 'aria-hidden': 'true' });
-  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</svg>`;
+  span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</svg>`;
   return span;
 }
 

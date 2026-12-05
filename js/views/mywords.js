@@ -356,5 +356,5 @@ export default function myWords(ctx, editId, prefill = '') {
     listCard,
     summary,
     list,
-    h('p', { class: 'hint' }, 'Your words are saved on this device. They are part of the backup file you can export and of sync codes (Settings → Your data), so they can follow you to another device.'));
+    h('p', { class: 'hint' }, 'Your words are saved on this device. They are part of the backup file you can export and of sync codes (Settings → Data and backup), so they can follow you to another device.'));
 }

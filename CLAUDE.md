@@ -108,6 +108,17 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   drops it; quests stay per device through a sync. The round results card is `roundResult` in
   `session.js`; the Learn path is `topicPath` in `components.js`, its trail drawn from the
   measured node positions.
+- Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude
+  Design artifact https://claude.ai/artifact/VWCdnbms4HzmZfQyBswPaT (read with the Artifact tool;
+  `project/in-each-app.md` maps its tokens to ours). Verbuzo follows it in: Inter for Latin text
+  (`css/fonts/`, Latin and Latin Extended: the system's file alone lacks Turkish ğ ş İ, so a word
+  would switch font mid-way), `--r-lg` 20 and `--r-xl` 26, `--tap` 48 and `--tap-main` 56 (the
+  full-width primary button), line icons at 1.8 stroke in `js/ui.js` (settings is its sliders
+  icon; quests and challenges carry an `icon`/`line` name, emoji stay as pictures of what is
+  taught and on badges), the hero as a gradient `--hero` to `--hero-2`, and the shared words
+  (Appearance, Data and backup, Erase all data, badge). Verbuzo keeps its own choosable themes,
+  so the hero is made from the chosen colour, not the system's fixed violet; that and the extra
+  font file were reported to App to fix the system.
 - Store screenshots show the app's look: rerender them (`scripts/store-screenshots.cjs`) after a
   visual change, and remember the Play listing keeps the old ones until someone uploads the new.
 

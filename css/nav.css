@@ -2,7 +2,7 @@
 
 /* ---------- Shell: top bar and the five tabs ---------- */
 
-.topbar .top-search { margin-right: -8px; color: var(--text); width: 44px; height: 44px; }
+.topbar .top-search { margin-right: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
 .topbar .top-search[aria-current="page"] { color: var(--action); background: var(--action-soft); }
 .tabbar a { min-width: 0; padding: 0 2px; }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

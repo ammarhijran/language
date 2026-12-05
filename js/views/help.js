@@ -74,7 +74,7 @@ export function tips(lang, { reminders = false, scope = '' } = {}) {
         item('⭐', 'Phrasebook', 'Ready-made phrases by situation. ☆ saves one; “Show” puts it on screen in big letters to show someone.', '#/phrases'),
         item('🎁', 'Daily quests and the chest', 'Three small goals each day on Home, +15 XP each; finish all three and tap the chest for +40 XP.', '#/'),
         item('🔊', 'Game sounds', 'Short sounds for right and wrong answers, combos and rewards. Settings → Audio → Sounds turns them off.', '#/settings/audio'),
-        item('🎨', 'Themes and looks', 'Ready-made themes in one tap, or your own mix: light or dark, the colour of buttons, the background, larger text, classic serif headings, squarer corners, and animations off. Settings (the gear at the top) → Display.', '#/settings/display'),
+        item('🎨', 'Themes and looks', 'Ready-made themes in one tap, or your own mix: light or dark, the colour of buttons, the background, larger text, classic serif headings, squarer corners, and animations off. Settings (the sliders at the top) → Appearance.', '#/settings/display'),
         item('🎧', 'Listening only, speaking only', 'In a busy place, or with your hands full: the switch at the top of Practice makes every question in reviews, lessons and Mixed rounds one you hear and tap, or one you answer aloud.', '#/practice'),
         item('⌨️', 'No keyboard, or can’t talk?', 'Settings → Lessons switches typing or speaking questions off.', '#/settings/lessons'),
         ...(reminders ? [item('🔔', 'Daily reminder', 'A notification at the time you choose that says what is waiting.', '#/settings/reminder')] : []),
@@ -83,7 +83,7 @@ export function tips(lang, { reminders = false, scope = '' } = {}) {
     {
       title: 'Keep it safe',
       items: [
-        item('💾', 'Back up', 'Everything is stored on this device only. Settings → Your data exports a backup file.', '#/settings/data'),
+        item('💾', 'Back up', 'Everything is stored on this device only. Settings → Data and backup exports a backup file.', '#/settings/data'),
         item('🔄', 'Sync between devices', 'A sync code carries your progress, notes and own words to another phone or computer - no account.', '#/sync'),
       ],
     },

@@ -74,7 +74,7 @@ export default function me(ctx) {
     h('ul', { class: 'me-list' },
       row('#/progress', icon('chart', 22), 'Progress', 'Activity, mastery by topic and the full word list'),
       gameOn
-        ? row('#/journey', icon('trophy', 22), 'Journey', goalLine ? `Goal: ${goalLine} · achievements` : 'Level, goals and achievements',
+        ? row('#/journey', icon('trophy', 22), 'Journey', goalLine ? `Goal: ${goalLine} · badges` : 'Level, goals and badges',
           fresh ? h('span', { class: 'badge me-new' }, `${fresh} new`) : null)
         : row('#/journey', icon('target', 22), 'Goals', goalLine ? `Goal: ${goalLine}` : 'Daily goal, streak and your personal goal'),
       row('#/known', icon('check', 22), 'Already learned', 'Tick words you already know so lessons skip them'),
