@@ -89,7 +89,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   asks `motionOff()` from `js/ui.js`, which covers the app's setting and the device's.
 - Ready-made themes are `PRESETS` in `js/themes.js`; a test keeps each one's colour 60 degrees of
   hue from the wrong-answer red, which is why Tea, Orange and Rose are swatches but not presets.
-  The settings panel's Display group (`#/settings/display`) holds them; Me has no Looks row.
+  The settings panel's Appearance group (id `display`, `#/settings/display`) holds them; Me has
+  no Looks row. The other group ids also kept their old names (`data` is Data and backup,
+  `delete` is Erase all data): links and tests use the ids, people see the names.
 - Settings are a side panel (`js/panel.js`), not a page. `#/settings[/<group>]` means "panel
   open over the screen that was showing": `render()` in `app.js` opens it without touching the
   view, any other address closes it and redraws that screen where it was scrolled. Closing goes
@@ -220,25 +222,18 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
   permission. Production needs 12 testers for 14 days (new personal account). The App Store is
   on hold (no budget for the programme yet).
-- On Play (29 November): build 240 (settings panel, start screen; commit 9ad14fa) passed review
-  and went live on the closed test. Build 253 (Verbuzo: rename, violet, quests and chest, sounds,
-  path, 168 Turkish entries; commit 738315f) was uploaded on the owner's word, passed review and
-  is live on the closed test (App, 5 December). The Play listing then changed, on the owner's word, to "Verbuzo: Speak & Learn" with
-  the new icon, feature graphic, full description and the three screenshot sets from `store/`;
-  it passed review and is published. Play's AI declaration labels the icon and the feature
-  graphic as made with AI (Claude wrote them as code), not the screenshots. Build 272 (the
-  shared design system, with motion and charts; commit 24cef58, 5 December UTC) was uploaded by
-  App under the owner's rule; its .aab SHA-256 is d718e1f5...b0d55b1c. It passed review and is
-  live on the closed test (5 December UTC), with 6 testers opted in. Build 281 (no word cut in
-  two at any width; commit bec9f56) followed the same day; .aab SHA-256 d1623035...0b3f6dc; it
-  passed review and is live on the closed test (5 December UTC). The owner said yes to the new
-  screenshots: all 24 from bec9f56 (phone, 7-inch, 10-inch) were sent for review once 281 was
-  live (sending them while a build is in review would restart its review), passed and are
-  published (5 December UTC), so Play shows the design-system look. The feature graphic
-  and listing text are unchanged (the graphic is byte for byte the 29 November one, still
-  labelled AI-made). The
-  Data safety form since 5 December declares voice recordings (below). A new
-  release does not restart the 14-day tester clock (it counts opted-in testers, not releases).
+- On Play now (6 December 2026): build 281 (1.0.0; no word cut in two at any width; commit
+  bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test, with 6 testers opted in.
+  The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
+  bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
+  both labelled AI-made in Play's AI declaration; the screenshots are not) and the listing text
+  are unchanged. The Data safety form declares voice recordings (below). A new release does not
+  restart the 14-day tester clock (it counts opted-in testers, not releases), but sending
+  listing changes while a build is in review would restart that review: wait for it to go live.
+- How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
+  November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
+  went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
+  and 281 went up under the owner's 5 December rule (below), each live the same day.
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
   "app" session's uploader takes the newest main-branch `lisan-play-store-bundle`). So a push to
   `main` that changes the app is on its way to testers: run the full checks first. The Android
@@ -297,7 +292,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   has stayed the same, so reply to the id a message comes from)
   that drives Chrome for the store consoles and GitHub
   settings. It can be messaged from here once the owner has allowed this session to reach their
-  devices; look it up with the session list, since its id changes when it restarts. It is a
+  devices; reply to the session id its message comes from (see above). It is a
   Claude Code session on the owner's computer, reached through Remote Control; send to it with
   `send_message` from the claude-code-remote tools (the plain `SendMessage` bridge is refused).
 - Its messages can arrive "held" for the owner's approval: the cloud app says the sender's
@@ -324,6 +319,9 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   into this file. (A skill named `learn` is a tutoring mode and is not that.)
 - When asked again to update the docs right after doing so, check what has changed since
   (`git status`, the remote branches) and say plainly if nothing has, instead of inventing edits.
+- App's status messages (in review, live, published) do not each need a push: on 5 December
+  four notes-only pushes in a row took eight build numbers. Batch them into the next real change,
+  or one notes push when a round of work ends (the stop hook still wants nothing uncommitted).
 - An open-ended "keep improving" goal produces many small builds. Prefer one verified improvement
   per push, skip sending test-only builds, and stop cleanly when the goal is cleared.
 
