@@ -1,5 +1,11 @@
 # Working notes for this repository
 
+## Mobile checks learned on 2026-12-11
+
+- Test Quick recall with two learned cards. A fresh profile hides it. The smoke suite now checks reveal, next and unchanged card schedules for each language. Run the 320 px pass with large text too.
+- When running the random click and word wrapping checks together, use `WORDS_PORT=8180 npm run words`. Both scripts otherwise bind port 8178. The click test reads the current NEWS.id and asks Chromium to filter visible choices. Use separate MONKEY_PORT values when running individual languages together.
+- The Daily widget cycles through a bundled multilingual deck. Provision its identifier alongside the app and verify the extension in both simulator and distribution builds.
+
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
@@ -36,11 +42,7 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Builds
 
-Every push to the working branch or to `main` runs the Android workflow, which publishes
-`Lisan-1.0.0-build<N>.apk` on the `android-test-build` release (N is that workflow's run number;
-the file keeps the old name). The release holds only the newest APK. A test-only or doc-only push
-also takes a number, and pushing both branches takes two. A run can get stuck or be cancelled on the runner; pushing
-the next commit is the way forward (a stuck run cannot be re-run while it shows as running).
+Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
 
 ## Content rules
 
@@ -168,11 +170,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
 - `git push` can fail for minutes with 503 "credential service temporarily unavailable". It is
   the session's GitHub sign-in, not the commits: retry in a background loop (every 30 s) and
   check both branches with `git ls-remote` afterwards.
-- Pushing both branches at once starts two Android runs that publish the same
-  `android-test-build` release; one can fail with "Release.tag_name already exists" and then
-  skips the Play bundle steps. Re-run its failed job (it keeps the run number and builds the
-  bundle; `gh api -X POST repos/ammarhijran/language/actions/runs/<run id>/rerun-failed-jobs`);
-  253 needed that on 29 November.
+- Two simultaneous publishers once raced over the shared release tag in run 253. Keep feature builds in Actions and avoid a manual Android release during a main build.
 - GitHub from the cloud session (since December 2026): the GitHub MCP tools are retired and
   GraphQL is refused, so `gh pr`, `gh release` and similar fail. `gh api` REST works, for example
   `gh api "repos/ammarhijran/language/actions/workflows/android.yml/runs?per_page=4"` and
@@ -254,9 +252,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   the run number, so it always rises; versionName stays 1.0.0.
 - The owner's standing rule since 29 November 2026: merge every change into `main` without
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
-  320 px pass for layout, monkey after a batch) first, then push the working branch, and `main`
-  about three minutes later (a background `sleep 180` before the push), so the two Android runs do
-  not race for the test release. An open pull request is merged by that push.
+  320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
 - The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
   uploads each new Play bundle and sends it for review without asking. Report every new bundle to
   App (below) as soon as it is built. Store listing changes and anything else public still need
@@ -265,7 +261,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
   deployed page is confirmed by the workflow result and by someone opening it.
-- Both branches trigger the Android workflow, so one change takes two build numbers, and the
+- Both branches trigger the Android workflow. Only main and manual runs publish, and the
   `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
@@ -278,8 +274,7 @@ the next commit is the way forward (a stuck run cannot be re-run while it shows 
   notes are `release-notes.txt` inside it (source `play/release-notes.txt`). A cloud session cannot
   download artifacts (`gh api .../artifacts/<id>/zip` redirects to a blob storage host the proxy
   refuses), so App computes the .aab's own SHA-256 after unzipping. A docs-only push makes no
-  bundle at all (the workflow checks for app files), only test APKs: tell App their numbers so it
-  does not wait for one.
+  bundle on an existing branch. Look for an APK in the Actions artifacts.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does

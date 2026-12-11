@@ -16,7 +16,7 @@ Everything the stores ask for is prepared in this repo. This guide walks through
 | iOS privacy manifest, export-compliance flag, permission texts | `ios/App/App/PrivacyInfo.xcprivacy`, `ios/App/App/Info.plist` |
 | Android release signing, version numbering | `android/app/build.gradle` |
 | Play upload key generator | `scripts/create-upload-key.sh` |
-| Automatic builds: test APK, Play bundle, TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
+| Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
 To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
@@ -63,7 +63,7 @@ bash scripts/create-upload-key.sh
    - `ANDROID_KEY_ALIAS`
    - `ANDROID_KEY_PASSWORD`
 
-From then on, every push also produces `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
+With the key configured, app changes pushed to `main` and manual Android runs also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
 
 To build the bundle on your own computer, set the same four values as `LISAN_KEYSTORE_PATH` (the path to the `.keystore` file), `LISAN_KEYSTORE_PASSWORD`, `LISAN_KEY_ALIAS` and `LISAN_KEY_PASSWORD`, then run `./gradlew bundleRelease` in `android/`. Without `LISAN_KEYSTORE_PATH` the build stops with an error rather than signing the bundle with the public sideload key, which must never become your Play upload key. Installable test APKs (`./gradlew assembleRelease`) still build without it. Android Studio's **Build → Generate Signed App Bundle** also works without these variables: pick your upload `.keystore` there, never `android/app/sideload.keystore`.
 
@@ -148,6 +148,7 @@ In App Store Connect, go to **Apps → + → New App**:
 - Platform: iOS
 - Name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
 - Primary language: English (U.S.)
+- The embedded Daily widget needs `com.ammarmahdi.lisan.daily` under the same team. Check that the signing account can provision both targets before archiving.
 - Bundle ID: `com.ammarmahdi.lisan` (step 1.1). It appears after you register it, which Xcode or the workflow does automatically.
 - SKU: `lisan`
 
@@ -178,7 +179,7 @@ Then fill in these App-level pages:
 
 ## 4. Shipping updates
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
-2. Push.
+2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
-   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* in the App target's General tab, because the Xcode project itself stays at 1.0.0.
+   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* on both App and Daily, keeping their versions identical, because the Xcode project itself stays at 1.0.0.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.

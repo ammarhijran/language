@@ -1,8 +1,9 @@
 // "What's new": shown once on Home to people who already use the app, so new
 // features are not only found by accident. Bump `id` when the list changes.
 export const NEWS = {
-  id: '2026-12-d',
+  id: '2026-12-e',
   items: [
+    { emoji: '💡', text: 'Try a learned word without moving its next review', where: 'Home', href: '#/' },
     { emoji: '🎁', text: 'Daily quests and a reward chest', where: 'Home', href: '#/' },
     { emoji: '🗺️', text: 'Your topics as a path', where: 'Learn', href: '#/learn' },
     { emoji: '⭐', text: 'Stars, combos and sounds in every round', where: 'Practice', href: '#/practice' },

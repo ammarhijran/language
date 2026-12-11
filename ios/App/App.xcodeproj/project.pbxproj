@@ -5,6 +5,76 @@
 	};
 	objectVersion = 48;
 	objects = {
+		DD0000000000000000000001 /* Daily */ = {
+			isa = PBXGroup;
+			children = (DD0000000000000000000006, DD0000000000000000000007,);
+			path = Daily;
+			sourceTree = "<group>";
+		};
+		DD0000000000000000000002 /* Daily.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = Daily.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD0000000000000000000003 /* Daily */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD0000000000000000000008;
+			buildPhases = (DD0000000000000000000009,);
+			buildRules = ();
+			dependencies = ();
+			name = Daily;
+			productName = Daily;
+			productReference = DD0000000000000000000002;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DD0000000000000000000004 = {isa = PBXTargetDependency; target = DD0000000000000000000003; targetProxy = DD000000000000000000000A; };
+		DD0000000000000000000005 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (DD000000000000000000000B,);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Daily.swift; sourceTree = "<group>"; };
+		DD0000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DD0000000000000000000008 = {isa = XCConfigurationList; buildConfigurations = (DD000000000000000000000D, DD000000000000000000000E,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		DD0000000000000000000009 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (DD000000000000000000000C,); runOnlyForDeploymentPostprocessing = 0; };
+		DD000000000000000000000A = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F; proxyType = 1; remoteGlobalIDString = DD0000000000000000000003; remoteInfo = Daily; };
+		DD000000000000000000000B = {isa = PBXBuildFile; fileRef = DD0000000000000000000002; settings = {ATTRIBUTES = (RemoveHeadersOnCopy,); }; };
+		DD000000000000000000000C = {isa = PBXBuildFile; fileRef = DD0000000000000000000006; };
+		DD000000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Daily/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ammarmahdi.lisan.daily;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DD000000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Daily/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ammarmahdi.lisan.daily;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+
 
 /* Begin PBXBuildFile section */
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -59,6 +129,7 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				DD0000000000000000000001 /* Daily */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
 				7F8756D8B27F46E3366F6CEA /* Pods */,
@@ -69,6 +140,7 @@
 		504EC3051FED79650016851F /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				DD0000000000000000000002 /* Daily.appex */,
 				504EC3041FED79650016851F /* App.app */,
 			);
 			name = Products;
@@ -107,6 +179,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
 			buildPhases = (
+				DD0000000000000000000005 /* Embed App Extensions */,
 				6634F4EFEBD30273BCE97C65 /* [CP] Check Pods Manifest.lock */,
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
@@ -116,6 +189,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				DD0000000000000000000004 /* Daily */,
 			);
 			name = App;
 			productName = App;
@@ -154,6 +228,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				DD0000000000000000000003 /* Daily */,
 			);
 		};
 /* End PBXProject section */

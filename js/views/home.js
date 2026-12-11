@@ -64,7 +64,8 @@ export default function home(ctx) {
   const saved = ctx.store.getFavs(lang.code).filter((id) => lang.byId(id)).length;
   const talk = lang.categories.find((c) => c.group === 'talk');
   // Sentences from the words learned once there are enough, else from every phrase.
-  const buildScope = learnedWords(ctx).length >= 20 ? 'learned' : 'all';
+  const learned = learnedWords(ctx);
+  const buildScope = learned.length >= 20 ? 'learned' : 'all';
 
   // For someone near the start: the trip essentials as a crash course.
   const kit = tripKit(lang);
@@ -171,6 +172,7 @@ export default function home(ctx) {
         playButton(ctx, wotd, { cls: 'big' }),
       ),
     ),
+    learned.length ? recallCard(ctx, learned) : null,
     gameOn
       ? h('section', { class: 'card' },
         h('div', { class: 'title-row' },
@@ -236,4 +238,26 @@ function shortcut(href, ic, title, sub) {
 function levelLine(ctx) {
   const lv = ctx.game.level();
   return `Level ${lv.level} · all goals`;
+}
+
+// Low-pressure recall without advancing the spaced review schedule.
+function recallCard(ctx, learned) {
+  let index = Math.floor(Date.now() / 86400000) % learned.length;
+  const prompt = h('div', { 'aria-live': 'polite' });
+  const button = h('button', { type: 'button', class: 'btn ghost small' });
+  let revealed = false;
+  function draw() {
+    const word = learned[index];
+    prompt.replaceChildren(h('strong', { class: 'wotd-word', lang: ctx.lang.code }, word.tr));
+    if (revealed) prompt.append(h('p', { class: 'recall-answer' }, word.en));
+    button.textContent = !revealed ? 'Reveal meaning' : learned.length > 1 ? 'Next word' : 'Hide meaning';
+  }
+  button.addEventListener('click', () => {
+    if (revealed) index = (index + 1) % learned.length;
+    revealed = !revealed;
+    draw();
+  });
+  draw();
+  return h('section', { class: 'card recall-card' },
+    h('p', { class: 'kicker' }, 'Quick recall · Your words'), prompt, button);
 }

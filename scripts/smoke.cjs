@@ -220,6 +220,25 @@ async function walk(browser, lang, pack, texts) {
   await open('numbers/years', { selector: '#number-answer' });
   await open('numbers/phone', { selector: '#number-answer' });
 
+  // Recall must never move a card's next scheduled review.
+  await open('', { selector: '.wotd' });
+  const schedule = await page.evaluate(async lang => {
+    const store = await import('/js/store.js');
+    const pack = (await import('/js/languages/' + lang + '/index.js')).default;
+    for (const word of pack.words.slice(0, 2)) {
+      store.setCard(lang, word.id, { last: Date.now(), due: Date.now() + 86400000, interval: 1, streak: 1 });
+    }
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    return JSON.stringify(store.getCards(lang));
+  }, lang);
+  const recall = page.locator('.recall-card');
+  await recall.getByText('Reveal meaning').click({ timeout: 5000 });
+  if (!await recall.locator('.recall-answer').isVisible()) problems.push(lang + ': no meaning');
+  await recall.getByText('Next word').click({ timeout: 5000 });
+  if (await recall.locator('.recall-answer').count()) problems.push(lang + ': next meaning exposed');
+  const current = await page.evaluate(async lang => JSON.stringify((await import('/js/store.js')).getCards(lang)), lang);
+  if (schedule !== current) problems.push(lang + ': recall changed the review schedule');
+
   await ctx.close();
   return { pages, problems };
 }

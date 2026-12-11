@@ -68,6 +68,7 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             MARKETING_VERSION="$VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+          test -d "$RUNNER_TEMP/Lisan.xcarchive/Products/Applications/App.app/PlugIns/Daily.appex"
           # Stop here, before uploading, if the archive didn't pick the version up.
           ARCHIVED=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/Lisan.xcarchive/Info.plist")
           if [ "$ARCHIVED" != "$VERSION" ]; then

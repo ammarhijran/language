@@ -9,6 +9,7 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { NEWS } from '../js/news.js';
 import { loadLanguage } from '../js/languages/index.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -38,12 +39,12 @@ for (const code of codes) {
   const now = Date.now();
   const cards = Object.fromEntries(L.words.slice(0, 80).map((w, i) => [w.id, { ease: 2.5, interval: 5, reps: 1 + (i % 6), lapses: 0, due: now + ((i % 9) - 3) * 864e5, added: now - 864e6 }]));
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 760 } });
-  await context.addInitScript(([lang, seeded]) => {
+  await context.addInitScript(([lang, seeded, newsId]) => {
     if (location.protocol === 'about:') return;
     if (!localStorage.getItem('lisan:v1')) {
       const own = { ja: '図書館員', ar: 'فراشة', uk: 'метелик', tr: 'uğur böceği' }[lang];
       localStorage.setItem('lisan:v1', JSON.stringify({
-        settings: { onboarded: true, lang, newsSeen: '2026-11-l', autoplay: true, gameOn: true },
+        settings: { onboarded: true, lang, newsSeen: newsId, autoplay: true, gameOn: true },
         progress: { [lang]: { cards: seeded, days: {} } },
         words: { [lang]: [{ id: 'mw-a1', tr: own, en: 'made up', read: '', note: '', at: 1, last: 1 }] },
       }));
@@ -55,7 +56,7 @@ for (const code of codes) {
       speechSynthesis.speak = (u) => setTimeout(() => u.onend && u.onend(), 5);
       speechSynthesis.cancel = () => {};
     } catch { /* no speech synthesis here */ }
-  }, [code, cards]);
+  }, [code, cards, NEWS.id]);
   const page = await context.newPage();
   const errors = new Map();
   const note = (msg) => {
@@ -72,17 +73,17 @@ for (const code of codes) {
     'speak/alphabet', 'speak/alphabet/quiz', 'speak/alphabet/harmony', 'speak/alphabet/iotated', 'speak/alphabet/particles', 'speak/alphabet/sun'];
   let clicks = 0;
   for (let step = 0; step < CLICKS; step++) {
+    if (step % 100 === 0) console.log(code, step, "steps");
     if (step % 30 === 0) {
       await page.goto(`${BASE}#/${starts[Math.floor(rnd() * starts.length)]}`).catch(() => {});
       await page.waitForTimeout(150);
     }
-    const handles = await page.$$('button:not([disabled]), a[href^="#/"], input[type=checkbox], select, .option, .tile');
-    const visible = [];
-    for (const handle of handles.slice(0, 120)) {
-      if (await handle.isVisible().catch(() => false)) visible.push(handle);
-    }
-    if (!visible.length) { await page.goBack().catch(() => {}); continue; }
-    const el = visible[Math.floor(rnd() * visible.length)];
+    // Filter inside Chromium instead of querying up to 120 handles per click.
+    const choices = page.locator(':is(button:not([disabled]), a[href^="#/"], input[type=checkbox], select, .option, .tile):visible');
+    const count = Math.min(120, await choices.count());
+    if (!count) { await page.goBack({ timeout: 1500 }).catch(() => {}); continue; }
+    const el = await choices.nth(Math.floor(rnd() * count)).elementHandle({ timeout: 800 }).catch(() => null);
+    if (!el) continue;
     const label = await el.evaluate((e) => (e.innerText || e.getAttribute('aria-label') || '').slice(0, 30)).catch(() => '');
     if (SKIP.test(label)) continue;
     const tag = await el.evaluate((e) => e.tagName).catch(() => '');
@@ -95,7 +96,7 @@ for (const code of codes) {
       }
       clicks++;
     } catch { /* covered or gone: try something else */ }
-    if (rnd() < 0.06) await page.goBack().catch(() => {});
+    if (rnd() < 0.06) await page.goBack({ timeout: 1500 }).catch(() => {});
     if (rnd() < 0.05) {
       const input = await page.$('input[type=text]:visible, input[type=search]:visible, textarea:visible');
       if (input) await input.fill(['a', 'ev', 'merhaba', 'x = y', '   '][Math.floor(rnd() * 5)]).catch(() => {});

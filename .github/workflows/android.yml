@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_UPLOAD_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_UPLOAD_KEY: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       # Must increase with every Play Store upload.
       LISAN_VERSION_CODE: ${{ github.run_number }}
     steps:
@@ -64,9 +64,9 @@ jobs:
           path: ${{ steps.apk.outputs.name }}
 
       # Keep one always-current "Android test build" release with the APK
-      # attached, so it can be downloaded straight from a phone.
+      # attached. Branch builds stay in Actions unless explicitly dispatched.
       - name: Publish test build release
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
           GH_TOKEN: ${{ github.token }}
           APK: ${{ steps.apk.outputs.name }}
@@ -95,7 +95,7 @@ jobs:
       # 26 November 2026), so a bundle is built only when the push changes the
       # app itself: what scripts/build-web.js copies, the Android project, and
       # the packages. Docs, tests, store art and release notes alone build only
-      # the test APK. A manual run, a pull request or a first push always counts.
+      # the test APK. Manual runs and first pushes count as changed. Signing also requires HAS_UPLOAD_KEY.
       - name: Does this push change the app?
         id: changed
         env:

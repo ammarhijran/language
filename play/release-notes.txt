@@ -1,3 +1,4 @@
 <en-US>
+Try Quick recall on Home after learning a word. Reveal its meaning without changing your review schedule. Add the phrase widget to your home screen for a daily phrase. Watch the tea glass at launch.
 Layout fixes for tablets and small phones: no word is cut in two any more. The Home shortcuts sit two by two unless there is room for four, the Speak tiles and Journey numbers get more space with larger text, and on a narrow phone the save and show buttons sit under each phrase.
 </en-US>

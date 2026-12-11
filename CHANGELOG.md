@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+- Quick recall on Home lets you reveal a learned word and try another without changing its review date.
+- Android and iOS 17+ home screen widgets show a rotating phrase with an English meaning. The phrases cycle through all four languages independently of your study language.
+- The tea glass settles into place on launch. Reduced motion skips the animation.
+
 ### Changed
 - **No word cut in two:** on a 10-inch tablet the Home shortcuts no longer squeeze into one row ("Phrasebook" broke in the middle); they sit two by two unless there is room, the Speak tiles do the same on a small phone with larger text, the Journey numbers have wider columns, and on a narrow phone the ★ and Show buttons go under a phrase so long words keep the row's width.
 - **A cleaner look, shared with the developer's other apps:** English text is set in Inter (bundled, so it looks the same on every phone; Turkish ğ ş İ included), and Arabic, Japanese and Cyrillic keep their own faces. The streak, level, daily quests, weekly challenges and the chest use line icons instead of emoji (emoji stay as pictures of what you learn). Cards have rounder corners, buttons are at least 48px tall and the main button of a screen 56px. The Home header is a deep gradient of your colour, now easy to read in dark mode too.

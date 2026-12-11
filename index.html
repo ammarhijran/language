@@ -67,6 +67,11 @@
     .boot-mark { display: none; }
     .boot.intro .boot-mark { display: block; position: absolute; top: 50%; left: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; }
     .boot.intro .boot-brand { position: absolute; top: calc(50% + 116px); left: 0; right: 0; justify-content: center; font-size: 1.9rem; animation: boot-rise .45s cubic-bezier(.2, .8, .2, 1) .12s backwards; }
+    .boot.intro { background-image: radial-gradient(ellipse at center, #6935b2, transparent 68%); }
+    @media (prefers-reduced-motion: no-preference) {
+      .boot.intro .boot-mark { animation: tea-settle .62s cubic-bezier(.2,.8,.2,1) both; }
+    }
+    @keyframes tea-settle { from { opacity:.5; transform: translateY(8px) scale(.94); } 72% { transform: translateY(-2px) scale(1.02); } to { opacity:1; transform:none; } }
     .boot.intro .boot-icon { display: none; }
     .boot.intro .boot-spinner, .boot.intro .boot-text { position: absolute; top: calc(50% + 176px); opacity: 0; animation: boot-later .3s ease 1.6s forwards; }
     .boot.intro .boot-text { top: calc(50% + 214px); left: 16px; right: 16px; margin: 0 auto; }

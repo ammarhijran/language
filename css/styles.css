@@ -1727,3 +1727,10 @@ html[data-motion="off"] .chest .spark { display: none; }
 .view.enter .path-step:nth-child(n+4) { animation-delay: .18s; }
 /* Narrow phones: a smaller swing, so the labels stay on screen. */
 @media (max-width: 380px) { .path-step { translate: calc(var(--x) * .7) 0; } }
+
+.recall-card { background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--action) 10%,var(--surface))); overflow-wrap:anywhere; }
+.recall-card button { margin-top:var(--sp-3); }
+.recall-answer { margin:var(--sp-2) 0 0; font-weight:600; }
+@media (prefers-reduced-motion:no-preference) {
+  .recall-answer { animation:enter-up var(--time-move) var(--move-ease) backwards; }
+}

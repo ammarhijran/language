@@ -35,6 +35,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+          test -d build/Build/Products/Debug-iphonesimulator/App.app/PlugIns/Daily.appex
 
       - name: Package simulator app
         run: cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/Lisan-simulator.zip" App.app
