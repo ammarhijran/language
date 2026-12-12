@@ -242,6 +242,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   are unchanged. The Data safety form declares voice recordings (below). A new release does not
   restart the 14-day tester clock (it counts opted-in testers, not releases), but sending
   listing changes while a build is in review would restart that review: wait for it to go live.
+- Build 296 (12 December; the `work` merge: Quick recall, safer backup restore, reminder and
+  sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) was reported to App for
+  upload and review under the owner's rule. It is the first of the 2-3 closed-test updates.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
