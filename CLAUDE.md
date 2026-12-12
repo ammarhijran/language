@@ -168,12 +168,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   widgets (Android, and an iOS 17 "Daily" extension with a second app ID) were held back until the
   first TestFlight build works and the owner decides. `work` itself is left untouched.
   Codex then added three commits there (12 December, tip 2475651, based on the work tip before
-  our merge): per-course voice speed and separate Arabic voice choices (dd6acf6), an offline
-  voice comparison page with ten Supertonic 3 clips outside the app (2f82b0e), and optional
-  Auth0 account sync, off until configured (2475651). Reviewed read-only on 13 December: tests
-  521/521, Arabic smoke and the account smoke pass; merging them conflicts in CHANGELOG,
-  release notes and home.js (the IPA line: keep `ipaText`). Nothing merged; see the review sent
-  to App for the recommendation.
+  our merge). On the owner's word (13 December) the voice settings (dd6acf6: a speed per
+  course in `settings.rates`, falling back to `rate`; separate Standard and Egyptian Arabic
+  voices; an online Egyptian voice that fails falls back to a local MSA voice reading the MSA
+  form; `js/voiceProfiles.js`) and the reviewers' voice page (2f82b0e: `npm run voices`, ten
+  Supertonic 3 clips under Open RAIL-M in `scripts/voice-samples/`, outside the app; see
+  `docs/voices.md`) were merged as 367ac6f. Optional Auth0 account sync (2475651) stays on
+  `work`: it would add @capacitor/browser and a URL scheme and rewrite privacy.html and the
+  listing; it needs a hosted server, Data safety and App Privacy updates, a public deletion
+  URL and Sign in with Apple beside other social logins before it can ship.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
