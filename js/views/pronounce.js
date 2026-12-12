@@ -38,7 +38,7 @@ export default function pronounce(ctx, tab, ...args) {
         const name = (code === 'ja' && t.ja) || t.name;
         const short = (code === 'ja' && t.ja) || t.short;
         return h('a', { href: `#/speak/${t.id}`, class: t.id === tab ? 'active' : '', 'aria-current': t.id === tab ? 'page' : null },
-          short ? [h('span', { class: 'tab-long' }, name), h('span', { class: 'tab-short', 'aria-hidden': 'true' }, short)] : name);
+          short ? [h('span', { class: 'tab-long' }, name), h('span', { class: 'tab-short' }, short)] : name);
       })),
     body,
   );
@@ -64,13 +64,13 @@ function alphabet(ctx) {
   const code = lang.code;
   const tile = (l) => h('button', {
     type: 'button', class: `letter${l.special ? ' special' : ''}`, 'aria-haspopup': 'dialog',
-    'aria-label': `${l.upper}${l.lowerIsName ? `, ${l.lower}` : ''}: /${l.ipa}/. ${l.hint}`,
+    'aria-description': l.lowerIsName ? `${l.lower}. ${l.hint}` : l.hint,
     onclick: (e) => open(l, e.currentTarget),
   },
-    h('span', { class: 'letter-big', 'aria-hidden': 'true' },
+    h('span', { class: 'letter-big' },
       h('span', { lang: code }, l.upper),
       !l.lowerIsName && l.lower !== l.upper ? h('small', { lang: code }, l.lower) : null),
-    h('span', { class: 'ipa', 'aria-hidden': 'true' }, `/${l.ipa}/`));
+    h('span', { class: 'ipa' }, `/${l.ipa}/`));
 
   function open(l, from) {
     ctx.say(l.ex[0]);

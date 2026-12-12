@@ -328,7 +328,7 @@ export function modeSwitch(ctx, { rerender = true } = {}) {
     h('div', { class: 'pill-row', role: 'group', 'aria-labelledby': 'study-mode-title' }, STUDY_MODES.map((m) => h('button', {
       type: 'button', class: `pill${m.id === now ? ' selected' : ''}`, 'aria-pressed': String(m.id === now), dataset: { mode: m.id },
       onclick: () => { ctx.store.updateSettings({ studyMode: m.id }); if (rerender) ctx.rerender(); },
-      'aria-label': m.name,
+      'aria-label': m.id === 'all' ? 'All exercise types' : m.name,
     }, h('span', { 'aria-hidden': 'true' }, `${m.emoji} `), m.id === 'all' ? 'All' : m.name))),
     hint);
 }

@@ -188,8 +188,13 @@ export function chooseReviewType(card, word, lang, { typing = true, speaking = t
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** Calendar day on the learner's clock, including daylight-saving changes. */
+export function localDayIndex(d = new Date()) {
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+}
+
 export function wordOfTheDay(ctx, d = new Date()) {
-  const day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+  const day = localDayIndex(d);
   const withExamples = ctx.lang.words.filter((w) => w.ex);
   const words = withExamples.length >= 30 ? withExamples : ctx.lang.words;
   return words[(day * 7919) % words.length];

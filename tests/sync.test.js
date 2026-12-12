@@ -320,3 +320,17 @@ test('game merge: weekly challenges in the same week combine; a newer week wins'
   const newer = mergeGame({ week: week('2026-11-09', { A: { xp: 900 } }) }, { week: week('2026-11-16', { B: { xp: 10 } }) });
   assert.equal(newer.week.key, '2026-11-16');
 });
+
+test('equal-stamp card edits converge in either direction and repeated merges', () => {
+  const payload = (c) => ({ progress: { tr: { cards: { word: c } } } });
+  const merged = (a, b) => mergeAll(payload(a), payload(b)).progress.tr.cards.word;
+  const a = card(T0);
+  for (const b of [{ deleted: true, last: T0 }, { ...a, reps: a.reps + 1 }, { ...a, ease: 2.9 }]) {
+    const result = merged(a, b);
+    assert.deepEqual(result, merged(b, a));
+    assert.deepEqual(result, merged(result, a));
+    assert.deepEqual(result, merged(result, b));
+  }
+  assert.equal(merged(a, { deleted: true, last: T0 }).deleted, true);
+  assert.deepEqual(merged(a, { deleted: true, last: T0 - 1 }), a);
+});

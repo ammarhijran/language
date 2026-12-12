@@ -274,7 +274,7 @@ function listView(ctx, texts, own = []) {
     ...head,
     h('p', { class: 'muted' }, `${all.length} graded texts with audio line by line: dialogues, stories, everyday texts, speeches, proverbs and tongue twisters. Tap words for their meaning, then check you understood.`),
     h('div', { class: 'read-progress' },
-      meter(done, all.length, done === all.length ? 'done' : ''),
+      meter(done, all.length, done === all.length ? 'done' : '', 'Texts completed'),
       h('span', { class: 'muted small' }, `${done} of ${all.length} done`)),
     ownTop(ctx, own),
     h('div', { class: 'read-filters' },
@@ -1031,7 +1031,7 @@ function repeatMode(ctx, text) {
     const title = h('p', { class: 'kicker', tabindex: '-1' }, `Line ${i + 1} of ${n}`);
     set(card,
       title,
-      meter(i + 1, n),
+      meter(i + 1, n, '', 'Reading progress'),
       h('p', { class: 'read-big', ...textAttrs(lang) }, line.tr),
       reading ? h('p', { class: 'reading small' }, reading) : null,
       h('p', { class: 'read-en' }, line.en),
@@ -1422,7 +1422,7 @@ function gapMode(ctx, text) {
     }, h('span', { class: 'option-label', ...textAttrs(lang) }, opt)));
     set(card,
       title,
-      meter(i + 1, items.length),
+      meter(i + 1, items.length, '', 'Practice progress'),
       line.speaker ? h('span', { class: 'read-speaker' }, line.speaker) : null,
       h('p', { class: 'read-big gap-line', ...textAttrs(lang) }, it.before, blank, it.after),
       line.en ? h('p', { class: 'read-en' }, line.en) : null,

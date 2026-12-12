@@ -2,7 +2,7 @@
 //   node scripts/icons.cjs
 // - the web app's icons (icons/), including a maskable one
 // - Android launcher icons (adaptive foreground and themed monochrome at 108 dp, legacy and round at 48 dp)
-// - the sources Capacitor's asset tool reads (assets/icon-*.png) and the iOS app icon
+// - the reusable launcher images (assets/icon-*.png) and the iOS app icon
 // - the start screen's mark (icons/splash-mark.svg) and Android's launch splash for
 //   versions before 12 (every res/drawable*/splash.png, at its own size): the tea glass
 //   at 288 dp on violet, where Android 12's system splash and index.html put it

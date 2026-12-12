@@ -198,9 +198,9 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-export function meter(value, max, cls = '') {
-  const pct = max ? Math.round((value / max) * 100) : 0;
-  return h('div', { class: `meter ${cls}`, role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+export function meter(value, max, cls = '', label = 'Progress') {
+  const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
+  return h('div', { class: `meter ${cls}`, role: 'progressbar', 'aria-label': label, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
     h('div', { class: 'meter-fill', style: { width: `${pct}%` } }));
 }
 

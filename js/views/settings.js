@@ -155,21 +155,37 @@ export default function settings(ctx, section = '') {
   const timeOk = (t) => { const { hour, minute } = parseTime(t); return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`; };
   const reminderTime = h('input', {
     type: 'time', class: 'select', id: 'reminder-time', value: timeOk(s.reminderTime || DEFAULT_TIME), disabled: !s.reminder,
-    onchange: (e) => { store.updateSettings({ reminderTime: timeOk(e.target.value) }); ctx.planReminders?.(); },
+    onchange: (e) => { store.updateSettings({ reminderTime: timeOk(e.target.value) }); void applyReminderPlan(); },
   });
+  let reminderRequest = 0;
+  async function applyReminderPlan() {
+    const request = ++reminderRequest;
+    reminderNote.textContent = 'Updating reminders...';
+    const count = await ctx.planReminders?.();
+    if (request !== reminderRequest) return;
+    if (count < 0 || (reminderOn.checked && !count)) {
+      reminderNote.textContent = 'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.';
+    } else {
+      reminderNote.textContent = count ? `${count} reminders scheduled at ${reminderTime.value}. Today is skipped if your goal is met.` : 'Reminders off.';
+    }
+  }
   const reminderOn = h('input', {
     type: 'checkbox', checked: !!s.reminder,
     onchange: async (e) => {
       const box = e.target;
-      if (box.checked && !(await askPermission())) {
-        box.checked = false;
-        reminderNote.textContent = 'Notifications are turned off for Verbuzo. Allow them in your phone’s Settings → Apps → Verbuzo → Notifications, then switch this on again.';
-      } else {
-        reminderNote.textContent = box.checked ? `You’ll get one reminder a day at ${reminderTime.value} - skipped once you’ve met your goal.` : '';
+      box.disabled = true;
+      try {
+        if (box.checked && !(await askPermission())) {
+          box.checked = false;
+          reminderNote.textContent = 'Allow notifications for Verbuzo in phone settings, then switch this on again.';
+          return;
+        }
+        store.updateSettings({ reminder: box.checked });
+        reminderTime.disabled = !box.checked;
+        await applyReminderPlan();
+      } finally {
+        box.disabled = false;
       }
-      store.updateSettings({ reminder: box.checked });
-      reminderTime.disabled = !box.checked;
-      ctx.planReminders?.();
     },
   });
   const reminderCard = group('reminder', 'Daily reminder', () => (store.getSettings().reminder ? `On at ${store.getSettings().reminderTime}` : 'Off'),
@@ -179,6 +195,7 @@ export default function settings(ctx, section = '') {
         h('label', { class: 'field', for: 'reminder-time' }, h('span', null, 'At'), reminderTime),
         h('p', { class: 'hint' }, 'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
         reminderNote,
+        h('button', { class: 'btn ghost small', type: 'button', onclick: applyReminderPlan }, 'Refresh reminders'),
       ]
       : h('p', { class: 'hint' }, 'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.'));
 

@@ -2,6 +2,11 @@
 
 ## Mobile checks learned on 2026-12-11
 
+- `node scripts/icons.cjs` uses Playwright to render the native and web icons directly. The old Capacitor asset generator has been removed. Use the SVGs in `design/icons` when the mark changes.
+
+- Test sync both ways when review and deletion have equal timestamps. The deletion must survive both orders. Keep the encoded and decoded size limits aligned on send and receive.
+- Verify an interrupted reminder change with `tests/reminder-update.test.js`. Use the alternate notification IDs before cancelling the previous plan. Test local daily rotation across daylight saving changes.
+
 - Test Quick recall with two learned cards. A fresh profile hides it. The smoke suite now checks reveal, next and unchanged card schedules for each language. Run the 320 px pass with large text too.
 - When running the random click and word wrapping checks together, use `WORDS_PORT=8180 npm run words`. Both scripts otherwise bind port 8178. The click test reads the current NEWS.id and asks Chromium to filter visible choices. Use separate MONKEY_PORT values when running individual languages together.
 - The Daily widget cycles through a bundled multilingual deck. Provision its identifier alongside the app and verify the extension in both simulator and distribution builds.

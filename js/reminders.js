@@ -12,7 +12,7 @@ import { hasPlugin, plugin } from './native.js';
 
 const LN = plugin('LocalNotifications');
 export const DAYS_AHEAD = 14;
-export const FIRST_ID = 4100; // ids FIRST_ID … FIRST_ID + DAYS_AHEAD - 1
+export const FIRST_ID = 4100; // two banks of DAYS_AHEAD IDs for safe replacement
 export const DEFAULT_TIME = '19:00';
 
 export const remindersSupported = () => hasPlugin('LocalNotifications');
@@ -62,7 +62,7 @@ export function plan({ time, now = new Date(), langName, dueAt, streak = 0, goal
   return out;
 }
 
-const allIds = () => Array.from({ length: DAYS_AHEAD }, (_, i) => ({ id: FIRST_ID + i }));
+const ids = (offset) => Array.from({ length: DAYS_AHEAD }, (_, i) => ({ id: FIRST_ID + offset + i }));
 
 /** 'granted' | 'denied' | 'prompt' | 'unsupported' */
 export async function permission() {
@@ -80,26 +80,40 @@ export async function askPermission() {
   } catch { return false; }
 }
 
-/**
- * Bring the scheduled reminders in line with the settings. Safe to call
- * often; it never asks for permission (the Settings switch does that).
- * @returns {Promise<number>} how many reminders are now scheduled
- */
-export async function syncReminders({ settings, langName, dueAt, streak, goalMetToday, now }) {
+// Queue changes so a slow launch replan cannot overwrite a more recent Settings change.
+let queue = Promise.resolve();
+
+/** Returns the scheduled count, 0 when off or unavailable, and -1 on a failed change. */
+export function syncReminders(options) {
+  queue = queue.then(() => replacePlan(options)).catch(() => -1);
+  return queue;
+}
+
+async function replacePlan({ settings, langName, dueAt, streak, goalMetToday, now }) {
   if (!remindersSupported()) return 0;
-  try {
-    await LN.cancel({ notifications: allIds() });
-    if (!settings.reminder || (await permission()) !== 'granted') return 0;
-    const notifications = plan({ time: settings.reminderTime, now, langName, dueAt, streak, goalMetToday })
-      .map((n) => ({
-        id: n.id, title: n.title, body: n.body,
-        // allowWhileIdle: still delivered in Doze; an inexact alarm is fine for a reminder
-        schedule: { at: n.at, allowWhileIdle: true },
-        extra: { route: '/review' },
-      }));
-    if (notifications.length) await LN.schedule({ notifications });
-    return notifications.length;
-  } catch { return 0; }
+  if (!settings.reminder) {
+    await LN.cancel({ notifications: [...ids(0), ...ids(DAYS_AHEAD)] });
+    return 0;
+  }
+  if ((await permission()) !== 'granted') return -1;
+
+  // Android cancels an existing alarm before replacing its ID. Schedule into the
+  // other range first so a rejected update leaves the current reminders intact.
+  const pending = await LN.getPending();
+  const active = new Set((pending?.notifications || []).map((n) => n.id));
+  const previous = ids(0).some((n) => active.has(n.id)) ? 0 : DAYS_AHEAD;
+  const offset = DAYS_AHEAD - previous;
+  const notifications = plan({ time: settings.reminderTime, now, langName, dueAt, streak, goalMetToday })
+    .map((n) => ({
+      id: n.id + offset, title: n.title, body: n.body,
+      schedule: { at: n.at, allowWhileIdle: true },
+      extra: { route: '/review' },
+    }));
+  await LN.schedule({ notifications });
+  const keep = new Set(notifications.map((n) => n.id));
+  const obsolete = [...ids(0), ...ids(DAYS_AHEAD)].filter((n) => active.has(n.id) && !keep.has(n.id));
+  if (obsolete.length) await LN.cancel({ notifications: obsolete });
+  return notifications.length;
 }
 
 /** Run fn(route) when the learner taps a reminder. */

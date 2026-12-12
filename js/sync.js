@@ -121,6 +121,7 @@ export async function encode(payload, { passphrase = '' } = {}) {
     throw new SyncError('weak-passphrase', `Use a passphrase of at least ${MIN_PASSPHRASE} characters.`);
   }
   let bytes = new TextEncoder().encode(JSON.stringify({ app: 'lisan', v: 1, ...payload }));
+  if (bytes.length > MAX_JSON) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
   let flags = '';
   if (canCompress()) {
     bytes = await pipe(bytes, new CompressionStream('deflate-raw'));
@@ -137,7 +138,9 @@ export async function encode(payload, { passphrase = '' } = {}) {
     bytes.set(ct, salt.length + iv.length);
     flags += 'ek';
   }
-  return `${PREFIX}.${flags || '-'}.${toB64url(bytes)}`;
+  const data = toB64url(bytes);
+  if (data.length > MAX_CODE) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
+  return `${PREFIX}.${flags || '-'}.${data}`;
 }
 
 /** Find a sync code inside pasted text (chat apps may add line breaks or extra words). */
@@ -518,6 +521,16 @@ function mergeDay(a, b) {
   return out;
 }
 
+// Card fields are scalar. Sort keys so property insertion order cannot break a tie.
+function preferIncomingCard(local, remote) {
+  const delta = stamp(remote) - stamp(local);
+  if (delta !== 0) return delta > 0;
+  if (!!remote.deleted !== !!local.deleted) return !!remote.deleted;
+  if ((remote.reps || 0) !== (local.reps || 0)) return (remote.reps || 0) > (local.reps || 0);
+  const key = (card) => JSON.stringify(card, Object.keys(card).sort());
+  return key(remote) > key(local);
+}
+
 /**
  * Merge one language's progress. Only this device's own reset (local.resetAt)
  * filters anything: the other device's cards and days from before it are left
@@ -537,7 +550,7 @@ function mergeLang(local = {}, remote = {}) {
     const lc = cards[id];
     const had = !!lc && !lc.deleted;
     if (stamp(rc) < resetAt) { if (!rc.deleted && !had) skipped++; continue; }
-    if (lc && stamp(rc) <= stamp(lc)) continue;
+    if (lc && !preferIncomingCard(lc, rc)) continue;
     cards[id] = clone(rc); // tombstones are kept too, so the removal reaches other devices
     if (rc.deleted) { if (had) removed++; } else if (had) updated++; else added++;
   }

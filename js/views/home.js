@@ -5,7 +5,7 @@
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, storageBanner } from '../ui.js';
 import { voiceBanner, playButton, readingLine, glyph, devicePref } from '../components.js';
-import { computeStats, nextTopics, topicCounts, wordOfTheDay, learnedWords } from '../stats.js';
+import { computeStats, nextTopics, topicCounts, wordOfTheDay, localDayIndex, learnedWords } from '../stats.js';
 import { challengeList, repairBanner } from './journey.js';
 import { newsToShow } from '../news.js';
 import { tripKit } from '../kit.js';
@@ -137,7 +137,7 @@ export default function home(ctx) {
       h('a', {
         class: `goal-ring${done >= goal ? ' done' : ''}`, href: '#/journey', style: { '--pct': pct },
         title: 'Daily goal - see your goals',
-        'aria-label': `Daily goal: ${Math.min(done, goal)} of ${goal} exercises done today. Open goals`,
+        'aria-description': `Daily goal of ${goal} exercises. Open goals`,
       }, h('span', null, done >= goal ? icon('check', 22) : h('b', null, String(done)), h('small', null, done >= goal ? 'goal met' : `of ${goal} today`)))),
     storageBanner(ctx, { link: true }),
     voiceBanner(ctx),
@@ -242,7 +242,7 @@ function levelLine(ctx) {
 
 // Low-pressure recall without advancing the spaced review schedule.
 function recallCard(ctx, learned) {
-  let index = Math.floor(Date.now() / 86400000) % learned.length;
+  let index = localDayIndex() % learned.length;
   const prompt = h('div', { 'aria-live': 'polite' });
   const button = h('button', { type: 'button', class: 'btn ghost small' });
   let revealed = false;

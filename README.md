@@ -30,7 +30,7 @@ The Android home widget and iOS 17+ medium widget show one of twelve short Turki
 - **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px.
 - **Motion:** screens come in block by block, rings and progress bars fill up, and buttons give a little when pressed; the device's reduce-motion setting turns it off.
 - **Display settings:** larger text for the whole app, and reading aids you can turn down as you learn the script - hide rōmaji (kana only) or all readings in Japanese, or the transliteration in Arabic. New words and answers always show the full reading.
-- **Daily reminder** (Android and iOS apps): one notification a day at the time you choose, saying what's waiting ("12 Turkish words are ready for review"), skipped once you've met your goal. Scheduled on the device; nothing is sent anywhere.
+- **Daily reminder** (Android and iOS apps): one notification a day at the time you choose, saying what's waiting ("12 Turkish words are ready for review"), skipped once you've met your goal. The app schedules up to 14 days locally. It schedules a replacement before removing the current plan. If an update fails, review the warning in Settings and retry.
 - **Continue where you left off:** the app remembers your topic, and the learning path mixes word topics, phrase situations and everyday speech. Leaving a lesson half-way keeps the words you've seen.
 - **Focused lessons:** sessions run full screen; after each answer a bottom sheet shows right/wrong with the answer, and Continue is always in reach.
 
@@ -107,8 +107,10 @@ Verbuzo has no backend. To copy progress to another phone, tablet or computer, g
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
 
-Merging never overwrites:
-- **Words:** the most recently reviewed copy of each word wins. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
+Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
+
+Merge rules
+- **Words:** the most recently reviewed copy of each word wins. At an identical timestamp, deletion wins over review. Two reviews use the higher repetition count first, then a stable tie-break so both devices agree. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
 - **Daily activity, XP and counters:** kept per device (G-counter CRDTs) and added up, so practice on two devices on the same day counts fully, and syncing in any order or repeatedly never double-counts.
 - **Badges:** combined. A reward is never paid twice.
 - **Reset progress** stays on the device where you use it; **Erase all data** (Settings) erases everything on that device.
