@@ -29,6 +29,12 @@ The recordings and original transcripts come from [Google FLEURS](https://huggin
 
 Only the Egyptian Arabic pair uses AI. Both clips retain the original F5 and M1 presets of [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) under the [BigScience Open RAIL-M license](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE). They use the model's general `ar` setting. A fluent listener should review accent and delivery. Transcription alone cannot establish naturalness.
 
+### Check playback in Chromium
+
+With [Playwright and Chromium installed](../README.md#running-it), run `node scripts/voice-smoke.cjs`. It renders the offline page in memory, disables browser speech, blocks requests and uses a 320 px touch viewport. It checks interruption, language changes, expanded credits and A then B playback in all five groups. It uses the bundled MP3s even if you previously ran the Azure trial. No server, API key or generated file is needed.
+
+The check establishes that Chromium plays the clips in sequence. Listen separately for accent, clarity and naturalness. Check Settings > Audio on a real device for the voices used in lessons.
+
 ### Maintaining the samples
 
 The checked-in MP3s are sufficient for `npm run voices`. The page generator checks the phrase and clip hashes. The following maintenance operations use Python with NumPy and FFmpeg with libmp3lame.

@@ -2,13 +2,18 @@
 
 ## Unreleased
 
-### Added
+### In review on `work`
 - Android and iOS builds can offer optional account sync when configured. Download and review encrypted progress before merging it. Offline codes and full backups still work without signing in.
 - The offline voice review page plays two human readings each for Turkish, Ukrainian, Japanese and Standard Arabic. It keeps the original Egyptian AI samples. Run `npm run voices` and choose Play both to hear each pair. In-app playback still uses your device.
 - Audio remembers speed per course. Try separate Standard and Egyptian Arabic voices and see which voice is available offline. If an online Egyptian voice fails, Verbuzo adapts the spelling when it switches to a local Standard Arabic voice.
-- Quick recall on Home lets you reveal a learned word and try another without changing its review date.
 - Android and iOS 17+ home screen widgets show a rotating phrase with an English meaning. The phrases cycle through all four languages independently of your study language.
-- The tea glass settles into place on launch. Reduced motion skips the animation.
+
+### Included in the Play closed test from build 296
+
+- Quick recall on Home lets you reveal a learned word and try another without changing its review date.
+- Backup imports show a preview before replacing data. A failed save preserves your current progress. Only a full export updates Last backup.
+- Failed reminder changes keep the previous schedule. Simultaneous deletion and review resolve to deletion on both devices. Large sync codes prompt you to use a backup file.
+- The V settles into place on launch. Reduced motion skips the animation.
 
 ### Changed
 - **No word cut in two:** on a 10-inch tablet the Home shortcuts no longer squeeze into one row ("Phrasebook" broke in the middle); they sit two by two unless there is room, the Speak tiles do the same on a small phone with larger text, the Journey numbers have wider columns, and on a narrow phone the ★ and Show buttons go under a phrase so long words keep the row's width.

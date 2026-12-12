@@ -22,24 +22,24 @@ Before distributing a build with [account sync](docs/account-sync.md), review th
 
 To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
+### Release status
 
-**New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+The [main project notes at 52bedbf](https://github.com/ammarhijran/language/blob/52bedbf26c5aac2d9febaa1d779c063da631bfb0/CLAUDE.md) report the following status. Check the relevant console for changes before publishing.
+
+- **Google Play** approved build 296 (1.0.0, commit `e28806f`) for the closed test, replacing 281. Twelve testers had opted in by 9 December. Confirm the 14 continuous days and production eligibility in Play Console.
+- **App Store Connect** has an iOS record for Verbuzo at Prepare for Submission. The first signed TestFlight build, screenshots, listing, App Privacy answers and support URL remain pending.
+- **Review branch** builds include the two Daily widgets, revised audio controls and optional account sync. These are outside build 296. The off-app sample page stays outside both store binaries. The first TestFlight plan on main excludes the Daily extension.
+
+The Android workflow can produce a signed Play bundle on app changes to `main` and manual runs with signing configured. It includes `play/release-notes.txt` and `build.txt` beside the AAB. A separate uploader handles main bundles. Other branches get a test APK in Actions. Check the selected commit and release notes before publishing.
 
 ---
 
-## 1. Decide these first
+## 1. Existing app identity
 
-These are hard or impossible to change after your first upload.
+1. Both store records use the **app ID** `com.ammarmahdi.lisan`. Keep it consistent in Capacitor, Android and Xcode so existing installs can update.
 
-1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) If it ever has to change before the first upload, edit:
-   - `appId` in `capacitor.config.json`
-   - `applicationId` in `android/app/build.gradle`
-   - `PRODUCT_BUNDLE_IDENTIFIER` in `ios/App/App.xcodeproj/project.pbxproj` (2 places)
-   - `namespace` in `android/app/build.gradle`, `package_name` and `custom_url_scheme` in `android/app/src/main/res/values/strings.xml`, and the package (and folder) of `MainActivity.java`
-
-   > **Test builds and the new ID.** Android treats a different ID as a different app. A test APK from before the change stays installed next to the new one, with its own progress. To move progress across: in the old app, Settings → Data and backup → export a backup (or make a sync code), import it in the new app, then uninstall the old one.
-2. **App name.** "Verbuzo: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Verbuzo". App Store names must be unique, so check it's free when you create the app record (step 3.3).
+   > **Test builds through 192** used `app.lisan.turkish`. Android treats a different ID as a different app. A test APK from before the change stays installed next to the new one, with its own progress. To move progress across: in the old app, Settings → Data and backup → export a backup (or make a sync code), import it in the new app, then uninstall the old one.
+2. The **store name** in both records is "Verbuzo: Speak & Learn". The label under the phone icon is "Verbuzo".
 3. **Contact email.** `privacy.html` shows info@ammarmahdi.com (the address on the Play developer account). Both stores also show a support email publicly.
 4. **Privacy policy URL.** Done: GitHub Pages publishes from `main` (Settings → Pages → Source: GitHub Actions; the `github-pages` environment allows `main`), and every push to `main` redeploys it.
 
@@ -50,16 +50,12 @@ These are hard or impossible to change after your first upload.
 ## 2. Google Play
 
 ### 2.1 Developer account
-- Sign up at <https://play.google.com/console/signup>. There's a one-time US$25 fee and an identity check.
-- **New personal accounts must run a closed test with at least 12 testers for 14 days before they can publish to production.** Plan for that. Organisation accounts are exempt.
+Play account verification is complete. The personal account requires at least 12 testers continuously opted in for 14 days before applying for production access.
 
-### 2.2 Upload key (one time)
-On any computer with Java:
-```bash
-bash scripts/create-upload-key.sh
-```
-1. Save the `.keystore` file and password in a password manager. **Never commit it.**
-2. Add the 4 values it prints under **GitHub → Settings → Secrets and variables → Actions → New repository secret**:
+### 2.2 Existing upload key
+
+The upload key and the following repository secrets are already configured. Keep the key in secure storage. The generator is for initial setup only. Creating a new key locally cannot replace the registered upload key.
+
    - `ANDROID_KEYSTORE_BASE64`
    - `ANDROID_KEYSTORE_PASSWORD`
    - `ANDROID_KEY_ALIAS`
@@ -69,8 +65,8 @@ With the key configured, app changes pushed to `main` and manual Android runs al
 
 To build the bundle on your own computer, set the same four values as `LISAN_KEYSTORE_PATH` (the path to the `.keystore` file), `LISAN_KEYSTORE_PASSWORD`, `LISAN_KEY_ALIAS` and `LISAN_KEY_PASSWORD`, then run `./gradlew bundleRelease` in `android/`. Without `LISAN_KEYSTORE_PATH` the build stops with an error rather than signing the bundle with the public sideload key, which must never become your Play upload key. Installable test APKs (`./gradlew assembleRelease`) still build without it. Android Studio's **Build → Generate Signed App Bundle** also works without these variables: pick your upload `.keystore` there, never `android/app/sideload.keystore`.
 
-### 2.3 Create the app in Play Console
-1. **Create app:**
+### 2.3 Play Console checklist
+1. **Existing app**
    - App name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
    - Default language: English (US)
    - App or game: App
@@ -118,7 +114,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
 ## 3. App Store
 
 ### 3.1 Developer account
-Enroll in the Apple Developer Program at <https://developer.apple.com/programs/enroll/>. It costs US$99/year. Individuals are usually approved in a day or two; organisations need a D-U-N-S number.
+The Apple Developer membership is active. Use the existing app record in section 3.3. Simulator builds run on pushes. A signed archive requires the correct development team and provisioning profiles.
 
 ### 3.2 Get a build into App Store Connect
 Choose one option.
@@ -143,16 +139,14 @@ npm run ios:open
    - `APP_STORE_CONNECT_KEY_P8`: the full text of the `.p8` file
 4. Open the Actions tab, choose **iOS → TestFlight**, then **Run workflow**.
 
-   *This workflow hasn't run yet, because it needs your Apple account. If the first run fails, the log shows which step needs attention.*
+   The first upload is pending the App Manager key, the four repository secrets and approval to run the manual workflow. Verify the selected branch before starting it.
 
-### 3.3 Create the app record
-In App Store Connect, go to **Apps → + → New App**:
-- Platform: iOS
-- Name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
-- Primary language: English (U.S.)
-- The embedded Daily widget needs `com.ammarmahdi.lisan.daily` under the same team. Check that the signing account can provision both targets before archiving.
-- Bundle ID: `com.ammarmahdi.lisan` (step 1.1). It appears after you register it, which Xcode or the workflow does automatically.
-- SKU: `lisan`
+### 3.3 Existing app record
+
+- Platform and primary language are iOS and English (U.S.).
+- The name is `Verbuzo: Speak & Learn`, bundle ID `com.ammarmahdi.lisan`, SKU `lisan`.
+- Version 1.0 is in Prepare for Submission.
+- The first main-branch upload targets App only. This review branch also embeds Daily, and its archive check expects `Daily.appex`. The separate identifier `com.ammarmahdi.lisan.daily` remains unregistered. If the extension proceeds, provision both targets under the same team.
 
 ### 3.4 Fill in the version page
 
@@ -168,10 +162,10 @@ In App Store Connect, go to **Apps → + → New App**:
 Then fill in these App-level pages:
 - **App Privacy:**
   1. Privacy policy URL.
-  2. *Data collection*: "No, we do not collect data from this app". Verbuzo sends nothing to you; the user's own iCloud or computer backup of the phone can include the app's data, which the privacy policy explains. The bundled `PrivacyInfo.xcprivacy` matches this, and also declares the "required reason" APIs the plugins use (UserDefaults for saved progress, file timestamps for sync files). Without those declarations App Store Connect rejects the upload (ITMS-91053).
+  2. **Data collection is unresolved.** Pronunciation scoring can use Apple's speech recognition without requiring on-device processing. Microphone audio may leave the phone. Play already declares voice recordings. Review Apple's current disclosure rules and actual processing before answering. The default `PrivacyInfo.xcprivacy` lists no collected data types. If audio must be declared, update that manifest and the App Privacy answers together. The required-reason declarations for UserDefaults and file timestamps serve a separate purpose.
 - **Age Rating:** answer *None* / *No* throughout. The result is 4+.
 - **Pricing and Availability:** Free, all countries (or your choice).
-- **Export compliance:** already answered. `ITSAppUsesNonExemptEncryption = NO` is in `Info.plist`, so Apple won't ask on every upload.
+- **Export compliance.** The project sets `ITSAppUsesNonExemptEncryption = NO`. Review the actual archive, including any packaged sync encryption, before relying on that answer.
 
 ### 3.5 Test and submit
 - **TestFlight:** builds are available to internal testers right away. External testers need a quick beta review.
@@ -182,6 +176,6 @@ Then fill in these App-level pages:
 ## 4. Shipping updates
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
-   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* on both App and Daily, keeping their versions identical, because the Xcode project itself stays at 1.0.0.
+   - **Android:** the build number is the Actions run number, so it always increases. Check the main bundle and its upload status before attempting any manual upload.
+   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* on App and any embedded extension, keeping their versions identical, because the Xcode project itself stays at 1.0.0.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.

@@ -1,18 +1,5 @@
 # Working notes for this repository
 
-## Mobile checks learned on 2026-12-11
-
-- Use prepareRestore for files from the picker. Check a cancelled import, reselecting the same file and a quota failure with a pending review. Keep the full export date independent of sync code creation. The file format still uses the legacy lisan identifier.
-
-- `node scripts/icons.cjs` uses Playwright to render the native and web icons directly. The old Capacitor asset generator has been removed. Use the SVGs in `design/icons` when the mark changes.
-
-- Test sync both ways when review and deletion have equal timestamps. The deletion must survive both orders. Keep the encoded and decoded size limits aligned on send and receive.
-- Verify an interrupted reminder change with `tests/reminder-update.test.js`. Use the alternate notification IDs before cancelling the previous plan. Test local daily rotation across daylight saving changes.
-
-- Test Quick recall with two learned cards. A fresh profile hides it. The smoke suite now checks reveal, next and unchanged card schedules for each language. Run the 320 px pass with large text too.
-- When running the random click and word wrapping checks together, use `WORDS_PORT=8180 npm run words`. Both scripts otherwise bind port 8178. The click test reads the current NEWS.id and asks Chromium to filter visible choices. Use separate MONKEY_PORT values when running individual languages together.
-- The Daily widget cycles through a bundled multilingual deck. Provision its identifier alongside the app and verify the extension in both simulator and distribution builds.
-
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
@@ -21,6 +8,20 @@ file is about how to work on it without repeating mistakes already made.
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
 step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
 Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
+
+## Review branch and main (12 December 2026)
+
+- Read `git log --left-right --oneline origin/main...HEAD` after fetching. The two branches have
+  diverged. The status here comes from the main notes at `52bedbf` and the work changes through
+  `94398c9`. Check the actual branch before describing what a tester will see.
+- Main took Quick recall, backup previews, reminder and sync fixes and the Android workflow guard.
+  It held both Daily widgets for a decision after the first TestFlight build. Preserve main's
+  `ipaText` handling of stress marks, full-width IPA row and V branding in any integration.
+  Check the Word page and Home at 320 px with large text. Resolve the changelog and Play notes
+  against the latest closed test, keeping held features out of public release notes.
+- The review recorded on main covered work through `2475651` (voice controls, comparison page and
+  an optional account client). It predates the human clips in `94398c9`. These changes and the
+  Daily widgets are on this branch only. A branch APK or simulator build does not publish them.
 
 ## Checks before every commit
 
@@ -47,9 +48,32 @@ does not prove how a real phone voice sounds. Say so when reporting anything abo
 Emulating a touch phone (`isMobile`, `hasTouch`, 320 px, text size `xl`) has found layout bugs the
 desktop viewport missed. Use it for anything with wide content in narrow columns.
 
+### Lessons from mobile and offline checks
+
+- App smoke stubs speech. Run `node scripts/voice-smoke.cjs` separately for the offline comparison.
+  Use the generated HTML in memory, with device speech unavailable and networking blocked.
+  Wait for media events to verify A then B. When switching languages, check the detached player
+  as well as the new controls. Long filenames in the expanded credits must fit at 320 px.
+  See [voice review](docs/voices.md) for the eight human and two synthetic clips and their sources.
+- For the reader test, resolve the speech promise before advancing the mock timer for the gap.
+  Under concurrent Chromium runs a fixed 5 ms delay sometimes elapsed before the player advanced.
+- Use a distinct `SMOKE_PORT` per concurrent app run. `npm run words` and `npm run monkey` both
+  default to port 8178, so set `WORDS_PORT=8180` for the former or change `MONKEY_PORT`.
+  Quick recall needs two learned cards to test reveal, next and unchanged schedules.
+- Use `node scripts/account-smoke.cjs` for the two-device sync round trip. It simulates the native
+  bridges, hosted login and server. Check live callbacks, MFA, deletion and provider revocation
+  separately on physical phones before enabling accounts. See [account setup](docs/account-sync.md).
+- Daily uses a bundled deck. If the widgets proceed, check rotation across daylight saving changes
+  and provision the iOS extension before verifying a signed archive.
+- `node scripts/icons.cjs` renders the web and native icons from `design/icons` with Playwright.
+  The former Capacitor asset generator has been removed.
+
 ## Builds
 
-Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
+Pushes build a test APK and iOS simulator app. The Android workflow limits shared test APK
+publication and Play signing to main pushes and manual runs. Check the run number for the
+`Lisan-1.0.0-build<N>.apk` filename. Branch runs also advance it. TestFlight is a separate
+manual workflow. See [publishing status](STORE.md).
 
 ## Content rules
 
@@ -69,9 +93,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 - `store.js` state: `settings`, `progress` (cards, days, favourites, notes), `game`, `words` (My
   words), `mine` (My texts), `say` (voice respellings), `skills` (recent answers per skill).
-- Sync codes carry progress, game, notes and My words. They do not carry settings, My texts, voice
-  respellings or skills — those are device-local and in backup files only. Keep `privacy.html` in
-  step when that changes.
+- Sync codes and optional account snapshots carry progress, game, notes and My words. Settings,
+  My texts, voice respellings and skills stay local and appear in full backups. Keep the account
+  scope, help and privacy page aligned. Recheck local state before applying a reviewed merge.
+- Test a cancelled file picker, selecting the same file again and a quota failure with a pending
+  review. `prepareRestore` checks the legacy `lisan` file and previews the replacement. Only a full
+  export advances `lastBackup`. Test both orders of a simultaneous review and deletion. Deletion
+  wins the tie. Keep encoded and decoded sync limits aligned on send and receive.
+- A reminder change schedules into the alternate notification IDs before cancelling the previous
+  plan. Test interruption and overlapping replacements with `tests/reminder-update.test.js`.
 - Small per-device conveniences (reader position, last missed words, quiz misses) use
   `devicePref` / `setDevicePref` in `js/components.js`.
 - Voice respellings are keyed by entry id, or by `text:<sentence>` for sentences without an id.
@@ -221,20 +251,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 ## Store launch (in progress)
 
-- Google Play (as of 24 November 2026): verifications passed, the upload key (alias
-  `lisan-upload`) and its four repository secrets are set, and build 206 (1.0.0) is approved on
-  Closed testing, track Alpha. Testers join through a Google Group: give them the group's
-  `/about` link (it has the Join button); the plain group link tells outsiders they lack
-  permission. Production needs 12 testers for 14 days (new personal account). The App Store is
-  on hold (no budget for the programme yet).
-- On Play now (6 December 2026): build 281 (1.0.0; no word cut in two at any width; commit
-  bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test, with 6 testers opted in.
-  The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
-  bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
-  both labelled AI-made in Play's AI declaration; the screenshots are not) and the listing text
-  are unchanged. The Data safety form declares voice recordings (below). A new release does not
-  restart the 14-day tester clock (it counts opted-in testers, not releases), but sending
-  listing changes while a build is in review would restart that review: wait for it to go live.
+- [Publishing status and checklist](STORE.md) tracks Play and App Store Connect. Main reports
+  build 296 (commit `e28806f`, run 49024096622, artifact 16637454377) live on the Play closed test,
+  replacing 281. Twelve testers were reported on 9 December. Confirm continuous eligibility in
+  Play Console before applying for production. Invite testers via the Google Group's `/about` link.
+- The 24 screenshots from `bec9f56` were published for phones and both tablet sizes. The icon and
+  feature graphic were declared AI-made. Bundle approval and listing approval are separate.
+- The iOS record exists. The first signed TestFlight upload, privacy answers and support URL are
+  pending. The review branch checks for a Daily extension in the archive. Main has no such target.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
@@ -257,46 +281,33 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
   the run number, so it always rises; versionName stays 1.0.0.
-- The owner's standing rule since 29 November 2026: merge every change into `main` without
-  asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
-  320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
+- The owner's 29 November instruction to merge changes after checks predates the decision to
+  hold both widgets. Keep that exception when integrating this branch. Run the full checks,
+  including 320 px for layout and monkey after a batch.
+  Branch pushes keep the APK in Actions, so they do not replace the shared test release.
 - The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
   uploads each new Play bundle and sends it for review without asking. Report every new bundle to
   App (below) as soon as it is built. Store listing changes and anything else public still need
   the owner's yes.
-- `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
-  (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
-  the privacy page depend on. `github.io` is not reachable from the cloud container, so a
-  deployed page is confirmed by the workflow result and by someone opening it.
-- Both branches trigger the Android workflow. Only main and manual runs publish, and the
-  `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
+- GitHub Pages publishes from `main` at <https://ammarhijran.github.io/language/>. A privacy
+  policy edit on a review branch does not update the live page. Check the Pages workflow and
+  published `privacy.html` when the policy changes.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
   service may send the microphone audio off the device. `STORE.md` records every answer; keep it,
   the form and `privacy.html` in step if anything new leaves the device.
 - `store/listing.md` is the store copy, with character counts kept exact; the Play listing was
   pasted from it (App matches each field by SHA-256). The note at its top is not listing text.
-- Reporting a bundle to App: the versionCode (the run number), the run id, the
-  `lisan-play-store-bundle` artifact id and the zip's digest from the artifacts API (`gh api`), and that the
-  notes are `release-notes.txt` inside it (source `play/release-notes.txt`). A cloud session cannot
-  download artifacts (`gh api .../artifacts/<id>/zip` redirects to a blob storage host the proxy
-  refuses), so App computes the .aab's own SHA-256 after unzipping. A docs-only push makes no
-  bundle on an existing branch. Look for an APK in the Actions artifacts.
-- Android cannot be built in the cloud container; the CI build is the check. After a native
-  change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
-  source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
-  not request it.
+- When reporting a bundle to App, include the versionCode, run and artifact IDs, ZIP digest
+  and the location of `release-notes.txt`. The .aab digest is separate from the ZIP digest.
+  Confirm the built APK's label, app ID and permissions after native changes. The manifest
+  removes `SCHEDULE_EXACT_ALARM` during merging.
 
 ## Working with the owner's other sessions
 
-- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
-  its tag changes when it restarts, e.g. "App [e91a82]" then "App [a171bf]", while its session id
-  has stayed the same, so reply to the id a message comes from)
-  that drives Chrome for the store consoles and GitHub
-  settings. It can be messaged from here once the owner has allowed this session to reach their
-  devices; reply to the session id its message comes from (see above). It is a
-  Claude Code session on the owner's computer, reached through Remote Control; send to it with
-  `send_message` from the claude-code-remote tools (the plain `SendMessage` bridge is refused).
+- App is the desktop coordinator for store consoles and repository settings. Its tag and session ID
+  can change on restart. Use the current verified conversation when an update is authorized.
+  Keep signed release decisions separate from review-branch build results.
 - Its messages can arrive "held" for the owner's approval: the cloud app says the sender's
   permission mode differs. They come tagged `from-mode="prompting"` even when "app" is in Auto
   (checked 28 November), so the tag does not show its real mode. A test message the same day came
@@ -308,7 +319,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and the icon were each confirmed that way.
 - Its choices can change within the hour (two icons in one evening). Ask the owner before
   spending a build on a branding decision that arrived second-hand.
-- A cloud session cannot drive the owner's Chrome itself. Never enter passwords, pay fees or
+- Check which browser and communication tools are available in the current session. Never enter passwords, pay fees or
   accept agreements for the owner.
 
 ## Working with the owner
@@ -317,8 +328,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   that pronunciation claims are untested on a real phone until someone has listened.
 - When asked to "use Chrome" or another tool that is not present, check, then say so in the first
   sentence and offer what can be done instead.
-- "Continuous learning" has no tool behind it here; it has meant: fold what the session taught
-  into this file. (A skill named `learn` is a tutoring mode and is not that.)
+- For continuous learning, record the failure, its cause and the repeatable check in this file.
+  Turn manual checks that found real issues into small reproducible tests when possible.
 - When asked again to update the docs right after doing so, check what has changed since
   (`git status`, the remote branches) and say plainly if nothing has, instead of inventing edits.
 - App's status messages (in review, live, published) do not each need a push: on 5 December
@@ -333,10 +344,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone — everything since build 46 has only run in desktop Chromium.
+3. Exercise speech quality, voice selection, reminders and offline use on physical devices.
+   Simulator builds and Chromium checks cannot confirm phone speech or provider callbacks.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: twelve testers for 14 days on the closed test (6 opted in on 5 December).
+6. Confirm the Play test duration. Finish the iOS signing setup and resolve the privacy label
+   and support URL before submission. Keep widgets on hold pending the first TestFlight build.
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.

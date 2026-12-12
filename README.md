@@ -6,11 +6,15 @@ A language-learning app focused on **vocabulary** and **pronunciation** in four 
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed to learn. Your progress stays on your device by default.
 
-## Daily view and widgets
+## What this branch includes
+
+The [main branch notes at `52bedbf`](https://github.com/ammarhijran/language/blob/52bedbf26c5aac2d9febaa1d779c063da631bfb0/CLAUDE.md) report Google Play build 296 in closed testing. It includes Quick recall, safer restores and reminder and sync fixes. This review branch also contains the Daily widgets, course-specific audio controls, a standalone voice comparison and optional phone account sync. Those additions are outside build 296. Account sync is disabled by default.
+
+## Quick recall and Daily widgets
 
 After learning a word, open Home and scroll to Quick recall. Reveal a translation, then move to another word. This practice leaves the review schedule and scores alone.
 
-The Android home widget and iOS 17+ medium widget show one of twelve short Turkish, Ukrainian, Japanese and Arabic phrases with an English meaning. They use bundled content and never display private records. Tap to open the app. Android requests an hourly refresh and iOS supplies a timeline of local days. The launcher controls actual refresh timing.
+On this branch, the Android home widget and iOS 17+ medium widget show one of twelve short Turkish, Ukrainian, Japanese and Arabic phrases with an English meaning. They use bundled content and never display private records. Tap to open the app. Android requests an hourly refresh and iOS supplies a timeline of local days. The launcher controls actual refresh timing.
 
 
 ## Features
@@ -24,7 +28,7 @@ The Android home widget and iOS 17+ medium widget show one of twelve short Turki
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
 - **Tips:** an in-app guide (Me → Tips) to every feature, with links.
 - **My note:** write your own memory hook on any word; it shows up after every answer about it.
-- **Themes:** light or dark (or whatever the device uses), nine colours for buttons and links - Tea (the terracotta of the icon, the standard), seven more presets, or any hue of your own - and five page backgrounds, including true black for OLED screens; eight ready-made themes set all three in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
+- **Themes** let you choose light, dark or system mode. Pick one of nine button and link colours (Violet by default) or set your own hue. Five backgrounds include true black for OLED screens. Eight ready-made themes set all three options in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
 - **Game feel:** daily quests with a reward chest, stars and XP counting up at the end of each round, combo bursts, soft sounds for right answers and rewards (switchable), and topics laid out as a path to follow.
 - **Settings in a side panel:** the sliders icon in the top bar opens them over the current screen, in groups that fold and show their current value. A short start screen (the icon's V on violet, continuing Android's splash) greets every launch.
 - **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px.
@@ -158,11 +162,13 @@ npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
+npm run voices   # generate dist/voice-trial/review.html from ten bundled samples, offline
+node scripts/voice-smoke.cjs    # offline touch playback, sequencing and interruption (needs Playwright)
 node scripts/account-smoke.cjs  # simulated Android and iOS encrypted account sync with local stubs (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 
-Any static file server works too, e.g. `python3 -m http.server`.
+Any static file server works too, e.g. `python3 -m http.server`. The browser checks are optional. To run them in a fresh checkout, use `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`.
 
 **Deploying:** `.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`: <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
 
@@ -181,7 +187,7 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 ### Getting a build
 
 - **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
-- **iOS:** every push compiles the app for the iOS Simulator to prove it builds. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
+- **iOS** builds for the simulator on every push. Use Xcode to install on an iPhone. The App Store Connect record exists. The first signed TestFlight upload is pending (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself
 
@@ -193,13 +199,13 @@ npm run ios:open          # opens Xcode (Mac only) → pick your iPhone → Run
 ```
 
 - **Android:** needs Android Studio and JDK 21.
-- **iOS:** needs a Mac with Xcode and CocoaPods. In Xcode, open *Signing & Capabilities* and select your Apple ID as the team. A free Apple ID can install on your own iPhone, but the app expires after 7 days.
+- **iOS:** needs a Mac with Xcode and CocoaPods. Select the team in Xcode under *Signing & Capabilities*. This branch requires provisioning for both App and the embedded Daily extension. Main needs only App.
 
 Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.html`.
 
 ### Publishing to the stores
 
-See **[STORE.md](STORE.md)**. It's a step-by-step checklist for Google Play and the App Store. The listing text, screenshots, graphics, privacy policy, signing setup and the questionnaire answers are already prepared in `store/`.
+See **[STORE.md](STORE.md)** for publishing status, signing and privacy questions. Listing drafts, screenshots and graphics are in `store/`. The privacy page is `privacy.html`.
 
 ## Browser support
 
@@ -230,9 +236,10 @@ js/reminders.js, news.js       daily reminders (apps) · the “New in Verbuzo�
 js/components.js               pronunciation panel, speak-and-score, recorder
 js/srs.js                      spaced-repetition scheduler
 js/game.js, celebrate.js       XP, levels, achievements, challenges, goals · reward overlays
-js/sync.js                     sync codes: compress, encrypt, merge (no server)
+js/sync.js                     local sync codes, validation and merge rules
+js/account/                    optional native login and encrypted snapshot transfer
 js/compare.js                  scoring for typed and spoken answers
-js/speech.js                   text-to-speech, recognition, recording
+js/speech.js, voiceProfiles.js  text-to-speech, voice selection, recognition, recording
 js/store.js                    on-device persistence, export/import
 js/native.js                   access to native plugins inside the Android/iOS apps
 android/, ios/                 native app projects (Capacitor)
@@ -244,6 +251,8 @@ js/languages/tr/ uk/ ja/ ar/   language packs: vocab.js (core), more.js (everyda
 js/languages/index.js, meta.js loads the pack being learned · generated names and counts of all packs
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
 scripts/                       serve.js (npm start), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey), store-screenshots.cjs
+scripts/voice-trial.mjs        standalone comparison page with audio from scripts/voice-samples/
+scripts/*-smoke.cjs            optional offline voice and simulated account checks
 tests/                         unit tests (npm test)
 ```
 
