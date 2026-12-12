@@ -712,7 +712,11 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 }
 .syl.stressed { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .syl-gap { width: .75rem; }
-.pron-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-4); margin: 0; }
+.pron-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; }
+/* The IPA of a phrase is long and its stress marks are joined to their syllables (ipaText): it
+   gets the whole row, and wraps inside a word only if one word is wider than the row. */
+.pron-facts > .wide { grid-column: 1 / -1; }
+.pron-facts dd.ipa { overflow-wrap: anywhere; }
 .pron-facts dt { font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .pron-facts dd { margin: 0; font-size: var(--fs-md); }
 .pron-facts .ipa { color: var(--text); }

@@ -61,7 +61,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
     syllableRow,
     h('dl', { class: 'pron-facts' },
       h('div', null, h('dt', null, 'Say it like'), h('dd', { class: 'respell' }, a.respell)),
-      h('div', null, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
+      h('div', { class: 'wide' }, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
     ),
     !compact ? h('p', { class: 'hint' }, lang.pronHint(a)) : null,
     !compact ? regionVoiceNote(ctx, word) : null,
