@@ -5,6 +5,7 @@
 // plugins instead (@capacitor-community/text-to-speech and
 // @capacitor-community/speech-recognition).
 import { isNative, nativePlatform, hasPlugin, plugin } from './native.js';
+import { isCourseVoice } from './voiceProfiles.js';
 
 const NATIVE = isNative();
 const TTS = plugin('TextToSpeech');
@@ -38,7 +39,8 @@ const notifyVoices = () => voiceListeners.forEach((fn) => fn());
 // installed voice data from the banner or the system settings.
 const VOICE_RETRY_MS = [300, 700, 1500, 3000];
 const VOICE_LOOKUP_MS = 1500; // longest a word waits for the fresh list before speaking
-const sameVoices = (a, b) => a.length === b.length && a.every((v, i) => v.voiceURI === b[i].voiceURI);
+const sameVoices = (a, b) => a.length === b.length && a.every((v, i) =>
+  v.voiceURI === b[i].voiceURI && v.lang === b[i].lang && v.localService === b[i].localService && v.name === b[i].name);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let voiceFetch = null;
 let voiceLoad = null;
@@ -116,6 +118,11 @@ export function onVoicesChanged(fn) {
   return () => voiceListeners.delete(fn);
 }
 
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('online', notifyVoices);
+  window.addEventListener?.('offline', notifyVoices);
+}
+
 const allVoices = () => (NATIVE ? nativeVoices : synth ? synth.getVoices() : []);
 
 // ---------- Choosing a voice ----------
@@ -155,24 +162,25 @@ export function rankVoice(v, { regions = [], online = true, native = false } = {
   if (at === 0) score += 10;
   else if (at > 0) score += 5;
   if (v.default) score += 1;
+  if (isCourseVoice(v) && regions.some((r) => r.toLowerCase() === voiceLang(v))) score += 2;
   return score;
 }
 
 const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
 /** Voices for a language (any region), best first. `regions` defaults to `lang` itself. */
-export function voicesFor(lang, { regions = [lang] } = {}) {
+export function voicesFor(lang, { regions = [lang], strict = false } = {}) {
   const p = langPrefix(lang);
   const opts = { regions, online: isOnline(), native: NATIVE };
   return allVoices()
-    .filter((v) => langPrefix(voiceLang(v)) === p)
+    .filter((v) => strict ? voiceLang(v) === lang.toLowerCase() : langPrefix(voiceLang(v)) === p)
     .map((v) => ({ v, score: rankVoice(v, opts) }))
     .sort((a, b) => b.score - a.score || a.v.name.localeCompare(b.v.name))
     .map(({ v }) => v);
 }
 
-/** True when a voice for exactly this locale (e.g. ar-EG, not just any Arabic voice) is installed. */
-export const hasRegionVoice = (lang) => allVoices().some((v) => voiceLang(v) === lang.toLowerCase());
+export const available = (v) => !isOnlineVoice(v) || isOnline();
+export const hasRegionVoice = (lang) => voicesFor(lang, { strict: true }).some(available);
 
 /**
  * Can this device speak `lang` at all? false: the voices are known and none
@@ -181,7 +189,7 @@ export const hasRegionVoice = (lang) => allVoices().some((v) => voiceLang(v) ===
 export function canSpeak(lang) {
   if (!ttsSupported()) return false;
   if (!voicesLoaded) return null;
-  return voicesFor(lang).length > 0;
+  return voicesFor(lang).some(available);
 }
 
 /**
@@ -189,10 +197,18 @@ export function canSpeak(lang) {
  * (null: none for the language). `strict`: only voices for exactly `lang`'s
  * region (Egyptian text, not the learner's Saudi voice).
  */
-function pickVoice(lang, voiceURI, regions, strict = false) {
-  let voices = voicesFor(lang, { regions });
-  if (strict) voices = voices.filter((v) => voiceLang(v) === lang.toLowerCase());
-  return voices.find((v) => v.voiceURI === voiceURI) || voices[0] || null;
+export function pickVoice(lang, { voiceURI, regions = [lang], strict = false, localOnly = false } = {}) {
+  const voices = voicesFor(lang, { regions, strict })
+    .filter((v) => localOnly ? !isOnlineVoice(v) : available(v));
+  const chosen = voices.find((v) => v.voiceURI === voiceURI);
+  if (chosen) return chosen;
+  // A premium dialect voice should not displace a usable Standard Arabic one.
+  if (lang === 'ar-SA') {
+    const msa = voices.find((v) => regions.some((r) => r.toLowerCase() === voiceLang(v))
+      && !['novelty', 'basic'].includes(voiceQuality(v)));
+    if (msa) return msa;
+  }
+  return voices[0] || null;
 }
 
 /** On Android, opens the system screen for installing text-to-speech voice data. */
@@ -203,29 +219,19 @@ export const installVoices = () => TTS.openInstall().catch(() => {});
 // list doesn't start talking after the learner has moved on.
 let speechGen = 0;
 
-async function speakNative(text, { lang, rate, voiceURI, regions, strict }) {
-  if (!ttsSupported()) return false;
-  const gen = speechGen;
-  // The plugin picks the voice by its index in the engine's *current* list,
-  // which changes when voice data is installed or removed. Look the voice up
-  // in a fresh copy so the index can't point at a voice for another language.
-  // (If the request fails or doesn't answer quickly, the last list we got is
-  // the best guess: a stuck request must never silence every word.)
-  await Promise.race([fetchNativeVoices(), sleep(VOICE_LOOKUP_MS)]);
-  if (gen !== speechGen) return false;
-  const v = pickVoice(lang, voiceURI, regions, strict);
+async function speakNative(text, { lang, rate, strict }, v, gen) {
   if (!v) {
     // No voice for this language. Android ignores a failed setLanguage() and
     // keeps its last voice (Ukrainian read by the Turkish voice), so stay
     // silent unless the engine lists no voices at all and says it can.
-    if (nativeVoices.length) return false;
+    if (strict || nativeVoices.length) return false;
     const supported = await TTS.isLanguageSupported({ lang }).then((r) => !!r?.supported, () => false);
     if (!supported || gen !== speechGen) return false;
   }
   const index = v ? nativeVoices.indexOf(v) : -1;
   return TTS.speak({
     text,
-    lang,
+    lang: v?.lang?.replace('_', '-') || lang,
     rate,
     // "playback" so audio is heard even with the iPhone's silent switch on.
     category: 'playback',
@@ -252,46 +258,53 @@ function utter(text, { lang, rate, voice }, onFail) {
     u.rate = rate;
     if (voice) u.voice = voice;
     let settled = false;
-    const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+    let timer;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(ok);
+    };
     u.onend = () => done(true);
     u.onerror = (e) => {
       if (settled) return;
       // An online voice that fails (offline, server error) gets one retry with a local voice.
-      if (!/interrupted|canceled/.test(e?.error || '') && onFail) { settled = true; resolve(onFail()); } else done(false);
+      if (!/interrupted|canceled/.test(e?.error || '') && onFail) done(onFail());
+      else done(false);
     };
     // Guard against engines that never fire onend.
-    setTimeout(() => done(true), 2000 + text.length * 250);
+    timer = setTimeout(() => done(true), 2000 + text.length * 250);
     synth.speak(u);
   });
 }
 
-function speakWeb(text, { lang, rate, voiceURI, regions, strict }, gen) {
-  if (gen !== speechGen) return Promise.resolve(false);
-  const voice = pickVoice(lang, voiceURI, regions, strict);
-  // Never read a language with another language's voice (the default English
-  // or Russian voice reading Ukrainian): no voice, no audio.
-  if (!voice && voicesLoaded) return Promise.resolve(false);
-  const local = () => voicesFor(lang, { regions }).find((v) => !isOnlineVoice(v));
-  const retry = voice && isOnlineVoice(voice) && local()
-    ? () => (gen === speechGen ? utter(text, { lang, rate, voice: local() }) : false)
-    : null;
-  return utter(text, { lang, rate, voice }, retry);
+// Resolve the dialect, text and native index against the same list. A new
+// tap supersedes pending lookups and retries as well as active playback.
+function withVoices(play) {
+  if (!ttsSupported()) return Promise.resolve(false);
+  const gen = ++speechGen;
+  const ready = () => gen === speechGen ? play(gen) : false;
+  if (NATIVE) return Promise.race([fetchNativeVoices(), sleep(VOICE_LOOKUP_MS)]).then(ready);
+  // Safari requires speech to start inside the tap when voices are ready.
+  return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
 }
 
-/**
- * Speak `text` with a voice for `lang` (the learner's `voiceURI` if it is one,
- * else the best voice, preferring `regions`). Resolves false, without a
- * sound, when the device has no voice for the language.
- */
+function playVoice(text, opts, gen, alternate) {
+  const voice = pickVoice(opts.lang, opts);
+  if (!voice && !NATIVE) return Promise.resolve(false);
+  const retry = () => {
+    if (gen !== speechGen) return false;
+    const local = pickVoice(opts.lang, { ...opts, localOnly: true });
+    if (!local) return alternate ? alternate() : false;
+    return NATIVE ? speakNative(text, opts, local, gen) : utter(text, { ...opts, voice: local });
+  };
+  const fallback = voice && isOnlineVoice(voice) ? retry : null;
+  if (!NATIVE) return utter(text, { ...opts, voice }, fallback);
+  return speakNative(text, opts, voice, gen).then((ok) => !ok && fallback ? fallback() : ok);
+}
+
 export function speak(text, { lang, rate = 0.9, voiceURI, regions = [lang], strict = false } = {}) {
-  const opts = { lang, rate, voiceURI, regions, strict };
-  if (NATIVE) return speakNative(text, opts);
-  if (!ttsSupported()) return Promise.resolve(false);
-  const gen = speechGen;
-  // Speak in the same tick when the voices are known: iOS Safari only allows
-  // speech that starts inside the tap that asked for it.
-  if (voicesLoaded) return speakWeb(text, opts, gen);
-  return voicesSettled(VOICE_LOOKUP_MS).then(() => speakWeb(text, opts, gen));
+  return withVoices((gen) => playVoice(text, { lang, rate, voiceURI, regions, strict }, gen));
 }
 
 // ---------- Speaking a language pack's entries ----------
@@ -308,7 +321,10 @@ let lastNoVoiceToast = 0;
  * A short toast for a tap that found no voice (the banners on the word page,
  * Settings and Pronunciation hold the platform's how-to, pack.voiceHelp).
  */
-export const noVoiceMessage = (pack) => `No ${pack.name} voice on this device - see Settings to add one.`;
+export const needsConnection = (lang) => !isOnline() && voicesFor(lang).length > 0 && !canSpeak(lang);
+export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
+  ? `Reconnect or install an offline ${pack.name} voice to hear this.`
+  : `No ${pack.name} voice on this device - see Settings to add one.`;
 
 /**
  * Speak an entry ({ tr, … }), a string or a resolved { text, lang } through
@@ -320,27 +336,23 @@ export const noVoiceMessage = (pack) => `No ${pack.name} voice on this device - 
  */
 export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice } = {}) {
   const sp = pack.speech(target);
-  let v = sp;
-  const go = () => {
-    // A regional form with an alternative needs a voice from its region.
-    v = sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp;
-    // Pauses only where the text already had them change nothing: slow the voice down instead.
+  const go = (v, gen, localOnly = false) => {
     const phrase = slow && v.slow && v.slow !== v.text ? v.slow : null;
-    return speak(phrase || v.text, {
+    const strict = v === sp && !!sp.alt;
+    // An online Egyptian voice can fail mid-session. Switch the reading as
+    // well as the voice if only a local Standard Arabic voice remains.
+    return playVoice(phrase || v.text, {
       lang: v.lang,
       rate: !slow ? rate : phrase ? phraseRate(rate) : slowRate(rate),
       voiceURI: voices?.[v.lang] ?? voices?.[pack.code] ?? '',
       regions: v.regions || [v.lang],
-      strict: v !== sp.alt && !!sp.alt,
-    });
+      strict, localOnly,
+    }, gen, strict ? () => go(sp.alt, gen, true) : null);
   };
-  // Which voice reads it depends on the voices, so wait for the list (web) first.
-  const gen = speechGen;
-  const said = voicesLoaded || NATIVE || !ttsSupported() ? go()
-    : voicesSettled(VOICE_LOOKUP_MS).then(() => (gen === speechGen ? go() : false));
+  const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen));
   if (onNoVoice) {
     said.then((ok) => {
-      if (ok || canSpeak(v.lang) !== false || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      if (ok || canSpeak(sp.lang) !== false || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
       lastNoVoiceToast = Date.now();
       onNoVoice(noVoiceMessage(pack));
     });

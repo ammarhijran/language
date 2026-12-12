@@ -13,7 +13,8 @@
     "build": "node scripts/build-web.js",
     "cap:sync": "npm run build && cap sync",
     "android:open": "cap open android",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "voices": "node scripts/voice-trial.mjs"
   },
   "engines": {
     "node": ">=22"

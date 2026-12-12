@@ -8,6 +8,7 @@
 // day log and the game state). localStorage is written at most every
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
 // once when the app is hidden, closed or paused, so closing it loses nothing.
+import { meta } from './languages/meta.js';
 import { hasPlugin, plugin, isNative, onAppPause } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
@@ -165,6 +166,12 @@ function cleanSettings(raw) {
         const [min, max, int] = RANGES[k] || [0, Infinity, false];
         out[k] = Math.min(max, Math.max(min, int ? Math.round(n) : n));
       } else if (typeof v === typeof def) out[k] = typeof v === 'string' ? v.slice(0, 500) : v;
+    } else if (k === 'rates') {
+      if (!isObj(v)) continue;
+      out.rates = {};
+      for (const [code, rate] of Object.entries(v)) {
+        if (Object.hasOwn(meta, code) && Number.isFinite(rate) && rate >= 0.5 && rate <= 1.2) out.rates[code] = rate;
+      }
     } else if (k === 'voices') {
       if (!isObj(v)) continue;
       out.voices = {};
@@ -378,6 +385,14 @@ function prog(lang) {
 }
 
 export const getSettings = () => state.settings;
+// A single speed from an older install stays the starting point in each course.
+export const speechRate = (code) => state.settings.rates?.[code] ?? state.settings.rate;
+export function setSpeechRate(code, rate) {
+  if (Object.hasOwn(meta, code) && Number.isFinite(rate) && rate >= 0.5 && rate <= 1.2) {
+    updateSettings({ rates: { ...state.settings.rates, [code]: rate } });
+  }
+}
+
 export function updateSettings(patch) {
   const goalBefore = state.settings.dailyGoal;
   Object.assign(state.settings, patch);

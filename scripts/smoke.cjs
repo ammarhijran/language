@@ -31,9 +31,10 @@ function stubs([lang, textSize]) {
     localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, autoplay: false, lang, gameOn: false, textSize }, progress: {}, game: {} }));
   }
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  const voices = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG', 'en-US'].map((l) => ({ name: `Test ${l}`, lang: l, localService: true, voiceURI: l }));
+  const voices = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG', 'en-US'].map((l) => ({ name: `Test ${l}`, lang: l, localService: true, voiceURI: l, default: l === 'ar-EG' }));
+  voices.push({ name: 'Second Egyptian', lang: 'ar-EG', localService: true, voiceURI: 'eg2' });
   speechSynthesis.getVoices = () => voices;
-  speechSynthesis.speak = (u) => setTimeout(() => u.onend && u.onend(), 5);
+  speechSynthesis.speak = (u) => { window.lastSpeech = [u.voice?.voiceURI, u.text, u.rate]; setTimeout(() => u.onend?.(), 5); };
   speechSynthesis.cancel = () => {};
 }
 
@@ -84,6 +85,23 @@ async function walk(browser, lang, pack, texts) {
   await page.click('.tip-drill');
   await page.waitForSelector('.drill-card', { timeout: 8000 }).catch(() => problems.push(`${lang}: the sound drill did not open`));
 
+  await open('settings/audio', { selector: '#voice-test' });
+  await page.locator('#voice-test').click();
+  if ((await page.evaluate(() => window.lastSpeech?.[0]))?.split('-')[0] !== lang) problems.push(lang + ' wrong sample voice');
+  await page.locator('#rate').evaluate((slider) => {
+    slider.value = '0.75';
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  if (await page.evaluate(() => window.lastSpeech?.[2]) !== 0.75) problems.push(lang + ' wrong sample speed');
+  if (lang === 'ar') {
+    await page.locator('#voice-eg-compare summary').click();
+    await page.locator('#voice-eg-compare').getByRole('button', { name: 'Use Second Egyptian', exact: true }).click();
+    if (await page.locator('#voice-eg').inputValue() !== 'eg2') problems.push('ar Egyptian voice was not saved');
+    const egypt = await page.evaluate(() => window.lastSpeech);
+    if (egypt[0] !== 'eg2' || egypt[1] !== pack.speech(pack.byId('عاملايه')).text) problems.push('ar Egyptian preview');
+    await page.locator('#voice-test').click();
+    if (await page.evaluate(() => window.lastSpeech[0]) !== 'ar-SA') problems.push('ar Standard voice changed');
+  }
   // Settings → Display: dark theme, another colour and background apply at once, and go back.
   await open('settings/display', { selector: '#set-theme' });
   const look = () => page.evaluate(() => {

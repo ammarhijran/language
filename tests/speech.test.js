@@ -482,3 +482,74 @@ test('listen: default attempts are unchanged; maxMs keeps listening through paus
   android.stop();
   assert.deepEqual((await android.result).alternatives.map((a) => a.transcript), ['bugün hava güzel']);
 });
+
+test('named voices break ties within each locale without replacing a saved choice', async () => {
+  for (const [lang, name] of Object.entries({ 'tr-TR': 'Emel', 'ja-JP': 'Nanami', 'uk-UA': 'Polina', 'ar-EG': 'Salma', 'ar-SA': 'Zariyah' })) {
+    const other = voice('A Natural', lang);
+    const preferred = voice('Microsoft ' + name + ' Online (Natural)', lang);
+    useVoices([other, preferred]);
+    assert.equal(speech.pickVoice(lang), preferred);
+    assert.equal(speech.pickVoice(lang, { voiceURI: other.voiceURI }), other);
+  }
+  const msa = voice('Majed', 'ar-001');
+  useVoices([voice('Salma Premium', 'ar-EG'), msa]);
+  await speech.sayFor(ar, ar.sampleSentence);
+  assert.equal(lastUtterance().voice, msa);
+});
+
+test('Egyptian network failure changes the reading for a local fallback, including in slow mode', async () => {
+  const egypt = voice('Salma Neural', 'ar-EG', { localService: false, fails: true });
+  const msa = voice('Majed', 'ar-SA');
+  const w = ar.byId('عاملايه');
+  const sp = ar.speech(w);
+  useVoices([egypt, msa]);
+  const start = utterances.length;
+  assert.equal(await speech.sayFor(ar, w, { slow: true }), true);
+  assert.deepEqual(utterances.slice(start).map((u) => [u.voice.name, u.text]),
+    [[egypt.name, sp.slow], [msa.name, sp.alt.slow]]);
+  const local = voice('Local', 'ar_EG');
+  useVoices([egypt, msa, local]);
+  await speech.sayFor(ar, w, { voices: { 'ar-EG': egypt.voiceURI } });
+  assert.equal(lastUtterance().voice, local);
+  assert.equal(lastUtterance().text, sp.text);
+});
+
+test('offline playback skips saved online voices and restores them on reconnect', async () => {
+  const previous = navigator;
+  const egypt = voice('Salma Neural', 'ar-EG', { localService: false });
+  const other = voice('Shakir', 'ar-EG', { localService: false });
+  const msa = voice('Majed', 'ar-SA');
+  const w = ar.byId('عاملايه');
+  const opts = { voices: { 'ar-EG': other.voiceURI, ar: msa.voiceURI } };
+  useVoices([egypt, msa, other]);
+  try {
+    setNavigator({ onLine: false });
+    assert.equal(speech.hasRegionVoice('ar-EG'), false);
+    await speech.sayFor(ar, w, opts);
+    assert.equal(lastUtterance().voice, msa);
+    assert.equal(lastUtterance().text, ar.speech(w).alt.text);
+    useVoices([egypt]);
+    assert.equal(speech.canSpeak('ar-EG'), false);
+    assert.match(speech.noVoiceMessage(ar), /Reconnect/);
+    assert.equal(await speech.sayFor(ar, w, opts), false);
+  } finally { setNavigator(previous); }
+  useVoices([egypt, msa, other]);
+  await speech.sayFor(ar, w, opts);
+  assert.equal(lastUtterance().voice, other);
+});
+
+test('a late network error cannot restart a previous word over a new tap', async () => {
+  useVoices([voice('Polina', 'uk-UA', { localService: false, fails: true }), voice('Lesya', 'uk-UA')]);
+  const start = utterances.length;
+  const old = speech.speak('старе', { lang: 'uk-UA' });
+  const current = speech.speak('нове', { lang: 'uk-UA', voiceURI: 'Lesya' });
+  assert.equal(await old, false);
+  assert.equal(await current, true);
+  assert.deepEqual(utterances.slice(start).map((u) => u.text), ['старе', 'нове']);
+});
+
+test('slow playback respects question and sentence boundaries', () => {
+  assert.equal(pauseBetweenWords('Merhaba! Nasıl gidiyor?'), 'Merhaba! Nasıl, gidiyor?');
+  assert.equal(pauseBetweenWords('كيف حالك؟ بخير.', '،'), 'كيف، حالك؟ بخير.');
+  assert.equal(pauseBetweenWords('Привіт! Як ти?'), 'Привіт! Як, ти?');
+});

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:">
+<title>Verbuzo · Voice samples</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:980px;padding:clamp(16px,4vw,44px);font:16px/1.45 system-ui,sans-serif;background:#f6f5fc;color:#241e3d}
+header{background:#351878;color:white;border-radius:24px;padding:clamp(18px,4vw,36px)}
+header b{color:#ffe17a;letter-spacing:.08em}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.12;margin:.4em 0}
+p{margin:.5em 0}
+header p{max-width:66ch}
+aside{margin:20px 0}
+aside label{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:650}
+input{width:21px;height:21px;accent-color:#592ab7}
+main{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr))}
+article{min-width:0;background:white;border-radius:20px;padding:20px;border:1px solid #e5dff2;display:flex;flex-direction:column}
+h2{font-size:18px;margin:0;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px}
+small,aside p,.hint{color:#534e69;font-size:14px}
+small{font-weight:550;color:#5425a3}
+.sample{font-size:30px;font-weight:650;margin:16px 0 6px;line-height:1.6}
+.hint{flex:1;margin:0 0 14px}
+button,select{font:inherit;border-radius:12px;min-height:46px;padding:8px 12px}
+select{max-width:100%;background:white;border:1px solid #c7bedb;color:inherit}
+.controls{display:flex;gap:8px;margin-top:10px}
+button{font-weight:650;cursor:pointer;border:none;flex:1;background:#5521ae;color:white}
+button+button{background:#eee8fb;color:#44188b}
+button:disabled{background:#f0eef5;color:#666174;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #b66900;outline-offset:2px}
+audio{width:100%}
+footer{margin-top:20px;color:#534e69;font-size:14px}
+</style>
+<header><b>VERBUZO</b><h1>Which voice sounds right?</h1>
+<p>Compare five course readings at lesson speed and a slower pace. Use the listening tips to check sounds and word stress.</p></header>
+<aside>
+<label><input type="checkbox" id="online"> Include online voices</label>
+<p>Only voices marked local by this browser appear at first. Online voices may send the sample text to their provider. This page uses fixed examples and does not record your voice.</p>
+</aside>
+<main></main>
+<footer>Neural candidates are suggested voices for review. The selected voice comes from your browser. If a voice is missing, try installing it in your device settings or opening this file in another browser.</footer>
+<script type="application/json" id="examples">REVIEW_DATA</script>
+<script>
+const samples = JSON.parse(document.querySelector('#examples').textContent);
+const online = document.querySelector('#online');
+const synth = window.speechSynthesis;
+let current;
+function stop() {
+  current?.onend?.();
+  current = null;
+  synth?.cancel();
+  document.querySelectorAll('audio').forEach(a => a.pause());
+}
+function element(parent, tag, text) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function card(sample) {
+  const { title, lang, text, display, hint, voice, file } = sample;
+  const article = element(document.querySelector('main'), 'article');
+  const heading = element(article, 'h2', title);
+  element(heading, 'small', lang);
+  const example = element(article, 'div', display);
+  example.className = 'sample';
+  example.dir = 'auto';
+  example.lang = lang;
+  element(article, 'p', hint).className = 'hint';
+  const select = element(article, 'select');
+  select.setAttribute('aria-label', title + ' voice');
+  const controls = element(article, 'div');
+  controls.className = 'controls';
+  const status = element(article, 'p');
+  status.setAttribute('role', 'status');
+  status.className = 'hint';
+  const candidate = 'Neural candidate · ' + voice;
+  status.textContent = candidate;
+  let choices = [];
+  for (const [label, rate] of [['Play', 0.9], ['Slow', 0.675]]) {
+    const button = element(controls, 'button', label);
+    button.setAttribute('aria-label', label + ' ' + title);
+    button.onclick = () => {
+      const picked = choices[select.selectedIndex];
+      if (!picked) return;
+      stop();
+      const u = new SpeechSynthesisUtterance(text);
+      current = u;
+      u.voice = picked;
+      u.lang = picked.lang;
+      u.rate = rate;
+      status.textContent = 'Playing ' + picked.name;
+      u.onend = () => { if (current === u) status.textContent = candidate; };
+      u.onerror = () => { if (current === u) status.textContent = 'Playback failed. Try another voice.'; };
+      synth.speak(u);
+    };
+  }
+  if (file) {
+    const audio = element(article, 'audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.setAttribute('aria-label', 'Generated sample for ' + title);
+    audio.src = file;
+    audio.onplay = () => {
+      current?.onend?.();
+      current = null;
+      synth?.cancel();
+      document.querySelectorAll('audio').forEach(a => { if (a !== audio) a.pause(); });
+    };
+  }
+  return () => {
+    const saved = select.value;
+    choices = (synth?.getVoices() || []).filter(v => {
+      const locale = v.lang.toLowerCase().replace('_', '-');
+      const match = locale === lang.toLowerCase() || (lang === 'ar-SA' && locale === 'ar-001');
+      return match && (online.checked || (v.localService && !/-network$/i.test(v.voiceURI)));
+    });
+    select.replaceChildren();
+    for (const v of choices) {
+      const local = v.localService && !/-network$/i.test(v.voiceURI);
+      select.add(new Option(v.name + (local ? ' · local' : ' · online'), v.voiceURI));
+    }
+    if (!choices.length) select.add(new Option('No matching voice', ''));
+    if (saved && choices.some(v => v.voiceURI === saved)) select.value = saved;
+    select.disabled = choices.length === 0;
+    for (const btn of controls.children) btn.disabled = select.disabled;
+    status.textContent = candidate;
+  };
+}
+const cards = samples.map(card);
+const refresh = () => cards.forEach(update => update());
+synth?.addEventListener('voiceschanged', refresh);
+online.onchange = () => { stop(); refresh(); };
+window.addEventListener('pagehide', stop);
+refresh();
+</script>
+</html>
