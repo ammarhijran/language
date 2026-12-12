@@ -167,6 +167,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   workflow changes and Quick recall were merged on the owner's word after review; its home-screen
   widgets (Android, and an iOS 17 "Daily" extension with a second app ID) were held back until the
   first TestFlight build works and the owner decides. `work` itself is left untouched.
+  Codex then added three commits there (12 December, tip 2475651, based on the work tip before
+  our merge): per-course voice speed and separate Arabic voice choices (dd6acf6), an offline
+  voice comparison page with ten Supertonic 3 clips outside the app (2f82b0e), and optional
+  Auth0 account sync, off until configured (2475651). Reviewed read-only on 13 December: tests
+  521/521, Arabic smoke and the account smoke pass; merging them conflicts in CHANGELOG,
+  release notes and home.js (the IPA line: keep `ipaText`). Nothing merged; see the review sent
+  to App for the recommendation.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
@@ -246,7 +253,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) was reported to App for
   upload and review under the owner's rule. It is the first of the 2-3 closed-test updates.
   App uploaded it and sent it for review the same day (.aab SHA-256 ace710dd...b356db96; notes
-  as committed; only the usual missing-deobfuscation warning).
+  as committed; only the usual missing-deobfuscation warning). It passed review and is live
+  (13 December), replacing 281 on the closed test.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
