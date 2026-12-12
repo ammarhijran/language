@@ -12,16 +12,19 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 ## Review branch and main (12 December 2026)
 
 - Read `git log --left-right --oneline origin/main...HEAD` after fetching. The two branches have
-  diverged. The status here comes from the main notes at `52bedbf` and the work changes through
+  diverged. The status here comes from the main notes at `5444e86` and the work changes through
   `94398c9`. Check the actual branch before describing what a tester will see.
 - Main took Quick recall, backup previews, reminder and sync fixes and the Android workflow guard.
   It held both Daily widgets for a decision after the first TestFlight build. Preserve main's
   `ipaText` handling of stress marks, full-width IPA row and V branding in any integration.
   Check the Word page and Home at 320 px with large text. Resolve the changelog and Play notes
   against the latest closed test, keeping held features out of public release notes.
-- The review recorded on main covered work through `2475651` (voice controls, comparison page and
-  an optional account client). It predates the human clips in `94398c9`. These changes and the
-  Daily widgets are on this branch only. A branch APK or simulator build does not publish them.
+- Main merged the per-course audio controls and the earlier ten synthetic samples in `367ac6f`.
+  The eight replacement human recordings in `94398c9` and the offline browser test in `f0879f0`
+  can be reviewed independently of account sync. For a voice-only port, compare `scripts/voice-*`,
+  `tests/voice-trial.test.js` and `docs/voices.md` against main. Reconcile README and changelog text
+  with the target branch. Check the Egyptian file hashes and run `node scripts/voice-smoke.cjs`.
+  The optional account client and Daily widgets remain separate review decisions.
 
 ## Checks before every commit
 

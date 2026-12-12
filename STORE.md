@@ -24,11 +24,11 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 ### Release status
 
-The [main project notes at 52bedbf](https://github.com/ammarhijran/language/blob/52bedbf26c5aac2d9febaa1d779c063da631bfb0/CLAUDE.md) report the following status. Check the relevant console for changes before publishing.
+The [main project notes at 5444e86](https://github.com/ammarhijran/language/blob/5444e863641bcc727b4bdf4a6400ded4bb4a4550/CLAUDE.md) report the following status. Check the relevant console for changes before publishing.
 
 - **Google Play** approved build 296 (1.0.0, commit `e28806f`) for the closed test, replacing 281. Twelve testers had opted in by 9 December. Confirm the 14 continuous days and production eligibility in Play Console.
 - **App Store Connect** has an iOS record for Verbuzo at Prepare for Submission. The first signed TestFlight build, screenshots, listing, App Privacy answers and support URL remain pending.
-- **Review branch** builds include the two Daily widgets, revised audio controls and optional account sync. These are outside build 296. The off-app sample page stays outside both store binaries. The first TestFlight plan on main excludes the Daily extension.
+- **After build 296**, main merged revised audio controls and the original synthetic sample page in `367ac6f`. The two Daily widgets, optional account sync and human comparison recordings remain on the review branch. Neither store binary includes the review page. The first TestFlight plan on main excludes the Daily extension.
 
 The Android workflow can produce a signed Play bundle on app changes to `main` and manual runs with signing configured. It includes `play/release-notes.txt` and `build.txt` beside the AAB. A separate uploader handles main bundles. Other branches get a test APK in Actions. Check the selected commit and release notes before publishing.
 

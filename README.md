@@ -8,7 +8,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 ## What this branch includes
 
-The [main branch notes at `52bedbf`](https://github.com/ammarhijran/language/blob/52bedbf26c5aac2d9febaa1d779c063da631bfb0/CLAUDE.md) report Google Play build 296 in closed testing. It includes Quick recall, safer restores and reminder and sync fixes. This review branch also contains the Daily widgets, course-specific audio controls, a standalone voice comparison and optional phone account sync. Those additions are outside build 296. Account sync is disabled by default.
+The [main branch notes at `5444e86`](https://github.com/ammarhijran/language/blob/5444e863641bcc727b4bdf4a6400ded4bb4a4550/CLAUDE.md) report Google Play build 296 in closed testing. It includes Quick recall, safer restores and reminder and sync fixes. Main subsequently merged course-specific audio controls and the first voice comparison in `367ac6f`. This branch includes the newer [human recordings](docs/voices.md), Daily widgets and optional phone account sync. These additions are outside build 296. Account sync is disabled by default.
 
 ## Quick recall and Daily widgets
 
