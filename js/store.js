@@ -1,4 +1,4 @@
-// Progress + settings persistence. Everything stays on-device.
+// Local progress + settings persistence. Network sync is a separate, explicit action.
 // Browser: localStorage. Android/iOS apps: localStorage plus a mirror in
 // native storage (Capacitor Preferences), because the OS may clear WebView
 // storage when the device runs low on space.
@@ -680,8 +680,8 @@ export function repairDay(lang, key) {
   save();
 }
 
-export const hasAnyProgress = () =>
-  Object.values(state.progress).some((p) => Object.values(p.cards || {}).some(live));
+const hasCards = (progress) => Object.values(progress).some((p) => Object.values(p.cards || {}).some(live));
+export const hasAnyProgress = () => hasCards(state.progress);
 
 /** Consecutive active days ending today (or yesterday, if today has no activity yet). */
 export function streak(lang, now = new Date()) {
@@ -704,6 +704,24 @@ export function exportData() {
 
 // Includes personal texts and settings, which a sync code intentionally omits.
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+
+// Commit an incoming snapshot before touching active progress or pending writes.
+function commitReplacement(next, label) {
+  if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
+  const value = JSON.stringify(next);
+  try { localStorage.setItem(KEY, value); } catch {
+    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
+  }
+  cancelWrites();
+  state = next;
+  json = value;
+  jsonGen = ++gen;
+  localOk++;
+  lastWrite = clock();
+  setProblem(null);
+  mirrorDirty = !!prefs;
+  mirrorNow();
+}
 
 /** Inspect the full export before letting a file replace the current device. */
 export function prepareRestore(text) {
@@ -729,23 +747,7 @@ export function prepareRestore(text) {
     cards: active(cards),
     words: active(Object.values(next.words).flat()),
     texts: Object.values(next.mine).flat().length,
-    restore() {
-      if (wiped) throw new Error('Reopen Verbuzo before restoring a backup.');
-      const value = JSON.stringify(next);
-      // Commit the replacement before touching in-memory progress or pending writes.
-      try { localStorage.setItem(KEY, value); } catch {
-        throw new Error('Could not save the backup. Free some space and retry. Your progress is unchanged.');
-      }
-      cancelWrites();
-      state = next;
-      json = value;
-      jsonGen = ++gen;
-      localOk++;
-      lastWrite = clock();
-      setProblem(null);
-      mirrorDirty = !!prefs;
-      mirrorNow();
-    },
+    restore() { commitReplacement(next, 'backup'); },
   };
 }
 
@@ -801,14 +803,19 @@ export async function deleteAllData() {
 export const syncData = () => ({ progress: state.progress, game: state.game, words: state.words || {} });
 
 /** Replace progress and game state with a merged version (see sync.js). */
-export function applySync({ progress, game, words }) {
+export function applySync({ progress, game, words }, { requireSave = false } = {}) {
   const clean = sanitize({ progress, game }, { device: deviceId() }); // already clean; this is only a safety net
-  state.progress = clean.progress;
-  state.game = clean.game;
-  if (words) state.words = cleanOwnWords(words); // a merge made by an older caller has none: the list stays
-  if (hasAnyProgress()) state.settings.onboarded = true;
-  save();
-  flush();
+  if (words) clean.words = cleanOwnWords(words); // older callers omit the list
+  if (requireSave) {
+    const settings = { ...state.settings };
+    if (hasCards(clean.progress)) settings.onboarded = true;
+    commitReplacement({ ...state, ...clean, settings }, 'merge');
+  } else {
+    Object.assign(state, clean);
+    if (hasAnyProgress()) state.settings.onboarded = true;
+    save();
+    flush();
+  }
   // Work done on the other device today may complete today's goal here.
   Object.keys(state.progress).forEach(checkGoal);
 }

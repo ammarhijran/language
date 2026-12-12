@@ -28,10 +28,10 @@ Learn Turkish, Ukrainian, Japanese or Arabic: words, phrases and how to say them
 ```
 
 ## Promotional text (App Store, editable any time)
-_152 / 170 characters_
+_161 / 170 characters_
 
 ```
-Everyday words, phrases and real spoken language in Turkish, Ukrainian, Japanese and Arabic, with pronunciation help for every word. No account, no ads.
+Everyday words, phrases and real spoken language in Turkish, Ukrainian, Japanese and Arabic, with pronunciation help for every word. No account required. No ads.
 ```
 
 ## Keywords (App Store, comma-separated, no spaces)
@@ -42,7 +42,7 @@ turkish,ukrainian,japanese,arabic,learn,vocabulary,pronunciation,phrases,flashca
 ```
 
 ## Full description (App Store & Google Play)
-_3071 / 4000 characters_
+_3032 / 4000 characters_
 
 ```
 Learn Turkish, Ukrainian, Japanese or Arabic: the words people really use, and how to say them properly.
@@ -90,17 +90,19 @@ MADE TO FIT YOU
 • Sync between your devices with a code: no account, no server
 
 PRIVATE BY DESIGN
-No account. No ads. No tracking. Verbuzo saves your progress on your device and never sends it to us or to any server we run. You can export it any time.
+No ads or tracking. Learn without an account. Progress stays on your device by default. Export a file at any time.
 
 HOW THE LESSONS WERE MADE
 The words, phrases, grammar lessons and texts were written and checked with AI assistance, and have not yet been reviewed by native speakers. If you spot a mistake, please tell us.
 ```
 
+Before shipping a build that enables optional accounts, follow the account sync checklist in [STORE.md](../STORE.md). Update the description and provide separate sign-in, MFA and deletion instructions for reviewers via the store's secure review fields.
+
 ## App Review notes (App Store Connect → App Review Information)
-_927 / 4000 characters_
+_898 / 4000 characters_
 
 ```
-No sign-in is required; all features are available immediately. The app teaches four languages; the first screen asks which one (it can be changed later from the language button in the top bar).
+No sign-in is required for any lessons, practice, backups or sync codes. Choose one of the four languages on the first screen. You can switch later from the top bar.
 
 To try pronunciation scoring: Practice tab → Speak, or open any word and tap the microphone; allow microphone and speech recognition access, and say the word shown. On iPhone, tap the microphone again when finished. Audio uses the device's text-to-speech voice for the chosen language; if none is installed the app explains how to add one (iOS: Settings → Accessibility → Spoken Content → Voices).
 

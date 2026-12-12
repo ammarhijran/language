@@ -22,20 +22,20 @@
 <main>
   <p><a href="index.html#/settings">← Back to Verbuzo</a></p>
   <h1>Privacy Policy</h1>
-  <p class="muted">Verbuzo: vocabulary &amp; pronunciation · Last updated 23 November 2026</p>
+  <p class="muted">Verbuzo: vocabulary &amp; pronunciation · Last updated 12 December 2026</p>
 
   <div class="card">
-    <strong>In short:</strong> Verbuzo has no accounts, no ads, no analytics and no tracking.
-    Your learning progress is saved on your device, and Verbuzo never sends it to the developer or to any server we run.
-    The developer does not collect, receive or sell any of your data.
+    <strong>You can learn without an account.</strong> Verbuzo saves progress on your device.
+    Account sync is optional in supported mobile builds. It stays off unless you choose it.
+    There are no ads, analytics or tracking. We do not sell your data.
   </div>
 
   <h2>What Verbuzo stores</h2>
   <p>Verbuzo saves your learning progress (which words you have learned, review dates, daily activity, XP, badges and goals),
     the words, phrases and texts you add yourself (<em>My words</em>, <em>My texts</em>), the notes you write on words,
     the spellings you give the voice for words it reads wrong, and your settings (speech speed, preferred voice, lesson size, daily goal, theme) <strong>on your device</strong>, in the app’s own storage
-    (on the website: in your browser’s storage for this site). Verbuzo never sends this data to the developer or to any server we run.
-    You can export it yourself as a file from <em>Settings → Export progress</em>.</p>
+    (on the website: in your browser’s storage for this site).
+    You can export it yourself as a file from <em>Settings → Data and backup → Export progress</em>.</p>
 
   <h2>Your phone’s backups</h2>
   <p>If backups are turned on for your phone or tablet, its operating system may include Verbuzo’s data in them, like
@@ -50,17 +50,33 @@
       Your other languages, the words, texts and notes you added, XP, badges, goals and settings are kept.</li>
     <li><em>Settings → Erase all data</em> erases everything Verbuzo has stored on this device: progress in every language,
       the words, texts and notes you added, XP, badges, goals, settings and sync history.</li>
+    <li>If you use account sync, erasing this device does not delete your online copy. Open
+      <em>Settings → Data and backup → Sync between devices</em> and sign in to delete the online copy or the sync account.
+      Deleting the account also removes its online copy. It leaves the lessons on your devices and your other sign-in accounts intact.</li>
     <li>Uninstalling the app also deletes its data from the device (on the website: clearing this site’s data in your browser).
       A copy in your device’s backup, if there is one, stays until that backup is replaced or deleted, and may be restored
       if you install Verbuzo again.</li>
   </ul>
 
   <h2>Syncing between devices</h2>
-  <p>Verbuzo has no accounts and no servers. To move progress to another device you create a <em>sync code</em> (or a file containing it)
+  <p>You can move progress without an account. Create a <em>sync code</em> (or a file containing it)
     and carry it yourself - by copy and paste, AirDrop, Nearby Share, a message or note to yourself, or your own cloud storage.
-    Verbuzo never uploads it. If you add a passphrase, the code is encrypted on your device (AES-256-GCM) before you share it, so the
+    Creating a code does not upload it. If you add a passphrase, the code is encrypted on your device (AES-256-GCM) before you share it, so the
     apps or services you use to carry it can’t read it. Sync codes contain your learning progress, the notes you wrote on words and the words and phrases you added yourself
-    (<em>My words</em>) - never your own texts, your spellings for the voice, your settings, recordings or anything else about you.</p>
+    (<em>My words</em>), along with a random installation ID and timestamps to combine activity across devices.
+    Codes exclude My texts, speech edits, settings, recent skill history and recordings.</p>
+
+  <h2>Optional account sync on Android and iOS</h2>
+  <p>The website and mobile builds without a configured sync service do not offer account sign-in.
+    Where available, signing in opens a secure browser page managed by <a href="https://www.okta.com/privacy-policy/">Auth0</a>.
+    Auth0 and your chosen sign-in provider process account identifiers, sign-in details and security information.
+    Email or SMS verification may also share an email address or phone number with the delivery service.
+    Verbuzo does not receive your password or verification codes.</p>
+  <p>Only choosing to upload sends your progress to the account service. The app encrypts the same information as a sync code
+    on your device with a separate passphrase. The service receives the encrypted copy, an account identifier, its revision
+    and update time, and connection details such as your IP address. It keeps the current copy until you replace it,
+    delete it or delete your sync account. The passphrase stays on your device and cannot be reset by the service.
+    A password reset cannot decrypt an existing copy. Downloaded progress merges only when you confirm.</p>
 
   <h2>Microphone and speech recognition</h2>
   <p>Verbuzo only uses the microphone when you tap the microphone or <em>Record myself</em> button to practise pronunciation.</p>
@@ -87,7 +103,7 @@
     no server is involved and nothing is sent anywhere. You can turn it off in Verbuzo’s Settings or in your device’s notification settings.</p>
 
   <h2>Children</h2>
-  <p>Verbuzo does not collect personal information from anyone, including children.</p>
+  <p>Children can learn without signing in. Parents and guardians can contact us about a child’s data using the address below.</p>
 
   <h2>Changes</h2>
   <p>If this policy changes, the updated version will be published at this address with a new date.</p>

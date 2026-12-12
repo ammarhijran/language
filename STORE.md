@@ -1,6 +1,8 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-Everything the stores ask for is prepared in this repo. This guide walks through what's left: the decisions only you can make, your developer accounts, and clicking through each store console.
+This guide covers the default build with account sync disabled. The privacy answers below describe that build.
+
+Before distributing a build with [account sync](docs/account-sync.md), review the actual identity, MFA and hosting providers, deletion workflow, age eligibility, encryption declarations and retention terms. Update Google Play Data safety and its public deletion URL, App Privacy, the iOS privacy manifest, review access instructions and the published privacy policy. Include account identifiers, contact details and encrypted user content as applicable. Verify sign-up, account deletion and social account revocation on both real platforms. Keep the normal learning flows available without sign-in.
 
 | Prepared | Where |
 | --- | --- |

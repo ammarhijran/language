@@ -3,6 +3,7 @@
   "appName": "Verbuzo",
   "webDir": "www",
   "backgroundColor": "#4C1D95",
+  "loggingBehavior": "none",
   "android": {
     "allowMixedContent": false
   },

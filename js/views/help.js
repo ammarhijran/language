@@ -4,6 +4,7 @@
 import { h, icon } from '../ui.js';
 import { backLink } from '../components.js';
 import { remindersSupported } from '../reminders.js';
+import { isAccountSyncAvailable } from '../account/index.js';
 
 /** The language's own exercise about how words sound: [practice mode, name, what you do]. */
 function soundTip(lang) {
@@ -85,8 +86,9 @@ export function tips(lang, { reminders = false, scope = '' } = {}) {
     {
       title: 'Keep it safe',
       items: [
-        item('💾', 'Back up', 'Everything is stored on this device only. Settings → Data and backup exports a backup file.', '#/settings/data'),
+        item('💾', 'Back up', 'Settings → Data and backup exports a full backup file, including personal texts and voice edits.', '#/settings/data'),
         item('🔄', 'Sync between devices', 'A sync code carries your progress, notes and own words to another phone or computer - no account.', '#/sync'),
+        ...(isAccountSyncAvailable() ? [item('🔒', 'Account sync', 'Where available, sign in, download and merge before uploading your combined progress. Use the same sync passphrase on both devices.', '#/sync')] : []),
       ],
     },
   ];

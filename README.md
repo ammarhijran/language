@@ -4,7 +4,7 @@
 
 A language-learning app focused on **vocabulary** and **pronunciation** in four languages: **Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**.
 
-It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
+It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed to learn. Your progress stays on your device by default.
 
 ## Daily view and widgets
 
@@ -101,17 +101,21 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 - **Celebrations** for level-ups, badges and goals. They wait until a session ends, and rewards that arrive together share one card.
 - Everything is on the **Journey** page (under **Me**). Game features can be switched off in Settings; the daily goal, streaks and personal goals stay (the page is then called Goals).
 
-### Sync between devices - without accounts or servers
+### Sync between devices
 A **full backup** from Settings > Data and backup includes all languages, settings, personal reading texts and pronunciation edits. Keep the unencrypted JSON file private and outside the device. The last full export date records a file handoff, not a guarantee that it was saved elsewhere. Creating a sync code does not advance this date.
 
 Import progress accepts complete version 1 exports up to 32 MiB. Check the review card, personal word and text counts before confirming. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
 
-Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
+**No account needed.** To copy progress to another phone, tablet or computer, go to **Settings → Data and backup → Sync between devices**.
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
 
 Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
+
+**Optional account sync.** This is disabled until an Android or iOS build has a [configured identity provider and sync service](docs/account-sync.md). Where available, sign in and upload a copy encrypted with a separate passphrase. On the second device use the same account and passphrase. Download, review the merge and confirm. Upload the combined progress to make changes from this device available to the first one. There is no background upload. Keep the passphrase safe because a password reset cannot recover it.
+
+Account sync uses the same merge rules and content as a code. It omits settings, My texts, voice edits, recent skill history and audio. It sends an uncompressed code inside the encrypted copy so both platforms can read it without a compression API. Account sync does not advance the full backup date. Erasing local data leaves any account and encrypted copy intact. Manage those separately in Sync between devices.
 
 Merge rules
 - **Words:** the most recently reviewed copy of each word wins. At an identical timestamp, deletion wins over review. Two reviews use the higher repetition count first, then a stable tie-break so both devices agree. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
@@ -154,6 +158,7 @@ npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
+node scripts/account-smoke.cjs  # simulated Android and iOS encrypted account sync with local stubs (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 

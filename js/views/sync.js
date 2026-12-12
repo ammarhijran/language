@@ -1,6 +1,5 @@
-// Sync between devices: no account, no server. A sync code (or a file holding
-// one) is created on one device, carried to the other by the learner, and
-// merged there. See js/sync.js for the format and merge rules.
+// Manual codes and the optional native account both use the same merge rules.
+import { mountAccountSync, isAccountSyncAvailable } from '../account/index.js';
 import { h, icon, set } from '../ui.js';
 import { encode, decode, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
 import { meta } from '../languages/index.js';
@@ -52,7 +51,7 @@ export function ownChanges(own) {
 }
 
 /** The sentence after a merge: words first, then saved entries; never "0 new, 0 updated" for a code that only changes ★. */
-export function mergedText(rows, own = null) {
+export function mergedText(rows, own = null, fallback = 'Progress combined. ') {
   const sum = (k) => rows.reduce((s, l) => s + (l[k] || 0), 0);
   const [added, updated, removed, savedAdded, savedRemoved, notesChanged] = ['added', 'updated', 'removed', 'savedAdded', 'savedRemoved', 'notesChanged'].map(sum);
   const out = [];
@@ -62,13 +61,57 @@ export function mergedText(rows, own = null) {
   if (notesChanged) out.push(`${plural(notesChanged, 'note')} of yours updated`);
   const mine = ownChanges(own);
   if (mine) out.push(`in My words ${mine}`);
-  if (!out.length) return 'Progress combined. ';
+  if (!out.length) return fallback;
   const text = out.length > 1 ? `${out.slice(0, -1).join(', ')} and ${out[out.length - 1]}` : out[0];
   return `${text[0].toUpperCase()}${text.slice(1)}. `;
 }
 
 const sumXp = (game) => Object.values(game?.dev || {}).reduce((s, d) => s + (d.xp || 0), 0);
 const cancelled = (e) => /cancel|abort/i.test(`${e?.name} ${e?.message}`);
+
+function applyProgress(ctx, merged, requireSave) {
+  ctx.store.applySync(merged, { requireSave });
+  ctx.applyDisplaySettings?.();
+  ctx.refreshOwnWords?.();
+  // Rewards and counts can be recomputed after the merge is saved.
+  try { ctx.game.refresh(ctx.lang.code); } catch { /* rechecked on the next answer */ }
+  ctx.summariseLanguages?.({ fresh: true });
+}
+
+/** The account transport handles encryption. Never upload an export of the entire store. */
+export function accountAdapter(ctx, refreshLog) {
+  const { store } = ctx;
+  return {
+    async capture() {
+      // Older iOS WebViews cannot inflate Android's deflate-raw codes.
+      return encode({ device: store.deviceId(), at: Date.now(), ...store.syncData() }, { compress: false });
+    },
+    async preview(text) {
+      const payload = await decode(text);
+      const device = store.deviceId();
+      const local = store.syncData();
+      const before = JSON.stringify(local);
+      const merged = mergeAll(local, payload, { device });
+      const { changed, langs, own } = merged.summary;
+      const counts = mergedText(langs, own, 'Update activity and rewards.').trim();
+      const summary = !changed ? 'This device already has all applicable progress.'
+        : 'Merge into this device? ' + counts
+          + (langs.some((row) => row.skipped) ? ' Reviews from before your local reset stay out.' : '');
+      return {
+        summary,
+        async apply() {
+          if (device !== store.deviceId() || before !== JSON.stringify(store.syncData())) {
+            throw new Error('Your progress changed. Download again to review the latest merge.');
+          }
+          if (!changed) return;
+          applyProgress(ctx, merged, true);
+          store.syncLog({ kind: 'account' });
+          refreshLog();
+        },
+      };
+    },
+  };
+}
 
 function passField(id, label, placeholder = 'Optional') {
   const input = h('input', { id, type: 'password', class: 'select', autocomplete: 'new-password', placeholder, spellcheck: 'false' });
@@ -182,6 +225,7 @@ export default function sync(ctx) {
       set(preview, h('p', { class: 'sync-error' }, 'Couldn’t read that code.'));
       return;
     }
+    const before = JSON.stringify(local);
     const sameDevice = payload.device === store.deviceId();
     const lvBefore = levelFromXp(sumXp(local.game)).level;
     const lvAfter = levelFromXp(sumXp(merged.game)).level;
@@ -206,16 +250,11 @@ export default function sync(ctx) {
           h('button', {
             type: 'button', class: 'btn primary', disabled: nothing,
             onclick: () => {
-              store.applySync(merged);
-              ctx.applyDisplaySettings?.();
-              ctx.refreshOwnWords?.(); // the words added on the other device
-              try {
-                ctx.game.refresh(ctx.lang.code); // combined progress may unlock achievements
-              } catch (e) {
-                console.error(e); // the merge itself is saved; rewards are re-checked on the next answer
+              if (before !== JSON.stringify(store.syncData())) {
+                set(preview, h('p', { class: 'sync-error' }, 'Your progress changed. Check the code again before merging.'));
+                return;
               }
-              // Other languages' topic counts need their packs: load them and check again.
-              ctx.summariseLanguages?.({ fresh: true });
+              applyProgress(ctx, merged, false);
               store.syncLog({ kind: 'merged', from: payload.device });
               paste.value = '';
               set(preview, h('div', { class: 'banner sync-done' },
@@ -232,7 +271,8 @@ export default function sync(ctx) {
   const logEl = h('p', { class: 'hint center' });
   function refreshLog() {
     const last = store.syncLog()[0];
-    set(logEl, last ? `Last sync on this device: ${last.kind === 'sent' ? 'code created' : 'merged a code'} · ${when(last.at)}` : 'This device hasn’t synced yet.');
+    const action = last?.kind === 'account' ? 'merged account progress' : last?.kind === 'sent' ? 'code created' : 'merged a code';
+    set(logEl, last ? `Last sync on this device: ${action} · ${when(last.at)}` : 'This device hasn’t synced yet.');
   }
   refreshLog();
 
@@ -244,15 +284,20 @@ export default function sync(ctx) {
     createBtn,
     sendOut);
 
+  const account = isAccountSyncAvailable() ? h('div', { style: { '--account-accent': 'var(--hero)' } }) : null;
+  if (account) ctx.onCleanup(mountAccountSync(account, accountAdapter(ctx, refreshLog)));
+
   return h('div', { class: 'view sync' },
     backLink(ctx, '#/me', 'Me'),
     h('h1', null, 'Sync between devices'),
+    account,
     h('section', { class: 'card how' },
+      account ? h('h2', { class: 'card-title' }, 'Sync with a code or file') : null,
       h('ol', { class: 'steps' },
         h('li', null, h('b', null, 'Create a code'), ' on the device with the progress you want to copy.'),
         h('li', null, h('b', null, 'Move it yourself'), ' - copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.'),
         h('li', null, h('b', null, 'Paste it and merge'), ' on the other device. Progress from both is combined - nothing is overwritten.')),
-      h('p', { class: 'privacy-note' }, '🔒 No account and no server: Verbuzo never uploads your progress. The code only exists where you put it.')),
+      h('p', { class: 'privacy-note' }, '🔒 Codes work without an account. You choose how to share them.')),
     sendCard,
     h('section', { class: 'card form' },
       h('h2', { class: 'card-title' }, '⬇️ Receive progress from another device'),

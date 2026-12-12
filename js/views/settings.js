@@ -6,6 +6,7 @@ import { GOALS } from './welcome.js';
 import { languageCards } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME } from '../reminders.js';
 import { saveTextFile } from '../native.js';
+import { isAccountSyncAvailable } from '../account/index.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
@@ -429,7 +430,9 @@ export default function settings(ctx, section = '') {
           h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word - recall what it means`)))),
     group('data', 'Data and backup', () => `Last full export: ${agoText(store.lastBackup())}`,
       h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), 'Sync between devices'),
-      h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
+      h('p', { class: 'hint' }, isAccountSyncAvailable()
+        ? 'Move progress with a code or file. Encrypted account sync is optional where available.'
+        : 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
       h('p', { class: 'hint' }, 'A full backup includes all courses, settings, notes, pronunciation edits and personal texts. The file is unencrypted. Keep it private.'),
       backupLine,
       h('div', { class: 'button-row' },
@@ -442,6 +445,7 @@ export default function settings(ctx, section = '') {
       fileInput),
     group('delete', 'Erase all data', null,
       h('p', { class: 'hint' }, 'Removes everything Verbuzo has stored on this device: all languages, XP, badges, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
+      isAccountSyncAvailable() ? h('p', { class: 'hint' }, 'To delete an account or cloud copy, open ', h('a', { href: '#/sync' }, 'Sync between devices'), ' separately.') : null,
       h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Erase all data')),
     group('about', 'About the lessons', null,
       h('p', { class: 'hint' }, 'Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),

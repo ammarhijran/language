@@ -1,9 +1,10 @@
-// Device-to-device sync without a server.
+// The shared code format and merge rules for manual transfers and account sync.
 //
 // Progress is packed into a "sync code" (or a file containing the same code)
 // that the learner moves between their own devices themselves - clipboard,
-// AirDrop / Nearby Share, a note to self, their own cloud drive. Verbuzo never
-// uploads anything. With a passphrase (at least 8 characters), the code is
+// AirDrop / Nearby Share, a note to self, their own cloud drive. Account sync
+// wraps a plain code in a separate encrypted envelope before sending it.
+// With a passphrase (at least 8 characters), a manual code is
 // end-to-end encrypted (PBKDF2-SHA-256 → AES-GCM-256), so whatever carries it
 // only sees ciphertext.
 //
@@ -114,16 +115,16 @@ async function keyFrom(passphrase, salt, iterations) {
 /**
  * Pack a payload into a sync code.
  * @param {object} payload  { device, at, progress, game }
- * @param {{ passphrase?: string }} [opts]  a passphrase must have MIN_PASSPHRASE+ characters
+ * @param {{ passphrase?: string, compress?: boolean }} [opts]  a passphrase must have MIN_PASSPHRASE+ characters
  */
-export async function encode(payload, { passphrase = '' } = {}) {
+export async function encode(payload, { passphrase = '', compress = true } = {}) {
   if (passphrase && !passphraseOk(passphrase)) {
     throw new SyncError('weak-passphrase', `Use a passphrase of at least ${MIN_PASSPHRASE} characters.`);
   }
   let bytes = new TextEncoder().encode(JSON.stringify({ app: 'lisan', v: 1, ...payload }));
   if (bytes.length > MAX_JSON) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
   let flags = '';
-  if (canCompress()) {
+  if (compress && canCompress()) {
     bytes = await pipe(bytes, new CompressionStream('deflate-raw'));
     flags += 'z';
   }
