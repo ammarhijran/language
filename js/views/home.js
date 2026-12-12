@@ -167,10 +167,10 @@ export default function home(ctx) {
         h('div', null,
           h('a', { class: 'wotd-word', href: `#/word/${encodeURIComponent(wotd.id)}`, lang: lang.code }, wotd.tr),
           readingLine(ctx, wotd),
-          h('p', { class: 'muted' }, wotd.en),
-          h('p', { class: 'respell small' }, a.respell, ' · ', h('span', { class: 'ipa' }, ipaText(a.ipa)))),
+          h('p', { class: 'muted' }, wotd.en)),
         playButton(ctx, wotd, { cls: 'big' }),
       ),
+      h('p', { class: 'respell small' }, h('span', null, a.respell), h('span', { class: 'ipa' }, ipaText(a.ipa))),
     ),
     learned.length ? recallCard(ctx, learned) : null,
     gameOn

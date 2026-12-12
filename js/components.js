@@ -412,7 +412,9 @@ export function voiceBanner(ctx, { lang = ctx.lang.speechLang, style } = {}) {
     }
     const has = speech.canSpeak(lang) !== false;
     el.hidden = has;
-    if (!has) {
+    if (speech.needsConnection(lang)) {
+      set(el, h('b', null, 'Online voice unavailable. '), 'Reconnect or install an offline voice to hear the pronunciation.');
+    } else if (!has) {
       set(el,
         h('b', null, `No ${ctx.lang.name} voice found. `),
         'Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation. ',

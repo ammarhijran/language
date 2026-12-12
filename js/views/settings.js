@@ -27,55 +27,72 @@ export default function settings(ctx, section = '') {
   };
   const showValues = () => { for (const [el, fn] of values) { try { el.textContent = fn(); } catch { el.textContent = ''; } } };
 
-  const voiceSelect = h('select', {
-    class: 'select', id: 'voice',
-    onchange: (e) => { store.updateSettings({ voices: { ...store.getSettings().voices, [lang.code]: e.target.value } }); fillVoiceList(); ctx.say(lang.greeting); },
-  });
-  const fillVoices = () => {
-    const voices = speech.voicesFor(lang.speechLang);
-    set(voiceSelect, 
-      h('option', { value: '' }, voices.length ? 'Automatic' : `No ${lang.name} voices found`),
-      voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === store.getSettings().voices?.[lang.code] }, `${v.name} (${v.lang})${v.localService ? '' : ' · online'}`)));
-  };
-  // Compare voices: the same sentence in every installed voice, so the learner
-  // can keep the most natural one (the biggest lever on how the audio sounds).
+  const speed = () => store.speechRate(lang.code);
   const QUALITY = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
-  const voiceList = h('div', { class: 'voice-list', hidden: true });
-  const useVoice = (uri) => {
-    store.updateSettings({ voices: { ...store.getSettings().voices, [lang.code]: uri } });
-    voiceSelect.value = uri;
-    fillVoiceList();
-  };
-  function fillVoiceList() {
-    const voices = speech.voicesFor(lang.speechLang);
-    const chosen = store.getSettings().voices?.[lang.code] || '';
-    const inUse = voices.find((v) => v.voiceURI === chosen) || voices[0];
-    voiceList.hidden = voices.length < 2;
-    if (voiceList.hidden) return;
-    const sample = lang.speech(lang.sampleSentence).text;
-    set(voiceList,
-      h('p', { class: 'hint' }, 'Hear the same sentence in each voice and keep the one that sounds most natural.'),
-      voices.map((v, i) => h('div', { class: `voice-row${v === inUse ? ' selected' : ''}` },
-        h('button', {
-          type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${v.name}`,
-          onclick: () => speech.speak(sample, { lang: v.lang, voiceURI: v.voiceURI, rate: store.getSettings().rate, regions: [v.lang] }),
-        }, icon('volume')),
-        h('span', { class: 'voice-name' },
-          h('b', null, v.name),
-          h('small', null, [v.lang, QUALITY[speech.voiceQuality(v)], speech.isOnlineVoice(v) ? 'needs internet' : null, i === 0 ? 'suggested' : null].filter(Boolean).join(' · '))),
-        v === inUse
-          ? h('span', { class: 'voice-on' }, icon('check', 16), 'In use')
-          : h('button', { type: 'button', class: 'btn small', onclick: () => useVoice(v.voiceURI) }, 'Use'))));
+  function voicePicker(id, key, label, target) {
+    const sample = lang.speech(target);
+    const opts = { regions: sample.regions, strict: !!sample.alt };
+    const list = h('div', { class: 'voice-list' });
+    const compare = h('details', { class: 'voice-fixes', id: id + '-compare' },
+      h('summary', null, 'Compare voices'), list);
+    const status = h('p', { class: 'hint voice-status', 'aria-live': 'polite' });
+    const select = h('select', { class: 'select', id, onchange: () => use(select.value) });
+    function use(uri) {
+      const voices = { ...store.getSettings().voices, [key]: uri };
+      // The original picker saved the course code. Honour a locale preference
+      // from a backup until the learner changes that course's voice.
+      if (key === lang.code) delete voices[sample.lang];
+      store.updateSettings({ voices });
+      fill();
+      ctx.say(target);
+    }
+    function fill() {
+      const voices = speech.voicesFor(sample.lang, opts);
+      const saved = store.getSettings().voices;
+      const chosen = saved?.[sample.lang] ?? saved?.[key] ?? '';
+      const inUse = speech.pickVoice(sample.lang, { ...opts, voiceURI: chosen });
+      const automatic = speech.pickVoice(sample.lang, opts);
+      set(select, h('option', { value: '' }, 'Automatic'),
+        voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
+          `${v.name} (${v.lang})${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
+      select.disabled = !voices.length;
+      status.textContent = inUse
+        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${inUse.name} (${inUse.lang})${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
+        : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
+        : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';
+      compare.hidden = voices.length < 2;
+      if (compare.hidden) return;
+      set(list, voices.map((v) => {
+        const active = inUse?.voiceURI === v.voiceURI;
+        return h('div', { class: `voice-row${active ? ' selected' : ''}` },
+          h('button', {
+            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${v.name}`, disabled: !speech.available(v),
+            onclick: () => speech.speak(lang.speech(target).text, { lang: sample.lang, voiceURI: v.voiceURI, rate: speed(), ...opts }),
+          }, icon('volume')),
+          h('span', { class: 'voice-name' },
+            h('b', null, v.name),
+            h('small', null, [v.lang, QUALITY[speech.voiceQuality(v)], speech.isOnlineVoice(v) ? 'needs internet' : null,
+              automatic?.voiceURI === v.voiceURI ? 'suggested' : null].filter(Boolean).join(' · '))),
+          active ? h('span', { class: 'voice-on' }, icon('check', 16), 'In use')
+            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${v.name}`,
+              onclick: () => { use(v.voiceURI); select.focus(); } }, 'Use'));
+      }));
+    }
+    fill();
+    ctx.onCleanup(speech.onVoicesChanged(fill));
+    return [
+      h('label', { class: 'field', for: id }, h('span', null, label), select), status,
+      h('button', { type: 'button', class: 'btn small', id: id + '-test', onclick: () => ctx.say(target) },
+        icon('volume', 16), h('span', { lang: sample.lang, dir: 'auto' }, target.tr || target)),
+      compare,
+    ];
   }
-  const fillAll = () => { fillVoices(); fillVoiceList(); };
-  fillAll();
-  ctx.onCleanup(speech.onVoicesChanged(fillAll));
 
-  const rateOut = h('output', { for: 'rate' }, `${s.rate.toFixed(2)}×`);
+  const rateOut = h('output', { for: 'rate' }, `${speed().toFixed(2)}×`);
   const rate = h('input', {
-    type: 'range', id: 'rate', min: '0.5', max: '1.2', step: '0.05', value: String(s.rate),
+    type: 'range', id: 'rate', min: '0.5', max: '1.2', step: '0.05', value: String(speed()),
     oninput: (e) => { rateOut.textContent = `${Number(e.target.value).toFixed(2)}×`; },
-    onchange: (e) => { store.updateSettings({ rate: Number(e.target.value) }); ctx.say(lang.sampleSentence); },
+    onchange: (e) => { store.setSpeechRate(lang.code, Number(e.target.value)); ctx.say(lang.sampleSentence); },
   });
 
   const number = (key, min, max) => h('input', {
@@ -340,14 +357,13 @@ export default function settings(ctx, section = '') {
       languageCards(ctx, { path: '/settings' })),
     group('audio', 'Audio', () => {
       const now = store.getSettings();
-      return [`Speed ${Number(now.rate).toFixed(1)}×`, now.autoplay ? 'words play by themselves' : null, now.sounds === false ? 'sounds off' : null].filter(Boolean).join(' · ');
+      return [`Speed ${speed().toFixed(2)}×`, now.autoplay ? 'words play by themselves' : null, now.sounds === false ? 'sounds off' : null].filter(Boolean).join(' · ');
     },
-      h('label', { class: 'field', for: 'voice' }, h('span', null, `${lang.name} voice`), voiceSelect),
-      voiceList,
-      h('label', { class: 'field', for: 'rate' }, h('span', null, 'Speaking speed ', rateOut), rate),
+      voicePicker('voice', lang.code, lang.code === 'ar' ? 'Standard Arabic voice' : `${lang.name} voice`, lang.sampleSentence),
+      lang.code === 'ar' ? voicePicker('voice-eg', 'ar-EG', 'Egyptian Arabic voice', lang.byId('عاملايه')) : null,
+      h('label', { class: 'field', for: 'rate' }, h('span', null, `${lang.name} speed `, rateOut), rate),
       h('label', { class: 'field inline' }, autoplay, h('span', null, 'Play words automatically')),
       h('label', { class: 'field inline' }, sounds, h('span', null, 'Sounds for right and wrong answers, combos and rewards')),
-      h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(lang.sampleSentence) }, icon('volume', 16), 'Test voice'),
       // The pack's own way of helping the voice (Ukrainian stress marks, Japanese kana): a switch to try.
       voiceOption ? [
         h('label', { class: 'field inline' },

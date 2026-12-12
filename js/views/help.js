@@ -45,6 +45,7 @@ export function tips(lang, { reminders = false, scope = '' } = {}) {
     {
       title: 'Pronunciation',
       items: [
+        item('🔊', 'Choose a voice', 'Hear a sample and set your speed for this course. Arabic has separate Standard and Egyptian voices. Online voices send the text to their provider.', '#/settings/audio'),
         item('🎤', 'Speak', 'Say words aloud and get a score that shows which letters to work on.', '#/speak/drill'),
         item('👂', 'Ear training', 'Pairs of words one sound apart - including pairs from the words you have learned. Which one did you hear?', '#/speak/ear'),
         ...(letters ? [item('🔤', lang.code === 'ja' ? 'Kana quiz' : 'Letter quiz', 'See a letter and pick how it is read, or the other way round - ten at a time, with the ones you missed listed at the end.', '#/speak/alphabet/quiz')] : []),

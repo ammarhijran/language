@@ -69,6 +69,7 @@ const ASSETS = [
   'js/session.js',
   'js/themes.js',
   'js/speech.js',
+  'js/voiceProfiles.js',
   'js/srs.js',
   'js/stats.js',
   'js/store.js',

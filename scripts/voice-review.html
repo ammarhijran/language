@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data: 'self' file:">
+<title>Verbuzo · Compare voices</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#231941;--purple:#5833bf;--muted:#645e76;--paper:#f6f4fb}
+body{margin:0 auto;max-width:870px;padding:clamp(14px,4vw,36px);font:16px/1.45 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#32166f,#582aaf);border-radius:26px;padding:clamp(20px,4vw,36px);color:white}
+header svg{position:absolute;right:2%;top:6%;width:32%;height:88%;z-index:-1}
+header b{color:#ffe081;display:flex;align-items:center;gap:10px;letter-spacing:.09em;font-size:.9rem}
+header b::before{content:"";width:1.2rem;height:1.2rem;border-radius:50% 50% 50% 12%;background:currentColor}
+h1{font-size:clamp(1.65rem,5vw,2.75rem);line-height:1.1;letter-spacing:-.035em;margin:14px 0 8px}
+p{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:22px 0 15px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:white;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid #8b4adc;outline-offset:3px}
+nav button{border-radius:24px;padding:8px 14px;font-size:.94rem;font-weight:600;border:1px solid #ddd7ed;flex:auto}
+nav button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+main{background:white;border:1px solid #e7e0f5;box-shadow:0 7px 28px #3b227009;border-radius:24px;padding:clamp(15px,4vw,32px)}
+h2{font-size:.91rem;color:var(--purple);margin:0 0 10px}
+#phrase{font-weight:650;font-size:clamp(1.35rem,3.5vw,1.85rem);line-height:1.4;text-wrap:balance}
+#meaning{color:var(--muted);margin:8px 0 20px}
+#note{background:#fff5d7;border-radius:12px;color:#714519;padding:12px 15px;font-size:.91rem;margin-bottom:18px}
+#players{display:grid;gap:12px}
+.clip{background:#f3f0fd;border:1px solid #e6def9;border-radius:18px;display:flex;align-items:center;text-align:left;gap:clamp(10px,2.4vw,22px);padding:16px;color:var(--purple)}
+.clip::before{content:"";flex:none;background:var(--purple);width:44px;height:44px;border-radius:50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath fill='white' d='M18 13L32 22 18 31Z'/%3E%3C/svg%3E")}
+.clip[aria-pressed=true]{background:var(--purple);color:white}
+.clip[aria-pressed=true]::before{background:#ffdf78;box-shadow:inset 0 0 0 15px #ffdf78; background-image:linear-gradient(var(--ink),var(--ink));background-repeat:no-repeat;background-size:14px 14px;background-position:center}
+.clip strong{display:block}
+.clip small{font:500 .86rem system-ui}
+.wave{display:flex;align-items:center;flex:1;min-width:0;height:44px;gap:clamp(1px,.3vw,4px)}
+.wave i{background:currentColor;flex:1;border-radius:6px;opacity:.45;min-height:3px}
+.wave i.done{background:#ffdf78;opacity:1}
+.time{font-variant-numeric:tabular-nums;font-size:.9rem}
+aside{border-top:1px solid #ede9f4;margin-top:22px;padding-top:16px;color:var(--muted);font-size:.92rem}
+a{display:inline-block;color:var(--purple);font-weight:600;text-underline-offset:4px;margin-right:16px;padding:10px 0}
+#status:not(:empty){margin-top:10px;color:#942d32}
+#extra:not(:empty){margin-top:16px}
+audio[controls]{display:block;max-width:100%;margin-top:6px}
+footer{font-size:.88rem;color:var(--muted);text-align:center;padding:16px}
+@media(hover:hover){button:hover{box-shadow:0 0 0 2px #aa92e7}}
+@media(max-width:670px){
+ header svg{display:none}
+ nav{margin-top:14px;gap:5px}
+ nav button{padding:6px 9px;font-size:.86rem}
+ .clip{padding:12px}
+ .wave i:nth-child(even){display:none}
+}
+@media(max-width:370px){.time{display:none}.clip{padding:10px}}
+</style>
+<header>
+  <b>VERBUZO</b>
+  <h1>Compare voices</h1>
+  <p>Play the same phrase in two AI voices.</p>
+  <svg viewBox="0 0 220 140" aria-hidden="true" fill="none" stroke-width="10" stroke-linecap="round">
+    <path stroke="#a280ea" d="M10 66v8m20-22v36m20-50v64m20-40v16m80-20v24m20-52v80m20-60v40m20-24v8"/>
+    <path stroke="#ffdf78" d="M90 28v84m20-96v108m20-82v56"/>
+  </svg>
+</header>
+<noscript>Open this file in a browser with JavaScript enabled to play the samples.</noscript>
+<nav aria-label="Choose a language"></nav>
+<main>
+  <div aria-live="polite">
+    <h2></h2>
+    <p id="phrase" dir="auto"></p>
+    <p id="meaning"></p>
+    <p id="note" hidden>Experimental. Both clips use a general Arabic model. An Egyptian speaker still needs to check the accent.</p>
+  </div>
+  <div id="players"></div>
+  <p id="status" role="status"></p>
+  <div id="extra"></div>
+  <aside>
+    <p id="more"></p>
+    <div id="links"></div>
+  </aside>
+</main>
+<footer>Voices A and B use Supertonic 3. All ten clips play offline.</footer>
+<script type="application/json" id="examples">REVIEW_DATA</script>
+<script>
+const find = selector => document.querySelector(selector);
+const rows = JSON.parse(find('#examples').textContent);
+function add(parent, tag, text) {
+  const child = document.createElement(tag);
+  if (text) child.textContent = text;
+  parent.append(child);
+  return child;
+}
+function reference(label, href) {
+  const link = add(find('#links'), 'a', label);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+}
+function stopAll() {
+  for (const audio of document.querySelectorAll('audio')) {
+    if (!audio.paused) audio.pause();
+  }
+}
+function player(clip, label) {
+  const button = add(find('#players'), 'button');
+  button.className = 'clip';
+  button.setAttribute('aria-pressed', 'false');
+  const title = add(button, 'span');
+  add(title, 'strong', 'Voice ' + label);
+  add(title, 'small', clip.style);
+  const wave = add(button, 'span');
+  wave.className = 'wave';
+  wave.setAttribute('aria-hidden', 'true');
+  const bars = clip.levels.map(level => {
+    const bar = add(wave, 'i');
+    bar.style.height = level + '%';
+    return bar;
+  });
+  add(button, 'span', clip.seconds.toFixed(1) + ' s').className = 'time';
+  const audio = add(find('#players'), 'audio');
+  audio.preload = 'metadata';
+  audio.src = clip.src;
+  function progress(fraction) {
+    bars.forEach((bar, i) => bar.classList.toggle('done', i < fraction * bars.length));
+  }
+  audio.ontimeupdate = () => progress(audio.paused ? 0 : audio.currentTime / audio.duration);
+  audio.onpause = () => {
+    if (!audio.paused) return;
+    button.setAttribute('aria-pressed', 'false');
+    progress(0);
+  };
+  button.onclick = async () => {
+    find('#status').textContent = '';
+    const playing = !audio.paused;
+    stopAll();
+    if (playing) return;
+    audio.currentTime = 0;
+    button.setAttribute('aria-pressed', 'true');
+    try {
+      await audio.play();
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      button.setAttribute('aria-pressed', 'false');
+      find('#status').textContent = 'Audio could not play. Open this file in a browser with MP3 support.';
+    }
+  };
+}
+function select(row, active) {
+  stopAll();
+  for (const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed', String(button === active));
+  for (const id of ['#players', '#links', '#extra']) find(id).replaceChildren();
+  find('#status').textContent = '';
+  find('h2').textContent = row.title;
+  find('#phrase').lang = row.lang;
+  find('#phrase').textContent = row.text;
+  find('#meaning').textContent = row.meaning;
+  const egyptian = row.lang === 'ar-EG';
+  find('#note').hidden = !egyptian;
+  find('#more').textContent = egyptian ? 'Hear a different sentence from an Egyptian Arabic voice online.'
+    : 'Hear other voices on different sentences online.';
+  row.clips.forEach((clip, i) => player(clip, i === 0 ? 'A' : 'B'));
+  if (row.azure) {
+    add(find('#extra'), 'p', row.azure.voice + ' · ' + row.azure.display);
+    const audio = add(find('#extra'), 'audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = row.azure.file;
+    audio.onplay = () => document.querySelectorAll('#players audio').forEach(clip => clip.pause());
+  }
+  reference('Microsoft · ' + row.name + (egyptian ? ' (Egyptian Arabic)' : ''),
+    'https://media.githubusercontent.com/media/Azure-Samples/Cognitive-Speech-TTS/master/Blog-Samples/' + row.reference + '.wav');
+  if (!egyptian) {
+    const lang = row.lang === 'ar-SA' ? 'ar-XA' : row.lang;
+    reference('Google · Aoede', 'https://docs.cloud.google.com/static/text-to-speech/docs/audio/' + lang + '-Chirp3-HD-Aoede.wav');
+  }
+}
+for (const row of rows) {
+  const button = add(find('nav'), 'button', row.title);
+  button.onclick = () => select(row, button);
+}
+select(rows[0], find('nav button'));
+</script>
+</html>

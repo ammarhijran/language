@@ -401,3 +401,19 @@ test('violet is the default colour; settings saved under an older default move t
   assert.equal(now.accent, 'tea', 'Tea picked since the change is kept');
   assert.equal(now.colours, 3);
 });
+
+test('speech speeds follow the course, retain the old default and survive a backup', () => {
+  store.updateSettings({ rate: 0.8 });
+  store.setSpeechRate('tr', 1.05);
+  store.setSpeechRate('ja', 0.65);
+  const backup = JSON.parse(store.exportData());
+  backup.settings.rates.ar = 30;
+  backup.settings.rates.uk = 'fast';
+  backup.settings.rates.en = 1;
+  store.importData(JSON.stringify(backup));
+  assert.deepEqual(store.getSettings().rates, { tr: 1.05, ja: 0.65 });
+  assert.equal(store.speechRate('tr'), 1.05);
+  assert.equal(store.speechRate('ja'), 0.65);
+  assert.equal(store.speechRate('ar'), 0.8);
+  assert.equal(store.speechRate('uk'), 0.8);
+});

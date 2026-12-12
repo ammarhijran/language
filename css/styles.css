@@ -543,6 +543,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   color: var(--text); text-decoration: none;
 }
 .wotd .muted { margin: 0; }
+.wotd .respell { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-3); margin-top: var(--sp-1); }
+.wotd .respell > span { min-width: 0; overflow-wrap: anywhere; }
 .respell { font-weight: 600; letter-spacing: .02em; }
 .respell.small { font-size: var(--fs-sm); color: var(--muted); margin: 0; }
 .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Lucida Sans Unicode", "Segoe UI", serif; color: var(--muted); }
@@ -1418,10 +1420,11 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 
 /* Settings: compare the installed voices */
 .voice-list { display: grid; gap: var(--sp-2); }
-.voice-list > .hint { margin: 0; }
-.voice-row { display: flex; align-items: center; gap: var(--sp-2); padding: .35rem .5rem; border: 1px solid var(--border); border-radius: var(--r-sm); }
+.voice-status { overflow-wrap: anywhere; }
+.voice-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .voice-row.selected { border-color: var(--action); background: var(--action-soft); }
-.voice-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.voice-row > :last-child { justify-self: end; margin-bottom: 0; }
+.voice-name { grid-column: 1 / -1; grid-row: 1; min-width: 0; display: flex; flex-direction: column; }
 .voice-name b { overflow-wrap: anywhere; }
 .voice-name small { color: var(--muted); font-size: var(--fs-xs); }
 .voice-on { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--fs-sm); font-weight: 700; color: var(--action); padding-inline: .4rem; }

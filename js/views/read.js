@@ -720,14 +720,14 @@ function readerView(ctx, texts, text) {
   }, 15000);
   ctx.onCleanup(() => clearInterval(sleepTick));
 
-  // The voice's speed, changed while listening: it is the app's speaking speed
+  // The voice's speed, changed while listening: it is this course's speaking speed
   // (Settings → Audio), and the next line is read with it.
-  const rateNow = Math.round(ctx.settings.rate * 100) / 100;
+  const rateNow = Math.round(ctx.store.speechRate(lang.code) * 100) / 100;
   const speeds = [...new Set([0.6, 0.75, 0.9, 1, 1.1, rateNow])].sort((a, b) => a - b);
   const speedSelect = h('select', {
     class: 'read-select', id: 'read-speed', 'aria-label': 'Speaking speed',
     onchange: () => {
-      ctx.store.updateSettings({ rate: Number(speedSelect.value) });
+      ctx.store.setSpeechRate(lang.code, Number(speedSelect.value));
       live.textContent = `Speaking speed ${speedSelect.value}×, from the next line.`;
     },
   }, speeds.map((v) => h('option', { value: String(v), selected: v === rateNow }, `${v}×`)));

@@ -1,3 +1,3 @@
 <en-US>
-New on Home: Quick recall lets you test yourself on a learned word without changing its review date. Backups are safer: opening a backup file shows what it holds before anything is replaced, and a full phone never costs you progress. Reminders and sync between devices are steadier, and the V now settles in on the start screen.
+Open Settings and choose Audio to set a speed for each course and compare voices. Standard and Egyptian Arabic now have separate voice choices, and Verbuzo tells you when a voice needs a connection. Slow playback keeps natural pauses between sentences, and the Word of the day gives its pronunciation more room on small screens.
 </en-US>

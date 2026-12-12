@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- **Voices per course:** Settings > Audio keeps a speed for each course and lets you pick Standard and Egyptian Arabic voices separately; it says when a voice needs a connection. If an online Egyptian voice fails, Verbuzo switches to a local Standard Arabic voice and reads the Standard Arabic form. Slow playback keeps natural pauses between sentences.
+- A separate voice comparison page for reviewers (`npm run voices`, not part of the app) plays two AI-made Supertonic 3 samples per language variety.
 - **Quick recall** on Home: reveal a learned word's meaning and try another, without changing its review date.
 - **Safer backups:** opening a backup file shows what it holds (cards, words, texts) before anything is replaced, rejects broken or non-Verbuzo files, and leaves your progress untouched if the phone has no room to save it. "Last backup" now counts full backup files only.
 - **Steadier reminders and sync:** a failed reminder change keeps the reminders you had; a card changed and deleted at the same moment on two devices ends up deleted on both; a sync code that would be too large says so and points to a backup file.

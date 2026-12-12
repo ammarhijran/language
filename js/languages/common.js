@@ -71,15 +71,15 @@ export function pauseBetweenWords(text, comma = ',', { leans = () => false, clin
   let lead = '';
   words.forEach((w, i) => {
     const b = bare(w);
-    const open = !/[,;:.!?…،؛]$/u.test(w); // no punctuation after it already
+    const open = !/[,;:.!?؟…،؛]$/u.test(w); // no punctuation after it already
     if (i < words.length - 1 && open && (/^\p{L}$/u.test(b) || leans(b))) { lead += `${w} `; return; }
-    if (chunks.length && !lead && clings(b) && !/[,;:.!?…،؛]$/u.test(chunks.at(-1))) { chunks[chunks.length - 1] += ` ${w}`; return; }
+    if (chunks.length && !lead && clings(b) && !/[,;:.!?؟…،؛]$/u.test(chunks.at(-1))) { chunks[chunks.length - 1] += ` ${w}`; return; }
     chunks.push(lead + w);
     lead = '';
   });
   if (chunks.length < 2) return null;
   // The pause goes where a comma or dash already is, or is added; the end keeps its ? or !.
-  return chunks.map((c, i) => (i < chunks.length - 1 ? `${c.replace(/[,;:\u2014\u2013\-،؛]+$/u, '')}${comma}` : c)).join(' ');
+  return chunks.map((c, i) => (i < chunks.length - 1 && !/[.!?؟…]$/u.test(c) ? `${c.replace(/[,;:\u2014\u2013\-،؛]+$/u, '')}${comma}` : c)).join(' ');
 }
 
 // One unit per letter as the learner sees it: a base character plus any

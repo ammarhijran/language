@@ -1,0 +1,37 @@
+[
+  {
+    "lang": "tr-TR", "title": "Turkish",
+    "text": "Merhaba! Türkçe öğrenmeye hazır mısın?",
+    "meaning": "Hi! Are you ready to learn Turkish?",
+    "styles": ["F3", "M1"],
+    "reference": "1988418/tr-TR-Ahmet", "name": "Ahmet"
+  },
+  {
+    "lang": "uk-UA", "title": "Ukrainian",
+    "text": "Привіт! Давай вчити українську!",
+    "meaning": "Hi! Let’s learn Ukrainian!",
+    "styles": ["F5", "M1"],
+    "reference": "2236871/uk-UA-Polina", "name": "Polina"
+  },
+  {
+    "lang": "ja-JP", "title": "Japanese",
+    "text": "こんにちは！一緒に日本語を勉強しましょう。",
+    "meaning": "Hello! Let’s study Japanese together.",
+    "styles": ["F5", "M2"],
+    "reference": "2761278/Nanami_Chat", "name": "Nanami"
+  },
+  {
+    "lang": "ar-SA", "title": "Standard Arabic",
+    "text": "هل هذه زيارتك الأولى لمصر؟",
+    "meaning": "Is this your first visit to Egypt?",
+    "styles": ["F3", "M3"], "seed": 83, "speed": 1.04,
+    "reference": "1988418/ar-SA-Hamed", "name": "Hamed"
+  },
+  {
+    "lang": "ar-EG", "title": "Egyptian Arabic",
+    "text": "إزيك؟ عامل إيه؟",
+    "meaning": "How are you? How’s it going?",
+    "styles": ["F5", "M1"], "seed": 36, "speed": 1.0,
+    "reference": "1988418/ar-EG-Shakir", "name": "Shakir"
+  }
+]

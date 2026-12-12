@@ -204,3 +204,21 @@ test('leaveApp: moves the app to the background, or closes it if that fails', as
 test('plugin().addListener rejects for a plugin the app does not have', async () => {
   await assert.rejects(native.plugin('Nope').addListener('x', () => {}), /not available/);
 });
+
+test('native speech resolves the dialect after refreshing, then retries a failed online voice with the matching text', async () => {
+  const { default: ar } = await import('../js/languages/ar/index.js');
+  const target = ar.byId('عاملايه');
+  const sp = ar.speech(target);
+  const before = calls.length;
+  const old = engineVoices;
+  engineVoices = [AR, voice('ar-eg-x-a-network', 'ar-EG')];
+  handlers.TextToSpeech.speak = ({ voice }) => { if (voice === 1) throw new Error('network'); };
+  try {
+    assert.equal(await speech.sayFor(ar, target), true);
+    const attempts = calls.slice(before).filter((c) => c.method === 'speak');
+    assert.deepEqual(attempts.map(({ options: o }) => [o.voice, o.text]), [[1, sp.text], [0, sp.alt.text]]);
+  } finally {
+    delete handlers.TextToSpeech.speak;
+    engineVoices = old;
+  }
+});
