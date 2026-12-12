@@ -289,6 +289,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   download artifacts (`gh api .../artifacts/<id>/zip` redirects to a blob storage host the proxy
   refuses), so App computes the .aab's own SHA-256 after unzipping. A docs-only push makes no
   bundle on an existing branch. Look for an APK in the Actions artifacts.
+- iOS (as of 12 December 2026): the owner's Apple Developer membership is active (individual,
+  9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
+  Finance Tracker, Forge: start nothing in App Store Connect until the owner says go for
+  Verbuzo. Then the owner makes an App Store Connect API key (App Manager), the four repo secrets
+  (`APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
+  `APP_STORE_CONNECT_KEY_P8`) and the app record ("Verbuzo: Speak & Learn", bundle
+  `com.ammarmahdi.lisan`, SKU `lisan`); `.github/workflows/ios-testflight.yml` (manual, cloud
+  signing) has never run, so expect a round or two of fixes. Open with the owner: the App Store
+  privacy label (STORE.md 3.4) and a support URL (a support page on GitHub Pages was offered).
+  The owner's test phone is an iPhone 14 Pro Max; nothing has run on a real iPhone yet.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
