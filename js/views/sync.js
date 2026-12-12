@@ -5,7 +5,7 @@ import { h, icon, set } from '../ui.js';
 import { encode, decode, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
 import { meta } from '../languages/index.js';
 import { levelFromXp } from '../game.js';
-import { hasPlugin, plugin, saveTextFile } from '../native.js';
+import { copyText, hasPlugin, plugin, saveTextFile } from '../native.js';
 import { backLink } from '../components.js';
 
 const kb = (s) => `${(s.length / 1024).toFixed(s.length < 10240 ? 1 : 0)} kB`;
@@ -20,15 +20,6 @@ async function shareText(text) {
 }
 
 const saveFile = (text) => saveTextFile(fileName(), text, { dialogTitle: 'Save your Verbuzo sync file' });
-
-async function copy(text, fallbackEl) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    fallbackEl.select();
-    document.execCommand('copy');
-  }
-}
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -99,7 +90,7 @@ export default function sync(ctx) {
   const createBtn = h('button', { type: 'button', class: 'btn primary wide', onclick: create }, icon('repeat', 18), 'Create sync code');
 
   // A short passphrase is easy to guess offline, so it can't make a code "encrypted".
-  const HINT = `A passphrase encrypts the code so a chat app or cloud drive can’t read it. Use at least ${MIN_PASSPHRASE} characters - a few unrelated words work well - and the same one on the other device.`;
+  const HINT = `A passphrase encrypts the code so a chat app or cloud drive can’t read it. Use at least ${MIN_PASSPHRASE} characters - a few unrelated words work well - and the same one on the other device. A lost passphrase cannot be recovered.`;
   function showPassHint(error = false) {
     const p = sendPass.input.value;
     const left = MIN_PASSPHRASE - [...p.trim()].length;
@@ -129,7 +120,10 @@ export default function sync(ctx) {
       set(sendOut,
         box, status,
         h('div', { class: 'button-row' },
-          h('button', { type: 'button', class: 'btn primary', onclick: async () => { await copy(code, box); ctx.toast('Sync code copied'); } }, 'Copy'),
+          h('button', { type: 'button', class: 'btn primary', onclick: async () => {
+            if (await copyText(code)) ctx.toast('Sync code copied');
+            else { box.focus(); box.select(); ctx.toast('Select Copy on your device to copy the code.'); }
+          } }, 'Copy'),
           canShare() ? h('button', {
             type: 'button', class: 'btn',
             onclick: () => shareText(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t open the share sheet - use Copy instead.'); }),
@@ -244,7 +238,7 @@ export default function sync(ctx) {
 
   const sendCard = h('section', { class: 'card form' },
     h('h2', { class: 'card-title' }, '⬆️ Send this device’s progress'),
-    h('p', { class: 'hint' }, 'Creates a code containing your words, review schedule, streaks, XP and badges (not your settings).'),
+    h('p', { class: 'hint' }, 'Includes your words, notes, saved entries, review schedule, streaks, XP and badges. Export a full backup for settings, personal texts and pronunciation edits.'),
     sendPass.el,
     passHint,
     createBtn,

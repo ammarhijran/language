@@ -49,9 +49,9 @@ export default function me(ctx) {
   const backupBanner = nudge ? h('div', { class: 'banner backup-nudge', role: 'note' },
     h('b', null, '💾 Keep a copy of your progress. '),
     nudge.never
-      ? 'What you have learned is saved only on this device. '
-      : `Your last backup or sync code was ${agoText(ctx.store.lastBackup())}. `,
-    'A backup file or a sync code keeps it safe if the phone is lost or the app is removed.',
+      ? 'No full backup has been exported on this device. '
+      : `Your last full backup export was ${agoText(ctx.store.lastBackup())}. `,
+    'Keep a full backup somewhere private outside this device. A sync code leaves out personal texts and settings.',
     h('div', { class: 'button-row' },
       h('a', { class: 'btn small', href: '#/settings/data' }, 'Export a backup'),
       h('a', { class: 'btn small', href: '#/sync' }, 'Make a sync code'),

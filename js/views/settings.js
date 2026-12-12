@@ -106,13 +106,20 @@ export default function settings(ctx, section = '') {
     onchange: async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      e.target.value = ''; // Let a learner choose the same file again after cancelling.
       try {
-        store.importData(await file.text());
+        if (file.size > store.MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
+        const preview = store.prepareRestore(await file.text());
+        if (!fileInput.isConnected) return;
+        const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
+        if (!confirm(`Replace all progress and settings on this device?\n\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        preview.restore();
         ctx.applyDisplaySettings?.(); // the file's theme, text size and reading aids
         ctx.refreshOwnWords?.(); // and its "My words"
         ctx.summariseLanguages?.({ fresh: true });
-        ctx.toast('Progress imported.');
         ctx.rerender();
+        const result = await ctx.planReminders?.();
+        ctx.toast(result < 0 ? 'Backup restored. Check reminders in Settings.' : 'Progress imported.');
       } catch (err) {
         ctx.toast(err.message || 'Could not import that file.');
       }
@@ -121,7 +128,7 @@ export default function settings(ctx, section = '') {
 
   // In the apps a file goes through the share sheet (a WebView cannot download); on the web it is a download.
   const cancelled = (e) => /cancel|abort/i.test(String(e?.message || e));
-  const backupText = () => `Last backup or sync code from this device: ${agoText(store.lastBackup())}.`;
+  const backupText = () => `Last full backup export: ${agoText(store.lastBackup())}.`;
   const backupLine = h('p', { class: 'hint', 'aria-live': 'polite' }, backupText());
   function exportProgress() {
     saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: 'Save your Verbuzo backup' })
@@ -404,10 +411,10 @@ export default function settings(ctx, section = '') {
         h('select', { class: 'select', id: 'set-cardFront', onchange: (e) => store.updateSettings({ cardFront: e.target.value }) },
           h('option', { value: 'en', selected: s.cardFront !== 'word' }, 'The meaning - recall the word'),
           h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word - recall what it means`)))),
-    group('data', 'Data and backup', () => `Last backup: ${agoText(store.lastBackup())}`,
+    group('data', 'Data and backup', () => `Last full export: ${agoText(store.lastBackup())}`,
       h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), 'Sync between devices'),
       h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
-      h('p', { class: 'hint' }, 'Progress is saved on this device and never sent to us. Export a backup, or use Sync, to move it to another device.'),
+      h('p', { class: 'hint' }, 'A full backup includes all courses, settings, notes, pronunciation edits and personal texts. The file is unencrypted. Keep it private.'),
       backupLine,
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: 'btn', onclick: exportProgress }, 'Export progress'),

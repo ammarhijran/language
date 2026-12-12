@@ -687,7 +687,54 @@ export function exportData() {
   return JSON.stringify({ app: 'lisan', version: 1, exported: new Date().toISOString(), ...state }, null, 2);
 }
 
-/** Replace everything with a backup file's contents, checked and converted like a sync code. */
+// Includes personal texts and settings, which a sync code intentionally omits.
+export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+
+/** Inspect the full export before letting a file replace the current device. */
+export function prepareRestore(text) {
+  if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
+  let data;
+  try { data = JSON.parse(text); } catch { data = null; }
+  const optional = ['game', 'mine', 'words', 'say', 'skills'];
+  if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) ||
+      !isObj(data.progress) || optional.some((k) => k in data && !isObj(data[k])) ||
+      Object.values(data.progress).some((entry) => !isObj(entry) ||
+        ['cards', 'days'].some((k) => k in entry && !isObj(entry[k]))) ||
+      [data.mine, data.words].some((map) => map && Object.values(map).some((items) => !Array.isArray(items)))) {
+    throw new Error('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.');
+  }
+  const next = fromData(data);
+  const cards = Object.values(next.progress).flatMap((entry) => Object.values(entry.cards || {}));
+  const active = (items) => items.filter((item) => !item.deleted).length;
+  // Do not present a broken card collection as an intentionally empty backup.
+  if (!cards.length && Object.values(data.progress).some((entry) => Object.keys(entry.cards || {}).length)) {
+    throw new Error('This file contains no readable review cards. Your progress is unchanged.');
+  }
+  return {
+    cards: active(cards),
+    words: active(Object.values(next.words).flat()),
+    texts: Object.values(next.mine).flat().length,
+    restore() {
+      if (wiped) throw new Error('Reopen Verbuzo before restoring a backup.');
+      const value = JSON.stringify(next);
+      // Commit the replacement before touching in-memory progress or pending writes.
+      try { localStorage.setItem(KEY, value); } catch {
+        throw new Error('Could not save the backup. Free some space and retry. Your progress is unchanged.');
+      }
+      cancelWrites();
+      state = next;
+      json = value;
+      jsonGen = ++gen;
+      localOk++;
+      lastWrite = clock();
+      setProblem(null);
+      mirrorDirty = !!prefs;
+      mirrorNow();
+    },
+  };
+}
+
+/** Convert older raw snapshots for migration. File imports go through prepareRestore. */
 export function importData(text) {
   let d;
   try { d = JSON.parse(text); } catch { d = null; }
@@ -769,15 +816,13 @@ export function noteBackup(at = Date.now()) {
   try { localStorage.setItem(BACKUP_KEY, String(at)); } catch { /* blocked: the reminder simply stays */ }
 }
 /**
- * When this device last put its data somewhere else - a backup file exported
- * or a sync code made - as a timestamp, or null if never (as far as this
- * device remembers).
+ * Most recent full export on this device. A code can be created without ever
+ * leaving the device and omits settings, pronunciation edits and saved texts.
  */
 export function lastBackup() {
   let at = 0;
   try { at = Number(localStorage.getItem(BACKUP_KEY)) || 0; } catch { at = 0; }
-  for (const e of syncLog()) if (e?.kind === 'sent' && Number.isFinite(e.at)) at = Math.max(at, e.at);
-  return at > 0 ? at : null;
+  return Number.isFinite(at) && at > 0 ? at : null;
 }
 
 function cancelWrites() {

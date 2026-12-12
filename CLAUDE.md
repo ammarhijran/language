@@ -2,6 +2,8 @@
 
 ## Mobile checks learned on 2026-12-11
 
+- Use prepareRestore for files from the picker. Check a cancelled import, reselecting the same file and a quota failure with a pending review. Keep the full export date independent of sync code creation. The file format still uses the legacy lisan identifier.
+
 - `node scripts/icons.cjs` uses Playwright to render the native and web icons directly. The old Capacitor asset generator has been removed. Use the SVGs in `design/icons` when the mark changes.
 
 - Test sync both ways when review and deletion have equal timestamps. The deletion must survive both orders. Keep the encoded and decoded size limits aligned on send and receive.
