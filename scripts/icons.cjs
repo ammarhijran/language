@@ -4,7 +4,7 @@
 // - Android launcher icons (adaptive foreground and themed monochrome at 108 dp, legacy and round at 48 dp)
 // - the reusable launcher images (assets/icon-*.png) and the iOS app icon
 // - the start screen's mark (icons/splash-mark.svg) and Android's launch splash for
-//   versions before 12 (every res/drawable*/splash.png, at its own size): the tea glass
+//   versions before 12 (every res/drawable*/splash.png, at its own size): the V
 //   at 288 dp on violet, where Android 12's system splash and index.html put it
 // The store graphics (Play icon, feature graphic) are made by scripts/store-screenshots.cjs.
 // Needs Playwright (the SVGs are plain paths, so no fonts are involved).

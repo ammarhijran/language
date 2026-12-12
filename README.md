@@ -6,11 +6,9 @@ A language-learning app focused on **vocabulary** and **pronunciation** in four 
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
 
-## Daily view and widgets
+## Quick recall
 
 After learning a word, open Home and scroll to Quick recall. Reveal a translation, then move to another word. This practice leaves the review schedule and scores alone.
-
-The Android home widget and iOS 17+ medium widget show one of twelve short Turkish, Ukrainian, Japanese and Arabic phrases with an English meaning. They use bundled content and never display private records. Tap to open the app. Android requests an hourly refresh and iOS supplies a timeline of local days. The launcher controls actual refresh timing.
 
 
 ## Features
@@ -270,4 +268,3 @@ All vocabulary, phrases, grammar lessons and Read & Listen texts were written an
 - Stress is marked only where it is confidently known. That covers regular final stress, plus common exceptions: question words, many adverbs, place names, the days of the week, loanwords such as *lokanta* and *domates*, and the syllable before a negative suffix (*anlamıyorum*). Words whose stress is uncertain or varies are left unmarked rather than guessed.
 - IPA is a broad transcription.
 
-For device signing also provision the Daily widget extension `com.ammarmahdi.lisan.daily` on the app team.

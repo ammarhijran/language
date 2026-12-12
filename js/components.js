@@ -1,5 +1,5 @@
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
-import { h, icon, platform, set } from './ui.js';
+import { h, icon, platform, set, ipaText } from './ui.js';
 import * as speech from './speech.js';
 import { scoreWord } from './compare.js';
 import { autoGlossary, markGlossary } from './reader.js';
@@ -61,7 +61,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
     syllableRow,
     h('dl', { class: 'pron-facts' },
       h('div', null, h('dt', null, 'Say it like'), h('dd', { class: 'respell' }, a.respell)),
-      h('div', null, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, `/${a.ipa}/`)),
+      h('div', null, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
     ),
     !compact ? h('p', { class: 'hint' }, lang.pronHint(a)) : null,
     !compact ? regionVoiceNote(ctx, word) : null,

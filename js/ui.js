@@ -72,6 +72,13 @@ const ICONS = {
   shuffle: '<path d="M2 18h3.5a5 5 0 0 0 4-2l5-8a5 5 0 0 1 4-2H22"/><path d="m19 3 3 3-3 3"/><path d="M2 6h3.5a5 5 0 0 1 3.8 1.8"/><path d="M14.7 16.2a5 5 0 0 0 3.8 1.8H22"/><path d="m19 15 3 3-3 3"/>',
 };
 
+/**
+ * An IPA transcription between slashes, with the stress marks kept on their
+ * syllable: Unicode lets a line break before ˈ and ˌ, which would split a word
+ * ("krɑ / ˈjin"); a word joiner before each mark stops that.
+ */
+export const ipaText = (ipa) => `/${String(ipa).replace(/[ˈˌ]/g, (m) => '\u2060' + m)}/`;
+
 // Each icon is parsed once and then cloned (a long list has one per row).
 const iconCache = new Map();
 

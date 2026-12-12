@@ -148,7 +148,6 @@ In App Store Connect, go to **Apps → + → New App**:
 - Platform: iOS
 - Name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
 - Primary language: English (U.S.)
-- The embedded Daily widget needs `com.ammarmahdi.lisan.daily` under the same team. Check that the signing account can provision both targets before archiving.
 - Bundle ID: `com.ammarmahdi.lisan` (step 1.1). It appears after you register it, which Xcode or the workflow does automatically.
 - SKU: `lisan`
 
@@ -181,5 +180,5 @@ Then fill in these App-level pages:
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
-   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* on both App and Daily, keeping their versions identical, because the Xcode project itself stays at 1.0.0.
+   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* in the App target's General tab, because the Xcode project itself stays at 1.0.0.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.

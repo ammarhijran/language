@@ -3,9 +3,10 @@
 ## Unreleased
 
 ### Added
-- Quick recall on Home lets you reveal a learned word and try another without changing its review date.
-- Android and iOS 17+ home screen widgets show a rotating phrase with an English meaning. The phrases cycle through all four languages independently of your study language.
-- The tea glass settles into place on launch. Reduced motion skips the animation.
+- **Quick recall** on Home: reveal a learned word's meaning and try another, without changing its review date.
+- **Safer backups:** opening a backup file shows what it holds (cards, words, texts) before anything is replaced, rejects broken or non-Verbuzo files, and leaves your progress untouched if the phone has no room to save it. "Last backup" now counts full backup files only.
+- **Steadier reminders and sync:** a failed reminder change keeps the reminders you had; a card changed and deleted at the same moment on two devices ends up deleted on both; a sync code that would be too large says so and points to a backup file.
+- The V settles into place on the start screen. Reduced motion skips the animation.
 
 ### Changed
 - **No word cut in two:** on a 10-inch tablet the Home shortcuts no longer squeeze into one row ("Phrasebook" broke in the middle); they sit two by two unless there is room, the Speak tiles do the same on a small phone with larger text, the Journey numbers have wider columns, and on a narrow phone the ★ and Show buttons go under a phrase so long words keep the row's width.

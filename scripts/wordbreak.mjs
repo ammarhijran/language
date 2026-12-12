@@ -57,7 +57,7 @@ try {
             if (!el || !el.offsetParent || el.closest('[aria-hidden="true"], .tabbar')) continue;
             const s = n.textContent;
             if (/[぀-ヿ一-鿿]/.test(s)) continue;
-            for (const m of s.matchAll(/[\p{L}\p{N}’']{4,}/gu)) {
+            for (const m of s.matchAll(/[\p{L}\p{N}’'\u2060]{4,}/gu)) {
               const r = document.createRange();
               r.setStart(n, m.index);
               r.setEnd(n, m.index + m[0].length);

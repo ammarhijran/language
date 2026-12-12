@@ -1,18 +1,5 @@
 # Working notes for this repository
 
-## Mobile checks learned on 2026-12-11
-
-- Use prepareRestore for files from the picker. Check a cancelled import, reselecting the same file and a quota failure with a pending review. Keep the full export date independent of sync code creation. The file format still uses the legacy lisan identifier.
-
-- `node scripts/icons.cjs` uses Playwright to render the native and web icons directly. The old Capacitor asset generator has been removed. Use the SVGs in `design/icons` when the mark changes.
-
-- Test sync both ways when review and deletion have equal timestamps. The deletion must survive both orders. Keep the encoded and decoded size limits aligned on send and receive.
-- Verify an interrupted reminder change with `tests/reminder-update.test.js`. Use the alternate notification IDs before cancelling the previous plan. Test local daily rotation across daylight saving changes.
-
-- Test Quick recall with two learned cards. A fresh profile hides it. The smoke suite now checks reveal, next and unchanged card schedules for each language. Run the 320 px pass with large text too.
-- When running the random click and word wrapping checks together, use `WORDS_PORT=8180 npm run words`. Both scripts otherwise bind port 8178. The click test reads the current NEWS.id and asks Chromium to filter visible choices. Use separate MONKEY_PORT values when running individual languages together.
-- The Daily widget cycles through a bundled multilingual deck. Provision its identifier alongside the app and verify the extension in both simulator and distribution builds.
-
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
@@ -31,6 +18,8 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - `npm run monkey` — random clicking; worth running after a batch of features.
 - `npm run words` — no word cut in two by the layout, every language at 320 to 1000 px and
   text sizes m, l, xl (about five minutes). Run it after any change to widths, grids or type.
+  Running it beside the monkey run needs separate ports (`WORDS_PORT=8180`, `MONKEY_PORT`); both
+  default to 8178. Smoke also checks Quick recall (reveal, next, schedules unchanged) in each language.
 - A new file under `js/` or `css/` must be listed in `sw.js` (a test enforces it).
 - A new exercise type must be mapped to a skill in `js/skills.js` (a test enforces it).
 - A new achievement changes the count asserted in `tests/game.test.js` and quoted in the README.
@@ -79,6 +68,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   default cannot be told from a pick. `colours` records which default colour settings were saved
   under (none: indigo, 2: Tea, 3: violet); `cleanSettings` in store.js moves each old default to
   today's. Copy the pattern for the next default that changes.
+- Backup files are opened with `prepareRestore` in `store.js`: it checks the file, shows what it
+  holds, and writes the replacement to storage before touching memory, so a full disk changes
+  nothing. Test a cancelled import, picking the same file twice and a quota failure with a review
+  pending. `lastBackup` counts full exports only, not sync codes. The file keeps `app: 'lisan'`.
+- Reminders (`js/reminders.js`) schedule into the other of two banks of IDs before cancelling the
+  old plan, through a queue, so a failed or overlapping change keeps the reminders that were set
+  (`tests/reminder-update.test.js`). Sync's card merge breaks equal timestamps in favour of a
+  deletion, then more reps, so both merge orders agree (`preferIncomingCard`, tests in sync.test).
 
 ## Design and motion
 
@@ -163,6 +160,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   ("Phraseboo/k" on the 10-inch tablet, 5 December, after Inter made labels wider). Give the
   word room instead (fewer columns, the icon above, buttons under), and check with `npm run
   words`. `hyphens: auto` is no fix: it hyphenates words that would fit on the next line.
+- Unicode allows a line break before the IPA stress marks ˈ and ˌ, so "/krɑˈjin/" can split
+  at 320 px with large text. Show IPA through `ipaText` in `js/ui.js` (a word joiner before each
+  mark); `npm run words` treats the joiner as part of the word.
+- Another AI agent worked on branch `work` (11-12 December). Its backup, reminder, sync and
+  workflow changes and Quick recall were merged on the owner's word after review; its home-screen
+  widgets (Android, and an iOS 17 "Daily" extension with a second app ID) were held back until the
+  first TestFlight build works and the owner decides. `work` itself is left untouched.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
@@ -205,6 +209,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   do not "finish" the rename there, existing installs and backups depend on it.
 - Icon: sources in `design/icons/` (a glowing yellow V with buzz lines on violet, `#4C1D95`; the
   owner turned down bee designs).
+  `scripts/icons.cjs` renders every icon with Playwright; the old @capacitor/assets tool was
+  removed (11 December).
   `node scripts/icons.cjs` renders every web, Android and iOS icon from them;
   `node scripts/store-screenshots.cjs` renders the store screenshots and feature graphic
   (`graphics` as an argument for only the latter; it needs `LISAN_URL` when the app is not served
@@ -228,7 +234,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   permission. Production needs 12 testers for 14 days (new personal account). The App Store is
   on hold (no budget for the programme yet).
 - On Play now (6 December 2026): build 281 (1.0.0; no word cut in two at any width; commit
-  bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test, with 6 testers opted in.
+  bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test; the 12-tester requirement is met (9 December), and the
+  14 days of a continuous closed test are what remain before production access.
   The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
   bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
   both labelled AI-made in Play's AI declaration; the screenshots are not) and the listing text
@@ -290,8 +297,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 ## Working with the owner's other sessions
 
 - The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
-  its tag changes when it restarts, e.g. "App [e91a82]" then "App [a171bf]", while its session id
-  has stayed the same, so reply to the id a message comes from)
+  its tag and, since it moved to the owner's Mac on 9 December, its session id change when it
+  restarts, so always reply to the id a message comes from)
   that drives Chrome for the store consoles and GitHub
   settings. It can be messaged from here once the owner has allowed this session to reach their
   devices; reply to the session id its message comes from (see above). It is a
@@ -336,7 +343,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 3. A check on a real phone — everything since build 46 has only run in desktop Chromium.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: twelve testers for 14 days on the closed test (6 opted in on 5 December).
+6. Store launch: 12 testers are opted in (9 December); the 14-day continuous run remains.
+   Testers Community advises 2-3 real updates during those 14 days.
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.

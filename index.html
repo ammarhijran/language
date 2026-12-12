@@ -56,8 +56,8 @@
     .boot-btn.primary { background: var(--boot-accent); border-color: var(--boot-accent); color: var(--boot-accent-ink); }
     .boot-btn:focus-visible { outline: 3px solid var(--boot-accent); outline-offset: 2px; }
     .boot.failed .boot-spinner { display: none; }
-    /* The start screen ("intro"), every cold start: the icon's tea glass on its
-       terracotta, centred at 288 px like Android 12's system splash (same
+    /* The start screen ("intro"), every cold start: the icon's V on its
+       violet, centred at 288 px like Android 12's system splash (same
        colour, same place), so the two read as one; then the name rises in and
        js/boot.js hands over to the app. A tap skips it. Under "reduce motion"
        or Animations off it stands still (css/styles.css turns animations off).
@@ -69,9 +69,9 @@
     .boot.intro .boot-brand { position: absolute; top: calc(50% + 116px); left: 0; right: 0; justify-content: center; font-size: 1.9rem; animation: boot-rise .45s cubic-bezier(.2, .8, .2, 1) .12s backwards; }
     .boot.intro { background-image: radial-gradient(ellipse at center, #6935b2, transparent 68%); }
     @media (prefers-reduced-motion: no-preference) {
-      .boot.intro .boot-mark { animation: tea-settle .62s cubic-bezier(.2,.8,.2,1) both; }
+      .boot.intro .boot-mark { animation: mark-settle .62s cubic-bezier(.2,.8,.2,1) both; }
     }
-    @keyframes tea-settle { from { opacity:.5; transform: translateY(8px) scale(.94); } 72% { transform: translateY(-2px) scale(1.02); } to { opacity:1; transform:none; } }
+    @keyframes mark-settle { from { opacity:.5; transform: translateY(8px) scale(.94); } 72% { transform: translateY(-2px) scale(1.02); } to { opacity:1; transform:none; } }
     .boot.intro .boot-icon { display: none; }
     .boot.intro .boot-spinner, .boot.intro .boot-text { position: absolute; top: calc(50% + 176px); opacity: 0; animation: boot-later .3s ease 1.6s forwards; }
     .boot.intro .boot-text { top: calc(50% + 214px); left: 16px; right: 16px; margin: 0 auto; }

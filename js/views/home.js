@@ -3,7 +3,7 @@
 // phrasebook, everyday speech, texts and sentences, the word of the day and
 // this week's challenges. Every topic is one tap away on Learn.
 import { STUDY_MODES, studyMode } from '../stats.js';
-import { h, icon, storageBanner } from '../ui.js';
+import { h, icon, storageBanner, ipaText } from '../ui.js';
 import { voiceBanner, playButton, readingLine, glyph, devicePref } from '../components.js';
 import { computeStats, nextTopics, topicCounts, wordOfTheDay, localDayIndex, learnedWords } from '../stats.js';
 import { challengeList, repairBanner } from './journey.js';
@@ -168,7 +168,7 @@ export default function home(ctx) {
           h('a', { class: 'wotd-word', href: `#/word/${encodeURIComponent(wotd.id)}`, lang: lang.code }, wotd.tr),
           readingLine(ctx, wotd),
           h('p', { class: 'muted' }, wotd.en),
-          h('p', { class: 'respell small' }, a.respell, ' · ', h('span', { class: 'ipa' }, `/${a.ipa}/`))),
+          h('p', { class: 'respell small' }, a.respell, ' · ', h('span', { class: 'ipa' }, ipaText(a.ipa)))),
         playButton(ctx, wotd, { cls: 'big' }),
       ),
     ),

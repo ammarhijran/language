@@ -8,7 +8,7 @@ const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { tim
 
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the
-// icon's tea glass on terracotta, then the name. Once the first screen is on
+// icon's V on violet, then the name. Once the first screen is on
 // it hands over after a short beat, so a fast start still shows the whole
 // moment (about a second from launch, never more than loading plus that
 // beat). An app opened at a particular screen (a reminder, a shortcut, a
