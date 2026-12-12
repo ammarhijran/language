@@ -177,6 +177,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `work`: it would add @capacitor/browser and a URL scheme and rewrite privacy.html and the
   listing; it needs a hosted server, Data safety and App Privacy updates, a public deletion
   URL and Sign in with Apple beside other social logins before it can ship.
+- Merging from `work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
+  branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
+  `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
+  minutes as one background script: four smoke runs in parallel, then four 320 px runs, then
+  words and monkey side by side on separate ports.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
