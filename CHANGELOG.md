@@ -4,7 +4,7 @@
 
 ### Added
 - Android and iOS builds can offer optional account sync when configured. Download and review encrypted progress before merging it. Offline codes and full backups still work without signing in.
-- The separate voice review page plays two embedded neural samples per language variety. Generate it with `npm run voices`. In-app playback still uses your device.
+- The offline voice review page plays two human readings each for Turkish, Ukrainian, Japanese and Standard Arabic. It keeps the original Egyptian AI samples. Run `npm run voices` and choose Play both to hear each pair. In-app playback still uses your device.
 - Audio remembers speed per course. Try separate Standard and Egyptian Arabic voices and see which voice is available offline. If an online Egyptian voice fails, Verbuzo adapts the spelling when it switches to a local Standard Arabic voice.
 - Quick recall on Home lets you reveal a learned word and try another without changing its review date.
 - Android and iOS 17+ home screen widgets show a rotating phrase with an English meaning. The phrases cycle through all four languages independently of your study language.

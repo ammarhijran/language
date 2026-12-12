@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -62,6 +63,36 @@ test('each course plays two distinct bundled MP3s without device speech or Azure
     }
   }
   assert.equal(sources.size, 10);
+});
+
+test('human recordings have traceable credits and the original Egyptian clips are preserved', async () => {
+  const page = await reviewPage();
+  const rows = JSON.parse(page.match(/id="examples">(.+)<\/script>/)[1]);
+  const egyptian = rows.pop();
+  assert.equal(egyptian.lang, 'ar-EG');
+  assert.equal(egyptian.text, 'إزيك؟ عامل إيه؟');
+  assert.equal(egyptian.fleurs, undefined);
+  const decode = clip => Buffer.from(clip.src.split(',')[1], 'base64');
+  assert.deepEqual(egyptian.clips.map(clip => createHash('sha256').update(decode(clip)).digest('hex')), [
+    'de40326f59945604ba6665f9e34eb892e3168549fc3c6d24afe1cf6ff3dcc75c',
+    'fb9ef1b9f079992723cfa26038585470785ab3fd0ad48d4ee22547e07a306829',
+  ]);
+
+  assert.deepEqual(rows.map(row => row.fleurs.locale), ['tr_tr', 'uk_ua', 'ja_jp', 'ar_eg']);
+  const recordings = new Set();
+  for (const { fleurs, clips } of rows) {
+    assert.deepEqual(clips.map(clip => clip.style), ['A', 'B']);
+    for (const [i, clip] of clips.entries()) {
+      const { file, start, end, sha256 } = fleurs.recordings[i];
+      assert.match(file, /^\d+\.wav$/);
+      assert.match(sha256, /^[a-f0-9]{64}$/);
+      assert.ok(start >= 0 && Math.abs(end - start - clip.seconds) < 0.01);
+      const bytes = decode(clip);
+      assert.ok(bytes.includes(file) && bytes.includes('Google FLEURS') && bytes.includes('CC BY 4.0'));
+      recordings.add(sha256);
+    }
+  }
+  assert.equal(recordings.size, 8);
 });
 
 test('optional rendered Azure words are labelled separately from the two phrases', async () => {

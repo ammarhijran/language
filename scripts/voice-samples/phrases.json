@@ -1,30 +1,54 @@
 [
   {
     "lang": "tr-TR", "title": "Turkish",
-    "text": "Merhaba! Türkçe öğrenmeye hazır mısın?",
-    "meaning": "Hi! Are you ready to learn Turkish?",
-    "styles": ["F3", "M1"],
+    "text": "Bu bana mantıklı gelmedi. Kesinlikle adil olmadığını düşünüyorum.",
+    "meaning": "That didn’t make sense to me. I definitely think it’s unfair.",
+    "fleurs": {
+      "locale": "tr_tr", "split": "dev", "id": 1577,
+      "recordings": [
+        {"file": "16904519994722910036.wav", "start": 0.44, "end": 4.64, "sha256": "418355fc72f5ff802b3b3a8040770047e1007721af540abc39c8822fda595796"},
+        {"file": "8106598958177798581.wav", "start": 0.79, "end": 5.08, "sha256": "4c9d9f90406572db90f64b1d3bb5dae1c3d60e3c552625cb046c35fc1ff03d79"}
+      ]
+    },
     "reference": "1988418/tr-TR-Ahmet", "name": "Ahmet"
   },
   {
     "lang": "uk-UA", "title": "Ukrainian",
-    "text": "Привіт! Давай вчити українську!",
-    "meaning": "Hi! Let’s learn Ukrainian!",
-    "styles": ["F5", "M1"],
+    "text": "Нікого не було всередині квартири.",
+    "meaning": "No one was inside the apartment.",
+    "fleurs": {
+      "locale": "uk_ua", "split": "train", "id": 213,
+      "recordings": [
+        {"file": "14008899582379721422.wav", "start": 0.54, "end": 3.45, "sha256": "6858d4b805c30a7cb001144be3b7bceeb851df4e1e23e33e4773708e75a39ea3"},
+        {"file": "16580827287225188209.wav", "start": 0.75, "end": 3.55, "sha256": "6c5f0b97f87439ed7a2f937aa2763220d182f5657a1f43906f931278a1b871ee"}
+      ]
+    },
     "reference": "2236871/uk-UA-Polina", "name": "Polina"
   },
   {
     "lang": "ja-JP", "title": "Japanese",
-    "text": "こんにちは！一緒に日本語を勉強しましょう。",
-    "meaning": "Hello! Let’s study Japanese together.",
-    "styles": ["F5", "M2"],
+    "text": "お別れではありません。",
+    "meaning": "This isn’t goodbye.",
+    "fleurs": {
+      "locale": "ja_jp", "split": "test", "id": 1906,
+      "recordings": [
+        {"file": "16913346661336967782.wav", "start": 2.56, "end": 4.32, "sha256": "f860d49b993e5ed83870c793a7af58125f3a0c5b46983dd01b7512e6da73da10"},
+        {"file": "4156535247618197938.wav", "start": 1.9, "end": 3.23, "sha256": "54d9b64b657dce554528e04d8b61ae3d7709d848b646eba24cf5429613efa633"}
+      ]
+    },
     "reference": "2761278/Nanami_Chat", "name": "Nanami"
   },
   {
     "lang": "ar-SA", "title": "Standard Arabic",
-    "text": "هل هذه زيارتك الأولى لمصر؟",
-    "meaning": "Is this your first visit to Egypt?",
-    "styles": ["F3", "M3"], "seed": 83, "speed": 1.04,
+    "text": "بالتأكيد لم يكن عادلاً.",
+    "meaning": "It certainly wasn’t fair.",
+    "fleurs": {
+      "locale": "ar_eg", "split": "dev", "id": 1577,
+      "recordings": [
+        {"file": "9473263817885063177.wav", "start": 2.57, "end": 4.5, "sha256": "b59ac7a19261366c9c2d20a3790340175b0e23741e02984536d662c2ed399771"},
+        {"file": "8901432624053365732.wav", "start": 3.0, "end": 5.25, "sha256": "3d6ff788592de1140997e94e8bde7c54e4f474732f33053fc1fb4df32a15922d"}
+      ]
+    },
     "reference": "1988418/ar-SA-Hamed", "name": "Hamed"
   },
   {
