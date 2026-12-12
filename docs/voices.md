@@ -10,15 +10,38 @@ Settings > Audio plays a sample from the current course. Each course keeps its o
 | Standard Arabic | ar-SA-ZariyahNeural | مِنْ فَضْلِكْ should end without an extra vowel |
 | Egyptian Arabic | ar-EG-SalmaNeural | Listen for the Egyptian vowel in إيه and the question melody |
 
-## Compare neural voices offline
+## Compare recordings offline
 
-Run `npm run voices` with Node 22 or newer and open `dist/voice-trial/review.html` in a browser. The page embeds ten MP3s. Select a language and switch between A and B to hear two preset voices read the same phrase. Both buttons start at the beginning. Press the active button to stop. The page plays the same clips on every device without calling the browser speech engine. Only the separate Microsoft and Google links require a connection. Those demos use different sentences.
+Run `npm run voices` with Node 22 or newer. Open `dist/voice-trial/review.html` in a browser. Choose a language and tap A or B, or use **Play both** to hear the same line twice in sequence. Tapping the active control stops playback. The page embeds ten MP3s and works offline. Source links and additional provider demos open online. Those demos use different sentences.
 
-These are AI-generated review samples from [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) using its stock voices under the [BigScience Open RAIL-M license](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE). Both Arabic examples use the model's general `ar` setting. The course labels describe the text. A fluent Egyptian listener still needs to assess the accent. Transcription checks can flag missing words but cannot establish that a voice sounds natural.
+The eight new clips are recordings of people reading aloud. Each pair uses the same wording. The Standard Arabic sentence was read in Egypt. The app's `ar-SA` course key does not identify the recording's accent. These are fixed listening references. They cannot speak other course text.
 
-### Regenerating the samples
+### Credits
 
-The reviewed inputs, preset IDs and settings are in `scripts/voice-samples/phrases.json`. To replace a clip, use a Python environment with `supertonic==1.3.1`, NumPy and FFmpeg with libmp3lame. Run `python scripts/voice-samples/render.py /path/to/supertonic-3` with a local copy of the linked model containing `onnx` and `voice_styles`. The script runs locally, matches loudness and measures each waveform. It updates the MP3s and `index.json`. Regenerate the page, check every changed clip with a fluent speaker, and keep the manifest with the audio. The page generator checks input and clip hashes before embedding anything.
+The recordings and original transcripts come from [Google FLEURS](https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/README.md), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Alexis Conneau, Min Ma, Simran Khanuja, Yu Zhang, Vera Axelrod, Siddharth Dalmia, Jason Riesa, Clara Rivera and Ankur Bapna published [FLEURS](https://arxiv.org/abs/2205.12446) in 2022. The dataset does not give individual speaker names. We selected excerpts, filtered low frequencies, faded the edges, adjusted loudness, encoded MP3s and added English translations. Pitch and speaking speed are unchanged.
+
+| Course | Source transcript | Sentence | Excerpt |
+| --- | --- | --- | --- |
+| Turkish | [tr_tr dev](https://huggingface.co/datasets/google/fleurs/blob/main/data/tr_tr/dev.tsv) | 1577 | Both sentences |
+| Ukrainian | [uk_ua train](https://huggingface.co/datasets/google/fleurs/blob/main/data/uk_ua/train.tsv) | 213 | Whole sentence |
+| Japanese | [ja_jp test](https://huggingface.co/datasets/google/fleurs/blob/main/data/ja_jp/test.tsv) | 1906 | Opening sentence |
+| Standard Arabic | [ar_eg dev](https://huggingface.co/datasets/google/fleurs/blob/main/data/ar_eg/dev.tsv) | 1577 | Last clause |
+
+Only the Egyptian Arabic pair uses AI. Both clips retain the original F5 and M1 presets of [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) under the [BigScience Open RAIL-M license](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE). They use the model's general `ar` setting. A fluent listener should review accent and delivery. Transcription alone cannot establish naturalness.
+
+### Check playback in Chromium
+
+With [Playwright and Chromium installed](../README.md#running-it), run `node scripts/voice-smoke.cjs`. It renders the offline page in memory, disables browser speech, blocks requests and uses a 320 px touch viewport. It checks interruption, language changes, expanded credits and A then B playback in all five groups. It uses the bundled MP3s even if you previously ran the Azure trial. No server, API key or generated file is needed.
+
+The check establishes that Chromium plays the clips in sequence. Listen separately for accent, clarity and naturalness. Check Settings > Audio on a real device for the voices used in lessons.
+
+### Maintaining the samples
+
+The checked-in MP3s are sufficient for `npm run voices`. The page generator checks the phrase and clip hashes. The following maintenance operations use Python with NumPy and FFmpeg with libmp3lame.
+
+- Run `python scripts/voice-samples/render.py` to rebuild just the waveform and hash index from the MP3s.
+- To re-encode the human readings, place the original eight WAV files named in [phrases.json](../scripts/voice-samples/phrases.json) in one directory. Get them from the corresponding FLEURS audio archives or the original WAV bytes in the dataset. Use `python scripts/voice-samples/render.py --recordings /path/to/wavs`. It verifies the source hashes and uses the listed start and end times in seconds. Keep source credits with any copies.
+- Only to replace the Egyptian pair, install `supertonic==1.3.1` and pass `--model-dir /path/to/supertonic-3` with a local copy containing `onnx` and `voice_styles`. The tests pin the approved files. Review any intentional change before updating the hashes.
 
 ## Optional Azure trial
 

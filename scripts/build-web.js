@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = resolve(root, process.argv[2] || 'www');
-const FILES = ['index.html', 'privacy.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons'];
+const FILES = ['index.html', 'privacy.html', 'support.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons'];
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });

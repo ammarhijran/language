@@ -553,3 +553,23 @@ test('slow playback respects question and sentence boundaries', () => {
   assert.equal(pauseBetweenWords('كيف حالك؟ بخير.', '،'), 'كيف، حالك؟ بخير.');
   assert.equal(pauseBetweenWords('Привіт! Як ти?'), 'Привіт! Як, ти?');
 });
+
+test('a failed recording setup releases the microphone on every error path', async (t) => {
+  const previous = navigator;
+  const recorder = globalThis.MediaRecorder;
+  t.after(() => {
+    setNavigator(previous);
+    if (recorder) globalThis.MediaRecorder = recorder;
+    else delete globalThis.MediaRecorder;
+  });
+  let released = 0;
+  setNavigator({ mediaDevices: {
+    getUserMedia: async () => ({ getTracks: () => [{ stop() { released++; } }] }),
+  } });
+  globalThis.MediaRecorder = class { constructor() { throw new Error('unsupported type'); } };
+  await assert.rejects(speech.startRecording(), /unsupported type/);
+  assert.equal(released, 1);
+  globalThis.MediaRecorder = class { start() { throw new Error('microphone busy'); } };
+  await assert.rejects(speech.startRecording(), /microphone busy/);
+  assert.equal(released, 2);
+});

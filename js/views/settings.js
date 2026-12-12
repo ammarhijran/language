@@ -445,7 +445,7 @@ export default function settings(ctx, section = '') {
       h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Erase all data')),
     group('about', 'About the lessons', null,
       h('p', { class: 'hint' }, 'Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
-    h('p', { class: 'hint center' }, 'Verbuzo · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
+    h('p', { class: 'hint center' }, h('a', { href: 'support.html' }, 'Support'), ' · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
   );
   showValues();
   for (const type of ['change', 'input', 'click']) root.addEventListener(type, () => setTimeout(showValues, 0));

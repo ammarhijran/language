@@ -4,13 +4,15 @@
 
 ### Added
 - **Voices per course:** Settings > Audio keeps a speed for each course and lets you pick Standard and Egyptian Arabic voices separately; it says when a voice needs a connection. If an online Egyptian voice fails, Verbuzo switches to a local Standard Arabic voice and reads the Standard Arabic form. Slow playback keeps natural pauses between sentences.
-- A separate voice comparison page for reviewers (`npm run voices`, not part of the app) plays two AI-made Supertonic 3 samples per language variety.
+- The voice comparison for reviewers (`npm run voices`) now plays eight licensed human recordings alongside the two original synthetic Egyptian Arabic clips. The app still uses device voices.
+- **Support** in Settings opens a guide to audio, speaking, reminders and backups. It works offline.
 - **Quick recall** on Home: reveal a learned word's meaning and try another, without changing its review date.
 - **Safer backups:** opening a backup file shows what it holds (cards, words, texts) before anything is replaced, rejects broken or non-Verbuzo files, and leaves your progress untouched if the phone has no room to save it. "Last backup" now counts full backup files only.
 - **Steadier reminders and sync:** a failed reminder change keeps the reminders you had; a card changed and deleted at the same moment on two devices ends up deleted on both; a sync code that would be too large says so and points to a backup file.
 - The V settles into place on the start screen. Reduced motion skips the animation.
 
 ### Changed
+- iOS speaking practice checks the language and microphone permissions before listening. Closing the exercise cancels a pending attempt. Failed recordings release the microphone.
 - **No word cut in two:** on a 10-inch tablet the Home shortcuts no longer squeeze into one row ("Phrasebook" broke in the middle); they sit two by two unless there is room, the Speak tiles do the same on a small phone with larger text, the Journey numbers have wider columns, and on a narrow phone the ★ and Show buttons go under a phrase so long words keep the row's width.
 - **A cleaner look, shared with the developer's other apps:** English text is set in Inter (bundled, so it looks the same on every phone; Turkish ğ ş İ included), and Arabic, Japanese and Cyrillic keep their own faces. The streak, level, daily quests, weekly challenges and the chest use line icons instead of emoji (emoji stay as pictures of what you learn). Cards have rounder corners, buttons are at least 48px tall and the main button of a screen 56px. The Home header is a deep gradient of your colour, now easy to read in dark mode too.
 - **Springier motion, calm numbers:** sheets, new screens, presses and the tab you open move with a small bounce and settle, while colours and fades stay smooth and bars and rings fill without ever showing past their value. The device's reduce-motion setting still turns movement off.

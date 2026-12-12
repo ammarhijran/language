@@ -205,39 +205,42 @@ test('speakers get colours in order of appearance; role-play needs a dialogue', 
   assert.equal(canRolePlay({ kind: 'dialogue', lines: [{ speaker: 'A' }] }), false);
 });
 
-test('player: plays every line in order, pauses, resumes and jumps', async () => {
+test('player: plays every line in order, pauses, resumes and jumps', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const said = [];
   const events = [];
   let release = null;
   const say = (i) => { said.push(i); return new Promise((r) => { release = () => r(true); }); };
   const p = createPlayer({ count: 3, say, gap: 0, onLine: (i) => events.push(`line ${i}`), onState: (s) => events.push(s ? 'play' : 'stop'), onEnd: () => events.push('end') });
-  const tick = () => new Promise((r) => setTimeout(r, 5));
+  // Let the player schedule its inter-line gap before advancing the test clock.
+  async function finishLine() {
+    release();
+    await Promise.resolve();
+    t.mock.timers.tick(1);
+  }
   p.play();
-  await tick();
   assert.equal(p.playing, true);
-  release(); await tick();
+  await finishLine();
   p.pause();
   assert.equal(p.playing, false);
   assert.equal(p.index, 1);
-  release(); await tick(); // a cancelled line ending doesn't carry on
+  await finishLine(); // a cancelled line ending doesn't carry on
   assert.deepEqual(said, [0, 1]);
   p.play(); // resumes at line 1
-  await tick(); release(); await tick(); release(); await tick();
+  await finishLine();
+  await finishLine();
   assert.deepEqual(said, [0, 1, 1, 2]);
   assert.equal(events.at(-1), 'end');
   assert.equal(p.ended, true);
   p.play(); // finished: starts over
   assert.equal(p.ended, false);
-  await tick();
   assert.equal(said.at(-1), 0);
   p.pause();
   p.jump(2); // one line on its own
-  await tick();
   assert.equal(said.at(-1), 2);
   assert.equal(p.playing, false);
   assert.ok(p.index === 2 && !p.ended, 'a tapped line: playing carries on from it (the reader says "Continue")');
   p.play();
-  await tick();
   assert.equal(said.at(-1), 2);
   p.pause();
 });

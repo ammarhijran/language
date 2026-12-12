@@ -310,19 +310,18 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   download artifacts (`gh api .../artifacts/<id>/zip` redirects to a blob storage host the proxy
   refuses), so App computes the .aab's own SHA-256 after unzipping. A docs-only push makes no
   bundle on an existing branch. Look for an APK in the Actions artifacts.
-- iOS (as of 12 December 2026): the owner's Apple Developer membership is active (individual,
-  9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
-  Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
-  app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
-  (already registered), SKU `lisan`; version 1.0 is in Prepare for Submission and nothing else
-  is set (no listing, privacy answers, screenshots or TestFlight testers). The widget ID
-  `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
-  an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
-  `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
-  run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
-  owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
-  privacy label (STORE.md 3.4) and a support URL (a support page on GitHub Pages was offered).
-  The owner's test phone is an iPhone 14 Pro Max; nothing has run on a real iPhone yet.
+- iOS beta on 12 December 2026. The coordinator reported the existing App Store Connect record
+  "Verbuzo: Speak & Learn", bundle `com.ammarmahdi.lisan`, SKU `lisan`, draft 1.0. Use
+  [the Mac build guide](docs/IOS-BETA.md) and [store checklist](STORE.md#3-app-store).
+  The candidate version in package.json is 1.0.0. Check the processed build in App Store
+  Connect before choosing a release version. Keep this beta to the app target without the
+  widget or optional account service. A simulator build does not confirm signing or a TestFlight upload.
+  The iOS speech plugin checks speech permission separately from the microphone and can leave
+  unsupported locales hanging. Preserve the cancellation, language and recording tests on upgrades.
+  The support page ships in the app. Verify the URL after Pages deployment before entering
+  it in the store. Review the audio privacy answers against the signed archive.
+  The comparison page in this branch uses eight licensed human recordings plus the two
+  original synthetic Egyptian Arabic clips. It stays outside the installed app.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
