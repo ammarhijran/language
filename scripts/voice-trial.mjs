@@ -68,33 +68,43 @@ export async function renderTrial(dir, { SPEECH_REGION: region, SPEECH_KEY: key 
   }
 }
 
-const notes = {
-  'tr-TR': ['Turkish', 'Listen to the long vowel around ğ in ağaç.'],
-  'uk-UA': ['Ukrainian', 'Listen for stress on the last syllable of молоко́.'],
-  'ja-JP': ['Japanese', 'The first two characters should sound like ふたり.'],
-  'ar-SA': ['Standard Arabic', 'Listen for a final k without an extra vowel.'],
-  'ar-EG': ['Egyptian Arabic', 'Listen to the vowel in إيه and the question melody.'],
-};
+const sampleDir = new URL('./voice-samples/', import.meta.url);
+const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export async function reviewPage(rendered = false) {
   const template = await readFile(new URL('./voice-review.html', import.meta.url), 'utf8');
-  const rows = trial().map(({ voice, text, display, file }) => {
-    const lang = voice.slice(0, 5);
-    const [title, hint] = notes[lang];
-    return { title, lang, text, display, hint, voice, file: rendered ? file : null };
-  });
+  const phrases = await readFile(new URL('phrases.json', sampleDir));
+  const index = JSON.parse(await readFile(new URL('index.json', sampleDir), 'utf8'));
+  if (index.source !== digest(phrases)) throw new Error('Regenerate the voice samples for these phrases');
+  const azure = rendered ? trial() : [];
+  const rows = [];
+  for (const { lang, title, text, meaning, styles, reference, name } of JSON.parse(phrases)) {
+    const clips = [];
+    for (const style of styles) {
+      const file = lang + '-' + style + '.mp3';
+      const bytes = await readFile(new URL(file, sampleDir));
+      const meta = index.clips[file];
+      if (meta?.digest !== digest(bytes)) throw new Error('Voice sample mismatch for ' + file);
+      clips.push({ style, seconds: meta.seconds, levels: meta.levels, src: 'data:audio/mpeg;base64,' + bytes.toString('base64') });
+    }
+    const extra = azure.find((sample) => sample.voice.startsWith(lang + '-'));
+    const row = { lang, title, text, meaning, reference, name, clips };
+    if (extra) row.azure = { voice: extra.voice, display: extra.display, file: extra.file };
+    rows.push(row);
+  }
   return template.replace('REVIEW_DATA', () => JSON.stringify(rows).replaceAll('<', '\\u003c'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   if (args.length && (args.length !== 1 || args[0] !== '--render')) throw new Error('Use no arguments or --render');
+  console.log('Optional Azure trial inputs');
   console.table(trial().map(({ voice, display, text }) => ({ voice, display, text })));
   console.log('Offline estimate for unique headword readings, excluding examples and slow variants');
   console.table(inventory());
   const dir = 'dist/voice-trial';
   if (args.length) await renderTrial(dir, process.env);
-  else console.log('Preview only. No audio requested.');
+  else console.log('Using bundled Supertonic 3 audio. No network requests.');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'review.html'), await reviewPage(args.length > 0));
   console.log('Open dist/voice-trial/review.html to compare voices.');

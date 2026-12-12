@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- The separate voice review page plays two embedded neural samples per language variety. Generate it with `npm run voices`. In-app playback still uses your device.
 - Audio remembers speed per course. Try separate Standard and Egyptian Arabic voices and see which voice is available offline. If an online Egyptian voice fails, Verbuzo adapts the spelling when it switches to a local Standard Arabic voice.
 - Quick recall on Home lets you reveal a learned word and try another without changing its review date.
 - Android and iOS 17+ home screen widgets show a rotating phrase with an English meaning. The phrases cycle through all four languages independently of your study language.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inventory, renderTrial, reviewPage, trial } from '../scripts/voice-trial.mjs';
@@ -40,12 +40,33 @@ test('render is limited to the samples, refuses redirects and reuses completed r
   assert.deepEqual((await readdir(dir)).sort(), trial().map((r) => r.file).sort());
 });
 
-test('the listening page includes fixed readings and only references WAVs after rendering', async () => {
-  for (const rendered of [false, true]) {
-    const page = await reviewPage(rendered);
-    const rows = JSON.parse(page.match(/id="examples">(.+)<\/script>/)[1]);
-    assert.deepEqual(rows.map(r => r.text), trial().map(r => r.text));
-    assert.deepEqual(rows.map(r => r.file), trial().map(r => rendered ? r.file : null));
-    assert.ok(rows.every(r => r.title && r.hint));
+test('each course plays two distinct bundled MP3s without device speech or Azure', async () => {
+  const page = await reviewPage();
+  assert.doesNotMatch(page, /speechSynthesis|SpeechSynthesisUtterance|Neural|<script[^>]+src=/);
+  const rows = JSON.parse(page.match(/id="examples">(.+)<\/script>/)[1]);
+  assert.deepEqual(rows.map(r => r.lang), trial().map(r => r.voice.slice(0, 5)));
+  const sources = new Set();
+  for (const row of rows) {
+    assert.ok(row.title && row.meaning && row.text && row.name && row.reference);
+    assert.equal(row.azure, undefined);
+    assert.equal(row.clips.length, 2);
+    for (const { style, seconds, levels, src } of row.clips) {
+      assert.ok(seconds > 1 && seconds < 10);
+      assert.equal(levels.length, 64);
+      assert.ok(levels.every(n => n >= 0 && n <= 100) && levels.includes(100));
+      const file = new URL('../scripts/voice-samples/' + row.lang + '-' + style + '.mp3', import.meta.url);
+      const bytes = await readFile(file);
+      assert.ok(bytes.length > 10000);
+      assert.equal(src, 'data:audio/mpeg;base64,' + bytes.toString('base64'));
+      sources.add(src);
+    }
   }
+  assert.equal(sources.size, 10);
+});
+
+test('optional rendered Azure words are labelled separately from the two phrases', async () => {
+  const page = await reviewPage(true);
+  const rows = JSON.parse(page.match(/id="examples">(.+)<\/script>/)[1]);
+  assert.deepEqual(rows.map(r => r.azure), trial().map(({ voice, display, file }) => ({ voice, display, file })));
+  assert.ok(rows.every(r => r.clips.length === 2));
 });
