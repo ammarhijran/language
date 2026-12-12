@@ -245,6 +245,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - Build 296 (12 December; the `work` merge: Quick recall, safer backup restore, reminder and
   sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) was reported to App for
   upload and review under the owner's rule. It is the first of the 2-3 closed-test updates.
+  App uploaded it and sent it for review the same day (.aab SHA-256 ace710dd...b356db96; notes
+  as committed; only the usual missing-deobfuscation warning).
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
@@ -294,12 +296,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   bundle on an existing branch. Look for an APK in the Actions artifacts.
 - iOS (as of 12 December 2026): the owner's Apple Developer membership is active (individual,
   9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
-  Finance Tracker, Forge: start nothing in App Store Connect until the owner says go for
-  Verbuzo. Then the owner makes an App Store Connect API key (App Manager), the four repo secrets
-  (`APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
-  `APP_STORE_CONNECT_KEY_P8`) and the app record ("Verbuzo: Speak & Learn", bundle
-  `com.ammarmahdi.lisan`, SKU `lisan`); `.github/workflows/ios-testflight.yml` (manual, cloud
-  signing) has never run, so expect a round or two of fixes. Open with the owner: the App Store
+  Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
+  app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
+  (already registered), SKU `lisan`; version 1.0 is in Prepare for Submission and nothing else
+  is set (no listing, privacy answers, screenshots or TestFlight testers). The widget ID
+  `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
+  an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
+  `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
+  run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
+  owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
   privacy label (STORE.md 3.4) and a support URL (a support page on GitHub Pages was offered).
   The owner's test phone is an iPhone 14 Pro Max; nothing has run on a real iPhone yet.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
