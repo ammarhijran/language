@@ -181,7 +181,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
   `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
   minutes as one background script: four smoke runs in parallel, then four 320 px runs, then
-  words and monkey side by side on separate ports.
+  words and monkey side by side on separate ports. An incoming branch may rewrite CLAUDE.md:
+  keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. Push the working branch
+  first: its "iOS app" run (a macOS simulator build) is the only iOS compile check there is,
+  and it confirmed Codex's SHA-pinned actions resolve (13 December) before `main` got them.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
