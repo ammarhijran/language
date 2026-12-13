@@ -34,7 +34,7 @@ export async function begin(c, signup) {
   const challenge = encode(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8(verifier))));
   const params = new URLSearchParams({
     client_id: c.clientId, redirect_uri: c.redirectUri, audience: c.audience,
-    response_type: 'code', scope: 'openid profile email read:sync write:sync delete:sync',
+    response_type: 'code', scope: 'openid read:sync write:sync delete:sync',
     prompt: 'login', max_age: '0', state, code_challenge_method: 'S256', code_challenge: challenge,
   });
   if (signup) params.set('screen_hint', 'signup');
@@ -89,7 +89,37 @@ export async function unseal(data, secret, binding) {
   }
 }
 
-async function request(url, options, signal) {
+// Fetch exposes decoded bytes. Content-Length may be absent or describe compressed bytes.
+// Retain at most one bounded buffer even if the service streams tiny chunks.
+async function boundedJSON(response, limit) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Missing response');
+  let complete = false;
+  try {
+    if (Number(response.headers.get('content-length')) > limit) throw new Error('Oversize response');
+    let buffer = new Uint8Array(Math.min(limit, 4096));
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value.byteLength > limit - size) throw new Error('Oversize response');
+      if (size + value.byteLength > buffer.length) {
+        const next = new Uint8Array(Math.min(limit, Math.max(buffer.length * 2, size + value.byteLength)));
+        next.set(buffer);
+        buffer = next;
+      }
+      buffer.set(value, size);
+      size += value.byteLength;
+    }
+    complete = true;
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, size)));
+  } finally {
+    if (!complete) reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+async function request(url, options, signal, limit = 64 * 1024) {
   const controller = new AbortController();
   const stop = () => controller.abort();
   if (signal.aborted) throw new Error('Cancelled.');
@@ -98,9 +128,8 @@ async function request(url, options, signal) {
   try {
     const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store',
       credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' });
-    if (Number(response.headers.get('content-length')) > MAX_WIRE + 2048) throw new Error();
-    const body = await response.json();
-    if (body === null || typeof body !== 'object') throw new Error();
+    const body = await boundedJSON(response, limit);
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Error();
     return { status: response.status, body };
   } catch {
     throw new Error('Could not confirm the result. Check your connection and refresh before trying again.');
@@ -112,11 +141,12 @@ async function request(url, options, signal) {
 
 // Use the API's verified subject, never an unverified ID token or email address.
 export async function connect(c, grant, signal) {
+  if (!configured(c)) throw new Error('Account sync is not configured.');
   const { status, body } = await request(c.issuer + 'oauth/token', {
     method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', client_id: c.clientId,
       code: grant.code, code_verifier: grant.verifier, redirect_uri: c.redirectUri }),
   }, signal);
-  if (status !== 200 || typeof body.access_token !== 'string' || !body.access_token ||
+  if (status !== 200 || typeof body.access_token !== 'string' || !/^[A-Za-z0-9._~+\/-]+=*$/.test(body.access_token) ||
       body.token_type?.toLowerCase() !== 'bearer' || !Number.isSafeInteger(body.expires_in) ||
       body.expires_in <= 0 || body.expires_in > 900) throw new Error('Sign-in could not be verified. Start again.');
   const expires = Date.now() + body.expires_in * 1000;
@@ -128,7 +158,9 @@ export async function connect(c, grant, signal) {
       options.headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(data);
     }
-    const r = await request(c.api + '/v1/' + path, options, signal);
+    const limit = path === 'snapshot' && method === 'GET' ? MAX_WIRE + 2048 : 64 * 1024;
+    const r = await request(c.api + '/v1/' + path, options, signal, limit);
+    if (r.status === 429) throw fault('Too many requests. Wait before trying again.', 'limited');
     if (r.status === 409) throw fault('Another device changed the copy. Refresh and review the latest version.', 'conflict');
     if (r.status === 503 && r.body.error === 'snapshot_removed_retry_account') {
       throw fault('Cloud data removed. Account deletion is incomplete. Wait a minute, then sign in and retry deletion.', 'expired');
@@ -138,7 +170,7 @@ export async function connect(c, grant, signal) {
     return r.body;
   }
   const { account } = await api('me');
-  if (!/^[A-Za-z0-9_-]{43}$/.test(account)) throw new Error('Invalid account response.');
+  if (typeof account !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(account)) throw new Error('Invalid account response.');
   const bind = revision => ({ app: c.app, account, revision });
   async function read() {
     const r = await api('snapshot');
@@ -164,7 +196,7 @@ export async function connect(c, grant, signal) {
   }
   async function erase() {
     const result = await api('account', 'DELETE');
-    if (!result.deleted) throw new Error('Account deletion was not confirmed.');
+    if (result.deleted !== true) throw new Error('Account deletion was not confirmed.');
   }
   return { account, expires, read, write, remove, erase, unlock: (r, pass) => unseal(r.data, pass, bind(r.revision)) };
 }
