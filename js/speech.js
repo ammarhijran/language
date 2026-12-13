@@ -380,15 +380,34 @@ function nativeError(err) {
 }
 
 function listenNative({ lang, maxAlternatives, timeout, long }) {
+  const ios = nativePlatform() === 'ios';
+  const aborted = { ok: false, error: 'aborted' };
   let stopped = false;
+  let started = false;
   let timer;
   const result = (async () => {
     try {
-      let perm = await STT.checkPermissions();
+      if (ios && lang) {
+        // A missing SFSpeechRecognizer can leave the native promise pending.
+        // Return the error the word exercise uses to try the course locale.
+        const languages = await STT.getSupportedLanguages().then((r) => r?.languages, () => null);
+        if (stopped) return aborted;
+        const key = (locale) => locale.toLowerCase().replace('_', '-');
+        if (languages?.length && !languages.some((locale) => key(locale) === key(lang))) {
+          return { ok: false, error: 'language-not-supported' };
+        }
+      }
+      // On iOS checkPermissions reports only speech authorization. Wait for
+      // the microphone permission too before starting the recording timer.
+      let perm = ios ? null : await STT.checkPermissions();
+      if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') perm = await STT.requestPermissions();
+      if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
       speechGen++; // a word still waiting to be spoken mustn't play over the recording
       await TTS.stop().catch(() => {});
+      if (stopped) return aborted;
+      started = true;
       // iOS keeps listening until told to stop, so cap the attempt's length
       // (a long line asked for with maxMs gets all of it).
       const limit = manualStop() && !long ? Math.min(timeout, 4000) : timeout;
@@ -403,9 +422,14 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       // Also when start() fails (e.g. "no speech" after a silence): a timer
       // left running would stop the learner's next attempt part-way through.
       clearTimeout(timer);
+      started = false;
     }
   })();
-  return { result, stop: () => { stopped = true; STT.stop().catch(() => {}); } };
+  return { result, stop() {
+    if (stopped) return;
+    stopped = true;
+    if (started) STT.stop().catch(() => {});
+  } };
 }
 
 /** The alternatives of several recognised segments joined: the k-th of each, or its best. */
@@ -508,16 +532,23 @@ export const RECOGNITION_ERRORS = {
 /** Start recording the microphone. Returns { stop(): Promise<string objectURL> }. */
 export async function startRecording({ maxMs = 5000 } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const rec = new MediaRecorder(stream);
-  const chunks = [];
-  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-  const stopped = new Promise((resolve) => {
-    rec.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      resolve(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
-    };
-  });
-  rec.start();
+  const release = () => stream.getTracks().forEach((t) => t.stop());
+  let rec, stopped;
+  try {
+    rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    stopped = new Promise((resolve) => {
+      rec.onstop = () => {
+        release();
+        resolve(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
+      };
+    });
+    rec.start();
+  } catch (error) {
+    release();
+    throw error;
+  }
   const timer = setTimeout(() => rec.state !== 'inactive' && rec.stop(), maxMs);
   return {
     stopped,

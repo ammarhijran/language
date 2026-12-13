@@ -9,5 +9,9 @@ www/
 *.jks
 !android/app/sideload.keystore
 *.p8
+*.p12
+*.cer
+*.ipa
+*.xcarchive/
 *.mobileprovision
 dist/

@@ -20,3 +20,30 @@ test('store screenshots: 6 to 8, short headlines, one short subline, no dashes, 
   }
   assert.ok(shots.filter((s) => s.dark).length <= 1, 'at most one dark-mode shot');
 });
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('the iOS builds use the registered app ID and include the privacy manifest', () => {
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  const { appId } = JSON.parse(read('capacitor.config.json'));
+  assert.equal(appId, 'com.ammarmahdi.lisan');
+  const bundleIds = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
+  assert.deepEqual(bundleIds, [appId, appId]);
+  assert.match(project, /isa = PBXResourcesBuildPhase;[^}]*PrivacyInfo\.xcprivacy in Resources/);
+  const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
+  assert.match(manifest, /NSPrivacyAccessedAPICategoryUserDefaults[\s\S]+?CA92\.1/);
+  assert.match(manifest, /NSPrivacyAccessedAPICategoryFileTimestamp[\s\S]+?C617\.1/);
+  const info = read('ios/App/App/Info.plist');
+  assert.match(info, /NSMicrophoneUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
+  assert.match(info, /NSSpeechRecognitionUsageDescription<\/key>\s*<string>[^<]*Apple/);
+});
+
+test('support and privacy stay in the offline app with the same contact', () => {
+  const assets = read('sw.js');
+  const settings = read('js/views/settings.js');
+  for (const path of ['support.html', 'privacy.html']) {
+    assert.ok(assets.includes("'" + path + "'"));
+    assert.ok(settings.includes("href: '" + path + "'"));
+    assert.ok(read(path).includes('mailto:info@ammarmahdi.com'));
+  }
+});

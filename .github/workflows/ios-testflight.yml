@@ -1,16 +1,23 @@
 name: iOS → TestFlight
 
 # Manually triggered (Actions tab → "iOS → TestFlight" → Run workflow).
-# Builds a signed release and uploads it to App Store Connect, from where you
-# can test it with TestFlight and submit it for App Store review.
+# Internal testing only. A later App Store submission needs a separate distribution build.
 #
-# Needs these repository secrets (see STORE.md → "iOS: automatic uploads"):
+# This optional CI route needs these repository secrets. The local Mac route needs none:
 #   APPLE_TEAM_ID                 10-character Team ID (developer.apple.com → Membership)
 #   APP_STORE_CONNECT_KEY_ID      API key ID (App Store Connect → Users and Access → Integrations)
 #   APP_STORE_CONNECT_ISSUER_ID   Issuer ID shown on the same page
 #   APP_STORE_CONNECT_KEY_P8      Contents of the downloaded AuthKey_XXXX.p8 file
 on:
   workflow_dispatch:
+    inputs:
+      build_number:
+        description: Unused internal build number (1 to 9999)
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   testflight:
@@ -20,18 +27,21 @@ jobs:
       KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
       ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       # Must increase with every upload.
-      BUILD_NUMBER: ${{ github.run_number }}
+      BUILD_NUMBER: ${{ inputs.build_number }}
     steps:
-      - name: Check secrets
+      - name: Check configuration
         run: |
+          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ ]] || exit 1
           if [ -z "$TEAM_ID" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ]; then
             echo "::error::Add the APPLE_TEAM_ID and APP_STORE_CONNECT_* secrets first (see STORE.md)."
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -44,12 +54,14 @@ jobs:
         env:
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
         run: |
+          [[ -n "$KEY_P8" ]] || exit 1
+          umask 077
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s' "$KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8"
 
       # The version shown in the App Store (MARKETING_VERSION) comes from
       # package.json, like on Android; the Xcode project's 1.0.0 is only a
-      # fallback for local builds. The build number is the run number.
+      # fallback for local builds. The build number is supplied at dispatch.
       - name: Archive
         run: |
           VERSION=$(node -p "require('./package.json').version")
@@ -68,6 +80,11 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             MARKETING_VERSION="$VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+          app="$RUNNER_TEMP/Lisan.xcarchive/Products/Applications/App.app"
+          test -s "$app/public/index.html"
+          test -s "$app/Assets.car"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.ammarmahdi.lisan
           # Stop here, before uploading, if the archive didn't pick the version up.
           ARCHIVED=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/Lisan.xcarchive/Info.plist")
           if [ "$ARCHIVED" != "$VERSION" ]; then
@@ -84,6 +101,7 @@ jobs:
           <dict>
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
+            <key>testFlightInternalTestingOnly</key><true/>
             <key>teamID</key><string>${TEAM_ID}</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -98,3 +116,7 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8" \
             -authenticationKeyID "$KEY_ID" \
             -authenticationKeyIssuerID "$ISSUER_ID"
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8"

@@ -2,12 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Lisan does not track users. -->
+	<!-- Verbuzo does not track users. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Lisan collects no data: progress is kept on the device and never sent to the developer. -->
+	<!-- Learning progress stays on the device. Optional system speech recognition may process audio through Apple. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
@@ -24,8 +24,7 @@
 		</dict>
 		<!-- @capacitor/filesystem (used to save sync-code files for sharing) reads
 		     file creation and modification dates of files inside the app's own
-		     container (reason C617.1). Its native library ships no privacy
-		     manifest of its own, so the app must declare it. -->
+		     container (reason C617.1). -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>

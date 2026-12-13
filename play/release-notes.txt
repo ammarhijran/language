@@ -1,3 +1,3 @@
 <en-US>
-Open Settings and choose Audio to set a speed for each course and compare voices. Standard and Egyptian Arabic now have separate voice choices, and Verbuzo tells you when a voice needs a connection. Slow playback keeps natural pauses between sentences, and the Word of the day gives its pronunciation more room on small screens.
+Settings now links to a Support page with help for audio, speaking practice, reminders and backups. It works offline. Leaving a speaking exercise always turns the microphone off, and a recording that fails no longer keeps the microphone busy.
 </en-US>

@@ -321,7 +321,18 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
   run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
   owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
-  privacy label (STORE.md 3.4) and a support URL (a support page on GitHub Pages was offered).
+  privacy label (STORE.md 3.4).
+- iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
+  `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
+  (`simulator`, `launch`, `archive N`, `upload N`; the owner's own Xcode account signs, team
+  from `APPLE_TEAM_ID`, no API key needed; it archives only committed files at HEAD and
+  uploads as internal-testing only) and `docs/IOS-BETA.md`; the workflow route now needs a
+  `build_number` input and pinned action SHAs. Also `support.html` (shipped in the app and on
+  Pages, linked from Settings; the support URL for the stores once Pages serves it), iOS speech
+  that checks the locale and waits for both permissions and never leaves the microphone on,
+  `UIRequiredDeviceCapabilities` arm64, and the comparison page's eight FLEURS (CC BY 4.0)
+  human recordings. The preferred route is a local Mac archive by App on the owner's word.
+  Internal-only builds cannot go to public review; that needs a new distribution build.
   The owner's test phone is an iPhone 14 Pro Max; nothing has run on a real iPhone yet.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The

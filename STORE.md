@@ -1,6 +1,6 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-Everything the stores ask for is prepared in this repo. This guide walks through what's left: the decisions only you can make, your developer accounts, and clicking through each store console.
+This repository contains store assets and the source for a TestFlight candidate. Apple still needs a signed build, correctly configured app record and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
 
 | Prepared | Where |
 | --- | --- |
@@ -12,6 +12,7 @@ Everything the stores ask for is prepared in this repo. This guide walks through
 | Screenshots: Android 10″ tablet (1600×2560) | `store/screenshots/android-tablet-10/` |
 | Google Play icon 512×512 and feature graphic 1024×500 | `store/graphics/` |
 | App Store icon 1024×1024 (already in the Xcode project as well) | `store/graphics/app-store-icon-1024.png` |
+| Offline help and support | [support.html](support.html) in Settings. Verify the deployed page before using the public support URL. |
 | Privacy policy page | [`privacy.html`](privacy.html) (also linked from the app's Settings) |
 | iOS privacy manifest, export-compliance flag, permission texts | `ios/App/App/PrivacyInfo.xcprivacy`, `ios/App/App/Info.plist` |
 | Android release signing, version numbering | `android/app/build.gradle` |
@@ -37,7 +38,7 @@ These are hard or impossible to change after your first upload.
    - `namespace` in `android/app/build.gradle`, `package_name` and `custom_url_scheme` in `android/app/src/main/res/values/strings.xml`, and the package (and folder) of `MainActivity.java`
 
    > **Test builds and the new ID.** Android treats a different ID as a different app. A test APK from before the change stays installed next to the new one, with its own progress. To move progress across: in the old app, Settings → Data and backup → export a backup (or make a sync code), import it in the new app, then uninstall the old one.
-2. **App name.** "Verbuzo: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Verbuzo". App Store names must be unique, so check it's free when you create the app record (step 3.3).
+2. **App name.** "Verbuzo: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Verbuzo". Use the existing App Store Connect record in section 3.1.
 3. **Contact email.** `privacy.html` shows info@ammarmahdi.com (the address on the Play developer account). Both stores also show a support email publicly.
 4. **Privacy policy URL.** Done: GitHub Pages publishes from `main` (Settings → Pages → Source: GitHub Actions; the `github-pages` environment allows `main`), and every push to `main` redeploys it.
 
@@ -115,64 +116,63 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
 
 ## 3. App Store
 
-### 3.1 Developer account
-Enroll in the Apple Developer Program at <https://developer.apple.com/programs/enroll/>. It costs US$99/year. Individuals are usually approved in a day or two; organisations need a D-U-N-S number.
+### 3.1 Existing app record
 
-### 3.2 Get a build into App Store Connect
-Choose one option.
-
-**A. Xcode on a Mac**
-```bash
-npm install
-npm run cap:sync
-npm run ios:open
-```
-1. In Xcode, select the *App* target → **Signing & Capabilities**.
-2. Tick *Automatically manage signing* and choose your team.
-3. Choose **Product → Archive**, then **Distribute App → App Store Connect → Upload**.
-
-**B. GitHub Actions, no Mac needed**
-1. In App Store Connect, go to **Users and Access → Integrations → App Store Connect API**.
-2. Create a team key with the **App Manager** role and download the `.p8` file. You can only download it once.
-3. Add these repository secrets:
-   - `APPLE_TEAM_ID`: Membership page on developer.apple.com
-   - `APP_STORE_CONNECT_KEY_ID`
-   - `APP_STORE_CONNECT_ISSUER_ID`
-   - `APP_STORE_CONNECT_KEY_P8`: the full text of the `.p8` file
-4. Open the Actions tab, choose **iOS → TestFlight**, then **Run workflow**.
-
-   *This workflow hasn't run yet, because it needs your Apple account. If the first run fails, the log shows which step needs attention.*
-
-### 3.3 Create the app record
-In App Store Connect, go to **Apps → + → New App**:
-- Platform: iOS
-- Name: `Verbuzo: Speak & Learn` (see `store/listing.md`)
-- Primary language: English (U.S.)
-- Bundle ID: `com.ammarmahdi.lisan` (step 1.1). It appears after you register it, which Xcode or the workflow does automatically.
-- SKU: `lisan`
-
-### 3.4 Fill in the version page
+The release coordinator reported an active Apple Developer membership and the following App Store Connect record on 12 December 2026. Verify it under **Apps** before archiving. Reuse the existing record.
 
 | Field | Value |
 | --- | --- |
-| Screenshots | 6.9″ iPhone: `store/screenshots/ios-iphone-6.9/*` · 13″ iPad: `store/screenshots/ios-ipad-13/*` |
-| Promotional text, description, keywords, subtitle | `store/listing.md` |
-| Support URL / marketing URL | your choice (see `store/listing.md`) |
-| Build | pick the uploaded build (it appears 10-30 min after upload) |
-| App Review information | no sign-in required; paste the review notes from `store/listing.md` |
-| Copyright | `2026 Your Name` |
+| Name | Verbuzo: Speak & Learn |
+| Platform and primary language | iOS, English (U.S.) |
+| Bundle identifier | `com.ammarmahdi.lisan` |
+| SKU | `lisan` |
+| Version | App Store draft 1.0, candidate 1.0.0 from `package.json` |
 
-Then fill in these App-level pages:
-- **App Privacy:**
-  1. Privacy policy URL.
-  2. *Data collection*: **open, the owner decides** (asked 9 December). On iOS the pronunciation check uses Apple's speech recognition without requiring on-device processing, so the microphone audio may go to Apple, as it may go to Google on Android, where Play's Data safety form declares voice recordings (5 December). Either declare *Audio Data* (App Functionality, not linked to the user, no tracking) to match Play, and add it to `PrivacyInfo.xcprivacy` in the same build, or answer "No, we do not collect data from this app" on the reading that Apple's own service is not the app collecting. Verbuzo itself sends nothing to you; the user's own iCloud or computer backup of the phone can include the app's data, which the privacy policy explains. The bundled `PrivacyInfo.xcprivacy` matches this, and also declares the "required reason" APIs the plugins use (UserDefaults for saved progress, file timestamps for sync files). Without those declarations App Store Connect rejects the upload (ITMS-91053).
-- **Age Rating:** answer *None* / *No* throughout. The result is 4+.
-- **Pricing and Availability:** Free, all countries (or your choice).
-- **Export compliance:** already answered. `ITSAppUsesNonExemptEncryption = NO` is in `Info.plist`, so Apple won't ask on every upload.
+This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
-### 3.5 Test and submit
-- **TestFlight:** builds are available to internal testers right away. External testers need a quick beta review.
-- **Submit:** choose **Add for Review → Submit**. Reviews typically take 1-3 days.
+### 3.2 Run an internal beta
+
+Follow the [Mac build and signing guide](docs/IOS-BETA.md) in this branch. On a Mac, `npm ci`, `npm run build` and `npx cap sync ios` supply the web assets and native CocoaPods dependencies. For a manual Xcode run use `ios/App/App.xcworkspace` and scheme `App`. Test the simulator first. Select the Apple Developer team for the registered ID and use a fresh build number on each upload. Keep signing material in the Mac keychain or protected release settings.
+
+After Apple processes a signed build, check for compliance prompts and inspect the version, build number and bundle ID in App Store Connect. Under **TestFlight**, add the build to the internal test group and enable the intended tester. Install it through the TestFlight app. An unsigned simulator artifact cannot be installed through TestFlight.
+
+**What to Test** for the first build
+
+> Choose a course, finish one exercise and reopen the app in airplane mode to check progress. Compare the available voices in Settings > Audio. Try a speaking exercise, decline microphone access and continue learning. Allow access in Settings, then try again and tap the microphone a second time to finish. Test recording and playback. Try a daily reminder and export a full backup to Files. Use only practice data. Report the course, iOS version and steps that led to any problem.
+
+Additional checks for the release team
+
+- Confirm the microphone indicator turns off when leaving a speaking exercise, including during permission requests. Try a device with an unsupported recognition language and verify the fallback message.
+- Use **Settings > Support** offline. Verify the privacy and contact links, large text and VoiceOver navigation. Test iPad split view, rotation and the iPhone safe areas.
+- On a disposable profile, open and cancel the backup preview, then test restoring a known backup. Full imports replace local progress. Never attach backups, sync codes or recordings to a bug report.
+- Check local notification time, disabling reminders and switching between the four courses. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
+
+#### iOS: automatic uploads
+
+The alternative **iOS → TestFlight** workflow runs only on manual dispatch. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
+
+1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
+2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
+3. Enter a fresh build number between 1 and 9999. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+
+### 3.3 Prepare the store page
+
+Internal testing and public submission are separate. An internal-only build needs a new distribution build for App Store review. Confirm that the App Store version matches the selected release build before attempting to attach it.
+
+| Field | Source |
+| --- | --- |
+| Screenshots | Compare `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/` against the current UI. Regenerate if needed. |
+| Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
+| Support URL | `https://ammarhijran.github.io/language/support.html` after the Pages deployment includes this branch. Verify that the public URL loads the support page. |
+| App Review information | No sign-in required. See [review notes](store/listing.md). |
+| Copyright | Enter the actual rights holder and year. |
+
+### 3.4 Privacy and release decisions
+
+- Verify `https://ammarhijran.github.io/language/privacy.html` against the version in the release. Review the privacy report from the Xcode archive including bundled SDKs.
+- The app keeps progress locally. System speech recognition may send audio to Apple for transcription. The separate recording feature keeps a temporary clip in memory. Online voices may send text to their provider. Confirm the applicable App Privacy responses using the current [Apple guidance](https://developer.apple.com/app-store/app-privacy-details/) and the selected service behavior before publishing. Review the Audio Data classification and align the manifest and disclosures if needed.
+- `PrivacyInfo.xcprivacy` declares UserDefaults and file timestamp access. `Info.plist` describes microphone and speech recognition use and sets `ITSAppUsesNonExemptEncryption` to false. Reassess that answer before adding any encryption feature.
+- Complete the age rating, pricing, countries and availability from the actual build. Confirm the support URL, privacy answers and release build with the release owner before requesting public review.
 
 ---
 
@@ -180,5 +180,5 @@ Then fill in these App-level pages:
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
-   - **iOS:** run **iOS → TestFlight** again; it sets the version from `package.json` and the build number from the run number. If you Archive in Xcode instead, first set *Version* to the `package.json` version and raise *Build* in the App target's General tab, because the Xcode project itself stays at 1.0.0.
+   - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.

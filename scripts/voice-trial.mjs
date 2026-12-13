@@ -78,9 +78,10 @@ export async function reviewPage(rendered = false) {
   if (index.source !== digest(phrases)) throw new Error('Regenerate the voice samples for these phrases');
   const azure = rendered ? trial() : [];
   const rows = [];
-  for (const { lang, title, text, meaning, styles, reference, name } of JSON.parse(phrases)) {
+  for (const { lang, title, text, meaning, styles, fleurs, reference, name } of JSON.parse(phrases)) {
     const clips = [];
-    for (const style of styles) {
+    if (lang !== 'ar-EG' && fleurs?.recordings.length !== 2) throw new Error('Expected two recordings for ' + lang);
+    for (const style of styles ?? ['A', 'B']) {
       const file = lang + '-' + style + '.mp3';
       const bytes = await readFile(new URL(file, sampleDir));
       const meta = index.clips[file];
@@ -89,6 +90,7 @@ export async function reviewPage(rendered = false) {
     }
     const extra = azure.find((sample) => sample.voice.startsWith(lang + '-'));
     const row = { lang, title, text, meaning, reference, name, clips };
+    if (fleurs) row.fleurs = fleurs;
     if (extra) row.azure = { voice: extra.voice, display: extra.display, file: extra.file };
     rows.push(row);
   }
@@ -104,7 +106,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.table(inventory());
   const dir = 'dist/voice-trial';
   if (args.length) await renderTrial(dir, process.env);
-  else console.log('Using bundled Supertonic 3 audio. No network requests.');
+  else console.log('Using bundled human recordings and the two original synthetic Egyptian clips. No network requests.');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'review.html'), await reviewPage(args.length > 0));
   console.log('Open dist/voice-trial/review.html to compare voices.');

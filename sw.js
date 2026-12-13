@@ -27,6 +27,7 @@ const ASSETS = [
   './',
   'index.html',
   'privacy.html',
+  'support.html',
   'manifest.webmanifest',
   'css/styles.css',
   'css/read.css',

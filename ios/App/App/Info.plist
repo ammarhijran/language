@@ -9,7 +9,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Verbuzo listens when you practise saying words, so it can score your pronunciation and let you hear your own recording.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Verbuzo uses speech recognition to check how you pronounce words.</string>
+	<string>Verbuzo compares what you say with the practice word. Your device may send audio to Apple for speech recognition.</string>
 	<key>CFBundleDisplayName</key>
         <string>Verbuzo</string>
 	<key>CFBundleExecutable</key>
@@ -53,7 +53,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
