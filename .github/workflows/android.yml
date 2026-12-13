@@ -6,13 +6,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # to publish the test APK as a GitHub Release
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
+      apk_sha256: ${{ steps.apk.outputs.sha256 }}
     env:
-      HAS_UPLOAD_KEY: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       # Must increase with every Play Store upload.
       LISAN_VERSION_CODE: ${{ github.run_number }}
     steps:
@@ -55,33 +57,140 @@ jobs:
         id: apk
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.+-]+)?$ ]] || exit 1
           NAME="Lisan-${VERSION}-build${LISAN_VERSION_CODE}.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$NAME"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          SHA=$(sha256sum "$NAME" | cut -d' ' -f1)
+          {
+            echo "name=$NAME"
+            echo "version=$VERSION"
+            echo "sha256=$SHA"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lisan-android-apk
           path: ${{ steps.apk.outputs.name }}
+          if-no-files-found: error
 
-      # Keep one always-current "Android test build" release with the APK
-      # attached. Branch builds stay in Actions unless explicitly dispatched.
-      - name: Publish test build release
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      # Every Play bundle from main is uploaded to Play (the owner's rule since
+      # 26 November 2026), so a bundle is built only when the push changes the
+      # app itself: what scripts/build-web.js copies, the Android project, and
+      # the packages. Docs, tests, store art and release notes alone build only
+      # the test APK. Manual runs and first pushes count as changed. Signing requires a configured upload key.
+      - name: Does this push change the app?
+        id: changed
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
+          HAS_UPLOAD_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
           GH_TOKEN: ${{ github.token }}
-          APK: ${{ steps.apk.outputs.name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$HAS_UPLOAD_KEY" != true ]; then
+            echo "::notice::No Play upload key configured. Skipping the store bundle."
+            exit 0
+          fi
+          APP='^(index\.html|privacy\.html|support\.html|manifest\.webmanifest|sw\.js|capacitor\.config\.json|package(-lock)?\.json|scripts/build-web\.js|(css|js|icons|android)/)'
+          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename'); then
+            echo "::warning::Could not list the changed files; building the Play bundle to be safe."
+            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # GitHub's comparison API lists at most 300 paths. A truncated list cannot rule out app changes.
+          if [ "$(grep -c . <<< "$files")" -ge 300 ] || grep -qE "$APP" <<< "$files"; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No app files changed: no Play bundle for this push."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Only an app change on main with a configured upload key reaches signing.
+      - name: Build Play Store bundle
+        if: github.ref == 'refs/heads/main' && steps.changed.outputs.app == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LISAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          LISAN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LISAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          : "${LISAN_KEYSTORE_PASSWORD:?Missing signing password}" "${LISAN_KEY_ALIAS:?Missing signing alias}" "${LISAN_KEY_PASSWORD:?Missing key password}"
+          umask 077
+          LISAN_KEYSTORE_PATH=$(mktemp "$RUNNER_TEMP/upload.XXXXXXXX")
+          export LISAN_KEYSTORE_PATH
+          trap 'rm -f "$LISAN_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$LISAN_KEYSTORE_PATH"
+          unset KEYSTORE_B64
+          ./gradlew bundleRelease --no-daemon
+
+      # The bundle travels with its release notes (play/release-notes.txt, in
+      # Play's <en-US> tags) and a build.txt naming its version and commit, so
+      # the uploader needs nothing else.
+      - name: Release notes and build info next to the bundle
+        if: github.ref == 'refs/heads/main' && steps.changed.outputs.app == 'true'
+        env:
           VERSION: ${{ steps.apk.outputs.version }}
         run: |
+          OUT=android/app/build/outputs/bundle/release
+          cp play/release-notes.txt "$OUT/release-notes.txt"
+          bundles=("$OUT"/*.aab)
+          [[ ${#bundles[@]} == 1 && -s "${bundles[0]}" ]] || exit 1
+          SHA=$(sha256sum "${bundles[0]}" | cut -d' ' -f1)
+          printf 'versionCode=%s\nversionName=%s\ncommit=%s\nbranch=%s\nsha256=%s\n' "$LISAN_VERSION_CODE" "$VERSION" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$SHA" > "$OUT/build.txt"
+          cat "$OUT/build.txt" "$OUT/release-notes.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' && steps.changed.outputs.app == 'true'
+        with:
+          name: lisan-play-store-bundle
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/bundle/release/release-notes.txt
+            android/app/build/outputs/bundle/release/build.txt
+
+  # This is the only job allowed to alter a release. Never check out or execute
+  # app code in it. Download just the APK artifact from this same, trusted run.
+  publish-test-apk:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: android-test-build
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lisan-android-apk
+          digest-mismatch: error
+      - name: Publish test build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.apk_sha256 }}
+          LISAN_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.+-]+)?$ ]] || exit 1
+          APK="Lisan-${VERSION}-build${LISAN_VERSION_CODE}.apk"
+          [[ -s "$APK" && ! -L "$APK" && "$(sha256sum "$APK" | cut -d' ' -f1)" == "$SHA" ]] || exit 1
+          latest=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::notice::A newer main commit exists. Leaving the current test release in place."
+            exit 0
+          fi
           gh release delete android-test-build --cleanup-tag --yes 2>/dev/null || true
           gh release create android-test-build "$APK" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "Lisan for Android — test build ${VERSION} (${LISAN_VERSION_CODE})" \
+            --title "Lisan for Android - test build ${VERSION} (${LISAN_VERSION_CODE})" \
             --notes "Install on Android: download **${APK}** below on your phone and open it. You may need to allow installs from your browser or file manager.
 
-          Built from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}. New test builds install over this one and keep your progress."
+          Built from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7}. New test builds install over this one and keep your progress. APK SHA-256: ${SHA}."
           # Now and then GitHub leaves the new release as a draft (the APK link
           # then answers 404). Check, and publish it if that happened.
           for attempt in 1 2 3 4 5; do
@@ -92,62 +201,3 @@ jobs:
             gh release edit android-test-build --draft=false --prerelease || true
           done
           [ "$(gh release view android-test-build --json isDraft --jq .isDraft)" = "false" ]
-
-      # Every Play bundle from main is uploaded to Play (the owner's rule since
-      # 26 November 2026), so a bundle is built only when the push changes the
-      # app itself: what scripts/build-web.js copies, the Android project, and
-      # the packages. Docs, tests, store art and release notes alone build only
-      # the test APK. Manual runs and first pushes count as changed. Signing also requires HAS_UPLOAD_KEY.
-      - name: Does this push change the app?
-        id: changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          APP='^(index\.html|privacy\.html|manifest\.webmanifest|sw\.js|capacitor\.config\.json|package(-lock)?\.json|scripts/build-web\.js|(css|js|icons|android)/)'
-          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if ! files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename'); then
-            echo "::warning::Could not list the changed files; building the Play bundle to be safe."
-            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "$files"
-          if echo "$files" | grep -qE "$APP"; then echo "app=true" >> "$GITHUB_OUTPUT"; else
-            echo "::notice::No app files changed: no Play bundle for this push."
-            echo "app=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Google Play bundle, signed with your private upload key — only when the
-      # signing secrets are configured (see STORE.md).
-      - name: Build Play Store bundle
-        if: env.HAS_UPLOAD_KEY == 'true' && steps.changed.outputs.app == 'true'
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          LISAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          LISAN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          LISAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        working-directory: android
-        run: |
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
-          LISAN_KEYSTORE_PATH="$RUNNER_TEMP/upload.keystore" ./gradlew bundleRelease --no-daemon
-
-      # The bundle travels with its release notes (play/release-notes.txt, in
-      # Play's <en-US> tags) and a build.txt naming its version and commit, so
-      # the uploader needs nothing else.
-      - name: Release notes and build info next to the bundle
-        if: env.HAS_UPLOAD_KEY == 'true' && steps.changed.outputs.app == 'true'
-        run: |
-          OUT=android/app/build/outputs/bundle/release
-          cp play/release-notes.txt "$OUT/release-notes.txt"
-          printf 'versionCode=%s\nversionName=%s\ncommit=%s\nbranch=%s\n' "$LISAN_VERSION_CODE" "$(node -p "require('./package.json').version")" "$GITHUB_SHA" "$GITHUB_REF_NAME" > "$OUT/build.txt"
-          cat "$OUT/build.txt" "$OUT/release-notes.txt"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.HAS_UPLOAD_KEY == 'true' && steps.changed.outputs.app == 'true'
-        with:
-          name: lisan-play-store-bundle
-          path: |
-            android/app/build/outputs/bundle/release/*.aab
-            android/app/build/outputs/bundle/release/release-notes.txt
-            android/app/build/outputs/bundle/release/build.txt
