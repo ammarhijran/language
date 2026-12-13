@@ -8,6 +8,7 @@
     "start": "node scripts/serve.js",
     "test": "node --test tests/*.test.js",
     "smoke": "node scripts/smoke.cjs",
+    "parity": "npm run build && cap sync android && cap copy ios && node scripts/mobile-parity.cjs",
     "monkey": "node scripts/monkey.mjs",
     "words": "node scripts/wordbreak.mjs",
     "build": "node scripts/build-web.js",

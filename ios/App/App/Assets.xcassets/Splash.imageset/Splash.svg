@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 512 512">
+  <defs><linearGradient id="vbz-fv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEF3C7"/><stop offset="1" stop-color="#FCD34D"/></linearGradient></defs>
+  <g transform="translate(256 256) scale(0.62) translate(-256 -256)">
+    <g stroke="#FDE68A" stroke-width="18" stroke-linecap="round">
+      <path d="M118 158 L82 132"/><path d="M98 232 L56 226"/><path d="M394 158 L430 132"/><path d="M414 232 L456 226"/>
+    </g>
+    <path d="M150 122 L256 390 L362 122" fill="none" stroke="#2E1065" stroke-opacity=".35" stroke-width="80" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 10)"/>
+    <path d="M150 122 L256 390 L362 122" fill="none" stroke="url(#vbz-fv)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 122 L256 390 L362 122" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

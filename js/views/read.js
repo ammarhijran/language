@@ -861,7 +861,8 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
   if (!speech.recordingSupported()) return null;
   const wrap = h('div', { class: `recorder read-recorder${big ? ' big' : ''}` });
   const status = h('p', { class: 'speak-status', 'aria-live': 'polite' });
-  let rec = null;
+  const lifetime = new AbortController();
+  let busy = false;
   let url = null;
   let clip = null;
   let disposed = false;
@@ -869,7 +870,7 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
   ctx.onCleanup(() => {
     disposed = true;
     gen++;
-    rec?.stop();
+    lifetime.abort();
     clip?.stop();
     if (url) URL.revokeObjectURL(url);
   });
@@ -894,27 +895,30 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
       status);
   }
 
-  async function start() {
+  async function start(buttonEvent) {
+    if (disposed || busy) return;
+    busy = true;
+    const button = buttonEvent.currentTarget;
+    button.disabled = true;
     gen++;
     clip?.stop();
     speech.cancelSpeech();
     const time = h('span', { class: 'read-clock' }, `0:00 / ${clock(maxMs)}`);
     let r;
     try {
-      r = await recordClip({ maxMs, onTick: (ms) => { time.textContent = `${clock(ms)} / ${clock(maxMs)}`; } });
+      r = await recordClip({ maxMs, signal: lifetime.signal, onTick: (ms) => { time.textContent = `${clock(ms)} / ${clock(maxMs)}`; } });
     } catch {
-      if (!disposed) ctx.toast('Microphone unavailable - check the microphone permission.');
-      return;
+      if (!disposed) ctx.toast('Microphone unavailable - check microphone access in Settings.');
     }
-    if (disposed) { r.stop().then((u) => URL.revokeObjectURL(u)); return; }
-    rec = r;
+    if (!r) { busy = false; button.disabled = false; return; }
     const stop = h('button', { type: 'button', class: `btn ${big ? '' : 'small'} recording`, onclick: () => r.stop() }, icon('stop', 14), 'Stop ', time);
     set(wrap, h('div', { class: 'button-row' }, stop), status);
     status.textContent = 'Recording…';
     stop.focus({ preventScroll: true });
     const newUrl = await r.stopped;
-    rec = null;
-    if (disposed) { URL.revokeObjectURL(newUrl); return; }
+    busy = false;
+    if (disposed) { if (newUrl) URL.revokeObjectURL(newUrl); return; }
+    if (!newUrl) { status.textContent = 'Stopped.'; idle(); return; }
     if (url) URL.revokeObjectURL(url);
     url = newUrl;
     idle();

@@ -38,6 +38,40 @@ export function plugin(name) {
   });
 }
 
+// The receiver may still be opening the attachment after the share sheet closes.
+// Use a separate directory for every handoff, even for the same day's backup.
+const EXPORTS = 'verbuzo-exports';
+const GRACE = 10 * 60 * 1000;
+
+async function clearExport(path) {
+  try { await plugin('Filesystem').rmdir({ directory: 'CACHE', path, recursive: true }); }
+  catch { /* Already evicted or inaccessible. Retry remaining directories on next launch. */ }
+}
+
+/** Recover from a killed WebView or a suspended timer without touching unrelated cache files. */
+export async function clearOldExports({ all = false } = {}) {
+  if (!hasPlugin('Filesystem')) return;
+  const cutoff = Date.now() - GRACE;
+  try {
+    const { files } = await plugin('Filesystem').readdir({ directory: 'CACHE', path: EXPORTS });
+    for (const { name, type } of files) {
+      const stamp = /^(\d{13})-[a-f0-9]{16}$/.exec(name);
+      if (type === 'directory' && stamp && (all || Number(stamp[1]) < cutoff)) await clearExport(EXPORTS + '/' + name);
+    }
+  } catch { /* No exports yet or the system removed the cache. */ }
+
+  // Prior builds staged these three file types at the top of the private cache.
+  const legacy = /^(?:four-tongues-progress-\d{4}-\d\d-\d\d\.json|lisan-(?:tr|uk|ja|ar)-words-\d{4}-\d\d-\d\d\.csv|Verbuzo sync \d{4}-\d\d-\d\d\.txt)$/;
+  try {
+    const fs = plugin('Filesystem');
+    const { files } = await fs.readdir({ directory: 'CACHE', path: '' });
+    for (const { name, type, mtime } of files) {
+      if (type !== 'file' || !legacy.test(name) || !(all || mtime < cutoff)) continue;
+      await fs.deleteFile({ directory: 'CACHE', path: name }).catch(() => {});
+    }
+  } catch { /* Cache unavailable. */ }
+}
+
 /**
  * Hand a text file to the learner: in the apps through the share sheet (save
  * to Files or Drive, send to oneself) - a WebView has no downloads - and on
@@ -45,8 +79,20 @@ export function plugin(name) {
  */
 export async function saveTextFile(name, text, { type = 'text/plain', dialogTitle = 'Save the file' } = {}) {
   if (hasPlugin('Filesystem') && hasPlugin('Share')) {
-    const { uri } = await plugin('Filesystem').writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
-    return plugin('Share').share({ title: name, files: [uri], dialogTitle });
+    if (!name || /[\\/\x00-\x1f]/.test(name) || name === '.' || name === '..') throw new Error('Invalid export name.');
+    const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
+    const folder = EXPORTS + '/' + Date.now() + '-' + suffix;
+    try {
+      const { uri } = await plugin('Filesystem').writeFile({
+        path: folder + '/' + name, data: text, directory: 'CACHE', encoding: 'utf8', recursive: true,
+      });
+      const result = await plugin('Share').share({ title: name, files: [uri], dialogTitle });
+      setTimeout(() => clearExport(folder), GRACE).unref?.();
+      return result;
+    } catch (error) {
+      await clearExport(folder);
+      throw error;
+    }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type }));

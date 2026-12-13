@@ -9,10 +9,13 @@
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
 // once when the app is hidden, closed or paused, so closing it loses nothing.
 import { meta } from './languages/meta.js';
-import { hasPlugin, plugin, isNative, onAppPause } from './native.js';
+import { clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 const KEY = 'lisan:v1';
+// Overwrite the previous snapshot before deleting it. A failed removal or
+// interrupted erase must never be mistaken for a missing WebView copy.
+const ERASING = '{"erasing":true}';
 const DEVICE_KEY = 'lisan:device';
 const LOG_KEY = 'lisan:synclog';
 const BACKUP_KEY = 'lisan:backup'; // when a backup file was last exported on this device (device-only)
@@ -206,6 +209,7 @@ function load() {
     return fresh();
   }
   try {
+    if (raw === ERASING) { wiped = true; return fresh(); }
     if (raw) return fromData(JSON.parse(raw));
   } catch { /* corrupt data: start fresh */ }
   return fresh();
@@ -217,6 +221,7 @@ let gen = 0; // bumped by every change; the serialized copy is reused while it m
 let jsonGen = -1;
 let json = '';
 let dirty = false; // localStorage is behind the in-memory state
+const pendingMirrors = new Set();
 let mirrorDirty = false; // the native mirror is behind
 let writeTimer = null;
 let mirrorTimer = null;
@@ -294,7 +299,8 @@ function mirrorNow() {
   mirrorDirty = false;
   lastMirror = clock();
   const done = prefs.set({ key: KEY, value: serialized() });
-  done.catch(() => {});
+  pendingMirrors.add(done);
+  done.finally(() => pendingMirrors.delete(done)).catch(() => {});
   return done;
 }
 
@@ -319,11 +325,15 @@ onAppPause(flush);
 
 /** In the native apps, restore from native storage if the WebView's copy was lost. */
 export async function init() {
-  if (!prefs) return;
+  if (wiped) return;
   try {
     let local = null;
     try { local = localStorage.getItem(KEY); } catch { /* WebView storage unavailable: the mirror is all we have */ }
+    if (local === ERASING) { beginErase(); return; }
+    if (!prefs) return;
     const { value } = await prefs.get({ key: KEY });
+    if (wiped) return;
+    if (value === ERASING) { beginErase(); return; }
     if (!local && value) {
       try { localStorage.setItem(KEY, value); } catch { /* keep going from the mirror */ }
       state = fromData(JSON.parse(value));
@@ -680,8 +690,8 @@ export function repairDay(lang, key) {
   save();
 }
 
-export const hasAnyProgress = () =>
-  Object.values(state.progress).some((p) => Object.values(p.cards || {}).some(live));
+const hasCards = (progress) => Object.values(progress).some((p) => Object.values(p.cards || {}).some(live));
+export const hasAnyProgress = () => hasCards(state.progress);
 
 /** Consecutive active days ending today (or yesterday, if today has no activity yet). */
 export function streak(lang, now = new Date()) {
@@ -704,6 +714,24 @@ export function exportData() {
 
 // Includes personal texts and settings, which a sync code intentionally omits.
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+
+// Commit an incoming snapshot before touching active progress or pending writes.
+function commitReplacement(next, label) {
+  if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
+  const value = JSON.stringify(next);
+  try { localStorage.setItem(KEY, value); } catch {
+    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
+  }
+  cancelWrites();
+  state = next;
+  json = value;
+  jsonGen = ++gen;
+  localOk++;
+  lastWrite = clock();
+  setProblem(null);
+  mirrorDirty = !!prefs;
+  mirrorNow();
+}
 
 /** Inspect the full export before letting a file replace the current device. */
 export function prepareRestore(text) {
@@ -729,23 +757,7 @@ export function prepareRestore(text) {
     cards: active(cards),
     words: active(Object.values(next.words).flat()),
     texts: Object.values(next.mine).flat().length,
-    restore() {
-      if (wiped) throw new Error('Reopen Verbuzo before restoring a backup.');
-      const value = JSON.stringify(next);
-      // Commit the replacement before touching in-memory progress or pending writes.
-      try { localStorage.setItem(KEY, value); } catch {
-        throw new Error('Could not save the backup. Free some space and retry. Your progress is unchanged.');
-      }
-      cancelWrites();
-      state = next;
-      json = value;
-      jsonGen = ++gen;
-      localOk++;
-      lastWrite = clock();
-      setProblem(null);
-      mirrorDirty = !!prefs;
-      mirrorNow();
-    },
+    restore() { commitReplacement(next, 'backup'); },
   };
 }
 
@@ -781,34 +793,83 @@ export function resetProgress(lang) {
  * device id and the sync log - in localStorage and in the native mirror.
  * The caller reloads the app afterwards.
  */
-export async function deleteAllData() {
+function beginErase() {
   wiped = true;
   state = fresh();
   memDeviceId = null;
   cancelWrites();
+  gen++;
+  json = '';
+}
+
+export const erasurePending = () => wiped;
+
+export async function deleteAllData() {
+  beginErase();
+  // Avoid a delayed Preferences.set writing old progress back after removal.
+  try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
+  await Promise.allSettled([...pendingMirrors]);
+  if (prefs) {
+    try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
+  }
+
+  let failed = false;
   try {
-    const keys = [KEY, DEVICE_KEY, LOG_KEY];
+    const keys = new Set([DEVICE_KEY, LOG_KEY, BACKUP_KEY, PERSIST_KEY]);
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k?.startsWith('lisan:') && !keys.includes(k)) keys.push(k);
+      if (k?.startsWith('lisan:') && k !== KEY) keys.add(k);
     }
-    keys.forEach((k) => localStorage.removeItem(k));
-  } catch { /* storage unavailable: nothing stored there */ }
-  try { await prefs?.remove({ key: KEY }); } catch { /* not stored natively */ }
+    for (const key of keys) {
+      try {
+        localStorage.removeItem(key);
+        if (localStorage.getItem(key) !== null) failed = true;
+      } catch { failed = true; }
+    }
+  } catch { failed = true; }
+  await clearOldExports({ all: true });
+  // If the local marker could not be written, first remove the old local
+  // snapshot. Keep the native marker in place if that too is blocked.
+  try {
+    const local = localStorage.getItem(KEY);
+    if (local !== null && local !== ERASING) {
+      localStorage.removeItem(KEY);
+      if (localStorage.getItem(KEY) !== null) failed = true;
+    }
+  } catch { failed = true; }
+  // Only remove the local marker after the native copy is confirmed absent.
+  if (!failed && prefs) {
+    try {
+      await prefs.remove({ key: KEY });
+      if ((await prefs.get({ key: KEY })).value !== null) failed = true;
+    } catch { failed = true; }
+  }
+  if (!failed) {
+    try {
+      localStorage.removeItem(KEY);
+      if (localStorage.getItem(KEY) !== null) failed = true;
+    } catch { failed = true; }
+  }
+  if (failed) throw new Error('Some data could not be erased. Check device storage and retry.');
 }
 
 /** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */
 export const syncData = () => ({ progress: state.progress, game: state.game, words: state.words || {} });
 
 /** Replace progress and game state with a merged version (see sync.js). */
-export function applySync({ progress, game, words }) {
+export function applySync({ progress, game, words }, { requireSave = false } = {}) {
   const clean = sanitize({ progress, game }, { device: deviceId() }); // already clean; this is only a safety net
-  state.progress = clean.progress;
-  state.game = clean.game;
-  if (words) state.words = cleanOwnWords(words); // a merge made by an older caller has none: the list stays
-  if (hasAnyProgress()) state.settings.onboarded = true;
-  save();
-  flush();
+  if (words) clean.words = cleanOwnWords(words); // older callers omit the list
+  if (requireSave) {
+    const settings = { ...state.settings };
+    if (hasCards(clean.progress)) settings.onboarded = true;
+    commitReplacement({ ...state, ...clean, settings }, 'merge');
+  } else {
+    Object.assign(state, clean);
+    if (hasAnyProgress()) state.settings.onboarded = true;
+    save();
+    flush();
+  }
   // Work done on the other device today may complete today's goal here.
   Object.keys(state.progress).forEach(checkGoal);
 }

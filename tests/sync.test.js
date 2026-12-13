@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { encode, decode, extractCode, isEncrypted, mergeAll, mergeGame, sanitize, passphraseOk, SyncError, OLD_DEV } from '../js/sync.js';
+import { encode, decode, readSyncFile, extractCode, isEncrypted, mergeAll, mergeGame, sanitize, passphraseOk, SyncError, OLD_DEV } from '../js/sync.js';
 import { levelFromXp } from '../js/game.js';
 import { newCard, review, markKnown, GOOD } from '../js/srs.js';
 import { languages } from './all-languages.js';
@@ -333,4 +333,34 @@ test('equal-stamp card edits converge in either direction and repeated merges', 
   }
   assert.equal(merged(a, { deleted: true, last: T0 }).deleted, true);
   assert.deepEqual(merged(a, { deleted: true, last: T0 - 1 }), a);
+});
+
+test('opening a sync file rejects an oversize selection before reading it into memory', async () => {
+  let reads = 0;
+  const text = async () => { reads++; return 'sample'; };
+  await assert.rejects(readSyncFile({ size: 8 * 1024 * 1024, text }), { code: 'too-big' });
+  assert.equal(reads, 0);
+  assert.equal(await readSyncFile({ size: 6, text }), 'sample');
+  assert.equal(reads, 1);
+});
+
+test('a phone without raw deflate can read and send portable encrypted progress', async t => {
+  const opts = { passphrase: 'test fixture', compress: false };
+  const payload = { device: 'devA', progress: sampleProgress(2), game: {} };
+  const portable = await encode(payload, opts);
+  const ctor = globalThis.CompressionStream;
+  t.after(() => { globalThis.CompressionStream = ctor; });
+  globalThis.CompressionStream = class { constructor() { throw new Error('unsupported format'); } };
+  assert.match(portable, /^LISAN1\.ek\./);
+  assert.deepEqual((await decode(portable, opts)).progress, payload.progress);
+  assert.match(await encode(payload, { passphrase: opts.passphrase }), /^LISAN1\.ek\./);
+  await assert.rejects(decode(OLD.plain), e => e.code === 'unsupported' && /Compress code/.test(e.message));
+});
+
+test('Android keeps large portable codes out of clipboard and text intents', async () => {
+  const { preferFile } = await import('../js/views/sync.js');
+  const code = 'x'.repeat(128 * 1024);
+  assert.equal(preferFile(code, 'android'), false);
+  assert.equal(preferFile(code + 'x', 'android'), true);
+  assert.equal(preferFile(code + 'x', 'ios'), false);
 });

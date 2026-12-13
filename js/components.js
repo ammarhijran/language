@@ -341,7 +341,8 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
 export function recorder(ctx, target) {
   if (!speech.recordingSupported()) return null;
   const wrap = h('div', { class: 'recorder' });
-  let rec = null;
+  const lifetime = new AbortController();
+  let busy = false;
   let url = null;
   let audio = null;
   let disposed = false;
@@ -349,7 +350,7 @@ export function recorder(ctx, target) {
   // recording, and make any pending start() bail out instead of playing.
   ctx.onCleanup(() => {
     disposed = true;
-    rec?.stop();
+    lifetime.abort();
     audio?.pause();
     if (url) URL.revokeObjectURL(url);
     url = null;
@@ -369,21 +370,23 @@ export function recorder(ctx, target) {
     );
   }
 
-  async function start() {
+  async function start(buttonEvent) {
+    if (disposed || busy) return;
+    busy = true;
+    const button = buttonEvent.currentTarget;
+    button.disabled = true;
     let r;
     try {
-      r = await speech.startRecording({ maxMs: 4000 });
+      r = await speech.startRecording({ maxMs: 4000, signal: lifetime.signal });
     } catch {
-      if (!disposed) ctx.toast('Microphone unavailable - check your browser permissions.');
-      return;
+      if (!disposed) ctx.toast('Microphone unavailable - check microphone access in Settings.');
     }
-    // Left while the browser was asking for the microphone: stop straight away.
-    if (disposed) { r.stop().then((u) => URL.revokeObjectURL(u)); return; }
-    rec = r;
+    if (!r) { busy = false; button.disabled = false; return; }
     set(wrap, h('button', { type: 'button', class: 'btn small recording', onclick: () => r.stop() }, icon('stop', 14), 'Stop'));
     const newUrl = await r.stopped;
-    rec = null;
-    if (disposed) { URL.revokeObjectURL(newUrl); return; }
+    busy = false;
+    if (disposed) { if (newUrl) URL.revokeObjectURL(newUrl); return; }
+    if (!newUrl) { idle(); return; }
     if (url) URL.revokeObjectURL(url);
     url = newUrl;
     idle();

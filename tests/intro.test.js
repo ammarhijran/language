@@ -44,3 +44,14 @@ test('settings open as a side panel from the top bar; Me keeps progress and prof
   assert.match(css, /\.panel \{[^}]*inset-inline-end: 0; width: min\(420px, 88vw\)/, 'from the end side, never the whole width');
   assert.match(css, /\[dir="rtl"\] \.panel \{ animation-name: panel-in-rtl; \}/, 'mirrored for a right-to-left page');
 });
+
+test('iPhone centres the same 288 point Verbuzo mark on violet in both appearances', () => {
+  const source = 'ios/App/App/Assets.xcassets/Splash.imageset/';
+  const { images } = JSON.parse(read(source + 'Contents.json'));
+  assert.deepEqual(images, [{ idiom: 'universal', filename: 'Splash.svg' }]);
+  assert.equal(read(source + images[0].filename), read('icons/splash-mark.svg').replace(/width="\d+" height="\d+"/, 'width="288" height="288"'));
+  const storyboard = read('ios/App/App/Base.lproj/LaunchScreen.storyboard');
+  assert.match(storyboard, /contentMode="center"[^>]*image="Splash"/);
+  const rgb = storyboard.match(/key="backgroundColor" red="([^"]+)" green="([^"]+)" blue="([^"]+)"/);
+  assert.deepEqual(rgb.slice(1).map(c => Math.round(Number(c) * 255)), [0x4c, 0x1d, 0x95]);
+});

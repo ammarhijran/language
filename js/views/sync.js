@@ -2,15 +2,20 @@
 // one) is created on one device, carried to the other by the learner, and
 // merged there. See js/sync.js for the format and merge rules.
 import { h, icon, set } from '../ui.js';
-import { encode, decode, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
+import { encode, decode, canCompress, readSyncFile, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
 import { meta } from '../languages/index.js';
 import { levelFromXp } from '../game.js';
-import { copyText, hasPlugin, plugin, saveTextFile } from '../native.js';
+import { copyText, hasPlugin, nativePlatform, plugin, saveTextFile } from '../native.js';
 import { backLink } from '../components.js';
 
 const kb = (s) => `${(s.length / 1024).toFixed(s.length < 10240 ? 1 : 0)} kB`;
 const when = (t) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const fileName = () => `Verbuzo sync ${new Date().toISOString().slice(0, 10)}.txt`;
+
+// Android routes both clipboard text and Intent.EXTRA_TEXT through Binder.
+// Reserve headroom for metadata and concurrent transactions. File sharing
+// sends only a content URI and preserves the entire code.
+export const preferFile = (code, os = nativePlatform()) => os === 'android' && code.length > 128 * 1024;
 
 const canShare = () => hasPlugin('Share') || typeof navigator.share === 'function';
 
@@ -99,11 +104,20 @@ export default function sync(ctx) {
       ? `${error ? 'Too short to encrypt with. ' : ''}${left} more character${left === 1 ? '' : 's'} needed for a passphrase (or leave it empty for an unencrypted code).`
       : HINT);
   }
-  sendPass.input.addEventListener('input', () => showPassHint());
+  // An earlier plaintext code must disappear as soon as the passphrase changes.
+  function clearOutput() {
+    sendOut.hidden = true;
+    set(sendOut);
+  }
+  sendPass.input.addEventListener('input', () => { clearOutput(); showPassHint(); });
   showPassHint();
+  // Older iPhone and Android WebViews cannot decode deflate-raw.
+  const compact = h('input', { type: 'checkbox', onchange: clearOutput });
 
   async function create() {
+    clearOutput();
     const passphrase = sendPass.input.value;
+    const compress = compact.checked;
     const weak = !!passphrase && !passphraseOk(passphrase);
     showPassHint(weak);
     if (weak) {
@@ -113,24 +127,27 @@ export default function sync(ctx) {
     createBtn.disabled = true;
     set(createBtn, 'Packing your progress…');
     try {
-      const code = await encode({ device: store.deviceId(), at: Date.now(), ...store.syncData() }, { passphrase });
+      const code = await encode({ device: store.deviceId(), at: Date.now(), ...store.syncData() }, { passphrase, compress });
+      if (!sendOut.isConnected || sendPass.input.value !== passphrase || compact.checked !== compress) return;
       const box = h('textarea', { class: 'code-box', readonly: true, rows: 4, 'aria-label': 'Your sync code', onfocus: (e) => e.target.select() }, code);
       const status = h('p', { class: 'hint', 'aria-live': 'polite' },
         `${kb(code)} · `, passphrase ? h('b', null, '🔒 encrypted') : 'not encrypted - anyone who sees it can read your progress, your notes and the words you added');
+      const fileOnly = preferFile(code);
       set(sendOut,
         box, status,
+        fileOnly ? h('p', { class: 'hint' }, 'This code is too long for Android text sharing. Save it as a file to transfer it in full.') : null,
         h('div', { class: 'button-row' },
-          h('button', { type: 'button', class: 'btn primary', onclick: async () => {
+          fileOnly ? null : h('button', { type: 'button', class: 'btn primary', onclick: async () => {
             if (await copyText(code)) ctx.toast('Sync code copied');
             else { box.focus(); box.select(); ctx.toast('Select Copy on your device to copy the code.'); }
           } }, 'Copy'),
-          canShare() ? h('button', {
+          !fileOnly && canShare() ? h('button', {
             type: 'button', class: 'btn',
             onclick: () => shareText(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t open the share sheet - use Copy instead.'); }),
           }, 'Share…') : null,
           h('button', {
-            type: 'button', class: 'btn',
-            onclick: () => saveFile(code).catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file - use Copy instead.'); }),
+            type: 'button', class: fileOnly ? 'btn primary' : 'btn',
+            onclick: () => saveFile(code).catch((e) => { if (!cancelled(e)) ctx.toast(fileOnly ? 'Couldn’t save the file. Try again or use compression.' : 'Couldn’t save the file - use Copy instead.'); }),
           }, 'Save as file')),
         h('p', { class: 'hint' }, 'Next: on your other device open ', h('b', null, 'Settings → Sync between devices'), ', paste this code (or open the file) and merge.'));
       sendOut.hidden = false;
@@ -147,32 +164,56 @@ export default function sync(ctx) {
   // ---------- Receive ----------
   const recvPass = passField('recv-pass', 'Passphrase for this code');
   recvPass.el.hidden = true;
+  // A file read or a passphrase check may finish after a different code was selected.
+  let generation = 0;
+  function discardPreview() {
+    generation++;
+    set(preview);
+  }
+  recvPass.input.addEventListener('input', discardPreview);
   const paste = h('textarea', {
     class: 'code-box', rows: 4, placeholder: 'Paste a sync code here (LISAN1.…)', 'aria-label': 'Sync code from your other device', spellcheck: 'false',
-    oninput: () => { recvPass.el.hidden = !isEncrypted(paste.value); set(preview); },
+    oninput: () => {
+      discardPreview();
+      recvPass.input.value = '';
+      recvPass.el.hidden = !isEncrypted(paste.value);
+    },
   });
   const fileInput = h('input', {
     type: 'file', hidden: true,
     onchange: async (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      paste.value = await f.text();
-      paste.dispatchEvent(new Event('input'));
       e.target.value = '';
+      paste.value = '';
+      paste.dispatchEvent(new Event('input'));
+      const request = generation;
+      try {
+        const text = await readSyncFile(f);
+        if (request !== generation || !paste.isConnected) return;
+        paste.value = text;
+        paste.dispatchEvent(new Event('input'));
+      } catch (err) {
+        if (request !== generation || !paste.isConnected) return;
+        set(preview, h('p', { class: 'sync-error' }, err instanceof SyncError ? err.message : 'Couldn’t read the selected file.'));
+      }
     },
   });
   const preview = h('div', { class: 'sync-preview', 'aria-live': 'polite' });
 
   async function check() {
+    const request = ++generation;
     set(preview, h('p', { class: 'hint' }, 'Reading the code…'));
     let payload;
     try {
       payload = await decode(paste.value, { passphrase: recvPass.input.value });
     } catch (e) {
+      if (request !== generation || !paste.isConnected) return;
       if (e instanceof SyncError && e.code === 'needs-passphrase') { recvPass.el.hidden = false; recvPass.input.focus(); }
       set(preview, h('p', { class: 'sync-error' }, e.message || 'Couldn’t read that code.'));
       return;
     }
+    if (request !== generation || !paste.isConnected) return;
     let local;
     let merged;
     try {
@@ -182,6 +223,7 @@ export default function sync(ctx) {
       set(preview, h('p', { class: 'sync-error' }, 'Couldn’t read that code.'));
       return;
     }
+    const before = JSON.stringify(local);
     const sameDevice = payload.device === store.deviceId();
     const lvBefore = levelFromXp(sumXp(local.game)).level;
     const lvAfter = levelFromXp(sumXp(merged.game)).level;
@@ -206,7 +248,16 @@ export default function sync(ctx) {
           h('button', {
             type: 'button', class: 'btn primary', disabled: nothing,
             onclick: () => {
-              store.applySync(merged);
+              if (before !== JSON.stringify(store.syncData())) {
+                set(preview, h('p', { class: 'sync-error' }, 'Your progress changed. Check the code again before merging.'));
+                return;
+              }
+              try {
+                store.applySync(merged, { requireSave: true });
+              } catch (error) {
+                set(preview, h('p', { class: 'sync-error' }, error.message || 'Couldn’t save this merge.'));
+                return;
+              }
               ctx.applyDisplaySettings?.();
               ctx.refreshOwnWords?.(); // the words added on the other device
               try {
@@ -241,6 +292,7 @@ export default function sync(ctx) {
     h('p', { class: 'hint' }, 'Includes your words, notes, saved entries, review schedule, streaks, XP and badges. Export a full backup for settings, personal texts and pronunciation edits.'),
     sendPass.el,
     passHint,
+    canCompress() ? h('label', { class: 'field inline' }, compact, h('span', null, 'Compress code for a shorter message. Leave off for older phones.')) : null,
     createBtn,
     sendOut);
 

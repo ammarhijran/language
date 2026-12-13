@@ -56,3 +56,15 @@ test('creating a sync code cannot advance the full backup date', () => {
   store.syncLog({ kind: 'sent', encrypted: true });
   assert.equal(store.lastBackup(), 123456);
 });
+
+test('a merge that cannot be stored must not replace or discard the last local edit', () => {
+  store.setFav('tr', 'merhaba', true);
+  const before = JSON.stringify(store.syncData());
+  const remote = { progress: { tr: { fav: { selam: { last: 100 } } } }, game: {} };
+  full = true;
+  try { assert.throws(() => store.applySync(remote, { requireSave: true }), /unchanged/); }
+  finally { full = false; }
+  assert.equal(JSON.stringify(store.syncData()), before);
+  store.flush();
+  assert.ok(JSON.parse(memory.get('lisan:v1')).progress.tr.fav.merhaba);
+});

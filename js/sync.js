@@ -55,6 +55,8 @@ const OLD_ITERATIONS = 210000; // encrypted codes made before the "k" flag
 export const MIN_PASSPHRASE = 8;
 const CODE_RE = /LISAN1\.([a-z-]+)\.([A-Za-z0-9_-]+)/;
 const MAX_CODE = 4_000_000; // base64 characters (~3 MB): far above any real code
+// Enough room for the longest code, line wrapping and surrounding message text.
+const MAX_INPUT = 5 * 1024 * 1024;
 const MAX_JSON = 16 * 1024 * 1024; // bytes once inflated: stops "zip bombs"
 
 export class SyncError extends Error {
@@ -99,7 +101,14 @@ async function pipe(bytes, stream, limit = Infinity) {
   for (const c of chunks) { out.set(c, at); at += c.length; }
   return out;
 }
-const canCompress = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+// Some WebViews expose the constructors but only accept gzip or deflate.
+export function canCompress() {
+  try {
+    new CompressionStream('deflate-raw');
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch { return false; }
+}
 
 async function keyFrom(passphrase, salt, iterations) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
@@ -114,16 +123,16 @@ async function keyFrom(passphrase, salt, iterations) {
 /**
  * Pack a payload into a sync code.
  * @param {object} payload  { device, at, progress, game }
- * @param {{ passphrase?: string }} [opts]  a passphrase must have MIN_PASSPHRASE+ characters
+ * @param {{ passphrase?: string, compress?: boolean }} [opts]  a passphrase must have MIN_PASSPHRASE+ characters
  */
-export async function encode(payload, { passphrase = '' } = {}) {
+export async function encode(payload, { passphrase = '', compress = true } = {}) {
   if (passphrase && !passphraseOk(passphrase)) {
     throw new SyncError('weak-passphrase', `Use a passphrase of at least ${MIN_PASSPHRASE} characters.`);
   }
   let bytes = new TextEncoder().encode(JSON.stringify({ app: 'lisan', v: 1, ...payload }));
   if (bytes.length > MAX_JSON) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
   let flags = '';
-  if (canCompress()) {
+  if (compress && canCompress()) {
     bytes = await pipe(bytes, new CompressionStream('deflate-raw'));
     flags += 'z';
   }
@@ -143,9 +152,21 @@ export async function encode(payload, { passphrase = '' } = {}) {
   return `${PREFIX}.${flags || '-'}.${data}`;
 }
 
+function checkSize(size) {
+  if (!Number.isSafeInteger(size) || size < 0 || size > MAX_INPUT) {
+    throw new SyncError('too-big', 'Choose a sync file or paste a message under 5 MiB.');
+  }
+}
+
+export async function readSyncFile(file) {
+  checkSize(file.size);
+  return file.text();
+}
+
 /** Find a sync code inside pasted text (chat apps may add line breaks or extra words). */
 export function extractCode(text) {
-  const m = String(text || '').replace(/\s+/g, '').match(CODE_RE);
+  if (typeof text !== 'string' || text.length > MAX_INPUT) return null;
+  const m = text.replace(/\s+/g, '').match(CODE_RE);
   return m ? { flags: m[1], data: m[2] } : null;
 }
 
@@ -153,6 +174,7 @@ export const isEncrypted = (text) => !!extractCode(text)?.flags.includes('e');
 
 /** Read a sync code. The result is sanitized: { app, device, at, progress, game }. */
 export async function decode(text, { passphrase = '' } = {}) {
+  if (typeof text === 'string') checkSize(text.length);
   const found = extractCode(text);
   if (!found) throw new SyncError('invalid', 'That doesn’t look like a Verbuzo sync code.');
   if (found.data.length > MAX_CODE) throw new SyncError('too-big', 'This sync code is far too large to be Verbuzo progress.');
@@ -168,7 +190,7 @@ export async function decode(text, { passphrase = '' } = {}) {
     }
   }
   if (found.flags.includes('z')) {
-    if (!canCompress()) throw new SyncError('unsupported', 'This device can’t read compressed sync codes - update your browser or system.');
+    if (!canCompress()) throw new SyncError('unsupported', 'This device can’t read a compressed code. Create a new code on the other device with “Compress code” off.');
     try {
       bytes = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_JSON);
     } catch (e) {

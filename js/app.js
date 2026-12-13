@@ -6,7 +6,7 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { onBackButton, backAction, leaveApp, systemBars } from './native.js';
+import { clearOldExports, onBackButton, backAction, leaveApp, systemBars } from './native.js';
 import { bootDone } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -19,7 +19,7 @@ import numbersView from './views/numbers.js';
 import placementView from './views/placement.js';
 import pronounce from './views/pronounce.js';
 import progress from './views/progress.js';
-import settingsView from './views/settings.js';
+import settingsView, { finishErasing } from './views/settings.js';
 import wordView from './views/word.js';
 import welcome, { STEPS as WELCOME_STEPS } from './views/welcome.js';
 import journey from './views/journey.js';
@@ -40,6 +40,8 @@ import me from './views/me.js';
 // In the apps, progress (and with it the chosen language) may first have to be
 // restored from native storage, so wait for that before anything reads settings.
 await store.init();
+if (store.erasurePending()) await finishErasing(store);
+void clearOldExports();
 
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
 const lang = await loadLanguage(store.getSettings().lang);
@@ -337,6 +339,7 @@ function openSettings(params) {
 }
 
 function render() {
+  if (store.erasurePending()) return;
   const main = document.getElementById('view');
   const { name, params } = parse();
   if (name === 'settings') {
@@ -419,6 +422,7 @@ function render() {
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
+  if (store.erasurePending()) return;
   const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not(.leaving)');
   const { name, params } = parse();
   // Welcome steps 2-4: back means the previous step, not leaving the app.

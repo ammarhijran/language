@@ -417,3 +417,66 @@ test('speech speeds follow the course, retain the old default and survive a back
   assert.equal(store.speechRate('ar'), 0.8);
   assert.equal(store.speechRate('uk'), 0.8);
 });
+
+test('a rejected mirror erase blocks recovery of stale progress until retry', async t => {
+  store.setFav('tr', 'merhaba', true);
+  store.flush();
+  const original = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = original; });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (['set', 'remove'].includes(args[1])) throw new Error('storage locked');
+    return original(...args);
+  };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  assert.ok(native.get('lisan:v1').includes('merhaba'), 'mirror still contains the original');
+  store._resetAll();
+  await store.init();
+  assert.equal(store.erasurePending(), true);
+  assert.doesNotMatch(JSON.stringify(store.syncData()), /merhaba/);
+  window.Capacitor.nativePromise = original;
+  await store.deleteAllData();
+  assert.equal(local.has('lisan:v1'), false);
+  assert.equal(native.has('lisan:v1'), false);
+});
+
+test('an interrupted erase also survives WebView eviction and a failed local removal', async t => {
+  const original = window.Capacitor.nativePromise;
+  const remove = localStorage.removeItem;
+  t.after(() => { window.Capacitor.nativePromise = original; localStorage.removeItem = remove; });
+  store.updateSettings({ lang: 'uk' });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'remove') throw new Error('temporary failure');
+    return original(...args);
+  };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  local.clear();
+  store._resetAll();
+  await store.init();
+  assert.equal(store.erasurePending(), true);
+  assert.equal(store.getSettings().lang, 'tr');
+  window.Capacitor.nativePromise = original;
+  localStorage.removeItem = () => { throw new Error('blocked'); };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  localStorage.removeItem = remove;
+  await store.deleteAllData();
+  assert.equal(local.size, 0);
+  assert.equal(native.size, 0);
+});
+
+test('an in-flight write cannot revive the mirror after erasure', async t => {
+  const original = window.Capacitor.nativePromise;
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  t.after(() => { window.Capacitor.nativePromise = original; });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set') await pending;
+    return original(...args);
+  };
+  store.updateSettings({ lang: 'uk' });
+  store.flush();
+  const deleting = store.deleteAllData();
+  release();
+  await deleting;
+  assert.equal(native.size, 0);
+  assert.equal(local.size, 0);
+});
