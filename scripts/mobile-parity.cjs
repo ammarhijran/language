@@ -20,8 +20,9 @@ function verifyBundle(os) {
   const native = path.join(root, bundles[os]);
   const config = JSON.parse(readFileSync(path.join(native, 'capacitor.config.json')));
   assert.equal(config.appId, 'com.ammarmahdi.lisan');
-  assert.equal(config.loggingBehavior, 'none');
+  assert.equal(config[os]?.loggingBehavior ?? config.loggingBehavior, 'none');
   assert.equal(config.android.allowMixedContent, false);
+  assert.equal(config[os]?.webContentsDebuggingEnabled, false);
   assert.ok(!config.server?.url);
   const classes = os === 'ios' ? config.packageClassList
     : JSON.parse(readFileSync(path.join(native, 'capacitor.plugins.json'))).map(p => p.classpath.split('.').at(-1));

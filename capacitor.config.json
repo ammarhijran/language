@@ -5,10 +5,12 @@
   "backgroundColor": "#4C1D95",
   "loggingBehavior": "none",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
   },
   "ios": {
-    "contentInset": "never"
+    "contentInset": "never",
+    "webContentsDebuggingEnabled": false
   },
   "plugins": {
     "SplashScreen": {
