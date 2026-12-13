@@ -9,6 +9,8 @@ const output = process.env.PARITY_SHOTS;
 const locales = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG'];
 const bundles = { ios: 'ios/App/App', android: 'android/app/src/main/assets' };
 const root = path.join(__dirname, '..');
+const commonViewport = { width: 390, height: 844 };
+const tabs = ['', 'learn', 'practice', 'phrases', 'me'];
 const phones = {
   ios: { width: 430, height: 932, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' },
   android: { width: 412, height: 915, ua: 'Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36' },
@@ -106,11 +108,12 @@ async function check(browser, os) {
   const { width, height, ua } = phones[os];
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
-    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light',
+    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
   });
   const p = await ctx.newPage();
   const problems = [];
   const screens = {};
+  const paired = new Map();
   p.setDefaultTimeout(15000);
   p.on('pageerror', error => problems.push(error.message));
   await p.route('**/*', route => {
@@ -127,8 +130,9 @@ async function check(browser, os) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
-  const shot = async name => {
-    screens[name] = await p.evaluate(() => {
+  const shot = async (name, compare = false) => {
+    await p.evaluate(() => document.fonts.ready);
+    const screen = await p.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
       const panel = document.querySelector('.panel-body');
       if (document.documentElement.scrollWidth > innerWidth + 1 ||
@@ -140,10 +144,17 @@ async function check(browser, os) {
         background: getComputedStyle(document.body).backgroundColor,
       };
     });
-    if (output) await p.screenshot({ path: path.join(output, os + '-' + name + '.png'), animations: 'disabled' });
+    if (!compare) screens[name] = screen;
+    if (compare || output) {
+      // The initial two phones have different sizes and saved words. Only
+      // compare pixels when both phones have the same records and viewport.
+      const filename = output && path.join(output, compare ? '' : 'devices', os + '-' + name + '.png');
+      const png = await p.screenshot({ path: filename, animations: 'disabled', caret: 'hide' });
+      if (compare) paired.set(name, png);
+    }
   };
 
-  for (const route of ['', 'learn', 'practice', 'phrases', 'me']) {
+  for (const route of tabs) {
     await go(route);
     await shot(route || 'home');
   }
@@ -207,12 +218,15 @@ async function check(browser, os) {
   await p.evaluate(n => mock.emit('localNotificationActionPerformed', { actionId: 'tap', notification: n }), pending[0]);
   await p.waitForURL('**/#/review');
 
-  for (const code of ['uk', 'ja', 'ar']) {
+  async function chooseLanguage(code) {
     await go('language');
     await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
     await p.waitForURL('**/#/');
     await p.locator('.lang-pill [lang=' + code + ']').waitFor();
     await p.locator('#boot').waitFor({ state: 'detached' });
+  }
+  for (const code of ['uk', 'ja', 'ar']) {
+    await chooseLanguage(code);
     await go('settings/audio');
     await p.locator('#voice-test').click();
     await p.waitForFunction(code => mock.voice?.startsWith(code + '-'), code);
@@ -264,6 +278,43 @@ async function check(browser, os) {
     assert.deepEqual(Object.keys(saved.progress.tr.fav).sort(), ['merhaba', 'selam']);
     assert.equal(saved.settings.lang, 'ar');
 
+    // Exercise the real two-way merge, then compare both apps with the same
+    // display size and clock. Leave the pre-merge transfer and clocks untouched.
+    await p.setViewportSize(commonViewport);
+    await p.clock.setFixedTime(new Date('2026-11-18T12:00:00Z'));
+    // Panels leave the page below them visible. Open from Home on both
+    // phones rather than from differently scrolled transfer previews.
+    await go('');
+    await p.locator('.lang-pill [lang=ar]').waitFor();
+    await go('settings/audio');
+    await p.waitForFunction(() => document.querySelector('#voice-eg')?.value === 'eg2');
+    await shot('arabic-audio', true);
+    await chooseLanguage('tr');
+    await go('phrases/saved');
+    assert.deepEqual(await p.locator('.phrase-row .pr-main').evaluateAll(rows => rows.map(a => a.hash)),
+      ['#/word/merhaba', '#/word/selam'], os + ' merged phrase order');
+    await shot('phrases', true);
+    const [savedChip, copy, share] = await Promise.all(['.saved-chip', '#saved-copy', '#saved-share']
+      .map(selector => p.locator(selector).boundingBox()));
+    assert.ok(savedChip.x >= 14, os + ' saved button is behind the scroll fade');
+    assert.ok(share.x >= copy.x + copy.width + 12 || share.y >= copy.y + copy.height,
+      os + ' copy and share need separate tap targets');
+    await p.locator('.phrase-row .show-btn').first().click();
+    await p.locator('.show-mode').waitFor();
+    await shot('show-phrase', true);
+    await p.keyboard.press('Escape');
+    await p.locator('.show-mode').waitFor({ state: 'detached' });
+    await go('settings/display');
+    await shot('appearance', true);
+    await go('settings/audio');
+    await ctx.setOffline(true);
+    await p.getByText(/Saved voice unavailable/).waitFor();
+    await shot('offline-audio', true);
+    await ctx.setOffline(false);
+    await go('settings/reminder');
+    await shot('reminders', true);
+
+    await p.setViewportSize({ width, height });
     await go('settings/delete');
     await p.evaluate(() => { mock.locked = true; });
     p.once('dialog', dialog => dialog.accept());
@@ -276,21 +327,45 @@ async function check(browser, os) {
     await p.locator('#view > *').first().waitFor();
     assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')?.includes('merhaba') || false), false);
     assert.equal(await p.evaluate(() => sessionStorage.getItem('mirror')?.includes('merhaba') || false), false);
+    // A real erase takes both apps back to first launch. Exercise the
+    // unseeded setup steps and the five light-theme tabs from a clean profile.
+    await p.setViewportSize(commonViewport);
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    await p.locator('#welcome-lang').waitFor();
+    await shot('welcome', true);
+    for (const step of ['goal', 'sound', 'start']) {
+      await button('Continue').click();
+      await p.waitForURL('**/#/welcome/' + step);
+      if (step === 'sound') await p.getByText(/voice ready:/).waitFor();
+      await shot('welcome-' + step, true);
+    }
+    await button('Look around first').click();
+    await p.waitForURL('**/#/');
+    await p.locator('.lang-pill [lang=tr]').waitFor();
+    for (const route of tabs) {
+      await go(route);
+      await shot(route === 'phrases' ? 'trip-essentials' : route || 'home', true);
+    }
+
     assert.deepEqual(problems, []);
     await ctx.close();
     console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer and erase retry passed');
   }
-  return { screens, encrypted, receive };
+  return { screens, paired, encrypted, receive };
 }
 
 (async () => {
-  if (output) mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch();
+  if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
+  const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
   try {
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);
     assert.deepEqual(ios.screens, android.screens);
+    assert.deepEqual([...ios.paired.keys()], [...android.paired.keys()]);
+    const different = [...ios.paired.keys()].filter(name => !ios.paired.get(name).equals(android.paired.get(name)));
+    assert.deepEqual(different, [], 'Different paired screenshots. Set PARITY_SHOTS to inspect both copies: ' + different.join(', '));
+    console.log(ios.paired.size, 'identical 390x844 screen pairs including setup and the merged phrasebook.');
     console.log('Matching screen titles, tab destinations and theme colors on both simulated bridges.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

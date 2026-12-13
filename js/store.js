@@ -452,7 +452,10 @@ export function deleteCard(lang, id) {
 /** The ids of the saved entries of a language, most recently saved first. */
 export function getFavs(lang) {
   const fav = prog(lang).fav || {};
-  return Object.entries(fav).filter(([, f]) => live(f)).sort((a, b) => b[1].last - a[1].last).map(([id]) => id);
+  // A merge keeps local keys first. Break equal timestamps by stable ID so
+  // both phones show the same list regardless of merge order or system locale.
+  return Object.keys(fav).filter(id => live(fav[id])).sort((a, b) =>
+    fav[b].last - fav[a].last || (a < b ? -1 : a > b ? 1 : 0));
 }
 export function isFav(lang, id) {
   const fav = prog(lang).fav;
