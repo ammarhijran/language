@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { encode, decode, extractCode, isEncrypted, mergeAll, mergeGame, sanitize, passphraseOk, SyncError, OLD_DEV } from '../js/sync.js';
+import { encode, decode, readSyncFile, extractCode, isEncrypted, mergeAll, mergeGame, sanitize, passphraseOk, SyncError, OLD_DEV } from '../js/sync.js';
 import { levelFromXp } from '../js/game.js';
 import { newCard, review, markKnown, GOOD } from '../js/srs.js';
 import { languages } from './all-languages.js';
@@ -333,4 +333,13 @@ test('equal-stamp card edits converge in either direction and repeated merges', 
   }
   assert.equal(merged(a, { deleted: true, last: T0 }).deleted, true);
   assert.deepEqual(merged(a, { deleted: true, last: T0 - 1 }), a);
+});
+
+test('opening a sync file rejects an oversize selection before reading it into memory', async () => {
+  let reads = 0;
+  const text = async () => { reads++; return 'sample'; };
+  await assert.rejects(readSyncFile({ size: 8 * 1024 * 1024, text }), { code: 'too-big' });
+  assert.equal(reads, 0);
+  assert.equal(await readSyncFile({ size: 6, text }), 'sample');
+  assert.equal(reads, 1);
 });

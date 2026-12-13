@@ -115,7 +115,9 @@ Import progress accepts complete version 1 exports up to 32 MiB. Check the revie
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
 
-Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
+Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Sync files can contain up to 5 MiB including text around the code. Save a full backup if your progress is too large for a code. Changing the sending passphrase clears the previous code. Create a fresh one before sharing.
+
+Native file exports use a separate cache folder per handoff. After sharing, the app schedules removal of its temporary copy after ten minutes and checks for leftover folders on startup. A cancelled share requests immediate cleanup. The recipient’s copy and any files you saved remain under your control. CSV exports mark formula-like fields as text so a spreadsheet can display them safely. The original words and notes are unchanged.
 
 **Optional account sync.** This is disabled until an Android or iOS build has a [configured identity provider and sync service](docs/account-sync.md). Where available, sign in and upload a copy encrypted with a separate passphrase. On the second device use the same account and passphrase. Download, review the merge and confirm. Upload the combined progress to make changes from this device available to the first one. There is no background upload. Keep the passphrase safe because a password reset cannot recover it.
 
@@ -164,6 +166,7 @@ npm run smoke    # browser smoke test: every topic and screen in all four langua
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
 npm run voices   # generate dist/voice-trial/review.html from ten bundled samples, offline
 node scripts/voice-smoke.cjs    # offline touch playback, sequencing and interruption (needs Playwright)
+node scripts/sync-smoke.cjs     # manual sync file size, passphrase and preview checks (needs Playwright)
 node scripts/account-smoke.cjs  # simulated Android and iOS encrypted account sync with local stubs (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```

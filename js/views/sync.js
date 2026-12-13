@@ -1,7 +1,7 @@
 // Manual codes and the optional native account both use the same merge rules.
 import { mountAccountSync, isAccountSyncAvailable } from '../account/index.js';
 import { h, icon, set } from '../ui.js';
-import { encode, decode, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
+import { encode, decode, readSyncFile, isEncrypted, mergeAll, passphraseOk, MIN_PASSPHRASE, SyncError } from '../sync.js';
 import { meta } from '../languages/index.js';
 import { levelFromXp } from '../game.js';
 import { copyText, hasPlugin, plugin, saveTextFile } from '../native.js';
@@ -142,10 +142,16 @@ export default function sync(ctx) {
       ? `${error ? 'Too short to encrypt with. ' : ''}${left} more character${left === 1 ? '' : 's'} needed for a passphrase (or leave it empty for an unencrypted code).`
       : HINT);
   }
-  sendPass.input.addEventListener('input', () => showPassHint());
+  // An earlier plaintext code must disappear as soon as the passphrase changes.
+  function clearOutput() {
+    sendOut.hidden = true;
+    set(sendOut);
+  }
+  sendPass.input.addEventListener('input', () => { clearOutput(); showPassHint(); });
   showPassHint();
 
   async function create() {
+    clearOutput();
     const passphrase = sendPass.input.value;
     const weak = !!passphrase && !passphraseOk(passphrase);
     showPassHint(weak);
@@ -157,6 +163,7 @@ export default function sync(ctx) {
     set(createBtn, 'Packing your progress…');
     try {
       const code = await encode({ device: store.deviceId(), at: Date.now(), ...store.syncData() }, { passphrase });
+      if (!sendOut.isConnected || sendPass.input.value !== passphrase) return;
       const box = h('textarea', { class: 'code-box', readonly: true, rows: 4, 'aria-label': 'Your sync code', onfocus: (e) => e.target.select() }, code);
       const status = h('p', { class: 'hint', 'aria-live': 'polite' },
         `${kb(code)} · `, passphrase ? h('b', null, '🔒 encrypted') : 'not encrypted - anyone who sees it can read your progress, your notes and the words you added');
@@ -190,32 +197,56 @@ export default function sync(ctx) {
   // ---------- Receive ----------
   const recvPass = passField('recv-pass', 'Passphrase for this code');
   recvPass.el.hidden = true;
+  // A file read or a passphrase check may finish after a different code was selected.
+  let generation = 0;
+  function discardPreview() {
+    generation++;
+    set(preview);
+  }
+  recvPass.input.addEventListener('input', discardPreview);
   const paste = h('textarea', {
     class: 'code-box', rows: 4, placeholder: 'Paste a sync code here (LISAN1.…)', 'aria-label': 'Sync code from your other device', spellcheck: 'false',
-    oninput: () => { recvPass.el.hidden = !isEncrypted(paste.value); set(preview); },
+    oninput: () => {
+      discardPreview();
+      recvPass.input.value = '';
+      recvPass.el.hidden = !isEncrypted(paste.value);
+    },
   });
   const fileInput = h('input', {
     type: 'file', hidden: true,
     onchange: async (e) => {
       const f = e.target.files[0];
       if (!f) return;
-      paste.value = await f.text();
-      paste.dispatchEvent(new Event('input'));
       e.target.value = '';
+      paste.value = '';
+      paste.dispatchEvent(new Event('input'));
+      const request = generation;
+      try {
+        const text = await readSyncFile(f);
+        if (request !== generation || !paste.isConnected) return;
+        paste.value = text;
+        paste.dispatchEvent(new Event('input'));
+      } catch (err) {
+        if (request !== generation || !paste.isConnected) return;
+        set(preview, h('p', { class: 'sync-error' }, err instanceof SyncError ? err.message : 'Couldn’t read the selected file.'));
+      }
     },
   });
   const preview = h('div', { class: 'sync-preview', 'aria-live': 'polite' });
 
   async function check() {
+    const request = ++generation;
     set(preview, h('p', { class: 'hint' }, 'Reading the code…'));
     let payload;
     try {
       payload = await decode(paste.value, { passphrase: recvPass.input.value });
     } catch (e) {
+      if (request !== generation || !paste.isConnected) return;
       if (e instanceof SyncError && e.code === 'needs-passphrase') { recvPass.el.hidden = false; recvPass.input.focus(); }
       set(preview, h('p', { class: 'sync-error' }, e.message || 'Couldn’t read that code.'));
       return;
     }
+    if (request !== generation || !paste.isConnected) return;
     let local;
     let merged;
     try {

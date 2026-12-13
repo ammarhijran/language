@@ -6,7 +6,7 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { onBackButton, backAction, leaveApp, systemBars } from './native.js';
+import { clearOldExports, onBackButton, backAction, leaveApp, systemBars } from './native.js';
 import { bootDone } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -40,6 +40,7 @@ import me from './views/me.js';
 // In the apps, progress (and with it the chosen language) may first have to be
 // restored from native storage, so wait for that before anything reads settings.
 await store.init();
+void clearOldExports();
 
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
 const lang = await loadLanguage(store.getSettings().lang);

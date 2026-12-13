@@ -222,3 +222,50 @@ test('native speech resolves the dialect after refreshing, then retries a failed
     engineVoices = old;
   }
 });
+
+test('iOS listening checks the exact locale and both permissions before starting', async (t) => {
+  const previous = handlers.SpeechRecognition;
+  platform = 'ios';
+  t.after(() => { handlers.SpeechRecognition = previous; platform = 'android'; });
+  let microphone = 'denied';
+  handlers.SpeechRecognition = {
+    getSupportedLanguages: () => ({ languages: ['ar_SA', 'tr-TR'] }),
+    checkPermissions: () => ({ speechRecognition: 'granted' }),
+    requestPermissions: () => ({ speechRecognition: microphone }),
+    start: () => ({ matches: ['مرحبا'] }),
+  };
+  const starts = countCalls('SpeechRecognition', 'start');
+  const prompts = countCalls('SpeechRecognition', 'requestPermissions');
+  const dialect = await speech.listen({ lang: 'ar-EG' }).result;
+  assert.deepEqual(dialect, { ok: false, error: 'language-not-supported' });
+  assert.equal(countCalls('SpeechRecognition', 'requestPermissions'), prompts);
+  const denied = await speech.listen({ lang: 'ar-SA' }).result;
+  assert.deepEqual(denied, { ok: false, error: 'not-allowed' });
+  assert.equal(countCalls('SpeechRecognition', 'start'), starts);
+
+  microphone = 'granted';
+  assert.equal((await speech.listen({ lang: 'ar-SA' }).result).ok, true);
+  assert.equal(countCalls('SpeechRecognition', 'start'), starts + 1);
+});
+
+test('leaving an iOS exercise during the permission dialog cannot start recording later', async (t) => {
+  const previous = handlers.SpeechRecognition;
+  platform = 'ios';
+  t.after(() => { handlers.SpeechRecognition = previous; platform = 'android'; });
+  let grant;
+  handlers.SpeechRecognition = {
+    getSupportedLanguages: () => ({ languages: ['tr_TR'] }),
+    checkPermissions: () => ({ speechRecognition: 'prompt' }),
+    requestPermissions: () => new Promise((resolve) => { grant = resolve; }),
+    start: () => ({ matches: ['merhaba'] }),
+  };
+  const starts = countCalls('SpeechRecognition', 'start');
+  const stops = countCalls('SpeechRecognition', 'stop');
+  const session = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  session.stop();
+  grant({ speechRecognition: 'granted' });
+  assert.deepEqual(await session.result, { ok: false, error: 'aborted' });
+  assert.equal(countCalls('SpeechRecognition', 'start'), starts);
+  assert.equal(countCalls('SpeechRecognition', 'stop'), stops);
+});

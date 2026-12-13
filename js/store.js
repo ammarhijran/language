@@ -9,7 +9,7 @@
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
 // once when the app is hidden, closed or paused, so closing it loses nothing.
 import { meta } from './languages/meta.js';
-import { hasPlugin, plugin, isNative, onAppPause } from './native.js';
+import { clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 const KEY = 'lisan:v1';
@@ -797,6 +797,7 @@ export async function deleteAllData() {
     keys.forEach((k) => localStorage.removeItem(k));
   } catch { /* storage unavailable: nothing stored there */ }
   try { await prefs?.remove({ key: KEY }); } catch { /* not stored natively */ }
+  await clearOldExports({ all: true });
 }
 
 /** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */

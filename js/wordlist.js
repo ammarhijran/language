@@ -3,7 +3,9 @@
 import { status, STATUS_LABEL } from './srs.js';
 
 const cell = (v) => {
-  const s = String(v ?? '');
+  // CSV quoting alone does not make spreadsheet formulas display as plain text.
+  const raw = String(v ?? '');
+  const s = /^[\s\u0000-\u001f]*[=+@＝＋－＠-]/u.test(raw) ? "'" + raw : raw;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
