@@ -46,6 +46,33 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.ammarmahdi.lisan
 
+      # This job runs on a disposable GitHub-hosted Mac. Create an empty
+      # device and address it by UUID, even if the image has other simulators.
+      - name: Install, start and reopen Verbuzo in Simulator
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Debug-iphonesimulator/App.app
+          runtime=$(xcrun simctl list runtimes --json | python3 -c '
+          import json, sys
+          ios = [r for r in json.load(sys.stdin)["runtimes"]
+                 if r.get("isAvailable") and r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
+          print(max(ios, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')
+          device=$(xcrun simctl create Verbuzo-CI com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
+          [[ "$device" =~ ^[0-9A-Fa-f-]{36}$ ]]
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          for check in launch relaunch; do
+            response=$(xcrun simctl launch --terminate-running-process "$device" com.ammarmahdi.lisan)
+            pid=${response##*: }
+            [[ "$pid" =~ ^[1-9][0-9]*$ ]]
+            sleep 8
+            executable=$(/bin/ps -ww -p "$pid" -o comm=)
+            test "${executable##*/}" = App
+            echo "Verbuzo remained running after $check on $runtime"
+          done
+
       - name: Package simulator app
         run: cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/Lisan-simulator.zip" App.app
 

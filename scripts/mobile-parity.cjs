@@ -1,10 +1,11 @@
 // Exercise the built app over two simulated Capacitor bridges. No phone,
 // credentials or network required. Set PARITY_SHOTS to keep screenshots.
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync, readdirSync, statSync } = require('node:fs');
 const path = require('node:path');
 const site = 'https://verbuzo.invalid';
+const engine = process.env.MOBILE_BROWSER ?? 'chromium';
 const output = process.env.PARITY_SHOTS;
 const locales = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG'];
 const bundles = { ios: 'ios/App/App', android: 'android/app/src/main/assets' };
@@ -37,7 +38,7 @@ function verifyBundle(os) {
   console.log(os, files.length, 'matching bundled files and all nine Capacitor plugins');
 }
 
-function bridge({ os, locales }) {
+function bridge({ os, locales, simulateOffline }) {
   if (!sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
     settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false }, progress: {
       tr: { fav: { [os === 'ios' ? 'merhaba' : 'selam']: { last: 100 } } },
@@ -53,9 +54,14 @@ function bridge({ os, locales }) {
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
   };
-  navigator.mediaDevices.getUserMedia = async () => ({
-    getTracks: () => [{ stop() { mock.released++; } }],
-  });
+  // WebKit can ignore assignments to the native getUserMedia method.
+  const mediaDevices = {
+    getUserMedia: async () => ({ getTracks: () => [{ stop() { mock.released++; } }] }),
+  };
+  Object.defineProperty(navigator, 'mediaDevices', { value: mediaDevices });
+  if (simulateOffline) {
+    Object.defineProperty(navigator, 'onLine', { get: () => sessionStorage.getItem('mockOffline') !== '1' });
+  }
   window.MediaRecorder = class {
     start() { this.state = 'recording'; mock.clips++; }
     stop() { this.state = 'inactive'; queueMicrotask(() => this.onstop()); }
@@ -117,12 +123,22 @@ async function check(browser, os) {
   const paired = new Map();
   p.setDefaultTimeout(15000);
   p.on('pageerror', error => problems.push(error.message));
-  await p.route('**/*', route => {
+  await ctx.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== site) { problems.push(url.origin); return route.abort(); }
     return route.fulfill({ path: path.join(root, bundles[os], 'public', url.pathname === '/' ? 'index.html' : url.pathname) });
   });
-  await p.addInitScript(bridge, { os, locales });
+  // WebKit blocks even intercepted local assets during an offline reload.
+  // Simulate connectivity across reloads while keeping the route restriction.
+  const simulateOffline = engine === 'webkit';
+  await p.addInitScript(bridge, { os, locales, simulateOffline });
+  const setOffline = offline => {
+    if (!simulateOffline) return ctx.setOffline(offline);
+    return p.evaluate(value => {
+      sessionStorage.setItem('mockOffline', value ? '1' : '0');
+      window.dispatchEvent(new Event(value ? 'offline' : 'online'));
+    }, offline);
+  };
   const button = name => p.getByRole('button', { name, exact: true }).first();
   const go = async route => {
     await p.goto(site + '/#/' + route);
@@ -168,7 +184,7 @@ async function check(browser, os) {
   await go('settings/audio');
   await p.locator('#voice').selectOption('tr-network');
   await p.waitForFunction(() => mock.voice === 'tr-network');
-  await ctx.setOffline(true);
+  await setOffline(true);
   await p.getByText(/Saved voice unavailable/).waitFor();
   await p.locator('#voice-test').click();
   await p.waitForFunction(() => mock.voice === 'tr-TR');
@@ -179,7 +195,7 @@ async function check(browser, os) {
   assert.equal(await p.locator('#voice').inputValue(), 'tr-network');
   await go('speak/drill');
   await p.getByText(/speaking scores usually need internet/).waitFor();
-  await ctx.setOffline(false);
+  await setOffline(false);
   const mic = button('Speak now');
   await mic.click();
   await p.getByText(/Microphone or speech recognition access is off/).waitFor();
@@ -308,10 +324,10 @@ async function check(browser, os) {
     await go('settings/display');
     await shot('appearance', true);
     await go('settings/audio');
-    await ctx.setOffline(true);
+    await setOffline(true);
     await p.getByText(/Saved voice unavailable/).waitFor();
     await shot('offline-audio', true);
-    await ctx.setOffline(false);
+    await setOffline(false);
     await go('settings/reminder');
     await shot('reminders', true);
 
@@ -356,9 +372,13 @@ async function check(browser, os) {
 }
 
 (async () => {
+  assert.ok(['chromium', 'webkit'].includes(engine), 'MOBILE_BROWSER must be chromium or webkit');
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
+  const browser = engine === 'webkit'
+    ? await webkit.launch({ executablePath: process.env.SMOKE_WEBKIT })
+    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
   try {
+    console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);
