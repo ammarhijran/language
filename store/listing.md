@@ -118,5 +118,5 @@ All learning content ships inside the app and works offline. Speech recognition 
 | Age rating | App Store: **4+** · Google Play (IARC questionnaire): **Everyone**: no violence, mature content, gambling, user-generated content, chat or location sharing |
 | Contains ads | No |
 | Privacy policy URL | `https://ammarhijran.github.io/language/privacy.html` (GitHub Pages is on; see STORE.md) |
-| Support URL | `https://ammarhijran.github.io/language/support.html` once Pages serves the [support page](../support.html). Confirm before entering this URL. |
+| Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |
 | Copyright (App Store) | `2026 <your name or company>` |

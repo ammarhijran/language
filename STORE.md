@@ -12,7 +12,7 @@ This repository contains store assets and the source for a TestFlight candidate.
 | Screenshots: Android 10″ tablet (1600×2560) | `store/screenshots/android-tablet-10/` |
 | Google Play icon 512×512 and feature graphic 1024×500 | `store/graphics/` |
 | App Store icon 1024×1024 (already in the Xcode project as well) | `store/graphics/app-store-icon-1024.png` |
-| Offline help and support | [support.html](support.html) in Settings. Verify the deployed page before using the public support URL. |
+| Offline help and support | [support.html](support.html) in Settings, and live at <https://ammarhijran.github.io/language/support.html> (checked 13 December 2026). |
 | Privacy policy page | [`privacy.html`](privacy.html) (also linked from the app's Settings) |
 | iOS privacy manifest, export-compliance flag, permission texts | `ios/App/App/PrivacyInfo.xcprivacy`, `ios/App/App/Info.plist` |
 | Android release signing, version numbering | `android/app/build.gradle` |
@@ -163,7 +163,7 @@ Internal testing and public submission are separate. An internal-only build need
 | --- | --- |
 | Screenshots | Compare `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/` against the current UI. Regenerate if needed. |
 | Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
-| Support URL | `https://ammarhijran.github.io/language/support.html` after the Pages deployment includes this branch. Verify that the public URL loads the support page. |
+| Support URL | `https://ammarhijran.github.io/language/support.html` (live since 13 December 2026). |
 | App Review information | No sign-in required. See [review notes](store/listing.md). |
 | Copyright | Enter the actual rights holder and year. |
 

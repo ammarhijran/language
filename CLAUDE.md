@@ -176,7 +176,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `docs/voices.md`) were merged as 367ac6f. Optional Auth0 account sync (2475651) stays on
   `work`: it would add @capacitor/browser and a URL scheme and rewrite privacy.html and the
   listing; it needs a hosted server, Data safety and App Privacy updates, a public deletion
-  URL and Sign in with Apple beside other social logins before it can ship.
+  URL and Sign in with Apple beside other social logins before it can ship. By 13 December
+  `work` had moved to bd1a09b with four more Codex commits after 23e9e91 (export sharing,
+  abandoned recordings, identity scopes, release privileges); they are not reviewed or merged.
 - Merging from `work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
   branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
   `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
@@ -269,6 +271,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - Build 309 (13 December; the voice settings from `work`; commit 5444e86; run 49037825976,
   bundle artifact 16644125624; .aab SHA-256 62b93666...7067247f) passed review and is live the
   same day, the second closed-test update.
+- Build 316 (13 December; the `ios/testflight` merge: Support page, microphone fixes; commit
+  0298a41; run 49045222955, bundle artifact 16647380855; .aab SHA-256 f06988d4...0fda6731) was
+  uploaded and sent for review the same day, the third closed-test update.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
@@ -339,7 +344,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `UIRequiredDeviceCapabilities` arm64, and the comparison page's eight FLEURS (CC BY 4.0)
   human recordings. The preferred route is a local Mac archive by App on the owner's word.
   Internal-only builds cannot go to public review; that needs a new distribution build.
-  The owner's test phone is an iPhone 14 Pro Max; nothing has run on a real iPhone yet.
+  iOS build 1 (1.0.0, main 0298a41) was archived on the owner's Mac by App with team
+  3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
+  distribution; two more testers invited). Its first upload stopped on a Mac network drop
+  with nothing sent; the retry went through. iOS build numbers are their own series, not
+  the Android run number: the next upload needs build 2 or higher. Support URL
+  https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
+  iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
+  of build 1 is the first real-phone check (the list sent to App: audio per course, both
+  Arabic voices, speaking with permission allowed and denied, Record myself, a reminder,
+  backup to Files, airplane mode, Support and Privacy).
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -391,7 +405,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone — everything since build 46 has only run in desktop Chromium.
+3. A check on a real phone — everything since build 46 has only run in desktop Chromium. iOS
+   TestFlight build 1 (13 December) is waiting for the owner's test on his iPhone.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: 12 testers are opted in (9 December); the 14-day continuous run remains.
