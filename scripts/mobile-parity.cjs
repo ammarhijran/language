@@ -89,11 +89,11 @@ function bridge({ os, locales }) {
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
         case 'Filesystem.writeFile': mock.file = opts; return { uri: 'file:///cache/' + opts.path };
         case 'Share.share': mock.share = opts; break;
-        case 'Preferences.set': mock.mirror = opts.value; break;
-        case 'Preferences.get': return { value: mock.mirror ?? null };
+        case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
+        case 'Preferences.get': return { value: sessionStorage.getItem('mirror') };
         case 'Preferences.remove':
           if (mock.locked) throw new Error('synthetic storage error');
-          mock.mirror = null;
+          sessionStorage.removeItem('mirror');
           break;
       }
       return {};
@@ -245,8 +245,21 @@ async function check(browser, os) {
     await p.getByLabel('Sync code from your other device').fill(otherCode);
     await p.locator('#recv-pass').fill('synthetic test only');
     await button('Check code').click();
+    // Exercise both save paths. Preferences survives the simulated relaunch.
+    if (os === 'ios') await p.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && key === 'lisan:v1') throw new DOMException('Full', 'QuotaExceededError');
+        return set.call(this, key, value);
+      };
+    });
     await button('Merge into this device').click();
     await p.locator('.sync-done').waitFor();
+    if (os === 'ios') {
+      assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+      await p.reload();
+      await p.waitForFunction(() => window.__lisanBooted);
+    }
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')));
     assert.deepEqual(Object.keys(saved.progress.tr.fav).sort(), ['merhaba', 'selam']);
     assert.equal(saved.settings.lang, 'ar');
@@ -262,6 +275,7 @@ async function check(browser, os) {
     await p.waitForURL('**/#/welcome');
     await p.locator('#view > *').first().waitFor();
     assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')?.includes('merhaba') || false), false);
+    assert.equal(await p.evaluate(() => sessionStorage.getItem('mirror')?.includes('merhaba') || false), false);
     assert.deepEqual(problems, []);
     await ctx.close();
     console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer and erase retry passed');

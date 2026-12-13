@@ -222,6 +222,7 @@ let jsonGen = -1;
 let json = '';
 let dirty = false; // localStorage is behind the in-memory state
 const pendingMirrors = new Set();
+let nativeMerge = null; // serializes a quota fallback with normal saves and erasure
 let mirrorDirty = false; // the native mirror is behind
 let writeTimer = null;
 let mirrorTimer = null;
@@ -269,7 +270,7 @@ function setProblem(p) {
 function writeNow() {
   clearTimeout(writeTimer);
   writeTimer = null;
-  if (!dirty || wiped) return;
+  if (!dirty || wiped || nativeMerge) return;
   dirty = false;
   lastWrite = clock();
   try {
@@ -295,7 +296,7 @@ function writeNow() {
 function mirrorNow() {
   clearTimeout(mirrorTimer);
   mirrorTimer = null;
-  if (!mirrorDirty || wiped || !prefs) return null;
+  if (!mirrorDirty || wiped || !prefs || nativeMerge) return null;
   mirrorDirty = false;
   lastMirror = clock();
   const done = prefs.set({ key: KEY, value: serialized() });
@@ -715,20 +716,67 @@ export function exportData() {
 // Includes personal texts and settings, which a sync code intentionally omits.
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 
-// Commit an incoming snapshot before touching active progress or pending writes.
-function commitReplacement(next, label) {
-  if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
-  const value = JSON.stringify(next);
-  try { localStorage.setItem(KEY, value); } catch {
-    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
-  }
+function activateReplacement(next, value) {
   cancelWrites();
   state = next;
   json = value;
   jsonGen = ++gen;
-  localOk++;
   lastWrite = clock();
   setProblem(null);
+}
+
+// A full WebView can still read an older snapshot, which init() prefers.
+// Drain earlier writes and keep that snapshot until Preferences confirms the
+// merge. A concurrent edit or erase takes precedence over the incoming data.
+async function mergeInPreferences(next, value) {
+  const revision = gen;
+  const changed = () => wiped || revision !== gen;
+  let attempted = false;
+  try {
+    await Promise.allSettled([...pendingMirrors]);
+    if (changed()) throw new Error();
+    attempted = true;
+    await prefs.set({ key: KEY, value });
+    if ((await prefs.get({ key: KEY })).value !== value || changed()) throw new Error();
+    localStorage.removeItem(KEY);
+    if (localStorage.getItem(KEY) !== null) throw new Error();
+    activateReplacement(next, value);
+    lastMirror = clock();
+  } catch {
+    if (attempted && !wiped) {
+      // The bridge can reject after a write. Restore the current snapshot,
+      // including any intervening edits, before letting ordinary saves resume.
+      const current = serialized();
+      try {
+        await prefs.set({ key: KEY, value: current });
+        if ((await prefs.get({ key: KEY })).value !== current) throw new Error();
+      } catch {
+        setProblem('full');
+        throw new Error('Could not verify device storage. Export your current progress before closing Verbuzo.');
+      }
+    }
+    if (changed()) throw new Error('Your progress changed. Check the code again before merging.');
+    throw new Error('Could not save the merge. Free some space and retry. Your progress is unchanged.');
+  }
+}
+
+// Commit an incoming snapshot before touching active progress or pending writes.
+function commitReplacement(next, label) {
+  if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
+  if (nativeMerge) throw new Error('Wait for the current merge to finish.');
+  const value = JSON.stringify(next);
+  try { localStorage.setItem(KEY, value); } catch (err) {
+    if (label === 'merge' && prefs && isQuota(err)) {
+      nativeMerge = mergeInPreferences(next, value).finally(() => {
+        nativeMerge = null;
+        flush(); // save any changes made while awaiting Preferences
+      });
+      return nativeMerge;
+    }
+    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
+  }
+  localOk++;
+  activateReplacement(next, value);
   mirrorDirty = !!prefs;
   mirrorNow();
 }
@@ -808,7 +856,7 @@ export async function deleteAllData() {
   beginErase();
   // Avoid a delayed Preferences.set writing old progress back after removal.
   try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
-  await Promise.allSettled([...pendingMirrors]);
+  await Promise.allSettled([...pendingMirrors, nativeMerge]);
   if (prefs) {
     try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
   }
@@ -856,14 +904,19 @@ export async function deleteAllData() {
 /** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */
 export const syncData = () => ({ progress: state.progress, game: state.game, words: state.words || {} });
 
-/** Replace progress and game state with a merged version (see sync.js). */
+/**
+ * Replace progress and game state with a merged version (see sync.js).
+ * Callers using requireSave must await this before reporting success. A full
+ * native WebView needs an asynchronous write and readback through Preferences.
+ */
 export function applySync({ progress, game, words }, { requireSave = false } = {}) {
   const clean = sanitize({ progress, game }, { device: deviceId() }); // already clean; this is only a safety net
   if (words) clean.words = cleanOwnWords(words); // older callers omit the list
   if (requireSave) {
     const settings = { ...state.settings };
     if (hasCards(clean.progress)) settings.onboarded = true;
-    commitReplacement({ ...state, ...clean, settings }, 'merge');
+    const saved = commitReplacement({ ...state, ...clean, settings }, 'merge');
+    if (saved) return saved.then(() => Object.keys(state.progress).forEach(checkGoal));
   } else {
     Object.assign(state, clean);
     if (hasAnyProgress()) state.settings.onboarded = true;

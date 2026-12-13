@@ -247,14 +247,17 @@ export default function sync(ctx) {
         h('div', { class: 'button-row' },
           h('button', {
             type: 'button', class: 'btn primary', disabled: nothing,
-            onclick: () => {
+            onclick: async () => {
               if (before !== JSON.stringify(store.syncData())) {
                 set(preview, h('p', { class: 'sync-error' }, 'Your progress changed. Check the code again before merging.'));
                 return;
               }
               try {
-                store.applySync(merged, { requireSave: true });
+                set(preview, h('p', { class: 'hint' }, 'Saving your progress…'));
+                await store.applySync(merged, { requireSave: true });
+                if (store.erasurePending()) return;
               } catch (error) {
+                if (request !== generation || !paste.isConnected) return;
                 set(preview, h('p', { class: 'sync-error' }, error.message || 'Couldn’t save this merge.'));
                 return;
               }
@@ -268,6 +271,7 @@ export default function sync(ctx) {
               // Other languages' topic counts need their packs: load them and check again.
               ctx.summariseLanguages?.({ fresh: true });
               store.syncLog({ kind: 'merged', from: payload.device });
+              if (request !== generation || !paste.isConnected) return;
               paste.value = '';
               set(preview, h('div', { class: 'banner sync-done' },
                 h('b', null, '✅ Merged! '), mergedText(rows, merged.summary.own),

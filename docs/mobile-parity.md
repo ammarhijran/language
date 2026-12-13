@@ -17,7 +17,7 @@ Use Node 22.12 or newer and install the locked dependencies with `npm ci`. The b
 
 - `npm test` checks course data, matching launch artwork, permission races, late recognition results, stop timeouts, transfer compatibility, storage failures, CSV handling, export cleanup and reminder actions.
 - `npm run parity` builds the web app, syncs the Android project and copies the iOS bundle. It checks each built file against both copies and checks the plugin lists. Set `PARITY_SHOTS` to an output directory to keep paired screenshots. The test uses synthetic data in isolated Chromium contexts at 430 by 932 and 412 by 915. Capacitor and microphone calls are simulated. Requests outside the fixture origin fail the run.
-- The paired run compares route labels, tab targets, palette and horizontal fit. It changes theme and language, reloads offline with a network voice selected, exercises both Arabic voice controls, interrupts recording and scoring, checks notification denial and cancellation, merges an encrypted code in both directions and retries an erase after simulated native storage failure.
+- The paired run compares route labels, tab targets, palette and horizontal fit. It changes theme and language, reloads offline with a network voice selected, exercises both Arabic voice controls, interrupts recording and scoring, checks notification denial and cancellation, merges an encrypted code in both directions, reloads an iPhone profile after a simulated WebView quota error and retries an erase after simulated native storage failure.
 - `npm run smoke` walks the website in all four languages. `node scripts/voice-smoke.cjs` checks the separate [voice comparison clips](voices.md).
 
 ## Device checks
@@ -33,5 +33,7 @@ Use a test profile with synthetic progress on each phone. Use the [iOS beta guid
 ## Recovery and transfer limits
 
 Android routes codes above 128 Ki characters through **Save as file**. This keeps large text out of Android clipboard and share transactions. Smaller codes retain the direct text controls.
+
+If the WebView runs out of storage, a confirmed sync merge on either phone can use Capacitor Preferences. Verbuzo reads the merged copy back and removes the outdated WebView snapshot before reporting success. A concurrent edit cancels the merge. If the device cannot verify recovery, export a backup before leaving the app. A full backup restore still needs enough WebView space to replace the existing profile. Browser sync also requires local storage.
 
 A confirmed erase blocks further progress writes, waits for outstanding native writes and replaces stored progress with an erase marker before removal. A failed removal prompts for a retry. Reopening the app resumes a marked erase before loading lessons. If the OS denies all storage access, clear the app or site data in device settings. Externally saved files and operating system backups remain under the learner's control.
