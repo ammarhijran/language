@@ -263,6 +263,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   App uploaded it and sent it for review the same day (.aab SHA-256 ace710dd...b356db96; notes
   as committed; only the usual missing-deobfuscation warning). It passed review and is live
   (13 December), replacing 281 on the closed test.
+- Build 309 (13 December; the voice settings from `work`; commit 5444e86; run 49037825976,
+  bundle artifact 16644125624; .aab SHA-256 62b93666...7067247f) passed review and is live the
+  same day, the second closed-test update.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
