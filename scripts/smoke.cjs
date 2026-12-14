@@ -121,7 +121,7 @@ async function walk(browser, lang, pack, texts) {
   if (await page.evaluate(() => window.lastSpeech?.[2]) !== 0.75) problems.push(lang + ' wrong sample speed');
   if (lang === 'ar') {
     await page.locator('#voice-eg-compare summary').click();
-    await page.locator('#voice-eg-compare').getByRole('button', { name: 'Use Second Egyptian', exact: true }).click();
+    await page.locator('#voice-eg-compare').getByRole('button', { name: 'Use Second Egyptian (ar-EG)', exact: true }).click();
     if (await page.locator('#voice-eg').inputValue() !== 'eg2') problems.push('ar Egyptian voice was not saved');
     const egypt = await page.evaluate(() => window.lastSpeech);
     if (egypt[0] !== 'eg2' || egypt[1] !== pack.speech(pack.byId('عاملايه')).text) problems.push('ar Egyptian preview');
