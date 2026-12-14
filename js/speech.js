@@ -514,11 +514,26 @@ function nativeError(err) {
 }
 
 // Only one exercise may own the microphone, including while permission is pending.
-// A permission sheet can itself pause Android or make iOS inactive. Use the
-// background event on each OS so accepting the prompt still works normally.
 let microphone;
 let captureRevision = 0;
 let nativeListener;
+// On iPhone the system permission alert itself makes the app inactive. Keep
+// only that request, never an active recorder or an earlier comparison.
+let inactive = false;
+let iosPrompt;
+function finishPrompt(owner) {
+  if (iosPrompt?.owner !== owner) return;
+  iosPrompt.resume?.();
+  iosPrompt = null;
+}
+function waitForActivation(owner) {
+  // The user can take as long as needed to grant permission. Bound only
+  // the interval between a grant and the app regaining focus.
+  return new Promise(resolve => {
+    const timer = setTimeout(() => owner.abort(), 2000);
+    iosPrompt.resume = () => { clearTimeout(timer); resolve(); };
+  });
+}
 if (NATIVE && hasPlugin('SpeechRecognition')) {
   // Permission callbacks can start the engine after an earlier stop was ignored.
   // The plugin does not tag these events with a session ID. Only stop a late
@@ -527,9 +542,11 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
     if (event?.status === 'started' && !nativeListener) STT.stop().catch(() => {});
   }).catch(() => {});
 }
-function interruptCapture() {
-  captureRevision++; // also invalidate any pending language retry between recognisers
-  microphone?.abort();
+function interruptCapture(reason) {
+  if (reason !== 'inactive' || !microphone || iosPrompt?.owner !== microphone) {
+    captureRevision++; // also invalidate any pending language retry between recognisers
+    microphone?.abort();
+  }
   comparisonListeners.forEach(stop => stop('capture'));
 }
 function beginCapture() {
@@ -538,6 +555,7 @@ function beginCapture() {
   return microphone;
 }
 function endCapture(owner) {
+  finishPrompt(owner);
   if (microphone === owner) microphone = null;
 }
 if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
@@ -547,6 +565,17 @@ if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
   }).catch(() => {});
 } else if (NATIVE) {
   onAppPause(interruptCapture);
+  if (nativePlatform() === 'ios' && hasPlugin('App')) {
+    plugin('App').addListener('appStateChange', state => {
+      if (state?.isActive === false) {
+        inactive = true;
+        interruptCapture('inactive');
+      } else if (state?.isActive === true) {
+        inactive = false;
+        if (iosPrompt?.resume) finishPrompt(iosPrompt.owner);
+      }
+    }).catch(() => {});
+  }
 } else if (typeof document !== 'undefined') {
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) interruptCapture(); });
 }
@@ -578,6 +607,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
   owner.signal.addEventListener('abort', () => { stop(); finish(aborted); });
   const attempt = (async () => {
     try {
+      if (inactive) return aborted;
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
         // Report an unsupported locale separately from a failed lookup.
@@ -599,9 +629,13 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       // the microphone permission too before starting the recording timer.
       let perm = ios ? null : await STT.checkPermissions();
       if (stopped) return aborted;
+      if (ios) iosPrompt = { owner };
       if (perm?.speechRecognition !== 'granted') perm = await STT.requestPermissions();
       if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
+      if (inactive) await waitForActivation(owner);
+      finishPrompt(owner);
+      if (stopped || inactive) return aborted;
       await stopNativeSpeech(); // never play a pending word over the recording
       if (stopped) return aborted;
       started = true;
@@ -755,7 +789,7 @@ export const RECOGNITION_ERRORS = {
  * prompt is still open. Release tracks synchronously before OS suspension.
  */
 export async function startRecording({ maxMs = 5000, signal } = {}) {
-  if (signal?.aborted) return null;
+  if (signal?.aborted || inactive) return null;
   if (interruptNativeSpeech) stopNativeSpeech();
   const owner = beginCapture();
   const cancel = () => owner.abort();
@@ -813,12 +847,22 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   try {
     // getUserMedia cannot be cancelled. Free the UI immediately on abort,
     // and release any late grant without letting it start a new recorder.
+    if (NATIVE && nativePlatform() === 'ios') iosPrompt = { owner };
     const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
       stream = granted;
       if (settled) release();
     });
     await Promise.race([permission, stopped]);
     if (settled) return null;
+    if (inactive) {
+      const tracks = stream.getTracks().filter(track => track.enabled);
+      for (const track of tracks) track.enabled = false;
+      await waitForActivation(owner);
+      if (settled) return null;
+      if (inactive) { finish(false); return null; }
+      for (const track of tracks) track.enabled = true;
+    }
+    finishPrompt(owner);
     for (const track of stream.getTracks()) {
       if (track.readyState === 'ended') { finish(false); return null; }
       track.addEventListener?.('ended', sourceEnded);

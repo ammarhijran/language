@@ -19,10 +19,16 @@ const installed = [compact, premium, enhanced];
 let voices = installed;
 const spoken = [];
 let play;
+let request;
+let recognize;
+const events = new Map();
+const setActive = isActive => events.get('App.appStateChange')?.({ isActive });
+const background = () => events.get('App.pause')?.();
 const bridge = {
   isNativePlatform: () => true,
   getPlatform: () => 'ios',
-  PluginHeaders: [{ name: 'SpeechRecognition' }, { name: 'TextToSpeech' }],
+  PluginHeaders: [{ name: 'SpeechRecognition' }, { name: 'TextToSpeech' }, { name: 'App' }],
+  addListener(plugin, event, callback) { events.set(plugin + '.' + event, callback); },
   async nativePromise(plugin, method, opts) {
     if (plugin === 'TextToSpeech') {
       if (method === 'getSupportedVoices') return { voices };
@@ -33,10 +39,11 @@ const bridge = {
     actions.push(method);
     if (method === 'available') return { available: false }; // Unsupported phone locale.
     if (method === 'getSupportedLanguages') return locales();
-    if (method === 'requestPermissions') return { speechRecognition: allowed ? 'granted' : 'denied' };
+    if (method === 'requestPermissions') return request?.() ?? { speechRecognition: allowed ? 'granted' : 'denied' };
+    if (method === 'stop') return {};
     if (method === 'start') {
       assert.equal(opts.language, 'tr-TR');
-      return { matches: ['merhaba'] };
+      return recognize?.() ?? { matches: ['merhaba'] };
     }
     throw new Error('Unexpected call ' + method);
   },
@@ -138,4 +145,153 @@ test('a timed-out locale query can never claim the microphone after retry', asyn
   finish(locales());
   await flush();
   assert.deepEqual(actions, ['getSupportedLanguages', 'getSupportedLanguages', 'requestPermissions', 'start']);
+});
+
+function iosSession(t) {
+  actions.length = 0;
+  allowed = true;
+  locales = () => ({ languages: ['tr-TR'] });
+  t.after(() => {
+    background();
+    setActive(true);
+    request = recognize = null;
+  });
+}
+
+test('iPhone stops active scoring and private comparisons on loss of focus without a pause', async t => {
+  iosSession(t);
+  let finish;
+  recognize = () => new Promise(resolve => { finish = resolve; });
+  const session = listen();
+  await flush();
+  assert.equal(actions.at(-1), 'start');
+  const stop = t.mock.fn();
+  t.after(speech.onComparisonInterrupt(stop));
+  setActive(false);
+  finish({ matches: ['late'] });
+  assert.deepEqual(await session.result, { ok: false, error: 'aborted' });
+  assert.equal(actions.at(-1), 'stop');
+  assert.equal(stop.mock.callCount(), 1);
+  setActive(true);
+  await flush();
+  assert.equal(actions.filter(a => a === 'start').length, 1);
+});
+
+test('iPhone speech permission survives temporary inactivity but never starts the mic while inactive', async t => {
+  iosSession(t);
+  let allow;
+  request = () => new Promise(resolve => { allow = () => resolve({ speechRecognition: 'granted' }); });
+  for (const resume of [true, false]) {
+    actions.length = 0;
+    const session = listen();
+    await flush();
+    setActive(false);
+    allow();
+    await flush();
+    assert.deepEqual(actions, ['getSupportedLanguages', 'requestPermissions']);
+    if (!resume) background();
+    setActive(true);
+    assert.equal((await session.result).ok, resume);
+    assert.equal(actions.includes('start'), resume);
+  }
+});
+
+function microphone(t) {
+  iosSession(t);
+  const tracks = [];
+  let allow;
+  let starts = 0;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: {
+    getUserMedia() {
+      const track = { enabled: true, stop: t.mock.fn() };
+      tracks.push(track);
+      return new Promise(resolve => { allow = () => resolve({ getTracks: () => [track] }); });
+    },
+  } } });
+  globalThis.MediaRecorder = class {
+    start() { starts++; this.state = 'recording'; }
+    stop() {
+      this.state = 'inactive';
+      this.ondataavailable({ data: new Blob(['partial']) });
+      this.onstop();
+    }
+  };
+  t.after(() => {
+    delete globalThis.MediaRecorder;
+    Object.defineProperty(globalThis, 'navigator', previous);
+  });
+  return { grant: () => allow(), tracks, starts: () => starts };
+}
+
+test('iPhone holds a recording grant through the permission alert and discards a later interruption', async t => {
+  const mic = microphone(t);
+  const pending = speech.startRecording();
+  setActive(false);
+  mic.grant();
+  await flush();
+  assert.equal(mic.starts(), 0);
+  assert.equal(mic.tracks[0].enabled, false);
+  setActive(true);
+  const recording = await pending;
+  assert.equal(mic.starts(), 1);
+  assert.equal(mic.tracks[0].enabled, true);
+  setActive(false);
+  assert.equal(mic.tracks[0].stop.mock.callCount(), 1);
+  assert.equal(await recording.stopped, null);
+  setActive(true);
+  assert.equal(mic.starts(), 1);
+});
+
+test('iPhone backgrounding during recording permission discards grants before and after pause', async t => {
+  const mic = microphone(t);
+  for (const late of [true, false]) {
+    const pending = speech.startRecording();
+    setActive(false);
+    if (!late) mic.grant();
+    await flush();
+    background();
+    if (late) mic.grant();
+    setActive(true);
+    assert.equal(await pending, null);
+    await flush();
+    assert.equal(mic.tracks.at(-1).stop.mock.callCount(), 1);
+  }
+  assert.equal(mic.starts(), 0);
+});
+
+test('iPhone never times out the permission alert but releases a grant if activation never arrives', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const mic = microphone(t);
+  const pending = speech.startRecording();
+  setActive(false);
+  t.mock.timers.tick(60_000);
+  mic.grant();
+  await flush();
+  assert.equal(mic.tracks[0].stop.mock.callCount(), 0);
+  t.mock.timers.tick(2000);
+  assert.equal(await pending, null);
+  assert.equal(mic.tracks[0].stop.mock.callCount(), 1);
+  assert.equal(await speech.startRecording(), null, 'ignore queued taps while inactive');
+  assert.equal((await listen().result).error, 'aborted');
+  setActive(true);
+  assert.equal(mic.starts(), 0);
+  assert.deepEqual(actions, []);
+});
+
+test('stopping an iPhone permission wait cannot attach it to the next scoring request', async t => {
+  iosSession(t);
+  let grant;
+  request = () => new Promise(resolve => { grant = () => resolve({ speechRecognition: 'granted' }); });
+  const old = listen();
+  await flush();
+  setActive(false);
+  grant();
+  await flush();
+  old.stop();
+  assert.equal((await old.result).error, 'aborted');
+  setActive(true);
+  request = null;
+  assert.equal((await listen().result).ok, true);
+  assert.equal(actions.filter(a => a === 'start').length, 1);
 });

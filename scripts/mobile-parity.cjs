@@ -53,15 +53,20 @@ function bridge({ os, locales, simulateOffline }) {
     mic: 'denied', notify: 'denied', starts: 0, stops: 0, clips: 0, released: 0, pending: {},
     service: os === 'android' && !sessionStorage.getItem('noService'), checks: 0, prompts: 0,
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
+    active(isActive) { this.emit('appStateChange', { isActive }); },
     changeService(available) {
       this.service = available;
-      this.emit('appStateChange', { isActive: true });
+      this.active(true);
     },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
   };
   // WebKit can ignore assignments to the native getUserMedia method.
   const mediaDevices = {
-    getUserMedia: async () => ({ getTracks: () => [{ stop() { mock.released++; } }] }),
+    async getUserMedia() {
+      const track = { enabled: true, stop() { mock.released++; } };
+      if (mock.holdRecording) await new Promise(resolve => { mock.grantRecording = resolve; });
+      return { getTracks: () => [track] };
+    },
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: mediaDevices });
   if (simulateOffline) {
@@ -251,18 +256,27 @@ async function check(browser, os) {
   await p.waitForFunction(() => !!mock.allow);
   await button('Next').click();
   await p.evaluate(() => { mock.allow(); mock.mic = 'granted'; });
+  if (os === 'ios') await p.evaluate(() => { delete mock.allow; mock.mic = 'pending'; });
   await mic.click();
+  if (os === 'ios') {
+    // The permission sheet makes the app inactive without backgrounding it.
+    await p.waitForFunction(() => !!mock.allow);
+    await p.evaluate(() => { mock.active(false); mock.allow(); mock.mic = 'granted'; });
+    assert.equal(await p.evaluate(() => mock.starts), 0);
+    await p.evaluate(() => mock.active(true));
+  }
   await p.waitForFunction(() => mock.starts === 1);
   if (os === 'android') {
     await p.evaluate(() => mock.changeService(false));
     assert.equal(await button('Stop listening').isEnabled(), true);
     assert.equal(await p.evaluate(() => mock.stops), 0);
   }
-  await p.evaluate(() => { mock.background(); mock.respond(); });
+  await p.evaluate(() => { mock.active(false); mock.respond(); });
   await mic.waitFor();
   if (os === 'android') assert.equal(await mic.isDisabled(), true);
   assert.equal(await p.evaluate(() => mock.stops), 1);
   assert.equal(await p.locator('.speak-result:visible').count(), 0);
+  if (os === 'ios') await p.evaluate(() => mock.active(true));
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
   if (os === 'android') {
@@ -274,6 +288,20 @@ async function check(browser, os) {
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
+  if (os === 'ios') {
+    await p.evaluate(() => { mock.holdRecording = true; });
+    await button('Record myself').click();
+    await p.waitForFunction(() => !!mock.grantRecording);
+    await p.evaluate(() => { mock.active(false); mock.grantRecording(); mock.holdRecording = false; });
+    assert.equal(await p.evaluate(() => mock.clips), 1, 'a grant must wait for activation');
+    await p.evaluate(() => mock.active(true));
+    await p.locator('.recording').waitFor();
+    await p.evaluate(() => mock.active(false));
+    await button('Record myself').waitFor();
+    assert.equal(await p.evaluate(() => mock.released), 2);
+    assert.equal(await button('Mine').count(), 0);
+    await p.evaluate(() => mock.active(true));
+  }
 
   // A late model response after a lock must not play the learner's voice.
   await go('read/first-day-introduction/practice/repeat');
@@ -295,8 +323,16 @@ async function check(browser, os) {
   assert.equal(await p.evaluate(() => mock.plays), 0);
   await button('Model, then mine').click();
   await p.waitForFunction(() => mock.plays === 1);
+  if (os === 'ios') {
+    await p.evaluate(() => mock.active(false));
+    await p.waitForFunction(() => mock.pauses === 1);
+    await p.evaluate(() => mock.active(true));
+    assert.equal(await p.evaluate(() => mock.plays), 1, 'resume must not replay a private clip');
+    await button('Mine').click();
+    await p.waitForFunction(() => mock.plays === 2);
+  }
   await button('Listen').click();
-  await p.waitForFunction(() => mock.pauses === 1);
+  await p.waitForFunction(() => mock.pauses === mock.plays);
   await p.evaluate(() => mock.restoreAudio());
 
   // Open the next settings sheet from the same underlying screen on both phones.
