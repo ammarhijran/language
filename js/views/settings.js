@@ -420,9 +420,9 @@ export default function settings(ctx, section = '') {
             ctx.rerender();
           },
         }, 'Use the course’s spelling for all')) : null,
-      h('p', { class: 'hint' }, 'Speech recognition: ', speech.recognitionSupported()
-        ? 'available ✓ (it may send your audio to an online service - Google, Apple or your browser maker - to transcribe it).'
-        : 'not available in this browser - try Chrome, Edge or Safari to get pronunciation scores.')),
+      h('p', { class: 'hint' }, speech.recognitionSupported()
+        ? 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.'
+        : speech.RECOGNITION_ERRORS.unsupported)),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
       h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),

@@ -206,7 +206,7 @@ function setup(ctx) {
     return h('button', {
       type: 'button', class: `choice${m.id === mode ? ' selected' : ''}`, disabled,
       'aria-pressed': String(m.id === mode),
-      title: disabled ? 'Speech recognition isn’t available in this browser' : null,
+      title: disabled ? 'Speech recognition is unavailable on this device' : null,
       onclick: (e) => { mode = m.id; select(modeButtons, e.currentTarget); paintHint(); refreshScopes(); },
     }, icon(m.icon, 20), h('b', null, m.name), h('small', null, disabled ? 'Not supported here' : m.desc));
   });

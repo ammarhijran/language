@@ -2,7 +2,7 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight build 1 of 1.0.0 used revision `0298a41f`. The next candidate is on `parity/shared-mobile`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight build 1 of 1.0.0 used revision `0298a41f`. Build 2 used `44da4a40`. The next candidate is on `parity/iphone-features`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
@@ -15,24 +15,25 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 ## Test this build
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
+- Open Practice and choose Speak while offline. The microphone should remain available on a phone with speech recognition. Reconnect, leave the app and return. Check that the microphone stays off until you tap it. Try a language different from the iPhone system language. If a language check fails, tap again without restarting. Verify the score and manual stop on the phone.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue. Interrupt recording or lock the phone before the final clip arrives. Check that the microphone turns off and the previous clip remains available. An incomplete recording must never be credited or played as a successful attempt.
 - Set a study reminder and cancel it. Open the support and privacy pages. Relaunch offline to check saved progress.
 - Test the lesson experience separately from the sample comparison. The comparison recordings do not replace device speech.
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Build 1 has been used. The examples below assume 2 is still free. Confirm it before archiving. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 and 2 have been used. The examples below assume 3 is still free. Confirm it before archiving. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
-scripts/ios-beta.sh archive 2
+scripts/ios-beta.sh archive 3
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/2/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/3/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
 ```sh
-scripts/ios-beta.sh upload 2
+scripts/ios-beta.sh upload 3
 ```
 
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.

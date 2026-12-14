@@ -81,7 +81,8 @@ function bridge({ os, locales, simulateOffline }) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
         case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
-        case 'SpeechRecognition.available': return { available: true };
+        // The phone's default locale can be unavailable while the course works.
+        case 'SpeechRecognition.available': return { available: os !== 'ios' };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
         case 'SpeechRecognition.requestPermissions':

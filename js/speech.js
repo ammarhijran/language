@@ -90,7 +90,10 @@ if (NATIVE) {
     document.addEventListener('visibilitychange', onForeground);
     document.addEventListener('resume', onForeground); // Capacitor's "app came back" event
   }
-  if (nativeRecognition) {
+  // On iOS available() tests the phone's default locale and current service
+  // status. A negative result at launch says nothing about the course language.
+  // Check the requested locale on every mic tap, including after a resume.
+  if (nativeRecognition && nativePlatform() !== 'ios') {
     STT.available().then((r) => { nativeRecognition = !!r?.available; notifyVoices(); }).catch(() => {});
   }
 } else if (synth) {
@@ -440,10 +443,17 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
         // Return the error the word exercise uses to try the course locale.
-        const languages = await STT.getSupportedLanguages().then((r) => r?.languages, () => null);
+        const languages = await Promise.race([
+          STT.getSupportedLanguages().then((r) => r?.languages, () => null),
+          new Promise((resolve) => { timer = setTimeout(() => resolve(null), 3000); }),
+        ]);
+        clearTimeout(timer);
         if (stopped) return aborted;
+        // Don't prompt for permissions or start the mic on a failed lookup.
+        // A late response can't resume this attempt or take over a new one.
+        if (!Array.isArray(languages) || !languages.length) return { ok: false, error: 'locale-unavailable' };
         const key = (locale) => locale.toLowerCase().replace('_', '-');
-        if (languages?.length && !languages.some((locale) => key(locale) === key(lang))) {
+        if (!languages.some((locale) => typeof locale === 'string' && key(locale) === key(lang))) {
           return { ok: false, error: 'language-not-supported' };
         }
       }
@@ -576,6 +586,7 @@ export const RECOGNITION_ERRORS = {
   network: 'Speech recognition needs an internet connection.',
   busy: 'The microphone is busy - wait a moment and try again.',
   'language-not-supported': 'Speech recognition on this device doesn’t support this language.',
+  'locale-unavailable': 'Couldn’t check this language. Tap the mic to try again.',
   unsupported: NATIVE
     ? 'Speech recognition isn’t available on this device.'
     : 'Speech recognition isn’t available in this browser. Try Chrome, Edge or Safari.',
