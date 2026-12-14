@@ -48,6 +48,32 @@ async function serve() {
   return child;
 }
 
+// Japanese adds a reading toggle. With XL text its wrapped player used to
+// cover the glossary even after the browser scrolled a word into view.
+async function checkReaderFocus(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 780 }, hasTouch: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['ja', 'xl']);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/read/ja-new-neighbour');
+    const words = page.locator('.read-gloss-item');
+    const sheet = page.locator('.sheet');
+    await words.first().tap();
+    await sheet.waitFor();
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({ state: 'detached' });
+    await page.keyboard.press('Tab'); // next Listen button
+    await page.keyboard.press('Tab'); // next word
+    const visible = await words.nth(1).evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return el === document.activeElement && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    if (!visible) throw new Error('The second Japanese glossary word lost focus or is behind a pinned control.');
+    await page.keyboard.press('Enter');
+    await sheet.waitFor();
+  } finally { await ctx.close(); }
+}
+
 async function walk(browser, lang, pack, texts) {
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
@@ -274,6 +300,7 @@ async function walk(browser, lang, pack, texts) {
   try {
     for (const code of codes) {
       const started = Date.now();
+      if (code === 'ja') await checkReaderFocus(browser);
       const { pages, problems } = await walk(browser, code, languages[code], await loadTexts(code));
       console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
       all.push(...problems);
