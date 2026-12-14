@@ -4,6 +4,8 @@ The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing 
 
 Internal TestFlight build 1 of 1.0.0 used revision `0298a41f`. Build 2 used `44da4a40`. The next candidate is on `parity/iphone-features`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
+See [platform coverage and physical phone checks](PLATFORM-COVERAGE.md) before approving a build.
+
 ## On the Mac
 
 Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.

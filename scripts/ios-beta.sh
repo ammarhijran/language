@@ -14,8 +14,8 @@ case "$mode" in
   --help|-h) usage; exit 0 ;;
   simulator|launch) [[ $# == 1 ]] || { usage; exit 2; } ;;
   archive|upload)
-    [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 2 to 9999."
-    (( $2 >= 2 )) || fail "Build 1 went to TestFlight. Use 2 or higher, above the latest build in App Store Connect."
+    [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 3 to 9999."
+    (( $2 >= 3 )) || fail "Builds 1 and 2 went to TestFlight. Use 3 or higher, above the latest build in App Store Connect."
     [[ ${APPLE_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]] || fail "Set APPLE_TEAM_ID to the ten-character identifier for your Apple Developer team."
     build=$2 ;;
   *) usage; exit 2 ;;
