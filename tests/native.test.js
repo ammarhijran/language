@@ -521,3 +521,53 @@ test('a late native start is stopped again unless the learner began another atte
   listeners['App.appStateChange']({ isActive: false });
   await next.result;
 });
+
+test('Egyptian practice prefers the requested locale and retries only a confirmed missing dialect', async t => {
+  const { default: ar } = await import('../js/languages/ar/index.js');
+  const word = ar.words.find(w => w.dialect === 'Egyptian');
+  const previous = handlers.SpeechRecognition;
+  platform = 'ios';
+  t.after(() => { handlers.SpeechRecognition = previous; platform = 'android'; });
+  let languages = ['ar_SA'];
+  const starts = [];
+  handlers.SpeechRecognition = {
+    getSupportedLanguages: () => ({ languages }),
+    requestPermissions: () => ({ speechRecognition: 'granted' }),
+    start: ({ language }) => { starts.push(language); return { matches: [word.tr] }; },
+  };
+  assert.ok((await speech.listenFor(ar, word).result).ok);
+  assert.deepEqual(starts, ['ar-SA']);
+  languages = ['ar_SA', 'ar_EG'];
+  assert.ok((await speech.listenFor(ar, word).result).ok);
+  assert.deepEqual(starts, ['ar-SA', 'ar-EG']);
+  const queries = () => countCalls('SpeechRecognition', 'getSupportedLanguages');
+  const before = queries();
+  handlers.SpeechRecognition.requestPermissions = () => ({ speechRecognition: 'denied' });
+  assert.equal((await speech.listenFor(ar, word).result).error, 'not-allowed');
+  languages = null;
+  assert.equal((await speech.listenFor(ar, word).result).error, 'locale-unavailable');
+  assert.equal(queries(), before + 2);
+  assert.deepEqual(starts, ['ar-SA', 'ar-EG']);
+});
+
+test('a recogniser error after the recording deadline cannot start another attempt', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; });
+  const starts = [];
+  let reject;
+  handlers.SpeechRecognition = {
+    checkPermissions: () => ({ speechRecognition: 'granted' }),
+    start: ({ language }) => {
+      starts.push(language);
+      return new Promise((_, fail) => { reject = fail; });
+    },
+    stop: () => reject(new Error('Language not supported')),
+  };
+  const ar = { speechLang: 'ar-SA', speech: () => ({ lang: 'ar-EG' }) };
+  const session = speech.listenFor(ar, {}, { maxMs: 12000 });
+  await flush();
+  mock.timers.tick(12000);
+  await flush();
+  assert.deepEqual(starts, ['ar-EG']);
+  assert.equal((await session.result).ok, false);
+});

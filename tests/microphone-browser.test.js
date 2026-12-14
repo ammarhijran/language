@@ -55,7 +55,7 @@ function fakeRecorder(t) {
   const tracks = [];
   const recorders = [];
   const permission = t.mock.method(navigator.mediaDevices, 'getUserMedia', async () => {
-    const track = { stop: t.mock.fn() };
+    const track = Object.assign(new EventTarget(), { stop: t.mock.fn(), readyState: 'live' });
     tracks.push(track);
     return { getTracks: () => [track] };
   });
@@ -144,4 +144,90 @@ test('abort resolves during the permission sheet and releases a late grant in is
   assert.equal(await next.stopped, null);
   assert.equal(tracks[0].stop.mock.callCount(), 1);
   assert.equal(createURL.mock.callCount(), 0);
+});
+
+test('unsolicited recorder stops discard partial data, including a racing Stop tap', async t => {
+  const { tracks, recorders, createURL } = fakeRecorder(t);
+  for (const tap of [false, true]) {
+    const clip = await speech.startRecording();
+    const rec = recorders.at(-1);
+    rec.data('partial');
+    rec.state = 'inactive'; // source stopped before the queued stop event
+    if (tap) clip.stop();
+    rec.onstop();
+    assert.equal(await clip.stopped, null);
+    assert.equal(tracks.at(-1).stop.mock.callCount(), 1);
+    assert.equal(createURL.mock.callCount(), 0);
+  }
+});
+
+test('lost microphone ends the attempt immediately, even without a recorder callback', async t => {
+  const { tracks, recorders, createURL } = fakeRecorder(t);
+  const clip = await speech.startRecording({ maxMs: 90000 });
+  t.after(() => clip.stop());
+  recorders[0].data('partial');
+  tracks[0].readyState = 'ended';
+  tracks[0].dispatchEvent(new Event('ended'));
+  assert.equal(tracks[0].stop.mock.callCount(), 1);
+  assert.equal(await clip.stopped, null);
+  const next = await speech.startRecording();
+  recorders[0].data('late');
+  recorders[0].onstop();
+  tracks[0].dispatchEvent(new Event('ended'));
+  assert.equal(createURL.mock.callCount(), 0);
+  assert.equal(tracks[1].stop.mock.callCount(), 0);
+  next.stop();
+  recorders[1].data('fresh');
+  recorders[1].onstop();
+  assert.equal(await next.stopped, 'blob:test');
+  assert.equal(createURL.mock.callCount(), 1);
+});
+
+test('a pending dialect retry cannot reopen the mic after Stop, pagehide or another exercise', async () => {
+  const ar = { speechLang: 'ar-SA', speech: () => ({ lang: 'ar-EG' }) };
+  for (const action of ['stop', 'leave', 'replace']) {
+    const first = speech.listenFor(ar, {}, { maxMs: 12000 });
+    const primary = current;
+    primary.onerror({ error: 'language-not-supported' });
+    let replacement;
+    if (action === 'stop') first.stop();
+    if (action === 'leave') window.dispatchEvent(new Event('pagehide'));
+    if (action === 'replace') replacement = speech.listen({ lang: 'ja-JP' });
+    const active = current;
+    await Promise.resolve();
+    assert.equal(current, active);
+    assert.equal((await first.result).error, 'aborted');
+    if (replacement) {
+      current.onresult({ results: [[{ transcript: 'はい' }]] });
+      assert.equal((await replacement.result).ok, true);
+    }
+  }
+});
+
+test('a track already ended before the grant or Stop tap cannot produce a recording', async t => {
+  const { tracks, recorders, permission, createURL } = fakeRecorder(t);
+  const ended = { readyState: 'ended', stop: t.mock.fn() };
+  permission.mock.mockImplementationOnce(async () => ({ getTracks: () => [ended] }));
+  assert.equal(await speech.startRecording(), null);
+  assert.equal(ended.stop.mock.callCount(), 1);
+  assert.equal(recorders.length, 0);
+  const clip = await speech.startRecording();
+  recorders[0].data('partial');
+  tracks[0].readyState = 'ended';
+  clip.stop();
+  recorders[0].onstop();
+  assert.equal(await clip.stopped, null);
+  assert.equal(createURL.mock.callCount(), 0);
+});
+
+test('a browser language error after the line deadline cannot reopen the mic', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ar = { speechLang: 'ar-SA', speech: () => ({ lang: 'ar-EG' }) };
+  const session = speech.listenFor(ar, {}, { maxMs: 12000 });
+  const primary = current;
+  primary.stop = () => primary.onerror({ error: 'language-not-supported' });
+  t.mock.timers.tick(12000);
+  await Promise.resolve();
+  assert.equal(current, primary);
+  assert.equal((await session.result).ok, false);
 });

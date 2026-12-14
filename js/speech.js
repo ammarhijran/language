@@ -465,6 +465,7 @@ function nativeError(err) {
 // A permission sheet can itself pause Android or make iOS inactive. Use the
 // background event on each OS so accepting the prompt still works normally.
 let microphone;
+let captureRevision = 0;
 let nativeListener;
 if (NATIVE && hasPlugin('SpeechRecognition')) {
   // Permission callbacks can start the engine after an earlier stop was ignored.
@@ -474,7 +475,10 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
     if (event?.status === 'started' && !nativeListener) STT.stop().catch(() => {});
   }).catch(() => {});
 }
-function interruptCapture() { microphone?.abort(); }
+function interruptCapture() {
+  captureRevision++; // also invalidate any pending language retry between recognisers
+  microphone?.abort();
+}
 function beginCapture() {
   interruptCapture();
   microphone = new AbortController();
@@ -508,6 +512,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
     if (stopped) return;
     stopped = true;
     expired = timedOut;
+    if (expired) captureRevision++; // accept final words, never reopen the mic on a late error
     if (nativeListener === owner) nativeListener = null;
     clearTimeout(timer);
     if (!started) { finish(aborted); return; }
@@ -521,7 +526,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
     try {
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
-        // Return the error the word exercise uses to try the course locale.
+        // Report an unsupported locale separately from a failed lookup.
         const languages = await Promise.race([
           STT.getSupportedLanguages().then((r) => r?.languages, () => null),
           new Promise((resolve) => { timer = setTimeout(() => resolve(null), 3000); }),
@@ -642,6 +647,7 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
     // A long attempt is stopped (not aborted) at its limit, so what was said so far still counts.
     timer = setTimeout(() => {
       if (!long) { finish({ ok: false, error: 'no-speech' }); return; }
+      captureRevision++; // the browser can report a language error while stopping
       try { r.stop(); } catch { /* ignore */ }
       timer = setTimeout(() => finish(heard() || { ok: false, error: 'no-speech' }), 1500);
     }, limit);
@@ -653,6 +659,23 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
   });
 
   return { result, stop: () => { try { r.stop(); } catch { /* ignore */ } } };
+}
+
+/** Score words and reader lines with the requested dialect first. Only an
+ * unsupported locale permits one retry in the course's default language. */
+export function listenFor(pack, entry, { maxMs } = {}) {
+  const lang = pack.speech?.(entry)?.lang || pack.speechLang;
+  let attempt = listen({ lang, maxMs });
+  if (!pack.speechLang || lang === pack.speechLang) return attempt;
+  const revision = captureRevision;
+  let stopped = false;
+  const result = attempt.result.then(first => {
+    if (first.ok || first.error !== 'language-not-supported') return first;
+    if (stopped || revision !== captureRevision) return { ok: false, error: 'aborted' };
+    attempt = listen({ lang: pack.speechLang, maxMs });
+    return attempt.result;
+  });
+  return { result, stop() { stopped = true; attempt.stop(); } };
 }
 
 export const RECOGNITION_ERRORS = {
@@ -688,10 +711,14 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   let stopping = false;
   let settled = false;
   const stopped = new Promise((resolve) => { resolveClip = resolve; });
+  const sourceEnded = () => { if (!stopping) cancel(); };
   function release() {
     const active = stream;
     stream = null;
-    active?.getTracks().forEach((track) => track.stop());
+    active?.getTracks().forEach((track) => {
+      track.removeEventListener?.('ended', sourceEnded);
+      track.stop();
+    });
   }
   function finish(keep) {
     if (settled) return;
@@ -710,12 +737,17 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   }
   function stop() {
     if (stopping || settled) return stopped;
+    // An interrupted source may have stopped before its event reaches us.
+    if (rec.state === 'inactive' || stream?.getTracks().some(track => track.readyState === 'ended')) {
+      finish(false);
+      return stopped;
+    }
     stopping = true;
     clearTimeout(timer);
     // A normal stop delivers the last chunk asynchronously. Give up if the
     // WebView never sends its final event, without keeping the mic open.
     timer = setTimeout(() => finish(false), 2000);
-    try { if (rec.state !== 'inactive') rec.stop(); }
+    try { rec.stop(); }
     catch { finish(false); }
     finally { release(); }
     return stopped;
@@ -733,11 +765,17 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
     });
     await Promise.race([permission, stopped]);
     if (settled) return null;
+    for (const track of stream.getTracks()) {
+      if (track.readyState === 'ended') { finish(false); return null; }
+      track.addEventListener?.('ended', sourceEnded);
+    }
     rec = new MediaRecorder(stream);
     rec.ondataavailable = (e) => { if (!settled && e.data.size) chunks.push(e.data); };
     // An error can be followed by dataavailable and stop with a partial clip.
     rec.onerror = () => finish(false);
-    rec.onstop = () => finish(true);
+    // A lost input can also deliver dataavailable and stop without an error.
+    // Keep only an explicit Stop or a completed recording timer.
+    rec.onstop = () => finish(stopping);
     rec.start();
     if (!settled) timer = setTimeout(stop, maxMs);
     return { stopped, stop };

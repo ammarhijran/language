@@ -60,8 +60,6 @@ function sayable(ctx, text, entry) {
   if (typeof ctx.lang.speech !== 'function') return entry.tr;
   return text?.dialect && !entry.dialect ? { ...entry, dialect: text.dialect } : entry;
 }
-/** The recogniser's locale for a line (Egyptian Arabic listens as ar-EG). */
-const listenLang = (ctx, entry) => (typeof ctx.lang.speech === 'function' && ctx.lang.speech(entry)?.lang) || ctx.lang.speechLang;
 
 /** Reader options, remembered on this device (settings aren't synced). */
 function prefs(ctx) {
@@ -982,7 +980,7 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
     // A whole line takes longer than a word: listen() keeps going through
     // pauses until the mic is tapped again or maxMs runs out.
     status.textContent = 'Listening… say the line, then tap the mic again';
-    session = speech.listen({ lang: listenLang(ctx, entry), maxMs: listenTimeout(line.tr) });
+    session = speech.listenFor(lang, entry, { maxMs: listenTimeout(line.tr) });
     const res = await session.result;
     session = null;
     if (disposed) return;

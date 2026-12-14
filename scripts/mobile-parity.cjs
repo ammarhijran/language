@@ -151,6 +151,9 @@ async function check(browser, os) {
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
   const shot = async (name, compare = false) => {
+    // A previous click can leave WebKit highlighting a native checkbox when
+    // its label moves under the pointer. Compare both screens at rest.
+    if (compare) await p.mouse.move(0, 0);
     await p.evaluate(() => document.fonts.ready);
     // Learn draws the trail in an animation frame after ResizeObserver.
     // Wait for all nodes and the next paint before comparing exact pixels.

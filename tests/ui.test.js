@@ -485,6 +485,38 @@ test('speakPractice listens for Egyptian Arabic in Egyptian entries', () => {
   msa.leave();
 });
 
+test('Egyptian reader lines retry an unsupported locale once and keep listening through pauses', async t => {
+  const { loadTexts } = await import('../js/reader.js');
+  const { default: read } = await import('../js/views/read.js');
+  await loadTexts('ar');
+  const ctx = ctxFor(ar);
+  ctx.settings = {};
+  ctx.store = { getOwnTexts: () => [], getSettings: () => ctx.settings };
+  const layout = { requestAnimationFrame() {}, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {}, innerHeight: 780 };
+  Object.assign(globalThis, layout);
+  FakeEl.prototype.getBoundingClientRect = function () { return this.className.includes('read-bar') ? { bottom: 90 } : { top: 120, bottom: 170 }; };
+  t.after(() => {
+    ctx.leave();
+    for (const key of Object.keys(layout)) delete globalThis[key];
+    delete FakeEl.prototype.getBoundingClientRect;
+  });
+  const view = read(ctx, 'coffee-for-two', 'roleplay', '0');
+  byText(view, 'Start').click();
+  const mic = view.find(e => e.getAttribute('aria-label') === 'Say the line');
+  mic.click();
+  const dialect = recognitions.at(-1);
+  assert.equal(dialect.lang, 'ar-EG');
+  dialect.onerror({ error: 'language-not-supported' });
+  await wait();
+  const fallback = recognitions.at(-1);
+  assert.equal(fallback.lang, 'ar-SA');
+  assert.equal(fallback.continuous, true);
+  fallback.onerror({ error: 'language-not-supported' });
+  await wait();
+  assert.equal(recognitions.at(-1), fallback);
+  assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+});
+
 test('word page: other course words in the example sentence link to their pages, never the word itself', () => {
   const word = uk.words.find((w) => w.id === 'кава') || uk.words.find((w) => w.ex && /\s/.test(w.ex[0]));
   const parts = linkedSentence(ctxFor(uk), word.ex[0], word);

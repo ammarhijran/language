@@ -222,8 +222,6 @@ export function sayLater(ctx, target, ms = 300) {
  */
 export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const { lang } = ctx;
-  // Egyptian entries are recognised as Egyptian Arabic (ar-EG).
-  const listenLang = lang.speech(word).lang;
   const canRecognize = speech.recognitionSupported();
   let best = 0;
   let attempts = 0;
@@ -261,13 +259,8 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     mic.classList.add('live');
     mic.setAttribute('aria-label', 'Stop listening');
     status.textContent = speech.manualStop() ? 'Listening… tap the mic again when you’re done' : 'Listening… speak now';
-    session = speech.listen({ lang: listenLang, maxMs });
-    let res = await session.result;
-    // A recogniser without the regional locale (iOS has no ar-EG) gets the pack's own.
-    if (!res.ok && res.error === 'language-not-supported' && listenLang !== lang.speechLang && !disposed) {
-      session = speech.listen({ lang: lang.speechLang, maxMs });
-      res = await session.result;
-    }
+    session = speech.listenFor(lang, word, { maxMs });
+    const res = await session.result;
     session = null;
     // The card or screen went away while listening: don't score or reward the old word.
     if (disposed) return;
