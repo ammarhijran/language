@@ -15,7 +15,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 ## Test this build
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
-- Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
+- Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue. Interrupt recording or lock the phone before the final clip arrives. Check that the microphone turns off and the previous clip remains available. An incomplete recording must never be credited or played as a successful attempt.
 - Set a study reminder and cancel it. Open the support and privacy pages. Relaunch offline to check saved progress.
 - Test the lesson experience separately from the sample comparison. The comparison recordings do not replace device speech.
 

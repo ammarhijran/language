@@ -80,7 +80,10 @@ globalThis.MediaRecorder = class {
     if (this.state === 'inactive') return;
     this.state = 'inactive';
     log.push('stop');
-    setTimeout(() => this.onstop?.(), 1);
+    setTimeout(() => {
+      this.ondataavailable?.({ data: new Blob(['sample']) });
+      this.onstop?.();
+    }, 1);
   }
 };
 globalThis.Audio = class {
