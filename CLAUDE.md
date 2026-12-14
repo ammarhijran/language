@@ -253,7 +253,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
   permission. Production needs 12 testers for 14 days (new personal account). The App Store is
   on hold (no budget for the programme yet).
-- On Play on 6 December 2026 (since replaced by 296, 309 and now 316, below): build 281 (1.0.0; no word cut in two at any width; commit
+- On Play on 6 December 2026 (since replaced by 296, 309, 316 and now 330, below): build 281 (1.0.0; no word cut in two at any width; commit
   bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test; the 12-tester requirement is met (9 December), and the
   14 days of a continuous closed test are what remain before production access.
   The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
@@ -367,7 +367,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   build 3. Codex's later 9e764b50 is not merged. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
   text to paste, and the file now holds it. A merge made outside this session still needs new
-  release notes when it changes the app: check the file after every merged PR.
+  release notes when it changes the app: check the file after every merged PR. Bundle 330
+  (run 49249230811; .aab SHA-256 c19f679a...) passed review with the hand-pasted notes and
+  was released to the closed test on 14 December, 12:47: the live release, the fourth update
+  in the 14-day window. When a bundle's own notes are wrong, App can paste corrected text
+  (matched by SHA-256 against the committed file); no rebuild is needed.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -420,7 +424,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone — everything since build 46 has only run in desktop Chromium. iOS
-   TestFlight build 1 (13 December) is waiting for the owner's test on his iPhone.
+   TestFlight builds 1 and 2 (13 and 14 December) are waiting for the owner's test on his
+   iPhone; the next iOS upload is build 3.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: 12 testers are opted in (9 December); the 14-day continuous run remains.
