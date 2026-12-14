@@ -2,6 +2,7 @@
 // achievements, challenges and goals. Overlays wait while a session is running
 // so they never interrupt an exercise; they appear on the summary screen.
 import { h, icon } from './ui.js';
+import { feedbackTap } from './native.js';
 import * as game from './game.js';
 import { sfx } from './sfx.js';
 
@@ -134,6 +135,6 @@ function show(batch, done) {
         c.link || more.some((x) => content(x).link) ? h('button', { type: 'button', class: 'btn ghost wide', onclick: () => close('#/journey') }, 'See all badges') : null)));
   document.body.append(overlay);
   document.addEventListener('keydown', onKey, true);
-  navigator.vibrate?.(30);
+  feedbackTap(30);
   requestAnimationFrame(() => ok.focus({ preventScroll: true }));
 }
