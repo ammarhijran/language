@@ -223,6 +223,35 @@ test('native speech resolves the dialect after refreshing, then retries a failed
   }
 });
 
+test('iPhone compares the exact download after reordering and refuses stale indexes', async (t) => {
+  const previous = engineVoices;
+  const lookup = handlers.TextToSpeech.getSupportedVoices;
+  t.after(() => {
+    engineVoices = previous;
+    handlers.TextToSpeech.getSupportedVoices = lookup;
+    platform = 'android';
+  });
+  platform = 'ios';
+  const compact = voice('com.apple.voice.compact.ja-JP.Kyoko', 'ja-JP', 'Kyoko');
+  const enhanced = voice('com.apple.voice.enhanced.ja-JP.Kyoko', 'ja-JP', 'Kyoko');
+  engineVoices = [compact, enhanced];
+  assert.equal(await speech.speak('こんにちは', { lang: 'ja-JP' }), true);
+  assert.equal(calls.findLast(c => c.method === 'speak').options.voice, 1);
+  engineVoices = [EN, compact, enhanced];
+  let errors = 0;
+  const preview = () => speech.previewVoice('こんにちは', enhanced, 0.95, () => errors++);
+  assert.equal(await preview(), true);
+  assert.equal(calls.findLast(c => c.method === 'speak').options.voice, 2);
+  const before = countCalls('TextToSpeech', 'speak');
+  engineVoices = [compact, EN, TR];
+  handlers.TextToSpeech.getSupportedVoices = () => { throw new Error('voice service busy'); };
+  assert.equal(await preview(), false, 'failed refresh');
+  handlers.TextToSpeech.getSupportedVoices = lookup;
+  assert.equal(await preview(), false, 'download removed');
+  assert.equal(errors, 2);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before);
+});
+
 test('iOS listening checks the exact locale and both permissions before starting', async (t) => {
   const previous = handlers.SpeechRecognition;
   platform = 'ios';

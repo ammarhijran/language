@@ -1,5 +1,11 @@
 # Verbuzo voice trials
 
+## Try the voices used in lessons
+
+Open **Settings > Audio > Find a more natural voice** for the device's install steps. On iPhone, look in Accessibility under Read & Speak or Spoken Content, then Voices. Try an Enhanced or Premium download for the course language if available. On Android, use Install voice data. Return to Verbuzo, choose Automatic or compare individual voices. The labels come from system names and identifiers. Sound quality still needs a listening check.
+
+**Compare voices** plays the selected voice or reports a playback failure. This keeps several unavailable voices from playing the same fallback. Lesson playback still retries a failed online voice locally when possible. Online voices send the text to the provider. The offline comparison page below plays fixed recordings separately.
+
 Settings > Audio plays a sample from the current course. Each course keeps its own speed. Read & Listen uses the same setting. The two Arabic varieties share the speed and have separate voice selectors. A saved choice wins while available. Automatic selection gives a small preference to the following voices when the device exposes them alongside comparable voices. For Standard Arabic it favours ar-SA and ar-001. The device may offer entirely different names.
 
 | Course | Azure stock voice to audition | What a fluent listener should check |

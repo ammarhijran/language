@@ -1,7 +1,7 @@
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
-import { voiceBanner } from '../components.js';
+import { voiceBanner, voiceInstallHelp } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
@@ -54,7 +54,6 @@ export default function settings(ctx, section = '') {
   const showValues = () => { for (const [el, fn] of values) { try { el.textContent = fn(); } catch { el.textContent = ''; } } };
 
   const speed = () => store.speechRate(lang.code);
-  const QUALITY = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
   function voicePicker(id, key, label, target) {
     const sample = lang.speech(target);
     const opts = { regions: sample.regions, strict: !!sample.alt };
@@ -80,27 +79,29 @@ export default function settings(ctx, section = '') {
       const automatic = speech.pickVoice(sample.lang, opts);
       set(select, h('option', { value: '' }, 'Automatic'),
         voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
-          `${v.name} (${v.lang})${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
+          `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
       select.disabled = !voices.length;
       status.textContent = inUse
-        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${inUse.name} (${inUse.lang})${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
+        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${speech.voiceLabel(inUse)}${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
         : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
         : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';
       compare.hidden = voices.length < 2;
       if (compare.hidden) return;
       set(list, voices.map((v) => {
         const active = inUse?.voiceURI === v.voiceURI;
+        const name = speech.voiceLabel(v);
         return h('div', { class: `voice-row${active ? ' selected' : ''}` },
           h('button', {
-            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${v.name}`, disabled: !speech.available(v),
-            onclick: () => speech.speak(lang.speech(target).text, { lang: sample.lang, voiceURI: v.voiceURI, rate: speed(), ...opts }),
+            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${name}`, disabled: !speech.available(v),
+            onclick: () => speech.previewVoice(lang.speech(target).text, v, speed(),
+              () => ctx.toast('This voice couldn’t play. Try another voice or install one.')),
           }, icon('volume')),
           h('span', { class: 'voice-name' },
-            h('b', null, v.name),
-            h('small', null, [v.lang, QUALITY[speech.voiceQuality(v)], speech.isOnlineVoice(v) ? 'needs internet' : null,
+            h('b', null, name),
+            h('small', null, [speech.isOnlineVoice(v) ? 'needs internet' : 'on device',
               automatic?.voiceURI === v.voiceURI ? 'suggested' : null].filter(Boolean).join(' · '))),
           active ? h('span', { class: 'voice-on' }, icon('check', 16), 'In use')
-            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${v.name}`,
+            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${name}`,
               onclick: () => { use(v.voiceURI); select.focus(); } }, 'Use'));
       }));
     }
@@ -386,6 +387,10 @@ export default function settings(ctx, section = '') {
     },
       voicePicker('voice', lang.code, lang.code === 'ar' ? 'Standard Arabic voice' : `${lang.name} voice`, lang.sampleSentence),
       lang.code === 'ar' ? voicePicker('voice-eg', 'ar-EG', 'Egyptian Arabic voice', lang.byId('عاملايه')) : null,
+      speech.ttsSupported() ? h('details', { class: 'voice-fixes' },
+        h('summary', null, 'Find a more natural voice'),
+        h('div', { class: 'hint' }, voiceInstallHelp(lang)),
+        h('p', { class: 'hint' }, 'Try an Enhanced or Premium voice if available. Return here and choose Automatic or compare voices. Online voices send the text to their provider.')) : null,
       h('label', { class: 'field', for: 'rate' }, h('span', null, `${lang.name} speed `, rateOut), rate),
       h('label', { class: 'field inline' }, autoplay, h('span', null, 'Play words automatically')),
       h('label', { class: 'field inline' }, sounds, h('span', null, 'Sounds for right and wrong answers, combos and rewards')),

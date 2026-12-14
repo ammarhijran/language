@@ -288,7 +288,7 @@ const pack = makePack({
     return { text, lang: 'ja-JP', slow: e.kana ? pausedJapanese(text, e.kana) : null };
   },
   voiceHelp: {
-    ios: 'Open Settings → Accessibility → Spoken Content → Voices → Japanese and download a voice (e.g. Kyoko).',
+    ios: 'Open Settings → Accessibility → Read & Speak (Spoken Content on older versions) → Voices → Japanese and download a voice (e.g. Kyoko).',
     android: 'Open Settings → search “Text-to-speech” → set the preferred engine to Speech Services by Google → Install voice data → Japanese.',
     mac: 'Open System Settings → Accessibility → Spoken Content → System voice → Manage Voices… → Japanese (Kyoko).',
     windows: 'Open Settings → Time & language → Speech → Manage voices → Add voices → Japanese (Haruka), then restart the browser. Microsoft Edge also has free online Japanese voices.',

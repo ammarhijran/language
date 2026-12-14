@@ -399,6 +399,15 @@ export function recorder(ctx, target) {
   return wrap;
 }
 
+export function voiceInstallHelp(lang) {
+  return [
+    lang.voiceHelp[platform()] || lang.voiceHelp.other,
+    speech.canInstallVoices()
+      ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
+      : null,
+  ];
+}
+
 /**
  * Banner explaining how to install a voice when none exists for the language
  * (`lang`: the locale to check, default the pack's). The app then plays no
@@ -421,10 +430,7 @@ export function voiceBanner(ctx, { lang = ctx.lang.speechLang, style } = {}) {
       set(el,
         h('b', null, `No ${ctx.lang.name} voice found. `),
         'Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation. ',
-        ctx.lang.voiceHelp[platform()] || ctx.lang.voiceHelp.other,
-        speech.canInstallVoices()
-          ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
-          : null,
+        voiceInstallHelp(ctx.lang),
       );
     }
   };

@@ -26,7 +26,8 @@ export const recordingSupported = () =>
   typeof navigator !== 'undefined' && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 const langPrefix = (lang) => lang.toLowerCase().split(/[-_]/)[0];
-const voiceLang = (v) => (v.lang || '').toLowerCase().replace('_', '-');
+const normalizeLocale = (lang) => lang.toLowerCase().replace('_', '-');
+const voiceLang = (v) => normalizeLocale(v.lang || '');
 
 let voicesLoaded = false;
 const voiceListeners = new Set();
@@ -153,6 +154,15 @@ export function voiceQuality(v) {
 
 const QUALITY_SCORE = { premium: 40, enhanced: 30, standard: 0, basic: -30, novelty: -100 };
 
+// Apple can return several downloads with the same name and locale. Only
+// show a tier when the engine identifies one, without repeating it in a name.
+const TIERS = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
+export function voiceLabel(v) {
+  const tier = TIERS[voiceQuality(v)] || (/^com\.apple\.voice\.(super-)?compact\./i.test(v.voiceURI) ? 'Compact' : '');
+  const suffix = tier && !v.name.toLowerCase().includes(tier.toLowerCase()) ? ` · ${tier}` : '';
+  return `${v.name} (${v.lang})${suffix}`;
+}
+
 /**
  * How well a voice suits `regions` (locales, most wanted first): quality,
  * online voices only while online (and natively, local voices first: they
@@ -161,11 +171,11 @@ const QUALITY_SCORE = { premium: 40, enhanced: 30, standard: 0, basic: -30, nove
 export function rankVoice(v, { regions = [], online = true, native = false } = {}) {
   let score = QUALITY_SCORE[voiceQuality(v)];
   if (isOnlineVoice(v)) score += !online ? -50 : native ? -5 : 20;
-  const at = regions.findIndex((r) => r.toLowerCase().replace('_', '-') === voiceLang(v));
+  const at = regions.findIndex((r) => normalizeLocale(r) === voiceLang(v));
   if (at === 0) score += 10;
   else if (at > 0) score += 5;
   if (v.default) score += 1;
-  if (isCourseVoice(v) && regions.some((r) => r.toLowerCase() === voiceLang(v))) score += 2;
+  if (at >= 0 && isCourseVoice(v)) score += 2;
   return score;
 }
 
@@ -176,7 +186,7 @@ export function voicesFor(lang, { regions = [lang], strict = false } = {}) {
   const p = langPrefix(lang);
   const opts = { regions, online: isOnline(), native: NATIVE };
   return allVoices()
-    .filter((v) => strict ? voiceLang(v) === lang.toLowerCase() : langPrefix(voiceLang(v)) === p)
+    .filter((v) => strict ? voiceLang(v) === normalizeLocale(lang) : langPrefix(voiceLang(v)) === p)
     .map((v) => ({ v, score: rankVoice(v, opts) }))
     .sort((a, b) => b.score - a.score || a.v.name.localeCompare(b.v.name))
     .map(({ v }) => v);
@@ -203,14 +213,15 @@ export function canSpeak(lang) {
 export function pickVoice(lang, { voiceURI, regions = [lang], strict = false, localOnly = false } = {}) {
   const voices = voicesFor(lang, { regions, strict })
     .filter((v) => localOnly ? !isOnlineVoice(v) : available(v));
-  const chosen = voices.find((v) => v.voiceURI === voiceURI);
+  const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
   if (chosen) return chosen;
-  // A premium dialect voice should not displace a usable Standard Arabic one.
-  if (lang === 'ar-SA') {
-    const msa = voices.find((v) => regions.some((r) => r.toLowerCase() === voiceLang(v))
-      && !['novelty', 'basic'].includes(voiceQuality(v)));
-    if (msa) return msa;
-  }
+  // A premium voice in another region can pronounce a course differently.
+  // Keep the Standard Arabic rule. Elsewhere don't switch from local speech
+  // to an online provider solely to get a closer accent.
+  const match = voices.find((v) => regions.some((r) => normalizeLocale(r) === voiceLang(v))
+    && !['novelty', 'basic'].includes(voiceQuality(v))
+    && (lang === 'ar-SA' || !isOnlineVoice(v) || isOnlineVoice(voices[0])));
+  if (match) return match;
   return voices[0] || null;
 }
 
@@ -286,7 +297,7 @@ function utter(text, { lang, rate, voice }, onFail) {
 function withVoices(play) {
   if (!ttsSupported()) return Promise.resolve(false);
   const gen = ++speechGen;
-  const ready = () => gen === speechGen ? play(gen) : false;
+  const ready = (fresh) => gen === speechGen ? play(gen, fresh) : false;
   if (NATIVE) return Promise.race([fetchNativeVoices(), sleep(VOICE_LOOKUP_MS)]).then(ready);
   // Safari requires speech to start inside the tap when voices are ready.
   return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
@@ -308,6 +319,23 @@ function playVoice(text, opts, gen, alternate) {
 
 export function speak(text, { lang, rate = 0.9, voiceURI, regions = [lang], strict = false } = {}) {
   return withVoices((gen) => playVoice(text, { lang, rate, voiceURI, regions, strict }, gen));
+}
+
+// A comparison must play the selected voice. Lesson playback can recover from
+// a failed online voice, but doing so here makes different rows sound alike.
+export function previewVoice(text, selected, rate, onUnavailable) {
+  return withVoices(async (gen, fresh) => {
+    const lang = selected.lang;
+    // Native playback uses an index. An old list might now point at a
+    // different voice after a download, so require a successful refresh.
+    const voice = (!NATIVE || fresh) && voicesFor(lang, { strict: true }).find((v) => v.voiceURI === selected.voiceURI
+      && isOnlineVoice(v) === isOnlineVoice(selected) && available(v));
+    const ok = !!voice && await (NATIVE
+      ? speakNative(text, { lang, rate, strict: true }, voice, gen)
+      : utter(text, { lang, rate, voice }));
+    if (!ok && gen === speechGen) onUnavailable?.();
+    return ok;
+  });
 }
 
 // ---------- Speaking a language pack's entries ----------
