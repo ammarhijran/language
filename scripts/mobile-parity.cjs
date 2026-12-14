@@ -259,6 +259,15 @@ async function check(browser, os) {
     await p.locator('#voice-test').click();
     await p.waitForFunction(code => mock.voice?.startsWith(code + '-'), code);
     if (code === 'ar') {
+      // The Standard Arabic picker allows an explicit dialect. The Egyptian
+      // picker still says Automatic and must play its own suggested voice.
+      await p.locator('#voice').selectOption('eg2');
+      await p.waitForFunction(() => mock.voice === 'eg2');
+      assert.equal(await p.locator('#voice-eg').inputValue(), '');
+      await p.locator('#voice-eg-test').click();
+      await p.waitForFunction(() => mock.voice === 'ar-EG');
+      await p.locator('#voice').selectOption('');
+      await p.waitForFunction(() => mock.voice === 'ar-SA');
       await p.locator('#voice-eg').selectOption('eg2');
       await p.waitForFunction(() => mock.voice === 'eg2');
       await p.locator('#voice-test').click();

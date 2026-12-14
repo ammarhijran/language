@@ -543,6 +543,17 @@ test('named voices break ties within each locale without replacing a saved choic
   assert.equal(lastUtterance().voice, msa);
 });
 
+test('Standard Arabic numbers keep the World Arabic voice used in the sample', async () => {
+  const world = voice('Majed', 'ar-001');
+  const dialect = voice('Salma Premium', 'ar-EG');
+  useVoices([dialect, world]);
+  const number = { text: '12', lang: ar.speechLang };
+  await speech.sayFor(ar, number);
+  assert.equal(lastUtterance().voice, world);
+  await speech.sayFor(ar, number, { voices: { ar: dialect.voiceURI } });
+  assert.equal(lastUtterance().voice, dialect);
+});
+
 test('Egyptian network failure changes the reading for a local fallback, including in slow mode', async () => {
   const egypt = voice('Salma Neural', 'ar-EG', { localService: false, fails: true });
   const msa = voice('Majed', 'ar-SA');

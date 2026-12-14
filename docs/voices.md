@@ -6,7 +6,9 @@ Open **Settings > Audio > Find a more natural voice** for the device's install s
 
 **Compare voices**, choosing an individual voice and tapping **Use** request just that voice. If it is unavailable or playback fails, Verbuzo shows a message. The main sample button demonstrates lesson playback, including a local fallback if an online voice fails. The offline comparison page below plays fixed recordings separately.
 
-**Automatic** on Android and iPhone prefers an installed voice for the course locale. Standard Arabic first looks for Saudi or World Arabic voices, even when another dialect is installed. A saved voice wins when available. The opening sound check uses the same choice and excludes unavailable online voices while offline.
+**Automatic** on Android and iPhone prefers an installed voice for the course locale. Standard Arabic looks for installed Saudi or World Arabic voices, including for number practice. If neither is installed, the phone tries a general Arabic download labelled `ar` or `ar-XA` before switching to a network voice or another dialect. A generic label cannot establish the actual accent.
+
+A saved voice wins when available. Choosing an Egyptian speaker for Standard Arabic leaves the Egyptian selector independent. Its Automatic setting still uses the suggested Egyptian voice. The opening sound check uses the same choice and excludes unavailable online voices while offline.
 
 If a saved download disappears, its preference remains in the selector. Choose **Automatic** to clear it, even when no voices are installed. Otherwise, reinstalling the same voice lets Verbuzo use it again.
 

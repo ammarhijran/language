@@ -217,6 +217,55 @@ test('native Automatic prefers a local course voice while respecting saved choic
   assert.equal(speech.pickVoice('ar-SA', { ...opts, voiceURI: msa.voiceURI }).voiceURI, msa.voiceURI);
 });
 
+test('native Standard Arabic keeps a neutral download ahead of a dialect or a network voice', async (t) => {
+  const { default: ar } = await import('../js/languages/ar/index.js');
+  const old = engineVoices;
+  t.after(() => { engineVoices = old; });
+  const egypt = voice('egypt', 'ar-EG', 'Premium');
+  const saudi = voice('ar-sa-x-a-network', 'ar-SA', 'Natural');
+  const played = () => calls.findLast(c => c.method === 'speak').options.voice;
+  for (const neutral of [AR, voice('arabic', 'ar_XA'), voice('majed', 'ar-001')]) {
+    engineVoices = [egypt, saudi, neutral];
+    assert.equal(await speech.sayFor(ar, ar.sampleSentence), true);
+    assert.equal(played(), 2, neutral.lang);
+    assert.equal(await speech.sayFor(ar, { text: '12', lang: ar.speechLang }), true);
+    assert.equal(played(), 2, 'numbers keep the same installed voice');
+    assert.equal(await speech.sayFor(ar, ar.byId('عاملايه')), true);
+    assert.equal(played(), 0, 'Egyptian words keep their dialect');
+  }
+  engineVoices = [voice('general', 'ar', 'Premium'), voice('majed', 'ar-001')];
+  for (const text of [ar.sampleSentence, { text: '12', lang: ar.speechLang }]) {
+    assert.equal(await speech.sayFor(ar, text), true);
+    assert.equal(played(), 1, 'World Arabic takes precedence over an unspecified accent');
+  }
+  engineVoices = [voice('compact', 'ar-SA'), voice('majed', 'ar-001', 'Premium')];
+  for (const text of [ar.sampleSentence, { text: '12', lang: ar.speechLang }]) {
+    assert.equal(await speech.sayFor(ar, text), true);
+    assert.equal(played(), 1, 'recognize Premium World Arabic alongside a standard Saudi voice');
+  }
+  engineVoices = [egypt, voice('ar-xa-x-ard-network', 'ar')];
+  assert.equal(await speech.sayFor(ar, ar.sampleSentence), true);
+  assert.equal(played(), 0, 'a language-only label does not justify sending text online');
+});
+
+test('an Egyptian speaker saved for Standard Arabic cannot override Egyptian Automatic', async (t) => {
+  const { default: ar } = await import('../js/languages/ar/index.js');
+  const old = engineVoices;
+  t.after(() => { engineVoices = old; });
+  const online = voice('ar-eg-x-a-network', 'ar-EG');
+  const local = voice('ar-eg-x-b-local', 'ar-EG');
+  engineVoices = [online, local];
+  const voices = { ar: online.voiceURI };
+  const target = ar.byId('عاملايه');
+  const played = () => calls.findLast(c => c.method === 'speak').options.voice;
+  await speech.sayFor(ar, ar.sampleSentence, { voices });
+  assert.equal(played(), 0, 'explicit choice on the Standard Arabic selector');
+  await speech.sayFor(ar, target, { voices });
+  assert.equal(played(), 1, 'Egyptian Automatic prefers an installed voice');
+  await speech.sayFor(ar, target, { voices: { ...voices, 'ar-EG': online.voiceURI } });
+  assert.equal(played(), 0, 'a saved Egyptian voice still wins');
+});
+
 test('listen(): the safety timer of a failed attempt does not stop the next attempt', async () => {
   // Attempt 1: the recogniser gives up straight away ("No speech input").
   handlers.SpeechRecognition.start = () => { throw new Error('No speech input'); };

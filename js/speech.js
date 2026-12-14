@@ -187,6 +187,14 @@ export function voiceLabel(v) {
   return `${v.name} (${v.lang})${suffix}`;
 }
 
+// Number drills provide only ar-SA. Give installed World Arabic the same
+// rank there as in the course sample, without expanding online playback.
+function regionIndex(v, regions) {
+  const locale = voiceLang(v);
+  if (locale === 'ar-001' && regions.length === 1 && regions[0] === 'ar-SA' && !isOnlineVoice(v)) return 1;
+  return regions.findIndex((r) => normalizeLocale(r) === locale);
+}
+
 /**
  * Score voices for the list. pickVoice applies saved choices, availability
  * and the native preference for installed voices before playback.
@@ -194,7 +202,7 @@ export function voiceLabel(v) {
 export function rankVoice(v, { regions = [], online = true, native = false } = {}) {
   let score = QUALITY_SCORE[voiceQuality(v)];
   if (isOnlineVoice(v)) score += !online ? -50 : native ? -5 : 20;
-  const at = regions.findIndex((r) => normalizeLocale(r) === voiceLang(v));
+  const at = regionIndex(v, regions);
   if (at === 0) score += 10;
   else if (at > 0) score += 5;
   if (v.default) score += 1;
@@ -238,12 +246,17 @@ export function pickVoice(lang, { voiceURI, regions = [lang], strict = false, lo
     .filter((v) => localOnly ? !isOnlineVoice(v) : available(v));
   const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
   if (chosen) return chosen;
-  const matches = voices.filter((v) => regions.some((r) => normalizeLocale(r) === voiceLang(v))
-    && !['novelty', 'basic'].includes(voiceQuality(v)));
   const local = (v) => !isOnlineVoice(v);
-  // Keep Standard Arabic ahead of a different dialect, even when only the
-  // dialect is installed. Within that pool prefer installed native voices.
-  if (lang === 'ar-SA' && matches.length) return (NATIVE && matches.find(local)) || matches[0];
+  const usable = voices.filter((v) => !['novelty', 'basic'].includes(voiceQuality(v)));
+  const matches = usable.filter((v) => regionIndex(v, regions) >= 0);
+  if (lang === 'ar-SA') {
+    // The Android engine may list a general Arabic download as ar or ar-XA.
+    // Prefer a known Standard Arabic accent, then that download, then a dialect.
+    const installed = matches.find(local)
+      || usable.find((v) => local(v) && ['ar', 'ar-xa'].includes(voiceLang(v)));
+    const standard = (NATIVE && installed) || matches[0] || installed;
+    if (standard) return standard;
+  }
   if (NATIVE) return matches.find(local) || voices.find(local) || matches[0] || voices[0] || null;
   // A closer accent alone shouldn't switch the browser to an online provider.
   const match = matches.find((v) => local(v) || isOnlineVoice(voices[0]));
@@ -409,7 +422,9 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
     return playVoice(phrase || v.text, {
       lang: v.lang,
       rate: !slow ? rate : phrase ? phraseRate(rate) : slowRate(rate),
-      voiceURI: voices?.[v.lang] ?? voices?.[pack.code] ?? '',
+      // The course key belongs to the primary selector. A regional
+      // selector on Automatic must not inherit its saved online voice.
+      voiceURI: voices?.[v.lang] ?? (v.lang === pack.speechLang ? voices?.[pack.code] : ''),
       regions: v.regions || [v.lang],
       strict, localOnly,
     }, gen, strict ? () => go(sp.alt, gen, true) : null);
