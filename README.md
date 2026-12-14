@@ -158,7 +158,7 @@ npm run monkey   # random clicking through the app, failing on any script error 
 
 Any static file server works too, e.g. `python3 -m http.server`.
 
-**Deploying:** `.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`: <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
+The Pages workflow publishes the app from `main` on each push or a manual run from that branch. The site is <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
 
 ## Android & iOS apps
 
@@ -176,7 +176,7 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 ### Getting a build
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
+- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs from `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
 - **iOS:** every push compiles the app for the iOS Simulator to prove it builds. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself

@@ -23,7 +23,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 **Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
 
-**New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+The owner's uploader watches for Play bundles from `main`. With signing configured, the Android workflow creates a bundle on app changes pushed to `main` or an explicit Android dispatch there. Documentation, tests and store artwork alone normally produce just the test APK. If the change list is unavailable or truncated, the workflow builds a bundle as a precaution. The artifact also includes `play/release-notes.txt` and a `build.txt` with the branch, commit and SHA-256 digest.
 
 ---
 
@@ -64,7 +64,7 @@ bash scripts/create-upload-key.sh
    - `ANDROID_KEY_ALIAS`
    - `ANDROID_KEY_PASSWORD`
 
-With the key configured, app changes pushed to `main` and manual Android runs also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
+The **Android app** run on `main` stores the bundle in `lisan-play-store-bundle`. Check the automatic uploader and Play Console before any manual upload to avoid reusing a version code. The public test APK uses the sideload key and is verified in a separate release job.
 
 To build the bundle on your own computer, set the same four values as `LISAN_KEYSTORE_PATH` (the path to the `.keystore` file), `LISAN_KEYSTORE_PASSWORD`, `LISAN_KEY_ALIAS` and `LISAN_KEY_PASSWORD`, then run `./gradlew bundleRelease` in `android/`. Without `LISAN_KEYSTORE_PATH` the build stops with an error rather than signing the bundle with the public sideload key, which must never become your Play upload key. Installable test APKs (`./gradlew assembleRelease`) still build without it. Android Studio's **Build → Generate Signed App Bundle** also works without these variables: pick your upload `.keystore` there, never `android/app/sideload.keystore`.
 
@@ -149,11 +149,11 @@ Additional checks for the release team
 
 #### iOS: automatic uploads
 
-The alternative **iOS → TestFlight** workflow runs only on manual dispatch. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
+The alternative **iOS → TestFlight** workflow runs only on manual dispatch from `main`. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
-2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
-3. Enter a fresh build number between 1 and 9999. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+2. Confirm the reviewed revision on `main` has the required `build_number` input and `testFlightInternalTestingOnly` enabled. This workflow allows one upload at a time.
+3. Check App Store Connect first. Build 1 was used for internal testing. Enter an unused number between 2 and 9999 above the latest upload for this version. Confirm processing before retrying.
 
 ### 3.3 Prepare the store page
 
@@ -179,6 +179,6 @@ Internal testing and public submission are separate. An internal-only build need
 ## 4. Shipping updates
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
+   - Android uses the Actions run number as the version code. Check the bundle digest and automatic upload result in Play Console before retrying.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
