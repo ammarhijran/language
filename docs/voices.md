@@ -16,6 +16,8 @@ Automatic can use an online provider. With an online voice, the text goes to tha
 
 After a failed online attempt, the mobile app checks the voice list again before retrying locally. If this check fails, the retry stays silent. The sound check and Settings stop showing the previous voice as ready until the device reports its voices again.
 
+The iPhone playback checks in [iphone-speech.test.js](../tests/iphone-speech.test.js) simulate Compact, Enhanced and Premium voices with the same display name. They check Automatic, an explicit choice, playback settings, a reordered list and removal during comparison. Run `node --test tests/iphone-speech.test.js`. The bridge reports identifiers and names but omits some OS quality metadata. A voice label alone cannot establish naturalness. Listen on each phone with the installed voices, including after changing downloads and returning to the app.
+
 Each course keeps its own speed. Read & Listen uses the same setting. The two Arabic varieties share the speed and have separate voice selectors. Automatic selection gives a small preference to the following voices when the device exposes them alongside comparable voices. The device may offer entirely different names.
 
 | Course | Azure stock voice to audition | What a fluent listener should check |
