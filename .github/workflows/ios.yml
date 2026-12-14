@@ -48,29 +48,51 @@ jobs:
 
       # This job runs on a disposable GitHub-hosted Mac. Create an empty
       # device and address it by UUID, even if the image has other simulators.
-      - name: Install, start and reopen Verbuzo in Simulator
-        timeout-minutes: 10
+      # Boot can consume most of a hosted runner's old ten-minute window.
+      # Keep time spent starting iOS separate from installing and testing the app.
+      - name: Boot a fresh iPhone 14 Pro Max simulator
+        id: phone
+        timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
-          app=build/Build/Products/Debug-iphonesimulator/App.app
           runtime=$(xcrun simctl list runtimes --json | python3 -c '
           import json, sys
           ios = [r for r in json.load(sys.stdin)["runtimes"]
                  if r.get("isAvailable") and r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
           print(max(ios, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')
+          [[ "$runtime" =~ ^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9]+(-[0-9]+)*$ ]]
           device=$(xcrun simctl create Verbuzo-CI com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
           [[ "$device" =~ ^[0-9A-Fa-f-]{36}$ ]]
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$app"
+          printf 'device=%s\nruntime=%s\n' "$device" "$runtime" >> "$GITHUB_OUTPUT"
+
+      - name: Install Verbuzo in the new simulator
+        timeout-minutes: 5
+        env:
+          DEVICE: ${{ steps.phone.outputs.device }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl install "${DEVICE:?}" build/Build/Products/Debug-iphonesimulator/App.app
+
+      - name: Launch and reopen Verbuzo
+        timeout-minutes: 6
+        env:
+          DEVICE: ${{ steps.phone.outputs.device }}
+          RUNTIME: ${{ steps.phone.outputs.runtime }}
+        shell: bash
+        run: |
+          set -euo pipefail
           for check in launch relaunch; do
-            response=$(xcrun simctl launch --terminate-running-process "$device" com.ammarmahdi.lisan)
+            echo "Checking $check on ${RUNTIME:?}"
+            response=$(xcrun simctl launch --terminate-running-process "${DEVICE:?}" com.ammarmahdi.lisan)
             pid=${response##*: }
             [[ "$pid" =~ ^[1-9][0-9]*$ ]]
             sleep 8
             executable=$(/bin/ps -ww -p "$pid" -o comm=)
             test "${executable##*/}" = App
-            echo "Verbuzo remained running after $check on $runtime"
+            echo "Verbuzo remained running after $check on $RUNTIME"
           done
 
       - name: Package simulator app
