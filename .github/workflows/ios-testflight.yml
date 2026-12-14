@@ -1,6 +1,6 @@
 name: iOS → TestFlight
 
-# Manually triggered (Actions tab → "iOS → TestFlight" → Run workflow).
+# Manually triggered from main (Actions tab → "iOS → TestFlight" → Run workflow).
 # Internal testing only. A later App Store submission needs a separate distribution build.
 #
 # This optional CI route needs these repository secrets. The local Mac route needs none:
@@ -21,19 +21,23 @@ permissions:
 
 jobs:
   testflight:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
-    env:
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-      ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-      # Must increase with every upload.
-      BUILD_NUMBER: ${{ inputs.build_number }}
+    concurrency:
+      group: ios-testflight
+      cancel-in-progress: false
     steps:
-      - name: Check configuration
+      - name: Check signing configuration before building
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          READY: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' && secrets.APP_STORE_CONNECT_ISSUER_ID != '' && secrets.APP_STORE_CONNECT_KEY_P8 != '' }}
         run: |
-          [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ && "$BUILD_NUMBER" != 1 ]] || exit 1
-          if [ -z "$TEAM_ID" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ]; then
-            echo "::error::Add the APPLE_TEAM_ID and APP_STORE_CONNECT_* secrets first (see STORE.md)."
+          if [[ ! "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,3}$ || "$BUILD_NUMBER" == 1 ]]; then
+            echo "::error::Supply an unused build number from 2 to 9999."
+            exit 1
+          fi
+          if [ "$READY" != true ]; then
+            echo "::error::Configure the Apple signing settings before running TestFlight."
             exit 1
           fi
 
@@ -48,23 +52,35 @@ jobs:
 
       - run: npm ci
       - run: npm test
-      - run: npm run build && npx cap sync ios
-
-      - name: Install App Store Connect API key
-        env:
-          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
-        run: |
-          [[ -n "$KEY_P8" ]] || exit 1
-          umask 077
-          mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "$KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8"
-
-      # The version shown in the App Store (MARKETING_VERSION) comes from
-      # package.json, like on Android; the Xcode project's 1.0.0 is only a
-      # fallback for local builds. The build number is supplied at dispatch.
-      - name: Archive
+      - name: Prepare the iPhone app
+        id: app
         run: |
           VERSION=$(node -p "require('./package.json').version")
+          [[ "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          npm run build && npx cap sync ios
+
+      # Keep the Apple identifiers and private key out of checkout, npm and CocoaPods.
+      - name: Sign, verify and upload the archive
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          if [[ ! "$TEAM_ID" =~ ^[A-Z0-9]{10}$ || ! "$KEY_ID" =~ ^[A-Z0-9]{10}$ ||
+                ! "$ISSUER_ID" =~ ^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$ || -z "$KEY_P8" ]]; then
+            echo "::error::Check APPLE_TEAM_ID and all App Store Connect settings before signing."
+            exit 1
+          fi
+          umask 077
+          KEY_DIR=$(mktemp -d "$RUNNER_TEMP/asc.XXXXXXXX")
+          KEY_PATH="$KEY_DIR/AuthKey_${KEY_ID}.p8"
+          trap 'rm -f "$KEY_PATH"; rmdir "$KEY_DIR"' EXIT
+          printf '%s' "$KEY_P8" > "$KEY_PATH"
+          unset KEY_P8
           echo "Archiving version $VERSION ($BUILD_NUMBER)"
           xcodebuild archive \
             -workspace ios/App/App.xcworkspace \
@@ -73,7 +89,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Lisan.xcarchive" \
             -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$KEY_ID" \
             -authenticationKeyIssuerID "$ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
@@ -81,10 +97,13 @@ jobs:
             MARKETING_VERSION="$VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
           app="$RUNNER_TEMP/Lisan.xcarchive/Products/Applications/App.app"
-          test -s "$app/public/index.html"
           test -s "$app/Assets.car"
+          test -s "$app/public/index.html"
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.ammarmahdi.lisan
+          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = "$BUILD_NUMBER"
+          codesign --verify --deep --strict "$app"
+          codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=$TEAM_ID" >/dev/null
           # Stop here, before uploading, if the archive didn't pick the version up.
           ARCHIVED=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/Lisan.xcarchive/Info.plist")
           if [ "$ARCHIVED" != "$VERSION" ]; then
@@ -92,8 +111,6 @@ jobs:
             exit 1
           fi
 
-      - name: Upload to App Store Connect
-        run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -113,10 +130,6 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyPath "$KEY_PATH" \
             -authenticationKeyID "$KEY_ID" \
             -authenticationKeyIssuerID "$ISSUER_ID"
-
-      - name: Remove temporary signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8"
