@@ -109,8 +109,12 @@ export default function welcome(ctx, stepArg) {
     const updateVoice = () => {
       if (!speech.ttsSupported()) return set(voiceStatus, 'Audio isn’t available here.');
       if (!speech.voicesReady()) return set(voiceStatus, `Looking for a ${lang.name} voice…`);
-      const v = speech.voicesFor(lang.speechLang)[0];
-      set(voiceStatus, v ? `✓ ${lang.name} voice ready: ${v.name}` : '');
+      const sample = lang.speech(lang.sampleSentence);
+      const saved = store.getSettings().voices;
+      const v = speech.pickVoice(sample.lang, {
+        regions: sample.regions, voiceURI: saved?.[sample.lang] ?? saved?.[lang.code],
+      });
+      set(voiceStatus, v ? `✓ ${lang.name} voice ready: ${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · needs internet' : ''}` : '');
     };
     updateVoice();
     ctx.onCleanup(speech.onVoicesChanged(updateVoice));

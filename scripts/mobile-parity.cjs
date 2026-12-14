@@ -385,9 +385,11 @@ async function check(browser, os) {
 (async () => {
   assert.ok(['chromium', 'webkit'].includes(engine), 'MOBILE_BROWSER must be chromium or webkit');
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
+  // Repaint whole tiles in Chromium. Reusing partial tiles across tab changes
+  // can alter antialiasing around the Me cards even with identical content.
   const browser = engine === 'webkit'
     ? await webkit.launch({ executablePath: process.env.SMOKE_WEBKIT })
-    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
+    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);

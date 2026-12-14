@@ -62,39 +62,43 @@ export default function settings(ctx, section = '') {
       h('summary', null, 'Compare voices'), list);
     const status = h('p', { class: 'hint voice-status', 'aria-live': 'polite' });
     const select = h('select', { class: 'select', id, onchange: () => use(select.value) });
+    let options = [];
+    const unavailable = () => ctx.toast('This voice couldn’t play. Try another voice or install one.');
+    const preview = (voice) => speech.previewVoice(lang.speech(target).text, voice, speed(), unavailable);
     function use(uri) {
+      const selected = options.find((v) => v.voiceURI === uri);
       const voices = { ...store.getSettings().voices, [key]: uri };
       // The original picker saved the course code. Honour a locale preference
       // from a backup until the learner changes that course's voice.
       if (key === lang.code) delete voices[sample.lang];
       store.updateSettings({ voices });
       fill();
-      ctx.say(target);
+      if (!uri) return ctx.say(target);
+      return selected ? preview(selected) : unavailable();
     }
     function fill() {
-      const voices = speech.voicesFor(sample.lang, opts);
+      options = speech.voicesFor(sample.lang, opts);
       const saved = store.getSettings().voices;
       const chosen = saved?.[sample.lang] ?? saved?.[key] ?? '';
       const inUse = speech.pickVoice(sample.lang, { ...opts, voiceURI: chosen });
       const automatic = speech.pickVoice(sample.lang, opts);
       set(select, h('option', { value: '' }, 'Automatic'),
-        voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
+        options.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
           `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
-      select.disabled = !voices.length;
+      select.disabled = !options.length;
       status.textContent = inUse
         ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${speech.voiceLabel(inUse)}${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
         : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
         : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';
-      compare.hidden = voices.length < 2;
+      compare.hidden = options.length < 2;
       if (compare.hidden) return;
-      set(list, voices.map((v) => {
+      set(list, options.map((v) => {
         const active = inUse?.voiceURI === v.voiceURI;
         const name = speech.voiceLabel(v);
         return h('div', { class: `voice-row${active ? ' selected' : ''}` },
           h('button', {
             type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${name}`, disabled: !speech.available(v),
-            onclick: () => speech.previewVoice(lang.speech(target).text, v, speed(),
-              () => ctx.toast('This voice couldn’t play. Try another voice or install one.')),
+            onclick: () => preview(v),
           }, icon('volume')),
           h('span', { class: 'voice-name' },
             h('b', null, name),

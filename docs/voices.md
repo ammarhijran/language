@@ -4,9 +4,13 @@
 
 Open **Settings > Audio > Find a more natural voice** for the device's install steps. On iPhone, look in Accessibility under Read & Speak or Spoken Content, then Voices. Try an Enhanced or Premium download for the course language if available. On Android, use Install voice data. Return to Verbuzo, choose Automatic or compare individual voices. The labels come from system names and identifiers. Sound quality still needs a listening check.
 
-**Compare voices** plays the selected voice or reports a playback failure. This keeps several unavailable voices from playing the same fallback. Lesson playback still retries a failed online voice locally when possible. Online voices send the text to the provider. The offline comparison page below plays fixed recordings separately.
+**Compare voices**, choosing an individual voice and tapping **Use** request just that voice. If it is unavailable or playback fails, Verbuzo shows a message. The main sample button demonstrates lesson playback, including a local fallback if an online voice fails. The offline comparison page below plays fixed recordings separately.
 
-Settings > Audio plays a sample from the current course. Each course keeps its own speed. Read & Listen uses the same setting. The two Arabic varieties share the speed and have separate voice selectors. A saved choice wins while available. Automatic selection gives a small preference to the following voices when the device exposes them alongside comparable voices. For Standard Arabic it favours ar-SA and ar-001. The device may offer entirely different names.
+**Automatic** on Android and iPhone prefers an installed voice for the course locale. Standard Arabic first looks for Saudi or World Arabic voices, even when another dialect is installed. A saved voice wins when available. The opening sound check uses the same choice and excludes unavailable online voices while offline.
+
+Automatic can use an online provider. With an online voice, the text goes to that provider, including words from **My texts**. The app relies on the engine's voice identifiers and network labels. It cannot verify audio quality or guarantee offline processing. If the native voice lookup fails or takes over 1.5 seconds, tap again. Verbuzo discards the old playback index. Engines that return an empty list can still play ordinary lessons if they confirm language support. In that case the engine chooses the voice.
+
+Each course keeps its own speed. Read & Listen uses the same setting. The two Arabic varieties share the speed and have separate voice selectors. Automatic selection gives a small preference to the following voices when the device exposes them alongside comparable voices. The device may offer entirely different names.
 
 | Course | Azure stock voice to audition | What a fluent listener should check |
 | --- | --- | --- |

@@ -64,8 +64,24 @@ let releases = 0;
 let pendingMic = null; // when set, getUserMedia waits for this promise
 
 globalThis.Node = FakeNode;
-globalThis.document = { createElement: (tag) => new FakeEl(tag) };
+globalThis.document = { createElement: (tag) => new FakeEl(tag), querySelector: () => null };
 globalThis.window = globalThis;
+const voiceLocal = { name: 'Yelda', lang: 'tr-TR', voiceURI: 'tr-local', localService: true };
+const voiceOnline = { name: 'Emel Neural', lang: 'tr-TR', voiceURI: 'tr-network', localService: false };
+let voices = [voiceLocal];
+let voicesChanged;
+const previews = [];
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+globalThis.speechSynthesis = {
+  addEventListener(type, fn) { if (type === 'voiceschanged') voicesChanged = fn; },
+  getVoices: () => voices,
+  cancel() {},
+  speak(u) {
+    previews.push(u.voice);
+    if (u.voice === voiceOnline) u.onerror({ error: 'network' });
+    else u.onend();
+  },
+};
 globalThis.SpeechRecognition = class {
   constructor() { this.active = false; recognitions.push(this); }
   start() { this.active = true; }
@@ -125,6 +141,60 @@ function fakeCtx(lang) {
 }
 const ctxFor = (lang) => { const c = fakeCtx(lang); c.game.owner = c; return c; };
 const reset = () => { releases = 0; log.length = 0; urls.made = 0; urls.revoked = 0; };
+
+test('onboarding announces the saved voice and never calls an offline network voice ready', async (t) => {
+  const { default: welcome } = await import('../js/views/welcome.js');
+  const ctx = ctxFor(tr);
+  t.after(() => { ctx.leave(); voices = [voiceLocal]; delete navigator.onLine; });
+  ctx.settings = { dailyGoal: 10, voices: { tr: voiceLocal.voiceURI } };
+  ctx.store = { getSettings: () => ctx.settings };
+  voices = [voiceOnline, voiceLocal];
+  voicesChanged();
+  const page = welcome(ctx, 'sound');
+  assert.match(page.textContent, /voice ready: Yelda/);
+  voices = [voiceOnline];
+  navigator.onLine = false;
+  voicesChanged();
+  assert.doesNotMatch(page.textContent, /voice ready/);
+  assert.match(page.textContent, /Online voice unavailable/);
+  navigator.onLine = true;
+  voicesChanged();
+  assert.match(page.textContent, /voice ready: Emel Neural.*needs internet/);
+});
+
+test('voice selection and Use preview only that voice, while Automatic plays the lesson sample', async (t) => {
+  const { default: settings } = await import('../js/views/settings.js');
+  const ctx = ctxFor(tr);
+  window.addEventListener = window.removeEventListener = () => {};
+  t.after(() => {
+    ctx.leave();
+    delete window.addEventListener;
+    delete window.removeEventListener;
+    voices = [voiceLocal];
+  });
+  const prefs = { voices: { tr: voiceLocal.voiceURI } };
+  ctx.store = {
+    getSettings: () => prefs, updateSettings: patch => Object.assign(prefs, patch),
+    speechRate: () => 0.9, getSay: () => ({}), getCards: () => ({}),
+    lastBackup: () => null, storageProblem: () => null,
+  };
+  voices = [voiceOnline, voiceLocal];
+  voicesChanged();
+  const page = settings(ctx);
+  const select = page.find(el => el.getAttribute('id') === 'voice');
+  const change = async (uri) => { select.value = uri; await select.listeners.change[0](); };
+  await change(voiceOnline.voiceURI);
+  assert.equal(prefs.voices.tr, voiceOnline.voiceURI);
+  assert.deepEqual(previews, [voiceOnline]);
+  assert.match(ctx.toasts[0], /couldn’t play/);
+  page.find(el => el.getAttribute('aria-label')?.startsWith('Use Yelda')).click();
+  assert.equal(prefs.voices.tr, voiceLocal.voiceURI);
+  assert.deepEqual(previews, [voiceOnline, voiceLocal]);
+  assert.deepEqual(ctx.said, []);
+  await change('');
+  assert.equal(prefs.voices.tr, '');
+  assert.deepEqual(ctx.said, [tr.sampleSentence]);
+});
 
 // ---------- Feedback text comes from the language pack ----------
 

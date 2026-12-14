@@ -57,16 +57,29 @@ const labelled = (v) => {
 
 /** One request for the engine's current voices. Resolves to the list, or null if it failed. */
 function fetchNativeVoices() {
-  voiceFetch ??= TTS.getSupportedVoices()
-    .then((r) => (Array.isArray(r?.voices) ? r.voices.map(labelled) : []), () => null)
-    .then((voices) => {
-      voiceFetch = null;
-      if (voices && !sameVoices(voices, nativeVoices)) {
+  // Time out the shared lookup itself. A late result must neither block a
+  // second tap nor replace the next request's list of native indexes.
+  voiceFetch ??= (async () => {
+    let timer;
+    try {
+      const result = await Promise.race([
+        Promise.resolve().then(() => TTS.getSupportedVoices()),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), VOICE_LOOKUP_MS); }),
+      ]);
+      if (!Array.isArray(result?.voices) || result.voices.some(v => typeof v?.lang !== 'string' || typeof v.name !== 'string')) return null;
+      const voices = result.voices.map(labelled);
+      if (!sameVoices(voices, nativeVoices)) {
         nativeVoices = voices;
         if (voicesLoaded) notifyVoices();
       }
       return voices;
-    });
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+      voiceFetch = null;
+    }
+  })();
   return voiceFetch;
 }
 
@@ -164,9 +177,8 @@ export function voiceLabel(v) {
 }
 
 /**
- * How well a voice suits `regions` (locales, most wanted first): quality,
- * online voices only while online (and natively, local voices first: they
- * don't fail without a connection), then a matching region.
+ * Score voices for the list. pickVoice applies saved choices, availability
+ * and the native preference for installed voices before playback.
  */
 export function rankVoice(v, { regions = [], online = true, native = false } = {}) {
   let score = QUALITY_SCORE[voiceQuality(v)];
@@ -215,12 +227,15 @@ export function pickVoice(lang, { voiceURI, regions = [lang], strict = false, lo
     .filter((v) => localOnly ? !isOnlineVoice(v) : available(v));
   const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
   if (chosen) return chosen;
-  // A premium voice in another region can pronounce a course differently.
-  // Keep the Standard Arabic rule. Elsewhere don't switch from local speech
-  // to an online provider solely to get a closer accent.
-  const match = voices.find((v) => regions.some((r) => normalizeLocale(r) === voiceLang(v))
-    && !['novelty', 'basic'].includes(voiceQuality(v))
-    && (lang === 'ar-SA' || !isOnlineVoice(v) || isOnlineVoice(voices[0])));
+  const matches = voices.filter((v) => regions.some((r) => normalizeLocale(r) === voiceLang(v))
+    && !['novelty', 'basic'].includes(voiceQuality(v)));
+  const local = (v) => !isOnlineVoice(v);
+  // Keep Standard Arabic ahead of a different dialect, even when only the
+  // dialect is installed. Within that pool prefer installed native voices.
+  if (lang === 'ar-SA' && matches.length) return (NATIVE && matches.find(local)) || matches[0];
+  if (NATIVE) return matches.find(local) || voices.find(local) || matches[0] || voices[0] || null;
+  // A closer accent alone shouldn't switch the browser to an online provider.
+  const match = matches.find((v) => local(v) || isOnlineVoice(voices[0]));
   if (match) return match;
   return voices[0] || null;
 }
@@ -233,12 +248,12 @@ export const installVoices = () => TTS.openInstall().catch(() => {});
 // list doesn't start talking after the learner has moved on.
 let speechGen = 0;
 
-async function speakNative(text, { lang, rate, strict }, v, gen) {
+async function speakNative(text, { lang, rate, strict, localOnly }, v, gen) {
   if (!v) {
     // No voice for this language. Android ignores a failed setLanguage() and
     // keeps its last voice (Ukrainian read by the Turkish voice), so stay
     // silent unless the engine lists no voices at all and says it can.
-    if (strict || nativeVoices.length) return false;
+    if (strict || localOnly || nativeVoices.length) return false;
     const supported = await TTS.isLanguageSupported({ lang }).then((r) => !!r?.supported, () => false);
     if (!supported || gen !== speechGen) return false;
   }
@@ -294,11 +309,17 @@ function utter(text, { lang, rate, voice }, onFail) {
 
 // Resolve the dialect, text and native index against the same list. A new
 // tap supersedes pending lookups and retries as well as active playback.
-function withVoices(play) {
+function withVoices(play, onLookupFailure) {
   if (!ttsSupported()) return Promise.resolve(false);
   const gen = ++speechGen;
-  const ready = (fresh) => gen === speechGen ? play(gen, fresh) : false;
-  if (NATIVE) return Promise.race([fetchNativeVoices(), sleep(VOICE_LOOKUP_MS)]).then(ready);
+  const ready = () => gen === speechGen ? play(gen) : false;
+  // An index from a previous lookup could now address another language or
+  // an online voice. Only a successful lookup may start native playback.
+  if (NATIVE) return fetchNativeVoices().then((fresh) => {
+    if (fresh) return ready(); // [] still permits a checked language fallback.
+    if (gen === speechGen) onLookupFailure?.();
+    return false;
+  });
   // Safari requires speech to start inside the tap when voices are ready.
   return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
 }
@@ -324,18 +345,16 @@ export function speak(text, { lang, rate = 0.9, voiceURI, regions = [lang], stri
 // A comparison must play the selected voice. Lesson playback can recover from
 // a failed online voice, but doing so here makes different rows sound alike.
 export function previewVoice(text, selected, rate, onUnavailable) {
-  return withVoices(async (gen, fresh) => {
+  return withVoices(async (gen) => {
     const lang = selected.lang;
-    // Native playback uses an index. An old list might now point at a
-    // different voice after a download, so require a successful refresh.
-    const voice = (!NATIVE || fresh) && voicesFor(lang, { strict: true }).find((v) => v.voiceURI === selected.voiceURI
+    const voice = voicesFor(lang, { strict: true }).find((v) => v.voiceURI === selected.voiceURI
       && isOnlineVoice(v) === isOnlineVoice(selected) && available(v));
     const ok = !!voice && await (NATIVE
       ? speakNative(text, { lang, rate, strict: true }, voice, gen)
       : utter(text, { lang, rate, voice }));
     if (!ok && gen === speechGen) onUnavailable?.();
     return ok;
-  });
+  }, onUnavailable);
 }
 
 // ---------- Speaking a language pack's entries ----------
@@ -380,12 +399,14 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
       strict, localOnly,
     }, gen, strict ? () => go(sp.alt, gen, true) : null);
   };
-  const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen));
+  let lookupFailed = false;
+  const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen),
+    () => { lookupFailed = true; });
   if (onNoVoice) {
     said.then((ok) => {
-      if (ok || canSpeak(sp.lang) !== false || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      if (ok || (!lookupFailed && canSpeak(sp.lang) !== false) || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
       lastNoVoiceToast = Date.now();
-      onNoVoice(noVoiceMessage(pack));
+      onNoVoice(lookupFailed ? 'Couldn’t check voices. Tap to try again.' : noVoiceMessage(pack));
     });
   }
   return said;

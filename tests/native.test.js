@@ -129,6 +129,77 @@ test('speak() cancelled while the voice list loads stays silent', async () => {
   assert.equal(countCalls('TextToSpeech', 'speak'), before);
 });
 
+test('a failed native refresh never uses the old index for an offline lesson', async (t) => {
+  const lookup = handlers.TextToSpeech.getSupportedVoices;
+  const old = engineVoices;
+  const navigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => {
+    handlers.TextToSpeech.getSupportedVoices = lookup;
+    engineVoices = old;
+    Object.defineProperty(globalThis, 'navigator', navigator);
+  });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: false } });
+  const network = voice('tr-tr-x-cfs-network', 'tr-TR');
+  const { default: tr } = await import('../js/languages/tr/index.js');
+  const notices = [];
+  const say = () => speech.sayFor(tr, tr.sampleSentence, { voices: { tr: TR.voiceURI }, onNoVoice: msg => notices.push(msg) });
+  engineVoices = [TR, network];
+  assert.equal(await say(), true);
+  const before = countCalls('TextToSpeech', 'speak');
+  const checks = countCalls('TextToSpeech', 'isLanguageSupported');
+  engineVoices = [network]; // The old local slot now addresses an online voice.
+  handlers.TextToSpeech.getSupportedVoices = () => { throw new Error('busy'); };
+  assert.equal(await say(), false);
+  assert.match(notices[0], /try again/);
+  handlers.TextToSpeech.getSupportedVoices = () => ({});
+  assert.equal(await say(), false);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before);
+  assert.equal(countCalls('TextToSpeech', 'isLanguageSupported'), checks, 'a failed lookup is not a confirmed empty list');
+});
+
+test('a timed-out voice lookup cannot block a new tap or overwrite its result', async (t) => {
+  const lookup = handlers.TextToSpeech.getSupportedVoices;
+  const old = engineVoices;
+  t.after(() => { handlers.TextToSpeech.getSupportedVoices = lookup; engineVoices = old; });
+  let finish;
+  handlers.TextToSpeech.getSupportedVoices = () => new Promise(resolve => { finish = resolve; });
+  const before = countCalls('TextToSpeech', 'speak');
+  const first = speech.speak('merhaba', { lang: 'tr-TR' });
+  await flush();
+  mock.timers.tick(1500);
+  assert.equal(await first, false);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before);
+  handlers.TextToSpeech.getSupportedVoices = lookup;
+  engineVoices = [EN, TR];
+  assert.equal(await speech.speak('merhaba', { lang: 'tr-TR' }), true);
+  assert.equal(calls.findLast(c => c.method === 'speak').options.voice, 1);
+  finish({ voices: [EN] });
+  await flush();
+  assert.equal(speech.pickVoice('tr-TR').voiceURI, TR.voiceURI);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before + 1);
+});
+
+test('native Automatic prefers a local course voice while respecting saved choices and Standard Arabic', async (t) => {
+  const old = engineVoices;
+  t.after(() => { engineVoices = old; });
+  const remote = voice('tr-tr-x-cfs-network', 'tr-TR', 'Premium');
+  const msa = voice('ar-sa-x-a-network', 'ar-SA', 'Natural');
+  const egypt = voice('ar-eg-x-a-local', 'ar-EG');
+  const world = voice('majed', 'ar-001');
+  engineVoices = [remote, TR, egypt, msa];
+  assert.equal(await speech.speak('merhaba', { lang: 'tr-TR' }), true);
+  assert.equal(calls.findLast(c => c.method === 'speak').options.voice, 1);
+  assert.equal(speech.pickVoice('tr-TR', { voiceURI: remote.voiceURI }).voiceURI, remote.voiceURI);
+  assert.equal(speech.pickVoice('tr-TR', { voiceURI: remote.voiceURI, localOnly: true }).voiceURI, TR.voiceURI);
+  const opts = { regions: ['ar-SA', 'ar-001'] };
+  assert.equal(speech.pickVoice('ar-SA', opts).voiceURI, msa.voiceURI);
+  assert.equal(speech.pickVoice('ar-SA', { ...opts, localOnly: true }).voiceURI, egypt.voiceURI);
+  engineVoices = [...engineVoices, world];
+  assert.equal(await speech.speak('مرحبا', { ...opts, lang: 'ar-SA' }), true);
+  assert.equal(calls.findLast(c => c.method === 'speak').options.voice, 4);
+  assert.equal(speech.pickVoice('ar-SA', { ...opts, voiceURI: msa.voiceURI }).voiceURI, msa.voiceURI);
+});
+
 test('listen(): the safety timer of a failed attempt does not stop the next attempt', async () => {
   // Attempt 1: the recogniser gives up straight away ("No speech input").
   handlers.SpeechRecognition.start = () => { throw new Error('No speech input'); };
