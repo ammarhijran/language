@@ -593,39 +593,66 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   const owner = beginCapture();
   const cancel = () => owner.abort();
   signal?.addEventListener('abort', cancel);
-  let stream, rec, timer, stopped;
+  const chunks = [];
+  let stream, rec, timer, resolveClip;
+  let stopping = false;
+  let settled = false;
+  const stopped = new Promise((resolve) => { resolveClip = resolve; });
   function release() {
-    clearTimeout(timer);
-    stream?.getTracks().forEach((track) => track.stop());
+    const active = stream;
     stream = null;
+    active?.getTracks().forEach((track) => track.stop());
   }
-  function cleanup() {
+  function finish(keep) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
     release();
     signal?.removeEventListener('abort', cancel);
     endCapture(owner);
+    let url = null;
+    if (keep && !owner.signal.aborted && chunks.length) {
+      try { url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); }
+      catch { /* A failed clip must not replace the previous recording. */ }
+    }
+    chunks.length = 0;
+    resolveClip(url);
   }
   function stop() {
+    if (stopping || settled) return stopped;
+    stopping = true;
+    clearTimeout(timer);
+    // A normal stop delivers the last chunk asynchronously. Give up if the
+    // WebView never sends its final event, without keeping the mic open.
+    timer = setTimeout(() => finish(false), 2000);
     try { if (rec.state !== 'inactive') rec.stop(); }
+    catch { finish(false); }
     finally { release(); }
     return stopped;
   }
+  owner.signal.addEventListener('abort', () => {
+    if (rec) stop();
+    finish(false);
+  }, { once: true });
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (owner.signal.aborted) return null;
-    rec = new MediaRecorder(stream);
-    const chunks = [];
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    stopped = new Promise((resolve) => {
-      rec.onstop = () => {
-        cleanup();
-        resolve(owner.signal.aborted ? null : URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
-      };
+    // getUserMedia cannot be cancelled. Free the UI immediately on abort,
+    // and release any late grant without letting it start a new recorder.
+    const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
+      stream = granted;
+      if (settled) release();
     });
+    await Promise.race([permission, stopped]);
+    if (settled) return null;
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (!settled && e.data.size) chunks.push(e.data); };
+    // An error can be followed by dataavailable and stop with a partial clip.
+    rec.onerror = () => finish(false);
+    rec.onstop = () => finish(true);
     rec.start();
-    owner.signal.addEventListener('abort', stop, { once: true });
-    timer = setTimeout(stop, maxMs);
+    if (!settled) timer = setTimeout(stop, maxMs);
     return { stopped, stop };
-  } finally {
-    if (timer === undefined) cleanup();
+  } catch (error) {
+    finish(false);
+    throw error;
   }
 }
