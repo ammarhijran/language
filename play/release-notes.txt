@@ -1,3 +1,3 @@
 <en-US>
-Settings now links to a Support page with help for audio, speaking practice, reminders and backups. It works offline. Leaving a speaking exercise always turns the microphone off, and a recording that fails no longer keeps the microphone busy.
+The iPhone and Android apps now match: the same start screen, phrase order and controls. An interrupted recording is discarded, and listening stops when the app goes to the background. Transfer codes work on older phones, a changed passphrase clears the old code, and a failed save leaves your progress unchanged. Shared files use temporary copies that are cleaned up, and exported words stay as text in spreadsheets.
 </en-US>

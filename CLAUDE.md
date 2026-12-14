@@ -355,6 +355,19 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   of build 1 is the first real-phone check (the list sent to App: audio per course, both
   Arabic voices, speaking with permission allowed and denied, Record myself, a reminder,
   backup to Files, airplane mode, Support and Privacy).
+- iPhone parity (14 December, the owner's word via App): Codex's `parity/shared-mobile` was
+  merged on GitHub as PR 4 at a6998e5 (main 44da4a4), not through this session. It makes
+  the iPhone open with the same violet artwork as Android (`Splash.svg`, LaunchScreen), keeps
+  phrase order and controls the same on both phones, discards interrupted recordings and stops
+  listening in the background, makes transfer codes uncompressed by default (older phones),
+  stages shared files as temporary copies cleaned up after ten minutes (privacy.html says so),
+  and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
+  and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
+  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; the next is
+  build 3. Codex's later 9e764b50 is not merged. PR 4 left `play/release-notes.txt` on 316's
+  text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
+  text to paste, and the file now holds it. A merge made outside this session still needs new
+  release notes when it changes the app: check the file after every merged PR.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
