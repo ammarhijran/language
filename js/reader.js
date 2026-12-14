@@ -684,9 +684,10 @@ export function verdict(score) {
  * as the word recorder, which also works in the apps' WebViews).
  * Resolves to { stopped: Promise<objectURL>, stop() }; onTick(ms) runs while recording.
  */
-export async function recordClip({ maxMs = 90000, onTick } = {}) {
+export async function recordClip({ maxMs = 90000, onTick, signal } = {}) {
+  const rec = await speech.startRecording({ maxMs, signal });
+  if (!rec) return null;
   const started = Date.now();
-  const rec = await speech.startRecording({ maxMs });
   const timer = setInterval(() => onTick?.(Math.min(maxMs, Date.now() - started)), 250);
   rec.stopped.finally(() => clearInterval(timer));
   return { stopped: rec.stopped, stop: () => rec.stop() };

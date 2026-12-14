@@ -1,6 +1,7 @@
 // Exporting: the word list as CSV, and how a file reaches the learner in the
 // apps (the share sheet - a WebView has no downloads).
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const calls = [];
@@ -16,15 +17,17 @@ globalThis.window = {
   },
 };
 
-const { saveTextFile, keepScreenOn, systemBars, canShareText, shareText } = await import('../js/native.js');
+const { saveTextFile, clearOldExports, keepScreenOn, systemBars, canShareText, shareText } = await import('../js/native.js');
 const { wordsCsv } = await import('../js/wordlist.js');
 const { languages } = await import('./all-languages.js');
 
 test('in the apps a file is written to the cache and handed to the share sheet', async () => {
   await saveTextFile('lisan-progress.json', '{"a":1}', { type: 'application/json', dialogTitle: 'Save your Verbuzo backup' });
   assert.deepEqual(calls.map((c) => `${c.plugin}.${c.method}`), ['Filesystem.writeFile', 'Share.share']);
-  assert.deepEqual(calls[0].options, { path: 'lisan-progress.json', data: '{"a":1}', directory: 'CACHE', encoding: 'utf8' });
-  assert.deepEqual(calls[1].options.files, ['file:///cache/lisan-progress.json']);
+  const { path } = calls[0].options;
+  assert.match(path, /^verbuzo-exports\/\d+-[a-f0-9]{16}\/lisan-progress\.json$/);
+  assert.deepEqual(calls[0].options, { path, data: '{"a":1}', directory: 'CACHE', encoding: 'utf8', recursive: true });
+  assert.deepEqual(calls[1].options.files, ['file:///cache/' + path]);
   assert.equal(calls[1].options.dialogTitle, 'Save your Verbuzo backup');
 });
 
@@ -118,4 +121,116 @@ test('a list as plain text: one entry a line, with its reading where the script 
   const kyou = ja.words.find((w) => w.tr === '今日');
   assert.equal(listText(ja, [kyou]), `今日 (${ja.fullReading(kyou)}) - ${kyou.en}`);
   assert.equal(listText(ja, []), '');
+});
+
+test('exported notes and words stay text in a spreadsheet without changing the learner’s words', () => {
+  const word = { id: 'own', tr: '+word', en: '  @meaning', own: true, note: '-note' };
+  const lang = { categories: [], words: [word] };
+  const sheet = (notes) => wordsCsv(lang, { own: { reps: 1 } }, notes).text;
+  assert.ok(sheet().includes("'+word,,'  @meaning,"));
+  assert.ok(sheet().includes(",'-note"));
+  assert.ok(sheet({ own: '=example' }).includes(",'=example"));
+  assert.ok(sheet({ own: 'ordinary' }).includes(',ordinary'));
+  assert.equal(word.tr, '+word');
+});
+
+test('only old app-owned export directories are removed after an interrupted handoff', async () => {
+  const real = window.Capacitor.nativePromise;
+  const stale = (Date.now() - 86400000) + '-0000000000000001';
+  const fresh = Date.now() + '-0000000000000002';
+  const removed = [];
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'readdir') {
+      if (options.path === '') return { files: [] };
+      assert.deepEqual(options, { directory: 'CACHE', path: 'verbuzo-exports' });
+      return { files: [stale, fresh, 'other'].map(name => ({ name, type: 'directory' })) };
+    }
+    if (method === 'rmdir') removed.push(options);
+  };
+  try {
+    await clearOldExports();
+    assert.deepEqual(removed, [{ path: 'verbuzo-exports/' + stale, directory: 'CACHE', recursive: true }]);
+  } finally { window.Capacitor.nativePromise = real; }
+});
+
+test('a cancelled native export deletes its temporary copy and preserves the cancellation', async () => {
+  const real = window.Capacitor.nativePromise;
+  const removed = [];
+  let path;
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'writeFile') {
+      path = options.path;
+      return { uri: 'file:///cache/' + path };
+    }
+    if (method === 'share') throw new Error('Share cancelled');
+    if (method === 'rmdir') removed.push(options.path);
+  };
+  try {
+    await assert.rejects(saveTextFile('words.csv', 'data'), /cancelled/);
+    assert.deepEqual(removed, [path.slice(0, path.lastIndexOf('/'))]);
+    await assert.rejects(saveTextFile('folder/words.csv', 'data'), /name/);
+  } finally { window.Capacitor.nativePromise = real; }
+});
+
+test('Android shares only the app’s dedicated export directory', () => {
+  const xml = readFileSync(new URL('../android/app/src/main/res/xml/file_paths.xml', import.meta.url), 'utf8');
+  assert.match(xml, /<cache-path name="exports" path="verbuzo-exports\/" \/>/);
+  assert.equal((xml.match(/<[-a-z]+-path\s/g) || []).length, 1);
+});
+
+test('two handoffs of the same name stay separate until the delayed cleanup', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const start = calls.length;
+  await saveTextFile('word.csv', 'first');
+  await saveTextFile('word.csv', 'second');
+  const writes = calls.slice(start).filter(c => c.method === 'writeFile').map(c => c.options.path);
+  const removals = () => calls.slice(start).filter(c => c.method === 'rmdir').map(c => c.options.path);
+  assert.equal(new Set(writes).size, 2);
+  t.mock.timers.tick(5 * 60 * 1000);
+  assert.deepEqual(removals(), []);
+  t.mock.timers.tick(5 * 60 * 1000);
+  assert.deepEqual(removals(), writes.map(p => p.slice(0, p.lastIndexOf('/'))));
+});
+
+test('erasing all device data includes recent export copies inside the app', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: () => null, setItem() {}, removeItem() {}, length: 0,
+  } });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  });
+  const { deleteAllData } = await import('../js/store.js');
+  const real = window.Capacitor.nativePromise;
+  const fresh = Date.now() + '-0000000000000003';
+  const removed = [];
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'readdir') return { files: [fresh, 'other'].map(name => ({ name, type: 'directory' })) };
+    if (method === 'rmdir') removed.push(options.path);
+  };
+  try {
+    await deleteAllData();
+    assert.deepEqual(removed, ['verbuzo-exports/' + fresh]);
+  } finally { window.Capacitor.nativePromise = real; }
+});
+
+test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and recent files alone', async t => {
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const old = ['four-tongues-progress-2026-11-30.json', 'lisan-ja-words-2026-11-30.csv', 'Verbuzo sync 2026-11-30.txt'];
+  const recent = 'Verbuzo sync 2026-12-12.txt';
+  const deleted = [];
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'readdir' && options.path) throw new Error('no exports yet');
+    if (method === 'readdir') return { files: [...old, recent, 'unrelated.json'].map(name => ({
+      name, type: 'file', mtime: name === recent ? Date.now() : 0,
+    })) };
+    if (method === 'deleteFile') deleted.push(options.path);
+  };
+  await clearOldExports();
+  assert.deepEqual(deleted, old);
+  deleted.length = 0;
+  await clearOldExports({ all: true });
+  assert.deepEqual(deleted, [...old, recent]);
 });

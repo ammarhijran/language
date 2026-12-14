@@ -4,12 +4,38 @@ import * as speech from '../speech.js';
 import { voiceBanner } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards } from './language.js';
-import { remindersSupported, askPermission, parseTime, DEFAULT_TIME } from '../reminders.js';
+import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
 import { saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
 import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolveMode, accentKey, backgroundKey, backgroundName, hueOf, palette, presetOf } from '../themes.js';
+
+// The same recovery screen handles an interrupted erase at startup. A partial
+// wipe must not silently resume lessons with storage writes disabled.
+export async function finishErasing(store) {
+  const reminders = await syncReminders({ settings: { reminder: false } });
+  for (;;) {
+    try {
+      await store.deleteAllData();
+      break;
+    } catch {
+      window.__lisanBooted = true;
+      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, 'Retry erasing data');
+      const recovery = h('div', { class: 'boot failed', role: 'alertdialog', 'aria-labelledby': 'erase-title' },
+        h('b', { id: 'erase-title' }, 'Some data could not be erased'),
+        h('p', { class: 'boot-text' }, 'Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.'),
+        retry);
+      document.body.replaceChildren(recovery);
+      retry.focus();
+      await new Promise(resolve => retry.addEventListener('click', resolve, { once: true }));
+      retry.disabled = true;
+    }
+  }
+  if (reminders < 0) alert('Couldn’t cancel reminders. Check notifications in phone Settings.');
+  history.replaceState(null, '', '#/welcome');
+  location.reload();
+}
 
 export default function settings(ctx, section = '') {
   const { lang, store } = ctx;
@@ -169,9 +195,7 @@ export default function settings(ctx, section = '') {
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
     if (!confirm('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.')) return;
-    await store.deleteAllData();
-    history.replaceState(null, '', '#/welcome');
-    location.reload();
+    await finishErasing(store);
   }
 
   // Daily reminder: a local notification scheduled on the device (apps only).
@@ -209,6 +233,7 @@ export default function settings(ctx, section = '') {
         await applyReminderPlan();
       } finally {
         box.disabled = false;
+        showValues();
       }
     },
   });

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- iPhone now opens with the violet Verbuzo artwork used on Android. Both apps discard interrupted recordings and stop listening when sent to the background.
+- Transfer codes work on older phones by default. Compression is optional. A changed passphrase clears the previous code, and a failed save leaves local progress unchanged.
+- Native file sharing now uses separate temporary copies and cleans up expired files. Exported words and notes stay text in spreadsheet applications.
+
 ### Added
 - **Voices per course:** Settings > Audio keeps a speed for each course and lets you pick Standard and Egyptian Arabic voices separately; it says when a voice needs a connection. If an online Egyptian voice fails, Verbuzo switches to a local Standard Arabic voice and reads the Standard Arabic form. Slow playback keeps natural pauses between sentences.
 - The voice comparison for reviewers (`npm run voices`) now plays eight licensed human recordings alongside the two original synthetic Egyptian Arabic clips. The app still uses device voices.

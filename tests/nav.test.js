@@ -104,6 +104,17 @@ test('topic counts: learned and total per topic', () => {
 
 // ---------- Saved words and phrases, last topic: store ----------
 
+test('two-way phrasebook transfers keep tied saves in the same order', () => {
+  const profile = fav => ({ progress: { tr: { cards: {}, days: {}, fav } }, game: {} });
+  const a = profile({ selam: { last: 100 }, çay: { last: 100 }, su: { last: 110 } });
+  const b = profile({ merhaba: { last: 100 }, gece: { last: 90 }, su: { last: 80 } });
+  for (const [local, remote] of [[a, b], [b, a]]) {
+    store._resetAll();
+    store.applySync(mergeAll(local, remote));
+    assert.deepEqual(store.getFavs('tr'), ['su', 'merhaba', 'selam', 'çay', 'gece']);
+  }
+});
+
 test('store: saving, unsaving (tombstone) and the newest-first list', async (t) => {
   store._resetAll();
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });

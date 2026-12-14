@@ -22,7 +22,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
 - **Tips:** an in-app guide (Me → Tips) to every feature, with links.
 - **My note:** write your own memory hook on any word; it shows up after every answer about it.
-- **Themes:** light or dark (or whatever the device uses), nine colours for buttons and links - Tea (the terracotta of the icon, the standard), seven more presets, or any hue of your own - and five page backgrounds, including true black for OLED screens; eight ready-made themes set all three in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
+- **Themes:** light or dark (or whatever the device uses), nine preset colours for buttons and links including the default violet, or any hue of your own - and five page backgrounds, including true black for OLED screens; eight ready-made themes set all three in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
 - **Game feel:** daily quests with a reward chest, stars and XP counting up at the end of each round, combo bursts, soft sounds for right answers and rewards (switchable), and topics laid out as a path to follow.
 - **Settings in a side panel:** the sliders icon in the top bar opens them over the current screen, in groups that fold and show their current value. A short start screen (the icon's V on violet, continuing Android's splash) greets every launch.
 - **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px.
@@ -109,7 +109,7 @@ Verbuzo has no backend. To copy progress to another phone, tablet or computer, g
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
 
-Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
+New codes work without compression so older phones can read them. Choose **Compress code** for a shorter message when both devices support it. Encryption works either way. On Android, use **Save as file** for codes over 131,072 characters. Sync files are limited to 5 MiB. Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
 
 Merge rules
 - **Words:** the most recently reviewed copy of each word wins. At an identical timestamp, deletion wins over review. Two reviews use the higher repetition count first, then a stable tie-break so both devices agree. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
@@ -150,6 +150,7 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
 npm start        # serves the website at http://localhost:8000 (no install needed)
 npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
+npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
@@ -170,6 +171,8 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 | Progress storage | localStorage | localStorage, mirrored to native storage (`@capacitor/preferences`) |
 | Keeping the screen on while audio plays | Screen Wake Lock API | `@capacitor-community/keep-awake` |
 | Saving a backup or word list | download | share sheet (`@capacitor/filesystem` + `@capacitor/share`) |
+
+[Compare the two app bundles and run the device checks](docs/mobile-parity.md).
 
 ### Getting a build
 

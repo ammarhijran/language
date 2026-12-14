@@ -4,7 +4,7 @@
 // WebView doesn't provide those APIs, so the same functions call native
 // plugins instead (@capacitor-community/text-to-speech and
 // @capacitor-community/speech-recognition).
-import { isNative, nativePlatform, hasPlugin, plugin } from './native.js';
+import { isNative, nativePlatform, hasPlugin, onAppPause, plugin } from './native.js';
 import { isCourseVoice } from './voiceProfiles.js';
 
 const NATIVE = isNative();
@@ -379,13 +379,63 @@ function nativeError(err) {
   return 'unknown';
 }
 
+// Only one exercise may own the microphone, including while permission is pending.
+// A permission sheet can itself pause Android or make iOS inactive. Use the
+// background event on each OS so accepting the prompt still works normally.
+let microphone;
+let nativeListener;
+if (NATIVE && hasPlugin('SpeechRecognition')) {
+  // Permission callbacks can start the engine after an earlier stop was ignored.
+  // The plugin does not tag these events with a session ID. Only stop a late
+  // engine when no current attempt is expecting it.
+  STT.addListener('listeningState', (event) => {
+    if (event?.status === 'started' && !nativeListener) STT.stop().catch(() => {});
+  }).catch(() => {});
+}
+function interruptCapture() { microphone?.abort(); }
+function beginCapture() {
+  interruptCapture();
+  microphone = new AbortController();
+  return microphone;
+}
+function endCapture(owner) {
+  if (microphone === owner) microphone = null;
+}
+if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
+  plugin('App').addListener('appStateChange', (state) => {
+    if (state?.isActive === false) interruptCapture();
+  }).catch(() => {});
+} else if (NATIVE) {
+  onAppPause(interruptCapture);
+} else if (typeof document !== 'undefined') {
+  document.addEventListener?.('visibilitychange', () => { if (document.hidden) interruptCapture(); });
+}
+if (typeof window !== 'undefined') window.addEventListener?.('pagehide', interruptCapture);
+
 function listenNative({ lang, maxAlternatives, timeout, long }) {
   const ios = nativePlatform() === 'ios';
   const aborted = { ok: false, error: 'aborted' };
+  const owner = beginCapture();
   let stopped = false;
   let started = false;
+  let expired = false;
   let timer;
-  const result = (async () => {
+  let finish;
+  const interrupted = new Promise((resolve) => { finish = resolve; });
+  function stop(timedOut = false) {
+    if (stopped) return;
+    stopped = true;
+    expired = timedOut;
+    if (nativeListener === owner) nativeListener = null;
+    clearTimeout(timer);
+    if (!started) { finish(aborted); return; }
+    STT.stop().catch(() => {});
+    // Give the recogniser a chance to return the final words. A missing callback
+    // must not leave the mic button stuck or stop a later exercise.
+    timer = setTimeout(() => finish({ ok: false, error: 'no-speech' }), 2000);
+  }
+  owner.signal.addEventListener('abort', () => { stop(); finish(aborted); });
+  const attempt = (async () => {
     try {
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
@@ -408,28 +458,26 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       await TTS.stop().catch(() => {});
       if (stopped) return aborted;
       started = true;
+      nativeListener = owner;
       // iOS keeps listening until told to stop, so cap the attempt's length
       // (a long line asked for with maxMs gets all of it).
       const limit = manualStop() && !long ? Math.min(timeout, 4000) : timeout;
-      timer = setTimeout(() => STT.stop().catch(() => {}), limit);
+      timer = setTimeout(() => stop(true), limit);
       const r = await STT.start({ language: lang, maxResults: maxAlternatives, partialResults: false, popup: false });
       const matches = (r?.matches || []).filter(Boolean);
-      if (!matches.length) return { ok: false, error: stopped && !manualStop() ? 'aborted' : 'no-speech' };
+      if (!matches.length) return { ok: false, error: stopped && !expired && !ios ? 'aborted' : 'no-speech' };
       return { ok: true, alternatives: matches.map((transcript) => ({ transcript, confidence: null })) };
     } catch (err) {
       return { ok: false, error: nativeError(err) };
-    } finally {
-      // Also when start() fails (e.g. "no speech" after a silence): a timer
-      // left running would stop the learner's next attempt part-way through.
-      clearTimeout(timer);
-      started = false;
     }
   })();
-  return { result, stop() {
-    if (stopped) return;
-    stopped = true;
-    if (started) STT.stop().catch(() => {});
-  } };
+  const result = Promise.race([attempt, interrupted]).finally(() => {
+    clearTimeout(timer);
+    started = false;
+    if (nativeListener === owner) nativeListener = null;
+    endCapture(owner);
+  });
+  return { result, stop };
 }
 
 /** The alternatives of several recognised segments joined: the k-th of each, or its best. */
@@ -470,6 +518,7 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
   r.interimResults = false;
   r.continuous = long;
   r.maxAlternatives = maxAlternatives;
+  const owner = beginCapture();
 
   let finish;
   const segments = [];
@@ -481,10 +530,15 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      endCapture(owner);
       try { r.abort(); } catch { /* already stopped */ }
       resolve(res);
     };
+    // Interruptions must discard even final segments accumulated before a
+    // longer utterance finished. The explicit Stop button still scores them.
+    owner.signal.addEventListener('abort', () => finish({ ok: false, error: 'aborted' }), { once: true });
     r.onresult = (e) => {
+      if (settled) return;
       if (!long) {
         const res = e.results[0];
         finish({ ok: true, alternatives: Array.from(res, (a) => ({ transcript: a.transcript, confidence: a.confidence })) });
@@ -529,33 +583,49 @@ export const RECOGNITION_ERRORS = {
   unknown: 'Something went wrong with speech recognition. Please try again.',
 };
 
-/** Start recording the microphone. Returns { stop(): Promise<string objectURL> }. */
-export async function startRecording({ maxMs = 5000 } = {}) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const release = () => stream.getTracks().forEach((t) => t.stop());
-  let rec, stopped;
+/**
+ * Record locally. An interrupted clip is discarded and resolves to null.
+ * The view can cancel even before getUserMedia returns, while a permission
+ * prompt is still open. Release tracks synchronously before OS suspension.
+ */
+export async function startRecording({ maxMs = 5000, signal } = {}) {
+  if (signal?.aborted) return null;
+  const owner = beginCapture();
+  const cancel = () => owner.abort();
+  signal?.addEventListener('abort', cancel);
+  let stream, rec, timer, stopped;
+  function release() {
+    clearTimeout(timer);
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+  }
+  function cleanup() {
+    release();
+    signal?.removeEventListener('abort', cancel);
+    endCapture(owner);
+  }
+  function stop() {
+    try { if (rec.state !== 'inactive') rec.stop(); }
+    finally { release(); }
+    return stopped;
+  }
   try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (owner.signal.aborted) return null;
     rec = new MediaRecorder(stream);
     const chunks = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     stopped = new Promise((resolve) => {
       rec.onstop = () => {
-        release();
-        resolve(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
+        cleanup();
+        resolve(owner.signal.aborted ? null : URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
       };
     });
     rec.start();
-  } catch (error) {
-    release();
-    throw error;
+    owner.signal.addEventListener('abort', stop, { once: true });
+    timer = setTimeout(stop, maxMs);
+    return { stopped, stop };
+  } finally {
+    if (timer === undefined) cleanup();
   }
-  const timer = setTimeout(() => rec.state !== 'inactive' && rec.stop(), maxMs);
-  return {
-    stopped,
-    stop() {
-      clearTimeout(timer);
-      if (rec.state !== 'inactive') rec.stop();
-      return stopped;
-    },
-  };
 }

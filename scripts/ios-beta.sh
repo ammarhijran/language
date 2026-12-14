@@ -4,7 +4,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 bundle=com.ammarmahdi.lisan
-version=1.0.0
 scheme=App
 project=(-workspace ios/App/App.xcworkspace -scheme "$scheme")
 
@@ -15,7 +14,8 @@ case "$mode" in
   --help|-h) usage; exit 0 ;;
   simulator|launch) [[ $# == 1 ]] || { usage; exit 2; } ;;
   archive|upload)
-    [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 1 to 9999."
+    [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 2 to 9999."
+    (( $2 >= 2 )) || fail "Build 1 went to TestFlight. Use 2 or higher, above the latest build in App Store Connect."
     [[ ${APPLE_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]] || fail "Set APPLE_TEAM_ID to the ten-character identifier for your Apple Developer team."
     build=$2 ;;
   *) usage; exit 2 ;;
@@ -23,7 +23,8 @@ esac
 command -v xcodebuild >/dev/null || fail "Run on a Mac with Xcode selected."
 xcodebuild -version
 root="$HOME/Library/Developer/iOSBetas/$bundle"
-revision=$(git rev-parse HEAD)
+revision=$(git rev-parse --verify HEAD)
+version=1.0.0
 printf '%s %s at %s\n' "$bundle" "$version" "$revision"
 
 prepare() {
@@ -41,6 +42,15 @@ inspect_app() {
   [[ -s "$app/PrivacyInfo.xcprivacy" && -s "$app/Assets.car" ]] || fail "Check the target's privacy manifest and asset catalog."
   plutil -lint "$app/PrivacyInfo.xcprivacy"
   [[ -s "$app/public/index.html" ]] || fail "Missing offline web bundle."
+  # The entry point must be present in the signed product, even on a later upload.
+  local entry
+  entry=$(sed -En 's@.*<script[[:space:]][^>]*src="(\.?/)?((assets|js)/[A-Za-z0-9_.-]+\.js)".*@\2@p' "$app/public/index.html")
+  [[ -n "$entry" && -f "$app/public/$entry" && -s "$app/public/$entry" ]] || fail "Missing web app JavaScript entry point."
+  if [[ $mode != upload ]]; then
+    # Freshly synced assets must all survive the Xcode copy phase, including lazy chunks.
+    cmp -s ios/App/App/capacitor.config.json "$app/capacitor.config.json" || fail "Packaged Capacitor configuration differs."
+    diff -qr ios/App/App/public "$app/public" || fail "Packaged web assets differ."
+  fi
 }
 
 if [[ $mode == simulator || $mode == launch ]]; then
@@ -57,8 +67,9 @@ if [[ $mode == simulator || $mode == launch ]]; then
     [[ $udid =~ ^[0-9a-fA-F-]{36}$ ]] || fail "Boot one iPhone in Simulator or set SIMULATOR_UDID to select one booted iPhone."
     destination="platform=iOS Simulator,id=$udid"
   fi
+  derived="${PHONE_SIMULATOR_DERIVED_DATA:-$root/Simulator}"
+  [[ $derived == /* && $derived != / ]] || fail "Use an absolute directory for simulator DerivedData."
   prepare
-  derived="$root/Simulator"
   xcodebuild "${project[@]}" -configuration Debug -sdk iphonesimulator \
     -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
   product="$derived/Build/Products/Debug-iphonesimulator/$scheme.app"
@@ -73,40 +84,42 @@ fi
 
 folder="$root/$version/$build"
 archive="$folder/$scheme.xcarchive"
-app="$archive/Products/Applications/$scheme.app"
+pending="$folder/pending.xcarchive"
 check_archive() {
+  local app="$1/Products/Applications/$scheme.app"
   inspect_app "$app"
   [[ $(plutil -extract CFBundleVersion raw "$app/Info.plist") == "$build" ]] || fail "Unexpected build number."
   codesign --verify --deep --strict "$app"
   codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=$APPLE_TEAM_ID" >/dev/null || fail "Archive belongs to a different team."
 }
 
+git diff --quiet "$revision" -- scripts/ios-beta.sh || fail "Use the committed build script."
 if [[ $mode == archive ]]; then
-  [[ ! -e $archive ]] || fail "Archive already exists. Select a new build number."
-  # Ignore generated Podfiles and Xcode state left by simulator builds. Only committed code
-  # can enter the archive. Keep the working copy and its uncommitted changes intact.
-  git diff --quiet HEAD -- scripts/ios-beta.sh || fail "Use the committed build script."
+  [[ ! -e $folder ]] || fail "Build directory already exists. Check for an existing or interrupted archive."
   echo "Building only the files committed at $revision in a temporary directory."
   source_dir=$(mktemp -d)
   trap 'rm -rf "$source_dir"' EXIT
   git archive "$revision" | tar -xf - -C "$source_dir"
   cd "$source_dir"
   prepare
-  mkdir -p "$folder"
+  # Atomically reserve the number. Expose only an archive that passed every check.
+  mkdir -p "$root/$version"
+  mkdir "$folder" || fail "Could not reserve $folder. Check for an existing or interrupted archive."
   xcodebuild "${project[@]}" -configuration Release -destination 'generic/platform=iOS' \
-    -archivePath "$archive" -allowProvisioningUpdates DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+    -archivePath "$pending" -allowProvisioningUpdates DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
     CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$build" archive
-  check_archive
+  check_archive "$pending"
+  mv "$pending" "$archive"
   printf '%s\n' "$revision" > "$folder/commit.txt"
   echo "Signed archive checked at $archive. Nothing uploaded."
   exit 0
 fi
 
 [[ -f "$folder/commit.txt" && $(cat "$folder/commit.txt") == "$revision" ]] || fail "Archive this exact commit before upload."
-[[ ! -e "$folder/uploaded" ]] || fail "This build was already uploaded."
 mkdir "$folder/upload.lock" 2>/dev/null || fail "Another upload may be running for this build."
 trap 'rmdir "$folder/upload.lock"' EXIT
-check_archive
+[[ ! -e "$folder/uploaded" ]] || fail "This build was already uploaded."
+check_archive "$archive"
 options="$folder/ExportOptions.plist"
 cat > "$options" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

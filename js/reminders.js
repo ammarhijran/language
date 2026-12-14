@@ -120,7 +120,8 @@ async function replacePlan({ settings, langName, dueAt, streak, goalMetToday, no
 export function onReminderTap(fn) {
   if (!remindersSupported()) return;
   LN.addListener('localNotificationActionPerformed', (e) => {
-    const route = e?.notification?.extra?.route;
-    if (typeof route === 'string' && route.startsWith('/')) fn(route);
+    const n = e?.notification;
+    if (e?.actionId !== 'tap' || !Number.isInteger(n?.id)) return;
+    if (n.id >= FIRST_ID && n.id < FIRST_ID + 2 * DAYS_AHEAD && n.extra?.route === '/review') fn('/review');
   }).catch(() => {});
 }

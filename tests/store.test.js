@@ -417,3 +417,191 @@ test('speech speeds follow the course, retain the old default and survive a back
   assert.equal(store.speechRate('ar'), 0.8);
   assert.equal(store.speechRate('uk'), 0.8);
 });
+
+test('a rejected mirror erase blocks recovery of stale progress until retry', async t => {
+  store.setFav('tr', 'merhaba', true);
+  store.flush();
+  const original = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = original; });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (['set', 'remove'].includes(args[1])) throw new Error('storage locked');
+    return original(...args);
+  };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  assert.ok(native.get('lisan:v1').includes('merhaba'), 'mirror still contains the original');
+  store._resetAll();
+  await store.init();
+  assert.equal(store.erasurePending(), true);
+  assert.doesNotMatch(JSON.stringify(store.syncData()), /merhaba/);
+  window.Capacitor.nativePromise = original;
+  await store.deleteAllData();
+  assert.equal(local.has('lisan:v1'), false);
+  assert.equal(native.has('lisan:v1'), false);
+});
+
+test('an interrupted erase also survives WebView eviction and a failed local removal', async t => {
+  const original = window.Capacitor.nativePromise;
+  const remove = localStorage.removeItem;
+  t.after(() => { window.Capacitor.nativePromise = original; localStorage.removeItem = remove; });
+  store.updateSettings({ lang: 'uk' });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'remove') throw new Error('temporary failure');
+    return original(...args);
+  };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  local.clear();
+  store._resetAll();
+  await store.init();
+  assert.equal(store.erasurePending(), true);
+  assert.equal(store.getSettings().lang, 'tr');
+  window.Capacitor.nativePromise = original;
+  localStorage.removeItem = () => { throw new Error('blocked'); };
+  await assert.rejects(store.deleteAllData(), /retry/);
+  localStorage.removeItem = remove;
+  await store.deleteAllData();
+  assert.equal(local.size, 0);
+  assert.equal(native.size, 0);
+});
+
+test('an in-flight write cannot revive the mirror after erasure', async t => {
+  const original = window.Capacitor.nativePromise;
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  t.after(() => { window.Capacitor.nativePromise = original; });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set') await pending;
+    return original(...args);
+  };
+  store.updateSettings({ lang: 'uk' });
+  store.flush();
+  const deleting = store.deleteAllData();
+  release();
+  await deleting;
+  assert.equal(native.size, 0);
+  assert.equal(local.size, 0);
+});
+
+function fullWebView(t) {
+  local.clear();
+  native.clear();
+  store.updateSettings({ lang: 'ar' });
+  store.setFav('tr', 'merhaba', true);
+  store.flush();
+  const set = localStorage.setItem;
+  const bridge = window.Capacitor.nativePromise;
+  const remove = localStorage.removeItem;
+  t.after(() => {
+    localStorage.setItem = set;
+    localStorage.removeItem = remove;
+    window.Capacitor.nativePromise = bridge;
+  });
+  localStorage.setItem = (key, value) => {
+    if (key === 'lisan:v1') throw new DOMException('No space', 'QuotaExceededError');
+    return set(key, value);
+  };
+  const incoming = { progress: { tr: { fav: { merhaba: { last: 100 }, selam: { last: 101 } } } }, game: {} };
+  return () => store.applySync(incoming, { requireSave: true });
+}
+
+test('a confirmed merge under WebView quota survives cold launch from Preferences', async t => {
+  const merge = fullWebView(t);
+  await merge();
+  assert.equal(store.isFav('tr', 'selam'), true);
+  assert.equal(local.has('lisan:v1'), false);
+  const launched = await import('../js/store.js?cold-quota');
+  await launched.init();
+  assert.deepEqual(launched.getFavs('tr'), ['selam', 'merhaba']);
+  assert.equal(launched.getSettings().lang, 'ar');
+  await launched.deleteAllData();
+  assert.equal(native.size, 0);
+  assert.equal(local.size, 0);
+});
+
+test('a false native success cannot replace the previous snapshot or the active course', async t => {
+  const merge = fullWebView(t);
+  const bridge = window.Capacitor.nativePromise;
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set' && args[2].value.includes('selam')) return {};
+    return bridge(...args);
+  };
+  await assert.rejects(merge(), /unchanged/);
+  assert.deepEqual(store.getFavs('tr'), ['merhaba']);
+  assert.equal(local.get('lisan:v1'), native.get('lisan:v1'));
+});
+
+test('a quota merge rolls back if the old WebView snapshot cannot be retired', async t => {
+  const merge = fullWebView(t);
+  localStorage.removeItem = () => {};
+  await assert.rejects(merge(), /unchanged/);
+  assert.equal(local.get('lisan:v1'), native.get('lisan:v1'));
+  assert.deepEqual(store.getFavs('tr'), ['merhaba']);
+});
+
+function pauseMerge() {
+  const bridge = window.Capacitor.nativePromise;
+  const started = Promise.withResolvers();
+  const pause = Promise.withResolvers();
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set' && args[2].value.includes('selam')) {
+      started.resolve();
+      await pause.promise;
+    }
+    return bridge(...args);
+  };
+  return { started: started.promise, resume: pause.resolve };
+}
+
+test('an edit while a quota merge is pending survives a pause and fresh launch', async t => {
+  const merge = fullWebView(t);
+  const pause = pauseMerge();
+  const pending = merge();
+  await pause.started;
+  assert.throws(merge, /current merge/);
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  pause.resume();
+  await assert.rejects(pending, /progress changed/);
+  assert.equal(local.has('lisan:v1'), false);
+  const launched = await import('../js/store.js?cold-edit');
+  await launched.init();
+  assert.deepEqual(launched.getFavs('tr').sort(), ['gece', 'merhaba']);
+});
+
+test('an erase waits for a pending quota merge and leaves neither copy behind', async t => {
+  const merge = fullWebView(t);
+  const pause = pauseMerge();
+  const pending = merge();
+  await pause.started;
+  const deleting = store.deleteAllData();
+  pause.resume();
+  await assert.rejects(pending, /progress changed/);
+  await deleting;
+  assert.equal(native.size, 0);
+  assert.equal(local.size, 0);
+  assert.equal(store.erasurePending(), true);
+});
+
+test('a native error after writing a merge restores progress even without a WebView copy', async t => {
+  const merge = fullWebView(t);
+  local.delete('lisan:v1');
+  const bridge = window.Capacitor.nativePromise;
+  window.Capacitor.nativePromise = async (...args) => {
+    const result = await bridge(...args);
+    if (args[1] === 'set' && args[2].value.includes('selam')) throw new Error('response lost');
+    return result;
+  };
+  await assert.rejects(merge(), /unchanged/);
+  const launched = await import('../js/store.js?cold-rollback');
+  await launched.init();
+  assert.deepEqual(launched.getFavs('tr'), ['merhaba']);
+});
+
+test('a failed rollback warns the learner and preserves the existing WebView and active progress', async t => {
+  const merge = fullWebView(t);
+  const original = local.get('lisan:v1');
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  await assert.rejects(merge(), /Export your current progress/);
+  assert.equal(store.saveOk(), false);
+  assert.equal(local.get('lisan:v1'), original);
+  assert.deepEqual(store.getFavs('tr'), ['merhaba']);
+});

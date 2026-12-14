@@ -60,6 +60,7 @@ class FakeEl extends FakeNode {
 const log = [];
 const recognitions = [];
 const urls = { made: 0, revoked: 0 };
+let releases = 0;
 let pendingMic = null; // when set, getUserMedia waits for this promise
 
 globalThis.Node = FakeNode;
@@ -89,7 +90,7 @@ globalThis.Audio = class {
 };
 Object.defineProperty(globalThis, 'navigator', {
   configurable: true,
-  value: { userAgent: 'node', mediaDevices: { getUserMedia: async () => { await pendingMic; return { getTracks: () => [{ stop() {} }] }; } } },
+  value: { userAgent: 'node', mediaDevices: { getUserMedia: async () => { await pendingMic; return { getTracks: () => [{ stop() { releases++; } }] }; } } },
 });
 const createUrl = URL.createObjectURL.bind(URL);
 const revokeUrl = URL.revokeObjectURL.bind(URL);
@@ -120,7 +121,7 @@ function fakeCtx(lang) {
   };
 }
 const ctxFor = (lang) => { const c = fakeCtx(lang); c.game.owner = c; return c; };
-const reset = () => { log.length = 0; urls.made = 0; urls.revoked = 0; };
+const reset = () => { releases = 0; log.length = 0; urls.made = 0; urls.revoked = 0; };
 
 // ---------- Feedback text comes from the language pack ----------
 
@@ -269,11 +270,11 @@ test('recorder: leaving while recording stops it, plays nothing and frees the re
   await wait(10);
   assert.deepEqual(ctx.said, []);
   assert.deepEqual(log, ['record', 'stop']);
-  assert.equal(urls.made, 1);
-  assert.equal(urls.revoked, 1);
+  assert.equal(releases, 1, 'the microphone track is released');
+  assert.equal(urls.made, 0, 'an interrupted recording never becomes a playable clip');
 });
 
-test('recorder: leaving while the microphone prompt is open stops the recording at once', async () => {
+test('recorder: leaving during the microphone prompt prevents recording even after a late grant', async () => {
   reset();
   let allow;
   pendingMic = new Promise((r) => { allow = r; });
@@ -285,8 +286,9 @@ test('recorder: leaving while the microphone prompt is open stops the recording 
   await wait(10);
   pendingMic = null;
   assert.deepEqual(ctx.said, []);
-  assert.deepEqual(log, ['record', 'stop']);
-  assert.equal(urls.revoked, urls.made);
+  assert.deepEqual(log, []);
+  assert.equal(releases, 1, 'release the late stream without starting the recorder');
+  assert.equal(urls.made, 0);
   assert.deepEqual(ctx.toasts, []);
 });
 

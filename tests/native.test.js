@@ -269,3 +269,52 @@ test('leaving an iOS exercise during the permission dialog cannot start recordin
   assert.equal(countCalls('SpeechRecognition', 'start'), starts);
   assert.equal(countCalls('SpeechRecognition', 'stop'), stops);
 });
+
+test('a background interruption aborts a native session even if the recogniser never replies', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; });
+  handlers.SpeechRecognition = {
+    checkPermissions: () => ({ speechRecognition: 'granted' }),
+    start: () => new Promise(() => {}),
+    stop: () => ({}),
+  };
+  const stops = countCalls('SpeechRecognition', 'stop');
+  const session = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  listeners['App.appStateChange']({ isActive: false });
+  assert.deepEqual(await session.result, { ok: false, error: 'aborted' });
+  mock.timers.tick(20000);
+  await flush();
+  assert.equal(countCalls('SpeechRecognition', 'stop'), stops + 1);
+  const next = speech.listen({ lang: 'tr-TR', timeout: 3000 });
+  await flush();
+  mock.timers.tick(3000);
+  mock.timers.tick(2000);
+  assert.deepEqual(await next.result, { ok: false, error: 'no-speech' });
+  assert.equal(countCalls('SpeechRecognition', 'stop'), stops + 2);
+});
+
+test('a late native start is stopped again unless the learner began another attempt', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; });
+  handlers.SpeechRecognition = {
+    checkPermissions: () => ({ speechRecognition: 'granted' }),
+    start: () => new Promise(() => {}),
+    stop: () => ({}),
+  };
+  const stops = () => countCalls('SpeechRecognition', 'stop');
+  const before = stops();
+  const started = () => listeners['SpeechRecognition.listeningState']({ status: 'started' });
+  const attempt = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  listeners['App.appStateChange']({ isActive: false });
+  assert.equal((await attempt.result).error, 'aborted');
+  started();
+  assert.equal(stops(), before + 2, 'the engine started after the first stop');
+  const next = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  started();
+  assert.equal(stops(), before + 2, 'a new active session must be left alone');
+  listeners['App.appStateChange']({ isActive: false });
+  await next.result;
+});

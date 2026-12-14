@@ -3,8 +3,8 @@
 // - the web app's icons (icons/), including a maskable one
 // - Android launcher icons (adaptive foreground and themed monochrome at 108 dp, legacy and round at 48 dp)
 // - the reusable launcher images (assets/icon-*.png) and the iOS app icon
-// - the start screen's mark (icons/splash-mark.svg) and Android's launch splash for
-//   versions before 12 (every res/drawable*/splash.png, at its own size): the V
+// - the web start screen's mark (icons/splash-mark.svg), the iOS launch vector and
+//   Android before 12 (every res/drawable*/splash.png, at its own size): the V
 //   at 288 dp on violet, where Android 12's system splash and index.html put it
 // The store graphics (Play icon, feature graphic) are made by scripts/store-screenshots.cjs.
 // Needs Playwright (the SVGs are plain paths, so no fonts are involved).
@@ -55,6 +55,8 @@ const sized = (svg, px) => svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/, 
 
   // The start screen (index.html) and the launch splash before Android 12.
   fs.writeFileSync(path.join(ROOT, 'icons', 'splash-mark.svg'), foreground);
+  // iOS launch storyboard centres this single-scale vector at its intrinsic size.
+  fs.writeFileSync(path.join(ROOT, 'ios/App/App/Assets.xcassets/Splash.imageset/Splash.svg'), sized(foreground, 288));
   const DENSITY = { ldpi: 0.75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
   for (const dir of fs.readdirSync(path.join(ROOT, res)).filter((d) => d.startsWith('drawable'))) {
     const file = path.join(ROOT, res, dir, 'splash.png');

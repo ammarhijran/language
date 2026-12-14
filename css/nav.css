@@ -247,8 +247,9 @@ body.showing { overflow: hidden; }
 
 .chip-scroll {
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain;
-  margin-left: -16px; margin-right: -16px; padding: .1rem 16px .35rem;
-  scroll-snap-type: x proximity; scrollbar-width: none;
+  /* Keep a snapped chip out of the fading edges, including the first and last. */
+  margin-inline: -16px; padding: .1rem 28px .35rem 16px;
+  scroll-padding-inline: 16px 28px; scroll-snap-type: x proximity; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
 }
@@ -260,6 +261,10 @@ body.showing { overflow: hidden; }
 .phrase-note:empty { display: none; }
 .phrase-note p, .phrase-note a { margin: 0; }
 .phrase-note .icon { vertical-align: -2px; }
+.saved-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-4); }
+.saved-links > a, .saved-links > button {
+  display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap);
+}
 .empty-note { padding: .25rem 0; }
 
 /* ---------- Show mode (big letters, full screen) ---------- */
