@@ -253,7 +253,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
   permission. Production needs 12 testers for 14 days (new personal account). The App Store is
   on hold (no budget for the programme yet).
-- On Play now (6 December 2026): build 281 (1.0.0; no word cut in two at any width; commit
+- On Play on 6 December 2026 (since replaced by 296, 309 and now 316, below): build 281 (1.0.0; no word cut in two at any width; commit
   bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test; the 12-tester requirement is met (9 December), and the
   14 days of a continuous closed test are what remain before production access.
   The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
@@ -273,7 +273,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   same day, the second closed-test update.
 - Build 316 (13 December; the `ios/testflight` merge: Support page, microphone fixes; commit
   0298a41; run 49045222955, bundle artifact 16647380855; .aab SHA-256 f06988d4...0fda6731) was
-  uploaded and sent for review the same day, the third closed-test update.
+  uploaded and sent for review the same day and passed review: it is the live closed-test
+  release (13 December), the third update in the 14-day window.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
@@ -415,6 +416,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
 8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
+10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
+    hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
+11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
+    widgets come in now that TestFlight works.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
