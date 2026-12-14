@@ -77,6 +77,23 @@ test('voice list: fetched again when the app comes back (e.g. after installing v
   assert.equal(notified, 1);
 });
 
+test('a failed foreground check withdraws readiness until the engine confirms the voices again', async (t) => {
+  const lookup = handlers.TextToSpeech.getSupportedVoices;
+  const changes = [];
+  const off = speech.onVoicesChanged(() => changes.push([speech.voicesReady(), speech.voiceLookupFailed()]));
+  t.after(() => { off(); handlers.TextToSpeech.getSupportedVoices = lookup; });
+  handlers.TextToSpeech.getSupportedVoices = () => { throw new Error('busy'); };
+  document.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.equal(speech.canSpeak('tr-TR'), null);
+  assert.equal(speech.pickVoice('tr-TR'), null);
+  handlers.TextToSpeech.getSupportedVoices = lookup;
+  mock.timers.tick(300);
+  await flush();
+  assert.equal(speech.canSpeak('tr-TR'), true);
+  assert.deepEqual(changes, [[false, true], [true, false]]);
+});
+
 test('speak() picks the voice index from the engine\'s current list', async () => {
   engineVoices = [TR, EN];
   document.dispatchEvent(new Event('visibilitychange'));
@@ -282,15 +299,52 @@ test('native speech resolves the dialect after refreshing, then retries a failed
   const sp = ar.speech(target);
   const before = calls.length;
   const old = engineVoices;
-  engineVoices = [AR, voice('ar-eg-x-a-network', 'ar-EG')];
-  handlers.TextToSpeech.speak = ({ voice }) => { if (voice === 1) throw new Error('network'); };
+  const egypt = voice('ar-eg-x-a-network', 'ar-EG');
+  engineVoices = [AR, egypt];
+  handlers.TextToSpeech.speak = ({ voice }) => {
+    if (voice === 1) {
+      engineVoices = [EN, egypt, AR]; // A download changed the index during the first attempt.
+      throw new Error('network');
+    }
+  };
   try {
     assert.equal(await speech.sayFor(ar, target), true);
     const attempts = calls.slice(before).filter((c) => c.method === 'speak');
-    assert.deepEqual(attempts.map(({ options: o }) => [o.voice, o.text]), [[1, sp.text], [0, sp.alt.text]]);
+    assert.deepEqual(attempts.map(({ options: o }) => [o.voice, o.text]), [[1, sp.text], [2, sp.alt.text]]);
   } finally {
     delete handlers.TextToSpeech.speak;
     engineVoices = old;
+  }
+});
+
+test('a local retry never guesses an index after a failed check or cancellation', async (t) => {
+  const previous = engineVoices;
+  const lookup = handlers.TextToSpeech.getSupportedVoices;
+  t.after(() => {
+    engineVoices = previous;
+    handlers.TextToSpeech.getSupportedVoices = lookup;
+    delete handlers.TextToSpeech.speak;
+  });
+  const remote = voice('tr-tr-x-cfs-network', 'tr-TR');
+  for (const reason of ['failed', 'malformed', 'cancelled']) {
+    engineVoices = [TR, remote];
+    handlers.TextToSpeech.getSupportedVoices = lookup;
+    let finish;
+    handlers.TextToSpeech.speak = () => {
+      handlers.TextToSpeech.getSupportedVoices = () => new Promise((resolve, reject) => {
+        finish = () => reason === 'failed' ? reject(new Error('busy'))
+          : resolve({ voices: reason === 'malformed' ? [{ lang: 'tr-TR', name: 'missing ID' }, TR] : [EN, TR] });
+      });
+      throw new Error('network');
+    };
+    const before = countCalls('TextToSpeech', 'speak');
+    const utterance = speech.speak('merhaba', { lang: 'tr-TR', voiceURI: remote.voiceURI });
+    await flush();
+    assert.equal(typeof finish, 'function', 'a retry must check the current voice list');
+    if (reason === 'cancelled') speech.cancelSpeech();
+    finish();
+    assert.equal(await utterance, false);
+    assert.equal(countCalls('TextToSpeech', 'speak'), before + 1);
   }
 });
 

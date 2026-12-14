@@ -17,6 +17,7 @@ const Recognition = !NATIVE && typeof window !== 'undefined'
   : undefined;
 
 let nativeVoices = [];
+let nativeLookupFailed = false;
 let nativeRecognition = NATIVE && hasPlugin('SpeechRecognition');
 
 export const ttsSupported = () =>
@@ -41,7 +42,8 @@ const notifyVoices = () => voiceListeners.forEach((fn) => fn());
 const VOICE_RETRY_MS = [300, 700, 1500, 3000];
 const VOICE_LOOKUP_MS = 1500; // longest a word waits for the fresh list before speaking
 const sameVoices = (a, b) => a.length === b.length && a.every((v, i) =>
-  v.voiceURI === b[i].voiceURI && v.lang === b[i].lang && v.localService === b[i].localService && v.name === b[i].name);
+  v.voiceURI === b[i].voiceURI && v.lang === b[i].lang && v.localService === b[i].localService
+    && v.name === b[i].name && v.default === b[i].default);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let voiceFetch = null;
 let voiceLoad = null;
@@ -61,24 +63,32 @@ function fetchNativeVoices() {
   // second tap nor replace the next request's list of native indexes.
   voiceFetch ??= (async () => {
     let timer;
+    let voices = null;
     try {
       const result = await Promise.race([
         Promise.resolve().then(() => TTS.getSupportedVoices()),
         new Promise(resolve => { timer = setTimeout(() => resolve(null), VOICE_LOOKUP_MS); }),
       ]);
-      if (!Array.isArray(result?.voices) || result.voices.some(v => typeof v?.lang !== 'string' || typeof v.name !== 'string')) return null;
-      const voices = result.voices.map(labelled);
-      if (!sameVoices(voices, nativeVoices)) {
-        nativeVoices = voices;
-        if (voicesLoaded) notifyVoices();
+      // Filtering a malformed row would shift every native index after it.
+      if (Array.isArray(result?.voices) && result.voices.every(v => typeof v?.lang === 'string'
+        && typeof v.name === 'string' && typeof v.voiceURI === 'string' && v.voiceURI
+        && typeof v.localService === 'boolean')) {
+        voices = result.voices.map(labelled);
       }
-      return voices;
     } catch {
-      return null;
+      // The engine can be busy connecting or installing voices.
     } finally {
       clearTimeout(timer);
       voiceFetch = null;
     }
+    // A failed check invalidates the old indexes and readiness labels, but
+    // keeps the learner's saved choice for the next successful lookup.
+    const failed = voices === null;
+    const changed = nativeLookupFailed !== failed || !sameVoices(voices ?? [], nativeVoices);
+    nativeLookupFailed = failed;
+    nativeVoices = voices ?? [];
+    if (changed && voicesLoaded) notifyVoices();
+    return voices;
   })();
   return voiceFetch;
 }
@@ -128,7 +138,8 @@ if (NATIVE) {
   }, 250);
 }
 
-export const voicesReady = () => voicesLoaded;
+export const voicesReady = () => voicesLoaded && !nativeLookupFailed;
+export const voiceLookupFailed = () => voicesLoaded && nativeLookupFailed;
 
 export function onVoicesChanged(fn) {
   voiceListeners.add(fn);
@@ -213,7 +224,7 @@ export const hasRegionVoice = (lang) => voicesFor(lang, { strict: true }).some(a
  */
 export function canSpeak(lang) {
   if (!ttsSupported()) return false;
-  if (!voicesLoaded) return null;
+  if (!voicesReady()) return null;
   return voicesFor(lang).some(available);
 }
 
@@ -255,9 +266,10 @@ async function speakNative(text, { lang, rate, strict, localOnly }, v, gen) {
     // silent unless the engine lists no voices at all and says it can.
     if (strict || localOnly || nativeVoices.length) return false;
     const supported = await TTS.isLanguageSupported({ lang }).then((r) => !!r?.supported, () => false);
-    if (!supported || gen !== speechGen) return false;
+    if (!supported || gen !== speechGen || nativeLookupFailed || nativeVoices.length) return false;
   }
   const index = v ? nativeVoices.indexOf(v) : -1;
+  if (v && index < 0) return false;
   return TTS.speak({
     text,
     lang: v?.lang?.replace('_', '-') || lang,
@@ -327,8 +339,11 @@ function withVoices(play, onLookupFailure) {
 function playVoice(text, opts, gen, alternate) {
   const voice = pickVoice(opts.lang, opts);
   if (!voice && !NATIVE) return Promise.resolve(false);
-  const retry = () => {
+  const retry = async () => {
     if (gen !== speechGen) return false;
+    // An online attempt can outlive an install or removal. Resolve the local
+    // voice and any alternate dialect against a new list, under the same tap.
+    if (NATIVE && (!await fetchNativeVoices() || gen !== speechGen)) return false;
     const local = pickVoice(opts.lang, { ...opts, localOnly: true });
     if (!local) return alternate ? alternate() : false;
     return NATIVE ? speakNative(text, opts, local, gen) : utter(text, { ...opts, voice: local });
@@ -399,14 +414,14 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
       strict, localOnly,
     }, gen, strict ? () => go(sp.alt, gen, true) : null);
   };
-  let lookupFailed = false;
-  const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen),
-    () => { lookupFailed = true; });
+  const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen));
   if (onNoVoice) {
+    const gen = speechGen;
     said.then((ok) => {
-      if (ok || (!lookupFailed && canSpeak(sp.lang) !== false) || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      if (ok || gen !== speechGen || (!nativeLookupFailed && canSpeak(sp.lang) !== false)
+        || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
       lastNoVoiceToast = Date.now();
-      onNoVoice(lookupFailed ? 'Couldn’t check voices. Tap to try again.' : noVoiceMessage(pack));
+      onNoVoice(nativeLookupFailed ? 'Couldn’t check voices. Tap to try again.' : noVoiceMessage(pack));
     });
   }
   return said;

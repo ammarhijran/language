@@ -108,6 +108,7 @@ export default function welcome(ctx, stepArg) {
     const voiceStatus = h('p', { class: 'hint', 'aria-live': 'polite' });
     const updateVoice = () => {
       if (!speech.ttsSupported()) return set(voiceStatus, 'Audio isn’t available here.');
+      if (speech.voiceLookupFailed()) return set(voiceStatus, 'Couldn’t check voices. Tap to try again.');
       if (!speech.voicesReady()) return set(voiceStatus, `Looking for a ${lang.name} voice…`);
       const sample = lang.speech(lang.sampleSentence);
       const saved = store.getSettings().voices;

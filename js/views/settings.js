@@ -82,11 +82,16 @@ export default function settings(ctx, section = '') {
       const chosen = saved?.[sample.lang] ?? saved?.[key] ?? '';
       const inUse = speech.pickVoice(sample.lang, { ...opts, voiceURI: chosen });
       const automatic = speech.pickVoice(sample.lang, opts);
+      const missing = chosen && !options.some((v) => v.voiceURI === chosen);
+      // Keep Automatic selectable even if the saved download was removed.
       set(select, h('option', { value: '' }, 'Automatic'),
+        missing ? h('option', { value: chosen, selected: true, disabled: true },
+          speech.voiceLookupFailed() ? 'Saved voice unchecked' : 'Saved voice unavailable') : null,
         options.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
           `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
-      select.disabled = !options.length;
-      status.textContent = inUse
+      select.disabled = !options.length && !chosen;
+      status.textContent = speech.voiceLookupFailed() ? 'Couldn’t check voices. Tap the sample to try again.'
+        : inUse
         ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${speech.voiceLabel(inUse)}${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
         : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
         : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';

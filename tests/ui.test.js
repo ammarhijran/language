@@ -191,9 +191,23 @@ test('voice selection and Use preview only that voice, while Automatic plays the
   assert.equal(prefs.voices.tr, voiceLocal.voiceURI);
   assert.deepEqual(previews, [voiceOnline, voiceLocal]);
   assert.deepEqual(ctx.said, []);
+  voices = [voiceOnline];
+  voicesChanged();
+  const missing = select.find(el => el.getAttribute('selected') !== null);
+  assert.equal(missing.value, voiceLocal.voiceURI);
+  assert.equal(missing.textContent, 'Saved voice unavailable');
+  assert.equal(missing.disabled, true);
+  assert.equal(prefs.voices.tr, voiceLocal.voiceURI);
+  voices = [];
+  voicesChanged();
+  assert.equal(select.disabled, false, 'Automatic is available even when no voices remain');
   await change('');
   assert.equal(prefs.voices.tr, '');
   assert.deepEqual(ctx.said, [tr.sampleSentence]);
+  voices = [voiceLocal];
+  voicesChanged();
+  assert.equal(prefs.voices.tr, '', 'reinstalling a voice must not restore a cleared choice');
+  assert.doesNotMatch(select.textContent, /unavailable/);
 });
 
 // ---------- Feedback text comes from the language pack ----------
