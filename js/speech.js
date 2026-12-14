@@ -296,6 +296,15 @@ export const installVoices = () => TTS.openInstall().catch(() => {});
 let speechGen = 0;
 let interruptNativeSpeech;
 
+// A recording can outlive the model that introduced it. A new voice silences
+// private playback. A mic request or background event also retires pending
+// comparisons, even while the model is between lines or a prompt is open.
+const comparisonListeners = new Set();
+export function onComparisonInterrupt(stop) {
+  comparisonListeners.add(stop);
+  return () => comparisonListeners.delete(stop);
+}
+
 // Android drops callbacks when the queue is flushed. iOS may complete a
 // cancelled utterance as if it played. Retire the JS caller on either OS
 // without imposing a time limit on long readings.
@@ -337,7 +346,7 @@ function voicesSettled(ms) {
   });
 }
 
-/** One utterance in the browser. Resolves false on an error (not when cancelled). */
+/** One utterance in the browser. Only a completed utterance counts as successful. */
 function utter(text, { lang, rate, voice }, onFail) {
   return new Promise((resolve) => {
     synth.cancel();
@@ -360,8 +369,8 @@ function utter(text, { lang, rate, voice }, onFail) {
       if (!/interrupted|canceled/.test(e?.error || '') && onFail) done(onFail());
       else done(false);
     };
-    // Guard against engines that never fire onend.
-    timer = setTimeout(() => done(true), 2000 + text.length * 250);
+    // A missing completion cannot authorize automatic playback of a private recording.
+    timer = setTimeout(() => done(false), 2000 + text.length * 250);
     synth.speak(u);
   });
 }
@@ -370,6 +379,7 @@ function utter(text, { lang, rate, voice }, onFail) {
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
   if (!ttsSupported()) return Promise.resolve(false);
+  comparisonListeners.forEach(stop => stop('voice'));
   if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
   const ready = () => gen === speechGen ? play(gen) : false;
@@ -387,7 +397,8 @@ function withVoices(play, onLookupFailure) {
       .finally(() => { if (gen === speechGen) interruptNativeSpeech = null; });
   }
   // Safari requires speech to start inside the tap when voices are ready.
-  return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
+  const playback = voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
+  return Promise.resolve(playback).then(ok => gen === speechGen && ok);
 }
 
 function playVoice(text, opts, gen, alternate) {
@@ -519,6 +530,7 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
 function interruptCapture() {
   captureRevision++; // also invalidate any pending language retry between recognisers
   microphone?.abort();
+  comparisonListeners.forEach(stop => stop('capture'));
 }
 function beginCapture() {
   interruptCapture();

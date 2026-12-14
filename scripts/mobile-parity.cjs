@@ -69,7 +69,13 @@ function bridge({ os, locales, simulateOffline }) {
   }
   window.MediaRecorder = class {
     start() { this.state = 'recording'; mock.clips++; }
-    stop() { this.state = 'inactive'; queueMicrotask(() => this.onstop()); }
+    stop() {
+      this.state = 'inactive';
+      queueMicrotask(() => {
+        this.ondataavailable({ data: new Blob(['synthetic recording']) });
+        this.onstop();
+      });
+    }
   };
   window.Capacitor = {
     isNativePlatform: () => true,
@@ -85,7 +91,11 @@ function bridge({ os, locales, simulateOffline }) {
       switch (plugin + '.' + method) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
-        case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
+        case 'TextToSpeech.speak':
+          mock.voice = voices[opts.voice]?.voiceURI;
+          mock.rate = opts.rate;
+          if (mock.holdModel) return new Promise(resolve => { mock.finishModel = resolve; });
+          break;
         // The phone's default locale can be unavailable while the course works.
         case 'SpeechRecognition.available': mock.checks++; return { available: mock.service };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
@@ -264,6 +274,30 @@ async function check(browser, os) {
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
+
+  // A late model response after a lock must not play the learner's voice.
+  await go('read/first-day-introduction/practice/repeat');
+  await p.evaluate(() => {
+    const Audio = window.Audio;
+    mock.restoreAudio = () => { window.Audio = Audio; };
+    mock.holdModel = true;
+    mock.plays = mock.pauses = 0;
+    window.Audio = class {
+      async play() { mock.plays++; }
+      pause() { mock.pauses++; }
+    };
+  });
+  await button('Record myself').click();
+  await p.locator('.read-recorder .recording').click();
+  await p.waitForFunction(() => !!mock.finishModel);
+  await p.evaluate(() => { mock.background(); mock.holdModel = false; mock.finishModel(); });
+  await p.waitForFunction(() => document.querySelector('.read-recorder .speak-status').textContent === '');
+  assert.equal(await p.evaluate(() => mock.plays), 0);
+  await button('Model, then mine').click();
+  await p.waitForFunction(() => mock.plays === 1);
+  await button('Listen').click();
+  await p.waitForFunction(() => mock.pauses === 1);
+  await p.evaluate(() => mock.restoreAudio());
 
   // Open the next settings sheet from the same underlying screen on both phones.
   await go('practice');

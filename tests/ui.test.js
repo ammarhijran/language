@@ -131,7 +131,7 @@ function fakeCtx(lang) {
     said: [],
     spoken: [],
     toasts: [],
-    say(text, opts) { this.said.push(text); this.sayOpts = opts; return Promise.resolve(); },
+    say(text, opts) { this.said.push(text); this.sayOpts = opts; return Promise.resolve(true); },
     onCleanup(fn) { cleanups.push(fn); },
     toast(msg) { this.toasts.push(msg); },
     game: { spoke(x) { this.owner.spoken.push(x); } },
@@ -362,6 +362,32 @@ test('recorder: interrupting the model leaves Mine available without auto-playin
   ctx.leave();
 });
 
+test('recorder: a missing completion result cannot authorize automatic replay', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => ctx.leave());
+  ctx.say = async () => undefined;
+  const el = recorder(ctx, 'merhaba');
+  await recordAttempt(el);
+  assert.deepEqual(log, ['record', 'stop']);
+  assert.ok(byText(el, 'Mine'));
+});
+
+test('recorder: requesting a speaking score retires the private replay before the model returns', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => ctx.leave());
+  let finish;
+  ctx.say = () => new Promise(resolve => { finish = resolve; });
+  const el = speakPractice(ctx, tr.words[0]);
+  await recordAttempt(el);
+  el.find(e => e.getAttribute('aria-label') === 'Speak now').click();
+  finish(true);
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  recognitions.at(-1).onend();
+});
+
 test('recorder: leaving while recording stops it, plays nothing and frees the recording', async () => {
   reset();
   const ctx = ctxFor(tr);
@@ -500,22 +526,29 @@ test('speakPractice listens for Egyptian Arabic in Egyptian entries', () => {
   msa.leave();
 });
 
-test('Egyptian reader lines retry an unsupported locale once and keep listening through pauses', async t => {
+async function readerScreen(t, lang, id, mode, arg) {
   const { loadTexts } = await import('../js/reader.js');
   const { default: read } = await import('../js/views/read.js');
-  await loadTexts('ar');
-  const ctx = ctxFor(ar);
+  await loadTexts(lang.code);
+  const ctx = ctxFor(lang);
   ctx.settings = {};
-  ctx.store = { getOwnTexts: () => [], getSettings: () => ctx.settings };
+  ctx.store = { getOwnTexts: () => [], getSettings: () => ctx.settings, logActivity() {} };
+  ctx.game.textPractised = () => 0;
   const layout = { requestAnimationFrame() {}, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {}, innerHeight: 780 };
   Object.assign(globalThis, layout);
   FakeEl.prototype.getBoundingClientRect = function () { return this.className.includes('read-bar') ? { bottom: 90 } : { top: 120, bottom: 170 }; };
+  FakeEl.prototype.querySelector = function (sel) { return sel === 'button' ? this.find(e => e.tagName === 'BUTTON') : null; };
   t.after(() => {
     ctx.leave();
     for (const key of Object.keys(layout)) delete globalThis[key];
     delete FakeEl.prototype.getBoundingClientRect;
+    delete FakeEl.prototype.querySelector;
   });
-  const view = read(ctx, 'coffee-for-two', 'roleplay', '0');
+  return { ctx, view: read(ctx, id, mode, arg) };
+}
+
+test('Egyptian reader lines retry an unsupported locale once and keep listening through pauses', async t => {
+  const { view } = await readerScreen(t, ar, 'coffee-for-two', 'roleplay', '0');
   byText(view, 'Start').click();
   const mic = view.find(e => e.getAttribute('aria-label') === 'Say the line');
   mic.click();
@@ -530,6 +563,66 @@ test('Egyptian reader lines retry an unsupported locale once and keep listening 
   await wait();
   assert.equal(recognitions.at(-1), fallback);
   assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+});
+
+async function recordAttempt(view, label = 'Record myself') {
+  byText(view, label).click();
+  await wait();
+  byText(view, 'Stop').click();
+  await wait(10);
+  assert.ok(byText(view, 'Mine'));
+}
+
+for (const mode of ['repeat', 'record', 'roleplay']) {
+  test(`reader: a failed ${mode} model never plays Mine automatically, but keeps the recording`, async t => {
+    reset();
+    const { ctx, view } = mode === 'roleplay'
+      ? await readerScreen(t, ar, 'coffee-for-two', 'roleplay', '0')
+      : await readerScreen(t, tr, 'first-day-introduction', 'practice', mode);
+    if (mode === 'roleplay') byText(view, 'Start').click();
+    ctx.say = async () => false;
+    await recordAttempt(view, mode === 'record' ? 'Record the speech' : 'Record myself');
+    assert.deepEqual(log, ['record', 'stop']);
+    assert.doesNotMatch(view.textContent, /The model first|Now your recording/);
+    byText(view, 'Mine').click();
+    assert.equal(log.at(-1), 'play');
+    ctx.leave();
+    assert.equal(urls.revoked, urls.made);
+  });
+}
+
+test('reader: pausing the whole model during the inter-line gap does not replay the private clip', async t => {
+  reset();
+  const { ctx, view } = await readerScreen(t, tr, 'first-day-introduction', 'practice', 'record');
+  await recordAttempt(view, 'Record the speech');
+  assert.equal(ctx.said.length, 1);
+  byText(view, 'Hear the model').click();
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  assert.doesNotMatch(view.textContent, /The model first|Now your recording/);
+});
+
+test('reader: microphone access interrupts the pending model and any playing comparison', async t => {
+  reset();
+  const { ctx, view } = await readerScreen(t, tr, 'first-day-introduction', 'practice', 'repeat');
+  let finish;
+  ctx.say = () => new Promise(resolve => { finish = resolve; });
+  const mic = view.find(e => e.getAttribute('aria-label') === 'Say the line');
+  await recordAttempt(view);
+  mic.click();
+  finish(true);
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  recognitions.at(-1).onend();
+  await wait();
+  assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+  byText(view, 'Model, then mine').click();
+  finish(true);
+  await wait();
+  assert.equal(log.at(-1), 'play', 'a successful comparison can still play');
+  mic.click();
+  assert.equal(log.at(-1), 'pause');
+  recognitions.at(-1).onend();
 });
 
 test('word page: other course words in the example sentence link to their pages, never the word itself', () => {

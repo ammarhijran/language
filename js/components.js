@@ -349,6 +349,12 @@ export function recorder(ctx, target) {
   let url = null;
   let audio = null;
   let disposed = false;
+  let comparison = 0;
+  ctx.onCleanup(speech.onComparisonInterrupt(reason => {
+    if (reason !== 'voice') comparison++;
+    audio?.pause();
+    audio = null;
+  }));
   // When the card or screen goes away: stop recording and playback, free the
   // recording, and make any pending start() bail out instead of playing.
   ctx.onCleanup(() => {
@@ -395,8 +401,9 @@ export function recorder(ctx, target) {
     url = newUrl;
     idle();
     // Play native then the learner's attempt for an immediate comparison.
+    const current = ++comparison;
     const played = await ctx.say(target);
-    if (played !== false && !disposed && !busy && url === newUrl) playMine();
+    if (played === true && current === comparison && !disposed && !busy && url === newUrl) playMine();
   }
 
   idle();

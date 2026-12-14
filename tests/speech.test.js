@@ -416,6 +416,16 @@ test('automatic voice keeps a usable course locale without requiring a new netwo
   assert.equal(speech.pickVoice('tr-TR', { strict: true, localOnly: true }).name, 'Eddy');
 });
 
+test('a silent browser engine cannot authorize playback of the learner recording', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(speechSynthesis, 'speak', u => utterances.push(u));
+  useVoices([voice('Emel', 'tr-TR')]);
+  const result = speech.speak('Merhaba', { lang: 'tr-TR' });
+  t.mock.timers.tick(10000);
+  lastUtterance().onend();
+  assert.equal(await result, false);
+});
+
 test('a failed comparison never plays a different voice, while lessons still recover locally', async () => {
   const remote = voice('Polina Neural', 'uk-UA', { localService: false, fails: true });
   const local = voice('Lesya', 'uk-UA');
@@ -593,6 +603,15 @@ test('offline playback skips saved online voices and restores them on reconnect'
   useVoices([egypt, msa, other]);
   await speech.sayFor(ar, w, opts);
   assert.equal(lastUtterance().voice, other);
+});
+
+test('a late browser end event cannot claim a cancelled model finished', async () => {
+  useVoices([voice('Lesya', 'uk-UA')]);
+  const old = speech.speak('старе', { lang: 'uk-UA' });
+  speech.cancelSpeech();
+  const current = speech.speak('нове', { lang: 'uk-UA' });
+  assert.equal(await old, false);
+  assert.equal(await current, true);
 });
 
 test('a late network error cannot restart a previous word over a new tap', async () => {

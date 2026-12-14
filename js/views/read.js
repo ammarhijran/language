@@ -874,9 +874,9 @@ function scoreTitle(lang, score) {
 
 /**
  * Record yourself and play it back right after the model audio. `playModel`
- * resolves when the model has finished. Returns null without a microphone API.
+ * resolves true only when the model has finished. Returns null without a microphone API.
  */
-function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label = 'Record myself' }) {
+function recorderWidget(ctx, { maxMs, playModel, stopModel, onRecorded, big = false, label = 'Record myself' }) {
   if (!speech.recordingSupported()) return null;
   const wrap = h('div', { class: `recorder read-recorder${big ? ' big' : ''}` });
   const status = h('p', { class: 'speak-status', 'aria-live': 'polite' });
@@ -886,20 +886,32 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
   let clip = null;
   let disposed = false;
   let gen = 0;
+  function stopMine() {
+    clip?.stop();
+    clip = null;
+  }
+  function interrupt() {
+    gen++;
+    stopModel?.();
+    stopMine();
+    status.textContent = '';
+  }
+  ctx.onCleanup(speech.onComparisonInterrupt(reason => reason === 'voice' ? stopMine() : interrupt()));
   ctx.onCleanup(() => {
     disposed = true;
-    gen++;
+    interrupt();
     lifetime.abort();
-    clip?.stop();
     if (url) URL.revokeObjectURL(url);
   });
 
-  const mine = () => { clip?.stop(); clip = playClip(url); return clip.done; };
+  const mine = () => { clip = playClip(url); return clip.done; };
   async function compare() {
-    const my = ++gen;
+    interrupt();
+    const my = gen;
     status.textContent = 'The model first…';
-    await playModel();
+    const played = await playModel();
     if (my !== gen || disposed) return;
+    if (played !== true) { status.textContent = ''; return; }
     status.textContent = 'Now your recording…';
     await mine();
     if (my === gen && !disposed) status.textContent = '';
@@ -910,7 +922,7 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: `btn ${big ? '' : 'small'}`, onclick: start }, icon('record', 14), url ? 'Record again' : label),
         url ? h('button', { type: 'button', class: `btn ${big ? 'primary' : 'small'}`, onclick: compare }, icon('play', 14), 'Model, then mine') : null,
-        url ? h('button', { type: 'button', class: 'btn small', onclick: () => { gen++; speech.cancelSpeech(); mine(); } }, icon('play', 14), 'Mine') : null),
+        url ? h('button', { type: 'button', class: 'btn small', onclick: () => { interrupt(); speech.cancelSpeech(); mine(); } }, icon('play', 14), 'Mine') : null),
       status);
   }
 
@@ -919,8 +931,7 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
     busy = true;
     const button = buttonEvent.currentTarget;
     button.disabled = true;
-    gen++;
-    clip?.stop();
+    interrupt();
     speech.cancelSpeech();
     const time = h('span', { class: 'read-clock' }, `0:00 / ${clock(maxMs)}`);
     let r;
@@ -1212,14 +1223,25 @@ function recordMode(ctx, text) {
     if (i >= 0) { list.rows[i].classList.add('current'); bringIntoView(list.rows[i], null); }
   };
   let done = null; // resolves the model playback
+  function finishModel(played) {
+    mark(-1);
+    done?.(played);
+    done = null;
+  }
   const player = createPlayer({
     count: text.lines.length,
     say: (i) => ctx.say(sayable(ctx, text, text.lines[i])),
     onLine: mark,
-    onEnd: () => { mark(-1); done?.(); },
-    onFail: () => { mark(-1); done?.(); },
+    onEnd: () => finishModel(true),
+    onFail: () => finishModel(false),
   });
-  ctx.onCleanup(() => { player.stop(); done?.(); });
+  // Also stop the sequence during a gap, when cancelling speech alone would
+  // let the next line start over a microphone request or an explicit Mine.
+  function stopModel() {
+    if (player.playing) player.pause();
+    finishModel(false);
+  }
+  ctx.onCleanup(() => player.stop());
   const playModel = () => new Promise((resolve) => { done = resolve; player.play(0); });
 
   let rewarded = false;
@@ -1229,6 +1251,7 @@ function recordMode(ctx, text) {
     big: true,
     label: 'Record the speech',
     playModel,
+    stopModel,
     onRecorded: () => {
       if (rewarded) return;
       rewarded = true;
@@ -1252,7 +1275,7 @@ function recordMode(ctx, text) {
       h('div', { class: 'button-row' },
         h('button', {
           type: 'button', class: 'btn small',
-          onclick: () => { if (player.playing) { player.pause(); mark(-1); done?.(); } else player.play(0); },
+          onclick: () => { if (player.playing) stopModel(); else player.play(0); },
         }, icon('volume', 16), 'Hear the model')),
       rec,
       summary),

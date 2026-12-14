@@ -23,6 +23,10 @@ This review covers `parity/iphone-features`. Internal iPhone build 2 came from `
 - The [Apple privacy manifest](../ios/App/App/PrivacyInfo.xcprivacy) declares tracking off and lists UserDefaults and file timestamps. Device backups can contain progress. The [transfer code](../js/sync.js) uses encryption only with a passphrase. Treat unprotected codes, JSON and CSV as readable. Erase cannot remove files copied elsewhere.
 - The [website update prompt](../js/boot.js) does not run in the native apps. Updates require a new store build. Browser-only speech, recording and transfer fallbacks cannot guarantee the same device behavior.
 
+## Private comparison playback
+
+In Read, test Listen and repeat, Role-play and Record the speech with a disposable take. Ask for scoring while the model speaks, pause between lines or lock the phone. A failed, interrupted or unconfirmed model must leave the recording silent. Mine should remain available for deliberate playback. Check that a new voice stops a clip already playing and an uninterrupted comparison still plays the model followed by the recording. These checks concern playback order. Check voice quality by listening on each phone.
+
 ## Physical checks before release
 
 Use an iPhone 14 and a 14 Pro Max or newer iPhone with a Dynamic Island. Compare with Android using synthetic data. Record the build, OS, course and first failing step.
