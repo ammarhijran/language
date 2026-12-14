@@ -3,7 +3,7 @@ import { h, icon, shuffle, set } from '../ui.js';
 import { GROUPS, topicTile, topicPath, devicePref, setDevicePref } from '../components.js';
 import { runSession } from '../session.js';
 import { newCard, review, markKnown, GOOD, HARD, AGAIN } from '../srs.js';
-import { recognitionSupported } from '../speech.js';
+import { observeRecognition } from '../speech.js';
 import { lessonDrillHref } from './pronounce.js';
 import { readLink, loadTexts, cachedTexts, sortTexts, KINDS } from '../reader.js';
 import { nextTopics, topicCounts, stagesOf } from '../stats.js';
@@ -139,7 +139,7 @@ export default function learn(ctx, catId, section) {
             : upNext
               ? h('a', { class: 'btn primary wide', href: `#/learn/${encodeURIComponent(upNext.id)}` }, `Next topic: ${upNext.emoji} ${upNext.name}`, icon('arrow', 18))
               : h('a', { class: 'btn primary wide', href: '#/learn' }, 'Choose another topic'),
-          sayThemLink(batch),
+          sayThemLink(ctx, batch),
           h('a', { class: 'btn wide', href: topicHref }, `All of ${cat.emoji} ${cat.name}`),
           h('a', { class: 'btn ghost wide', href: '#/' }, 'Back home'),
         ),
@@ -153,10 +153,11 @@ export default function learn(ctx, catId, section) {
  * recognition the drill still works for listening and recording yourself,
  * so the link says that instead of promising a score.
  */
-function sayThemLink(words) {
-  const scored = recognitionSupported();
-  return h('a', { class: 'btn wide', href: lessonDrillHref(words) },
-    icon(scored ? 'mic' : 'volume', 18), scored ? 'Practise saying them' : 'Listen and repeat them');
+function sayThemLink(ctx, words) {
+  const link = h('a', { class: 'btn wide', href: lessonDrillHref(words) });
+  ctx.onCleanup(observeRecognition(scored =>
+    set(link, icon(scored ? 'mic' : 'volume', 18), scored ? 'Practise saying them' : 'Listen and repeat them')));
+  return link;
 }
 
 function picker(ctx, wanted) {

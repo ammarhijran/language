@@ -19,12 +19,36 @@ const Recognition = !NATIVE && typeof window !== 'undefined'
 let nativeVoices = [];
 let nativeLookupFailed = false;
 let nativeRecognition = NATIVE && hasPlugin('SpeechRecognition');
+const androidRecognition = nativeRecognition && nativePlatform() === 'android';
+const recognitionListeners = new Set();
+let recognitionCheck = 0;
 
 export const ttsSupported = () =>
   NATIVE ? hasPlugin('TextToSpeech') : !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
 export const recognitionSupported = () => (NATIVE ? nativeRecognition : !!Recognition);
 export const recordingSupported = () =>
   typeof navigator !== 'undefined' && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+
+/** Update the current control in place. Rebuilding its screen could discard a recording. */
+export function observeRecognition(update) {
+  update(recognitionSupported());
+  if (androidRecognition) recognitionListeners.add(update);
+  return () => recognitionListeners.delete(update);
+}
+
+// Android can gain or lose its recognition service in Settings. Checking for
+// that service never requests mic access. On iOS available() tests the phone's
+// default locale, so keep checking the course language on each mic tap instead.
+async function checkRecognition() {
+  if (!androidRecognition) return;
+  const check = ++recognitionCheck;
+  let result;
+  try { result = await STT.available(); }
+  catch { return; } // Keep the last confirmed state until the next foreground check.
+  if (check !== recognitionCheck || typeof result?.available !== 'boolean' || result.available === nativeRecognition) return;
+  nativeRecognition = result.available;
+  recognitionListeners.forEach(update => update(nativeRecognition));
+}
 
 const langPrefix = (lang) => lang.toLowerCase().split(/[-_]/)[0];
 const normalizeLocale = (lang) => lang.toLowerCase().replace('_', '-');
@@ -109,16 +133,15 @@ function refreshVoices() {
 
 if (NATIVE) {
   refreshVoices();
+  checkRecognition();
   if (typeof document !== 'undefined') {
-    const onForeground = () => { if (document.visibilityState !== 'hidden') refreshVoices(); };
+    const onForeground = () => {
+      if (document.visibilityState === 'hidden') return;
+      refreshVoices();
+      checkRecognition();
+    };
     document.addEventListener('visibilitychange', onForeground);
     document.addEventListener('resume', onForeground); // Capacitor's "app came back" event
-  }
-  // On iOS available() tests the phone's default locale and current service
-  // status. A negative result at launch says nothing about the course language.
-  // Check the requested locale on every mic tap, including after a resume.
-  if (nativeRecognition && nativePlatform() !== 'ios') {
-    STT.available().then((r) => { nativeRecognition = !!r?.available; notifyVoices(); }).catch(() => {});
   }
 } else if (synth) {
   const onChange = () => {
@@ -490,6 +513,7 @@ function endCapture(owner) {
 if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
   plugin('App').addListener('appStateChange', (state) => {
     if (state?.isActive === false) interruptCapture();
+    else if (state?.isActive === true) checkRecognition();
   }).catch(() => {});
 } else if (NATIVE) {
   onAppPause(interruptCapture);

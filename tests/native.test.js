@@ -66,6 +66,57 @@ test('voice list: a failed first request is retried instead of reporting "no voi
   assert.ok(notified >= 1, 'listeners hear about the voices');
 });
 
+test('Android rechecks the speech service on return without opening the mic or asking for access', async t => {
+  const original = handlers.SpeechRecognition.available;
+  const changes = [];
+  const unsubscribe = speech.observeRecognition(ready => changes.push(ready));
+  t.after(() => { unsubscribe(); handlers.SpeechRecognition.available = original; document.visibilityState = 'visible'; });
+  const before = calls.length;
+  handlers.SpeechRecognition.available = () => ({ available: false });
+  document.visibilityState = 'hidden';
+  document.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.equal(calls.length, before);
+  document.visibilityState = 'visible';
+  document.dispatchEvent(new Event('visibilitychange'));
+  await flush();
+  assert.equal((await speech.listen({ lang: 'tr-TR' }).result).error, 'unsupported');
+  listeners['App.appStateChange']({ isActive: true });
+  await flush();
+  handlers.SpeechRecognition.available = original;
+  document.dispatchEvent(new Event('resume'));
+  await flush();
+  assert.equal(speech.recognitionSupported(), true);
+  assert.deepEqual(changes, [true, false, true], 'only changes after the initial state');
+  assert.deepEqual(calls.slice(before).filter(c => c.plugin === 'SpeechRecognition').map(c => c.method),
+    ['available', 'available', 'available']);
+});
+
+test('Android ignores a stale service reply and keeps the last state on an inconclusive check', async t => {
+  const original = handlers.SpeechRecognition.available;
+  const changes = [];
+  const unsubscribe = speech.observeRecognition(ready => changes.push(ready));
+  const resume = async () => { listeners['App.appStateChange']({ isActive: true }); await flush(); };
+  t.after(() => { unsubscribe(); handlers.SpeechRecognition.available = original; });
+  let finish;
+  handlers.SpeechRecognition.available = () => new Promise(resolve => { finish = resolve; });
+  await resume();
+  handlers.SpeechRecognition.available = () => ({ available: false });
+  await resume();
+  finish({ available: true });
+  await flush();
+  handlers.SpeechRecognition.available = () => ({ available: 'false' });
+  await resume();
+  handlers.SpeechRecognition.available = () => { throw new Error('busy'); };
+  await resume();
+  assert.equal(speech.recognitionSupported(), false);
+  unsubscribe();
+  handlers.SpeechRecognition.available = original;
+  await resume();
+  assert.equal(speech.recognitionSupported(), true);
+  assert.deepEqual(changes, [true, false], 'disposed controls stay detached');
+});
+
 test('voice list: fetched again when the app comes back (e.g. after installing voice data)', async () => {
   engineVoices = [AR, TR, EN];
   let notified = 0;

@@ -1,7 +1,7 @@
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
-import { voiceBanner, voiceInstallHelp } from '../components.js';
+import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
@@ -439,9 +439,7 @@ export default function settings(ctx, section = '') {
             ctx.rerender();
           },
         }, 'Use the course’s spelling for all')) : null,
-      h('p', { class: 'hint' }, speech.recognitionSupported()
-        ? 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.'
-        : speech.RECOGNITION_ERRORS.unsupported)),
+      recognitionHint(ctx, 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.')),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
       h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),

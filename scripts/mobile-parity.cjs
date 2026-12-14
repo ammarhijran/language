@@ -51,7 +51,12 @@ function bridge({ os, locales, simulateOffline }) {
   const events = new Map();
   const mock = window.mock = {
     mic: 'denied', notify: 'denied', starts: 0, stops: 0, clips: 0, released: 0, pending: {},
+    service: os === 'android' && !sessionStorage.getItem('noService'), checks: 0, prompts: 0,
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
+    changeService(available) {
+      this.service = available;
+      this.emit('appStateChange', { isActive: true });
+    },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
   };
   // WebKit can ignore assignments to the native getUserMedia method.
@@ -82,10 +87,11 @@ function bridge({ os, locales, simulateOffline }) {
         case 'TextToSpeech.getSupportedVoices': return { voices };
         case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
         // The phone's default locale can be unavailable while the course works.
-        case 'SpeechRecognition.available': return { available: os !== 'ios' };
+        case 'SpeechRecognition.available': mock.checks++; return { available: mock.service };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
         case 'SpeechRecognition.requestPermissions':
+          mock.prompts++;
           if (mock.mic === 'pending') return new Promise(resolve => { mock.allow = () => resolve({ speechRecognition: 'granted' }); });
           return { speechRecognition: mock.mic };
         case 'SpeechRecognition.start':
@@ -207,12 +213,25 @@ async function check(browser, os) {
   await p.locator('#voice-test').click();
   await p.waitForFunction(() => mock.voice === 'tr-TR');
   await shot('offline-audio');
+  if (os === 'android') await p.evaluate(() => sessionStorage.setItem('noService', '1'));
   await p.reload();
   await p.locator('#boot').waitFor({ state: 'detached' });
   await p.getByText(/Saved voice unavailable/).waitFor();
   assert.equal(await p.locator('#voice').inputValue(), 'tr-network');
   await go('speak/drill');
+  if (os === 'android') {
+    await p.locator('.mic-btn:disabled').waitFor();
+    await p.getByText(/Speech recognition isn’t available on this device/).waitFor();
+    await p.evaluate(() => {
+      sessionStorage.removeItem('noService');
+      mock.changeService(true);
+    });
+    await p.locator('.mic-btn:enabled').waitFor();
+  } else {
+    assert.equal(await p.evaluate(() => mock.checks), 0, 'the iPhone’s default locale cannot disable a course');
+  }
   await p.getByText(/speaking scores usually need internet/).waitFor();
+  assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
   await setOffline(false);
   const mic = button('Speak now');
   await mic.click();
@@ -224,16 +243,41 @@ async function check(browser, os) {
   await p.evaluate(() => { mock.allow(); mock.mic = 'granted'; });
   await mic.click();
   await p.waitForFunction(() => mock.starts === 1);
+  if (os === 'android') {
+    await p.evaluate(() => mock.changeService(false));
+    assert.equal(await button('Stop listening').isEnabled(), true);
+    assert.equal(await p.evaluate(() => mock.stops), 0);
+  }
   await p.evaluate(() => { mock.background(); mock.respond(); });
   await mic.waitFor();
+  if (os === 'android') assert.equal(await mic.isDisabled(), true);
   assert.equal(await p.evaluate(() => mock.stops), 1);
   assert.equal(await p.locator('.speak-result:visible').count(), 0);
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
+  if (os === 'android') {
+    await p.evaluate(() => mock.changeService(true));
+    await p.locator('.mic-btn:enabled').waitFor();
+    assert.equal(await p.evaluate(() => mock.released), 0, 'the comparison recorder stays active');
+  }
   await p.evaluate(() => mock.background());
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
+
+  // Open the next settings sheet from the same underlying screen on both phones.
+  await go('practice');
+  const speaking = p.locator('.practice-modes button').filter({ hasText: 'Speaking' });
+  await speaking.click();
+  if (os === 'android') {
+    await p.evaluate(() => mock.changeService(false));
+    await p.locator('.practice-modes button.selected:disabled').waitFor();
+    assert.equal(await button('Start').isDisabled(), true);
+    await p.evaluate(() => mock.changeService(true));
+    await p.locator('.practice-modes button.selected:enabled').waitFor();
+    assert.equal(await speaking.getAttribute('aria-pressed'), 'true');
+    assert.equal(await button('Start').isEnabled(), true);
+  }
 
   await go('settings/reminder');
   const toggle = p.locator('#set-group-reminder input[type=checkbox]');

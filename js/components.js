@@ -215,6 +215,12 @@ export function sayLater(ctx, target, ms = 300) {
   ctx.onCleanup(() => clearTimeout(t));
 }
 
+export function recognitionHint(ctx, ready, unavailable = speech.RECOGNITION_ERRORS.unsupported, props = { class: 'hint' }) {
+  const hint = h('p', props);
+  ctx.onCleanup(speech.observeRecognition(available => { hint.textContent = available ? ready : unavailable; }));
+  return hint;
+}
+
 /**
  * Speak-and-score widget. Uses the browser's speech recognition to transcribe
  * the attempt and compares it to the target; also lets learners record
@@ -222,7 +228,6 @@ export function sayLater(ctx, target, ms = 300) {
  */
 export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const { lang } = ctx;
-  const canRecognize = speech.recognitionSupported();
   let best = 0;
   let attempts = 0;
   let session = null;
@@ -233,10 +238,9 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const READY = 'Tap the mic, then say it out loud.';
   const OFFLINE = 'You’re offline - speaking scores usually need internet. You can still listen and record yourself.';
   const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-  const status = h('p', { class: 'speak-status', 'aria-live': 'polite' },
-    !canRecognize ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY);
+  const status = h('p', { class: 'speak-status', 'aria-live': 'polite' });
   const onNet = () => {
-    if (session || disposed || !canRecognize) return;
+    if (session || disposed || !speech.recognitionSupported()) return;
     if (offline() && status.textContent === READY) status.textContent = OFFLINE;
     else if (!offline() && status.textContent === OFFLINE) status.textContent = READY;
   };
@@ -249,9 +253,14 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     type: 'button',
     class: 'mic-btn',
     'aria-label': 'Speak now',
-    disabled: !canRecognize,
     onclick: toggle,
   }, icon('mic', 30));
+  function showSupport(available) {
+    if (session || disposed) return; // Always leave Stop available while listening.
+    mic.disabled = !available;
+    status.textContent = !available ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY;
+  }
+  ctx.onCleanup(speech.observeRecognition(showSupport));
 
   async function toggle() {
     if (disposed) return;
@@ -266,8 +275,9 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     if (disposed) return;
     mic.classList.remove('live');
     mic.setAttribute('aria-label', 'Speak now');
+    if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
-      status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
+      if (!mic.disabled) status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
       return;
     }
     // Against every valid written form (kanji and kana, other spellings), and
@@ -275,7 +285,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     const scored = { ...scoreWord(lang, word, res.alternatives), word };
     attempts++;
     best = Math.max(best, scored.score);
-    status.textContent = attempts > 1 ? `Attempt ${attempts} · best ${Math.round(best * 100)}%` : '';
+    if (!mic.disabled) status.textContent = attempts > 1 ? `Attempt ${attempts} · best ${Math.round(best * 100)}%` : '';
     renderResult(scored);
     ctx.game?.spoke({ lang: lang.code, wordId: word.id, score: scored.score, inSession: !!ctx.inSession });
     onResult?.({ score: scored.score, best, attempts });

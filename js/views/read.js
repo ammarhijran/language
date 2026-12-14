@@ -7,7 +7,7 @@
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -953,24 +953,26 @@ function recorderWidget(ctx, { maxMs, playModel, onRecorded, big = false, label 
 /** Say a line into the microphone and get a score; without recognition, record and compare instead. */
 function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
   const { lang } = ctx;
-  const recorder = () => recorderWidget(ctx, {
+  const recorder = recorderWidget(ctx, {
     maxMs: listenTimeout(line.tr),
     playModel: () => ctx.say(entry),
     onRecorded: () => onAttempt?.(null),
   });
-  if (!speech.recognitionSupported()) {
-    const rec = recorder();
-    return h('div', { class: 'speak read-speak' },
-      h('p', { class: 'hint' }, rec ? 'Say it out loud - record yourself to compare with the voice.' : 'Say it out loud along with the voice.'),
-      rec);
-  }
   let session = null;
   let disposed = false;
   let best = 0;
-  const status = h('p', { class: 'speak-status', 'aria-live': 'polite' }, 'Tap the mic and say the line.');
+  const status = h('p', { 'aria-live': 'polite' });
   const result = h('div', { class: 'speak-result', hidden: true });
   const mic = h('button', { type: 'button', class: 'mic-btn', 'aria-label': 'Say the line', onclick: listenNow }, icon('mic', 30));
   ctx.onCleanup(() => { disposed = true; session?.stop(); });
+  function showSupport(available) {
+    if (disposed || session) return;
+    mic.hidden = !available;
+    status.className = available ? 'speak-status' : 'hint';
+    status.textContent = available ? 'Tap the mic and say the line.'
+      : recorder ? 'Say it out loud - record yourself to compare with the voice.' : 'Say it out loud along with the voice.';
+  }
+  ctx.onCleanup(speech.observeRecognition(showSupport));
 
   async function listenNow() {
     if (disposed) return;
@@ -986,13 +988,14 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
     if (disposed) return;
     mic.classList.remove('live');
     mic.setAttribute('aria-label', 'Say the line');
+    if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
-      status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
+      if (!mic.hidden) status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
       return;
     }
     const scored = scoreLine(lang, line, res.alternatives);
     best = Math.max(best, scored.score);
-    status.textContent = '';
+    if (!mic.hidden) status.textContent = '';
     const v = verdict(scored.score);
     result.hidden = false;
     result.className = `speak-result ${v}`;
@@ -1007,7 +1010,7 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
   }
 
   return h('div', { class: 'speak read-speak' },
-    h('div', { class: 'speak-main' }, mic, h('div', { class: 'speak-side' }, status, recorder())),
+    h('div', { class: 'speak-main' }, mic, h('div', { class: 'speak-side' }, status, recorder)),
     result);
 }
 
@@ -1093,7 +1096,8 @@ function repeatMode(ctx, text) {
 
   show(0, false);
   return [
-    h('p', { class: 'muted' }, MODES[0].hint, ' ', speech.recognitionSupported() ? 'You get a score for each line.' : 'Record yourself to compare with the voice.'),
+    recognitionHint(ctx, MODES[0].hint + ' You get a score for each line.',
+      MODES[0].hint + ' Record yourself to compare with the voice.', { class: 'muted' }),
     card,
   ];
 }
