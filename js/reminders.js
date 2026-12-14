@@ -80,40 +80,118 @@ export async function askPermission() {
   } catch { return false; }
 }
 
-// Queue changes so a slow launch replan cannot overwrite a more recent Settings change.
+const banks = [ids(0), ids(DAYS_AHEAD)];
+const studyIds = banks.flat();
+const isStudyId = id => Number.isInteger(id) && id >= FIRST_ID && id < FIRST_ID + 2 * DAYS_AHEAD;
+
+// In Capacitor 8.3 Android's getPending also returns stored, already delivered
+// reminders. Only SCHEDULED records belong in a replacement or cancellation.
+async function scheduled() {
+  let timer;
+  try {
+    const { notifications } = await Promise.race([
+      LN.getAll({ state: 'SCHEDULED' }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Reminder lookup timed out')), 3000); }),
+    ]);
+    if (!Array.isArray(notifications) || notifications.some(n => !Number.isInteger(n?.id))) {
+      throw new Error('Invalid reminder list');
+    }
+    return new Map(notifications.filter(n => isStudyId(n.id)).map(n => [n.id, n]));
+  } finally { clearTimeout(timer); }
+}
+
+// iOS can acknowledge a batch before the notification center finishes adding
+// the requests. Check for the actual change without issuing another schedule.
+async function confirmChange(accept) {
+  for (const delay of [0, 75, 225]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    if (accept(await scheduled())) return;
+  }
+  throw new Error('Reminder change not confirmed');
+}
+
+async function remove(notifications, keep = []) {
+  if (!notifications.length) return;
+  // Cancel first, even if the phone cannot list reminders during an erase or rollback.
+  await LN.cancel({ notifications });
+  await confirmChange(active => notifications.every(n => !active.has(n.id)) && matches(active, keep));
+}
+
+function matches(active, batch) {
+  return batch.every(n => {
+    const saved = active.get(n.id);
+    return saved?.title === n.title && saved.body === n.body &&
+      saved.extra?.route === '/review' && saved.extra.studyAt === n.extra.studyAt;
+  });
+}
+
+// Serialize launch, goal and Settings changes. Snapshot the two settings
+// because the view mutates its settings object while earlier calls are pending.
 let queue = Promise.resolve();
 
 /** Returns the scheduled count, 0 when off or unavailable, and -1 on a failed change. */
-export function syncReminders(options) {
-  queue = queue.then(() => replacePlan(options)).catch(() => -1);
+export function syncReminders({ settings, ...options }) {
+  const { reminder, reminderTime } = settings;
+  queue = queue.then(() => replacePlan({ ...options, reminder, time: reminderTime })).catch(() => -1);
   return queue;
 }
 
-async function replacePlan({ settings, langName, dueAt, streak, goalMetToday, now }) {
+async function replacePlan({ reminder, ...options }) {
   if (!remindersSupported()) return 0;
-  if (!settings.reminder) {
-    await LN.cancel({ notifications: [...ids(0), ...ids(DAYS_AHEAD)] });
+  if (!reminder) {
+    await remove(studyIds);
     return 0;
   }
   if ((await permission()) !== 'granted') return -1;
-
-  // Android cancels an existing alarm before replacing its ID. Schedule into the
-  // other range first so a rejected update leaves the current reminders intact.
-  const pending = await LN.getPending();
-  const active = new Set((pending?.notifications || []).map((n) => n.id));
-  const previous = ids(0).some((n) => active.has(n.id)) ? 0 : DAYS_AHEAD;
-  const offset = DAYS_AHEAD - previous;
-  const notifications = plan({ time: settings.reminderTime, now, langName, dueAt, streak, goalMetToday })
-    .map((n) => ({
-      id: n.id + offset, title: n.title, body: n.body,
+  const active = await scheduled();
+  const days = plan(options);
+  const choices = banks.map((bank, index) => ({
+    present: bank.filter(n => active.has(n.id)),
+    batch: days.map(n => ({
+      id: n.id + index * DAYS_AHEAD, title: n.title, body: n.body,
       schedule: { at: n.at, allowWhileIdle: true },
-      extra: { route: '/review' },
-    }));
-  await LN.schedule({ notifications });
-  const keep = new Set(notifications.map((n) => n.id));
-  const obsolete = [...ids(0), ...ids(DAYS_AHEAD)].filter((n) => active.has(n.id) && !keep.has(n.id));
-  if (obsolete.length) await LN.cancel({ notifications: obsolete });
-  return notifications.length;
+      isExactNotification: false, // no Android special alarm access for study reminders
+      // Android and iOS serialize schedule.at differently on readback.
+      extra: { route: '/review', studyAt: n.at.toISOString() },
+    })),
+  }));
+
+  // A repeated refresh or a restart between verification and cleanup needs
+  // only to remove obsolete IDs. Never reschedule the already verified batch.
+  const current = choices.find(choice => matches(active, choice.batch));
+  if (current) {
+    const keep = new Set(current.batch.map(n => n.id));
+    await remove(studyIds.filter(n => active.has(n.id) && !keep.has(n.id)), current.batch);
+    return days.length;
+  }
+
+  // Keep the more complete bank if an interruption left a partial second
+  // batch. Android cancels an alarm as soon as its ID is reused.
+  const [next, previous] = choices.sort((a, b) => a.present.length - b.present.length);
+  const attempted = next.batch.map(({ id }) => ({ id }));
+  await remove(next.present);
+  try {
+    await LN.schedule({ notifications: next.batch });
+    await confirmChange(saved => matches(saved, next.batch));
+  } catch {
+    await remove(attempted);
+    return -1;
+  }
+  try {
+    await remove(previous.present, next.batch);
+  } catch {
+    // Cancellation can fail after removing some IDs. Roll back only when
+    // the previous bank is still intact. Otherwise keep the verified one.
+    const saved = await scheduled();
+    const remaining = previous.present.filter(n => saved.has(n.id));
+    if (remaining.length === previous.present.length) {
+      await remove(attempted);
+      return -1;
+    }
+    if (!matches(saved, next.batch)) return -1;
+    await remove(remaining, next.batch);
+  }
+  return days.length;
 }
 
 /** Run fn(route) when the learner taps a reminder. */
@@ -121,7 +199,6 @@ export function onReminderTap(fn) {
   if (!remindersSupported()) return;
   LN.addListener('localNotificationActionPerformed', (e) => {
     const n = e?.notification;
-    if (e?.actionId !== 'tap' || !Number.isInteger(n?.id)) return;
-    if (n.id >= FIRST_ID && n.id < FIRST_ID + 2 * DAYS_AHEAD && n.extra?.route === '/review') fn('/review');
+    if (e?.actionId === 'tap' && isStudyId(n?.id) && n.extra?.route === '/review') fn('/review');
   }).catch(() => {});
 }
