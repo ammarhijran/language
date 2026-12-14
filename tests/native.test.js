@@ -197,6 +197,76 @@ test('speak() cancelled while the voice list loads stays silent', async () => {
   assert.equal(countCalls('TextToSpeech', 'speak'), before);
 });
 
+test('Android stop and replacement settle even when a flushed utterance never calls back', async t => {
+  const old = engineVoices;
+  t.after(() => { engineVoices = old; delete handlers.TextToSpeech.speak; });
+  const network = voice('tr-tr-x-cfs-network', 'tr-TR');
+  engineVoices = [TR, network];
+  const opts = { lang: 'tr-TR', voiceURI: network.voiceURI };
+  const before = countCalls('TextToSpeech', 'speak');
+  const stops = countCalls('TextToSpeech', 'stop');
+  const pending = [];
+  handlers.TextToSpeech.speak = () => new Promise((resolve, reject) => pending.push({ resolve, reject }));
+  let errors = 0;
+  const first = speech.previewVoice('merhaba', TR, 1, () => errors++);
+  await flush();
+  speech.cancelSpeech();
+  assert.equal(await first, false);
+  assert.equal(errors, 0, 'stopping a preview is not a missing voice');
+  const second = speech.speak('merhaba', opts);
+  await flush();
+  const third = speech.speak('güle güle', opts);
+  await flush();
+  assert.equal(await second, false);
+  assert.equal(countCalls('TextToSpeech', 'stop'), stops + 2);
+  pending[1].reject(new Error('network'));
+  await flush();
+  assert.equal(countCalls('TextToSpeech', 'speak'), before + 3, 'a late error cannot retry over a new word');
+  pending[2].resolve();
+  assert.equal(await third, true);
+});
+
+test('microphone takeover retires native audio before recognition starts', async t => {
+  const previous = handlers.SpeechRecognition.start;
+  t.after(() => { handlers.SpeechRecognition.start = previous; delete handlers.TextToSpeech.speak; });
+  handlers.TextToSpeech.speak = () => new Promise(() => {});
+  let stopped;
+  handlers.TextToSpeech.stop = () => new Promise(resolve => { stopped = resolve; });
+  t.after(() => { delete handlers.TextToSpeech.stop; });
+  handlers.SpeechRecognition.start = () => ({ matches: ['merhaba'] });
+  const before = countCalls('SpeechRecognition', 'start');
+  const word = speech.speak('merhaba', { lang: 'tr-TR' });
+  await flush();
+  const mic = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  assert.equal(await word, false);
+  assert.equal(countCalls('SpeechRecognition', 'start'), before);
+  stopped();
+  assert.equal((await mic.result).ok, true);
+});
+
+test('a recording attempt retires model playback even while microphone access is pending', async t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => {
+    Object.defineProperty(globalThis, 'navigator', original);
+    delete handlers.TextToSpeech.speak;
+  });
+  const permission = new Promise(() => {});
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true, value: { mediaDevices: { getUserMedia: () => permission } },
+  });
+  handlers.TextToSpeech.speak = () => new Promise(() => {});
+  const model = speech.speak('merhaba', { lang: 'tr-TR' });
+  await flush();
+  const stops = countCalls('TextToSpeech', 'stop');
+  const lifetime = new AbortController();
+  const recording = speech.startRecording({ signal: lifetime.signal });
+  assert.equal(await model, false);
+  assert.equal(countCalls('TextToSpeech', 'stop'), stops + 1);
+  lifetime.abort();
+  assert.equal(await recording, null);
+});
+
 test('a failed native refresh never uses the old index for an offline lesson', async (t) => {
   const lookup = handlers.TextToSpeech.getSupportedVoices;
   const old = engineVoices;

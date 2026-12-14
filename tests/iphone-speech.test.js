@@ -18,6 +18,7 @@ const premium = kyoko('premium');
 const installed = [compact, premium, enhanced];
 let voices = installed;
 const spoken = [];
+let play;
 const bridge = {
   isNativePlatform: () => true,
   getPlatform: () => 'ios',
@@ -25,7 +26,7 @@ const bridge = {
   async nativePromise(plugin, method, opts) {
     if (plugin === 'TextToSpeech') {
       if (method === 'getSupportedVoices') return { voices };
-      if (method === 'speak') { spoken.push(opts); return {}; }
+      if (method === 'speak') { spoken.push(opts); return play?.() ?? {}; }
       if (method === 'stop') return {};
       throw new Error('Unexpected TTS call ' + method);
     }
@@ -77,6 +78,32 @@ test('iPhone comparison follows the identifier across a reorder and refuses a re
   assert.equal(await preview(), false);
   assert.equal(unavailable, 1);
   assert.equal(spoken.length, 2, 'the voice now at index 0 must not be substituted');
+});
+
+test('iPhone late cancellation success cannot finish a replacement sample or a long reading', async t => {
+  t.after(() => { play = null; spoken.length = 0; });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const completions = [];
+  play = () => new Promise(resolve => completions.push(resolve));
+  const sample = () => speech.speak('こんにちは', { lang: 'ja-JP' });
+  const first = sample();
+  await flush();
+  let result;
+  const second = sample().then(ok => { result = ok; });
+  await flush();
+  completions[0](); // AVSpeechSynthesizer reports didCancel as a successful completion.
+  assert.equal(await first, false);
+  t.mock.timers.tick(120000);
+  await flush();
+  assert.equal(result, undefined);
+  completions[1]();
+  await second;
+  assert.equal(result, true);
+  const third = sample();
+  await flush();
+  speech.cancelSpeech();
+  completions[2]();
+  assert.equal(await third, false);
 });
 
 test('iPhone Speak stays available for the course after a failed locale check and resume', async () => {

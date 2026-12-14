@@ -368,14 +368,15 @@ export function recorder(ctx, target) {
   function idle() {
     set(wrap, 
       h('button', { type: 'button', class: 'btn small', onclick: start }, icon('record', 14), 'Record myself'),
-      url ? h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(target) }, icon('volume', 14), 'Native') : null,
-      url ? h('button', { type: 'button', class: 'btn small', onclick: playMine }, icon('play', 14), 'Mine') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.pause(); ctx.say(target); } }, icon('volume', 14), 'Native') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { speech.cancelSpeech(); playMine(); } }, icon('play', 14), 'Mine') : null,
     );
   }
 
   async function start(buttonEvent) {
     if (disposed || busy) return;
     busy = true;
+    audio?.pause();
     const button = buttonEvent.currentTarget;
     button.disabled = true;
     let r;
@@ -394,8 +395,8 @@ export function recorder(ctx, target) {
     url = newUrl;
     idle();
     // Play native then the learner's attempt for an immediate comparison.
-    await ctx.say(target);
-    if (!disposed) playMine();
+    const played = await ctx.say(target);
+    if (played !== false && !disposed && !busy && url === newUrl) playMine();
   }
 
   idle();

@@ -17,6 +17,7 @@ This review covers `parity/iphone-features`. Internal iPhone build 2 came from `
 
 ## Privacy and remaining differences
 
+- A replacement tap or microphone request cancels pending native speech, even if Android drops its callback or iOS reports success late. Repeat the [sample interruption check](IOS-BETA.md#test-this-build) before relying on automatic comparison playback.
 - [Settings > Audio](voices.md) offers installation help even with one voice installed. Both platforms check the requested voice before a preview and refuse stale playback indexes. The lesson sample keeps local recovery. Automatic prefers installed voices and may use an online provider, especially for a missing dialect. Online voices send spoken text to their provider. Voice labels come from the OS. The separate offline review clips stay outside both apps.
 - The [Android manifest](../android/app/src/main/AndroidManifest.xml) declares internet, audio recording, audio settings and vibration. Notifications add wake, reboot and posting permissions. The iOS usage descriptions cover microphone and speech. Scoring can send speech to the system provider. No device login or account sync is included.
 - The [Apple privacy manifest](../ios/App/App/PrivacyInfo.xcprivacy) declares tracking off and lists UserDefaults and file timestamps. Device backups can contain progress. The [transfer code](../js/sync.js) uses encryption only with a passphrase. Treat unprotected codes, JSON and CSV as readable. Erase cannot remove files copied elsewhere.

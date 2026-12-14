@@ -17,6 +17,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 ## Test this build
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
+- Play a long device voice sample. Choose a second voice before it finishes and try the microphone while it speaks. Stop a comparison just after review playback starts. Listen for only the requested audio. The interrupted comparison should never replay a private recording on its own. Confirm a fresh sample works.
 - Open Practice and choose Speak while offline. The microphone should remain available on a phone with speech recognition. Reconnect, leave the app and return. Check that the microphone stays off until you tap it. Try a language different from the iPhone system language. If a language check fails, tap again without restarting. Verify the score and manual stop on the phone.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue. Interrupt recording or lock the phone before the final clip arrives. Check that the microphone turns off and the previous clip remains available. An incomplete recording must never be credited or played as a successful attempt.
 - Set a study reminder and cancel it. Open the support and privacy pages. Relaunch offline to check saved progress.

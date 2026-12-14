@@ -294,6 +294,17 @@ export const installVoices = () => TTS.openInstall().catch(() => {});
 // Bumped by cancelSpeech(), so a native speak() still waiting for the voice
 // list doesn't start talking after the learner has moved on.
 let speechGen = 0;
+let interruptNativeSpeech;
+
+// Android drops callbacks when the queue is flushed. iOS may complete a
+// cancelled utterance as if it played. Retire the JS caller on either OS
+// without imposing a time limit on long readings.
+function stopNativeSpeech() {
+  speechGen++;
+  interruptNativeSpeech?.(false);
+  interruptNativeSpeech = null;
+  return TTS.stop().catch(() => {});
+}
 
 async function speakNative(text, { lang, rate, strict, localOnly }, v, gen) {
   if (!v) {
@@ -359,15 +370,22 @@ function utter(text, { lang, rate, voice }, onFail) {
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
   if (!ttsSupported()) return Promise.resolve(false);
+  if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
   const ready = () => gen === speechGen ? play(gen) : false;
   // An index from a previous lookup could now address another language or
   // an online voice. Only a successful lookup may start native playback.
-  if (NATIVE) return fetchNativeVoices().then((fresh) => {
-    if (fresh) return ready(); // [] still permits a checked language fallback.
-    if (gen === speechGen) onLookupFailure?.();
-    return false;
-  });
+  if (NATIVE) {
+    const interrupted = new Promise(resolve => { interruptNativeSpeech = resolve; });
+    const playback = fetchNativeVoices().then((fresh) => {
+      if (fresh) return ready(); // [] still permits a checked language fallback.
+      if (gen === speechGen) onLookupFailure?.();
+      return false;
+    });
+    return Promise.race([interrupted, playback])
+      .then(ok => gen === speechGen && ok)
+      .finally(() => { if (gen === speechGen) interruptNativeSpeech = null; });
+  }
   // Safari requires speech to start inside the tap when voices are ready.
   return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
 }
@@ -466,9 +484,9 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
 }
 
 export function cancelSpeech() {
+  if (NATIVE) { stopNativeSpeech(); return; }
   speechGen++;
-  if (NATIVE) TTS.stop().catch(() => {});
-  else if (synth) synth.cancel();
+  if (synth) synth.cancel();
 }
 
 /** True when the learner has to tap again to finish (iOS doesn't detect the end of speech). */
@@ -572,8 +590,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       if (perm?.speechRecognition !== 'granted') perm = await STT.requestPermissions();
       if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
-      speechGen++; // a word still waiting to be spoken mustn't play over the recording
-      await TTS.stop().catch(() => {});
+      await stopNativeSpeech(); // never play a pending word over the recording
       if (stopped) return aborted;
       started = true;
       nativeListener = owner;
@@ -727,6 +744,7 @@ export const RECOGNITION_ERRORS = {
  */
 export async function startRecording({ maxMs = 5000, signal } = {}) {
   if (signal?.aborted) return null;
+  if (interruptNativeSpeech) stopNativeSpeech();
   const owner = beginCapture();
   const cancel = () => owner.abort();
   signal?.addEventListener('abort', cancel);

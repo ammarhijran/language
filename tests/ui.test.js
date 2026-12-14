@@ -347,6 +347,21 @@ test('recorder: a normal attempt plays the native audio, then the recording', as
   assert.equal(urls.revoked, urls.made, 'the recording is freed');
 });
 
+test('recorder: interrupting the model leaves Mine available without auto-playing it', async () => {
+  reset();
+  const ctx = ctxFor(tr);
+  ctx.say = async () => false;
+  const el = recorder(ctx, 'merhaba');
+  byText(el, 'Record myself').click();
+  await wait();
+  byText(el, 'Stop').click();
+  await wait(10);
+  assert.deepEqual(log, ['record', 'stop']);
+  byText(el, 'Mine').click();
+  assert.equal(log.at(-1), 'play');
+  ctx.leave();
+});
+
 test('recorder: leaving while recording stops it, plays nothing and frees the recording', async () => {
   reset();
   const ctx = ctxFor(tr);
