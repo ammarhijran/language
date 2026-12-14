@@ -2,12 +2,26 @@
 import { h, icon } from '../ui.js';
 import { meta } from '../languages/index.js';
 
+async function changePack(ctx, key, value, path) {
+  try {
+    const saved = ctx.store.setLanguageChoice(key, value);
+    if (saved) await saved;
+  } catch (err) {
+    ctx.toast(err.message || 'Couldn’t save the language change.');
+    return false;
+  }
+  if (path) location.hash = `#${path}`;
+  location.reload();
+  return true;
+}
+
 export function switchLanguage(ctx, code, path = '/') {
   if (code === ctx.lang.code) { ctx.go(path); return; }
-  ctx.store.updateSettings({ lang: code });
-  // The language pack is chosen at start-up, so reload into the new one.
-  location.hash = `#${path}`;
-  location.reload();
+  return changePack(ctx, 'lang', code, path);
+}
+
+export function switchSpeaker(ctx, value) {
+  return changePack(ctx, 'speakAs', value);
 }
 
 export function languageCards(ctx, { path = '/' } = {}) {

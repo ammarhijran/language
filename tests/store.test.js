@@ -339,6 +339,7 @@ test('native mirror: written at most every 10 s while the app is used, and when 
   assert.ok(JSON.parse(native.get('lisan:v1')).progress.tr.cards.b);
   store.setCard('tr', 'c', { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: T, added: T, last: T });
   handlers.pagehide.forEach((f) => f());
+  await tick(); // This snapshot waits for the pause write to finish.
   assert.equal(nativeSets, 3, 'so does closing the page');
   assert.ok(JSON.parse(local.get('lisan:v1')).progress.tr.cards.c);
 });
@@ -503,6 +504,113 @@ function fullWebView(t) {
   return () => store.applySync(incoming, { requireSave: true });
 }
 
+const settled = () => new Promise(resolve => setImmediate(resolve));
+
+test('ordinary quota fallback keeps the old copy until a readback succeeds, then retries on pause', async t => {
+  fullWebView(t);
+  const original = local.get('lisan:v1');
+  const bridge = window.Capacitor.nativePromise;
+  window.Capacitor.nativePromise = async (...args) => args[1] === 'set' ? {} : bridge(...args);
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  await settled();
+  assert.equal(local.get('lisan:v1'), original);
+  assert.equal(store.storageProblem(), 'full');
+  assert.equal(store.isFav('tr', 'gece'), true);
+  window.Capacitor.nativePromise = bridge;
+  appListeners['App.pause']();
+  await settled();
+  assert.equal(store.storageProblem(), null);
+  assert.equal(local.has('lisan:v1'), false);
+  const launched = await import('../js/store.js?ordinary-quota');
+  await launched.init();
+  assert.deepEqual(launched.getFavs('tr').sort(), ['gece', 'merhaba']);
+});
+
+test('ordinary quota fallback reports a stale WebView copy even if removeItem silently fails', async t => {
+  fullWebView(t);
+  const remove = localStorage.removeItem;
+  localStorage.removeItem = () => {};
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  await settled();
+  assert.equal(store.storageProblem(), 'full');
+  assert.match(native.get('lisan:v1'), /gece/);
+  localStorage.removeItem = remove;
+  store.flush();
+  await settled();
+  assert.equal(store.saveOk(), true);
+  assert.equal(local.has('lisan:v1'), false);
+});
+
+test('a delayed ordinary mirror cannot replace a newer snapshot after WebView eviction', async t => {
+  local.clear();
+  native.clear();
+  const bridge = window.Capacitor.nativePromise;
+  const pause = Promise.withResolvers();
+  let first = true;
+  t.after(() => { window.Capacitor.nativePromise = bridge; pause.resolve(); });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set' && first) {
+      first = false;
+      await pause.promise;
+    }
+    return bridge(...args);
+  };
+  store.setFav('tr', 'merhaba', true);
+  store.flush();
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  store.setFav('tr', 'selam', true);
+  store.flush();
+  pause.resolve();
+  await settled();
+  assert.equal(native.get('lisan:v1'), local.get('lisan:v1'));
+  local.delete('lisan:v1');
+  const launched = await import('../js/store.js?ordered-ordinary');
+  await launched.init();
+  assert.deepEqual(launched.getFavs('tr').sort(), ['gece', 'merhaba', 'selam']);
+});
+
+test('rejected mirror writes retry on a later flush without another edit', async t => {
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('interrupted'); };
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  await settled();
+  assert.equal(store.saveOk(), true, 'the local snapshot is current');
+  window.Capacitor.nativePromise = bridge;
+  store.flush();
+  await settled();
+  assert.equal(native.get('lisan:v1'), local.get('lisan:v1'));
+});
+
+test('a late failed fallback cannot mark a successful local replacement unsaved', async t => {
+  const set = localStorage.setItem;
+  fullWebView(t);
+  const pause = Promise.withResolvers();
+  const bridge = window.Capacitor.nativePromise;
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'set' && args[2].value.includes('gece')) {
+      await pause.promise;
+      throw new Error('rejected');
+    }
+    return bridge(...args);
+  };
+  store.setFav('tr', 'gece', true);
+  store.flush();
+  await settled();
+  localStorage.setItem = set;
+  const backup = store.prepareRestore(JSON.stringify({ app: 'lisan', version: 1, settings: { lang: 'ja' }, progress: {} }));
+  backup.restore();
+  pause.resolve();
+  await settled();
+  assert.equal(store.saveOk(), true);
+  assert.equal(native.get('lisan:v1'), local.get('lisan:v1'));
+  assert.equal(JSON.parse(native.get('lisan:v1')).settings.lang, 'ja');
+});
+
 test('a confirmed merge under WebView quota survives cold launch from Preferences', async t => {
   const merge = fullWebView(t);
   await merge();
@@ -604,4 +712,110 @@ test('a failed rollback warns the learner and preserves the existing WebView and
   assert.equal(store.saveOk(), false);
   assert.equal(local.get('lisan:v1'), original);
   assert.deepEqual(store.getFavs('tr'), ['merhaba']);
+});
+
+test('startup restores a damaged WebView snapshot from Preferences, keeping valid local data first', async () => {
+  const key = 'lisan:v1';
+  const backup = JSON.stringify({ settings: { lang: 'ar' }, progress: { tr: { fav: { merhaba: { last: 100 } } } } });
+  native.set(key, backup);
+  for (const [i, raw] of ['{broken', 'null', '{"progress":[]}'].entries()) {
+    local.set(key, raw);
+    const launched = await import(`../js/store.js?corrupt-local-${i}`);
+    await launched.init();
+    assert.equal(launched.getSettings().lang, 'ar');
+    assert.ok(launched.isFav('tr', 'merhaba'));
+    assert.equal(local.get(key), backup);
+  }
+  local.set(key, JSON.stringify({ settings: { lang: 'ja' }, progress: {} }));
+  const latest = await import('../js/store.js?local-first');
+  await latest.init();
+  assert.equal(latest.getSettings().lang, 'ja');
+  assert.deepEqual(latest.getFavs('tr'), []);
+});
+
+test('startup never copies malformed native data to an empty WebView', async () => {
+  local.clear();
+  native.set('lisan:v1', '{broken');
+  const launched = await import('../js/store.js?corrupt-native');
+  await launched.init();
+  assert.equal(local.has('lisan:v1'), false);
+  assert.equal(native.get('lisan:v1'), '{broken');
+});
+
+test('a failed read of the only copy is retried before the learner can start over', async t => {
+  local.clear();
+  const backup = JSON.stringify({ settings: { lang: 'ar' }, progress: {} });
+  native.set('lisan:v1', backup);
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?unreadable-native');
+  assert.equal(await launched.init(), false);
+  launched.flush();
+  assert.equal(native.get('lisan:v1'), backup);
+  window.Capacitor.nativePromise = bridge;
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'ar');
+});
+
+function courseContext(t) {
+  const previous = globalThis.location;
+  const reloaded = [];
+  const messages = [];
+  globalThis.location = { hash: '#/settings', reload() { reloaded.push(this.hash); } };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.location;
+    else globalThis.location = previous;
+  });
+  const ctx = { lang: { code: 'ar' }, store, toast: message => messages.push(message) };
+  return { reloaded, messages, ctx };
+}
+
+test('a course switch waits for confirmation of the only new snapshot before reloading', async t => {
+  const { switchLanguage } = await import('../js/views/language.js');
+  fullWebView(t);
+  const { reloaded, messages, ctx } = courseContext(t);
+  const bridge = window.Capacitor.nativePromise;
+  const pause = Promise.withResolvers();
+  t.after(() => { pause.resolve(); });
+  window.Capacitor.nativePromise = async (...args) => {
+    if (args[1] === 'get') await pause.promise;
+    return bridge(...args);
+  };
+  const changing = switchLanguage(ctx, 'ja', '/welcome/goal');
+  await settled();
+  assert.deepEqual(reloaded, []);
+  assert.equal(location.hash, '#/settings');
+  assert.equal(store.getSettings().lang, 'ar');
+  pause.resolve();
+  await changing;
+  assert.deepEqual(reloaded, ['#/welcome/goal']);
+  assert.deepEqual(messages, []);
+  assert.equal(local.has('lisan:v1'), false);
+  const launched = await import('../js/store.js?course-reload');
+  await launched.init();
+  assert.equal(launched.getSettings().lang, 'ja');
+  assert.ok(launched.isFav('tr', 'merhaba'));
+});
+
+test('failed course and speaker changes keep the current view, settings and progress', async t => {
+  const { switchLanguage, switchSpeaker } = await import('../js/views/language.js');
+  fullWebView(t);
+  const { reloaded, messages, ctx } = courseContext(t);
+  const original = local.get('lisan:v1');
+  const bridge = window.Capacitor.nativePromise;
+  window.Capacitor.nativePromise = async (...args) => args[1] === 'set' ? {} : bridge(...args);
+  await switchLanguage(ctx, 'ja');
+  await switchSpeaker(ctx, 'f');
+  assert.deepEqual(reloaded, []);
+  assert.equal(location.hash, '#/settings');
+  assert.equal(messages.length, 2);
+  assert.equal(local.get('lisan:v1'), original);
+  assert.equal(store.getSettings().lang, 'ar');
+  assert.equal(store.getSettings().speakAs, 'm');
+  assert.ok(store.isFav('tr', 'merhaba'));
+  window.Capacitor.nativePromise = bridge;
+  await switchSpeaker(ctx, 'f');
+  assert.deepEqual(reloaded, ['#/settings']);
+  assert.equal(JSON.parse(native.get('lisan:v1')).settings.speakAs, 'f');
 });

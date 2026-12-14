@@ -8,7 +8,7 @@ import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner } from '../components.js';
 import { meta } from '../languages/index.js';
-import { switchLanguage } from './language.js';
+import { switchLanguage, switchSpeaker } from './language.js';
 
 export const GOALS = [
   { value: 10, name: 'Casual', time: '~3 min a day' },
@@ -95,7 +95,7 @@ export default function welcome(ctx, stepArg) {
       h('div', { class: 'pill-row', role: 'group', 'aria-label': 'I speak as' }, [['m', 'As a man'], ['f', 'As a woman']].map(([value, label]) => h('button', {
         type: 'button', class: `pill${speakAs === value ? ' selected' : ''}`, 'aria-pressed': String(speakAs === value),
         // The choice changes the language pack, so the app reloads (and comes back to this step).
-        onclick: () => { if (value !== speakAs) { store.updateSettings({ speakAs: value }); store.flush?.(); location.reload(); } },
+        onclick: () => { if (value !== speakAs) return switchSpeaker(ctx, value); },
       }, label)))) : null;
     body = [
       h('h1', { class: 'welcome-step-title' }, 'Set a daily goal'),

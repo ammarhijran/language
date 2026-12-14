@@ -97,6 +97,19 @@ test('saving: written at once when the page is hidden or closed', async () => {
   assert.equal(saved().settings.lang, 'ja', 'settings are written straight away (a language switch reloads)');
 });
 
+test('saving: pagehide retries a failed web save without another edit', () => {
+  store._resetAll();
+  failWrites = new DOMException('No space', 'QuotaExceededError');
+  try {
+    store.setCard('tr', 'retry', card);
+    store.flush();
+    assert.equal(store.storageProblem(), 'full');
+  } finally { failWrites = null; }
+  win.dispatchEvent(new Event('pagehide'));
+  assert.ok(saved().progress.tr.cards.retry);
+  assert.equal(store.saveOk(), true);
+});
+
 test('saving: a failed write is reported, and clears once saving works again', async () => {
   store._resetAll();
   const seen = [];

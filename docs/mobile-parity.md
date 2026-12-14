@@ -42,6 +42,8 @@ Use a test profile with synthetic progress on each phone. Use the [iOS beta guid
 
 Android routes codes above 128 Ki characters through **Save as file**. This keeps large text out of Android clipboard and share transactions. Smaller codes retain the direct text controls.
 
+On both phones, Verbuzo writes ordinary progress to Preferences in order. If the WebView cannot save, Verbuzo verifies the native copy before removing an outdated WebView snapshot. A later save or pause retries failed writes. Course and speaker changes reload the pack only after a successful save. At startup a readable WebView profile takes priority. If it is absent or damaged and Preferences cannot be reached, **Try again** checks storage before onboarding opens. A force quit can interrupt a pending save. If both copies are damaged, restore a separate backup.
+
 If the WebView runs out of storage, a confirmed sync merge on either phone can use Capacitor Preferences. Verbuzo reads the merged copy back and removes the outdated WebView snapshot before reporting success. A concurrent edit cancels the merge. If the device cannot verify recovery, export a backup before leaving the app. A full backup restore still needs enough WebView space to replace the existing profile. Browser sync also requires local storage.
 
 A confirmed erase blocks further progress writes, waits for outstanding native writes and replaces stored progress with an erase marker before removal. A failed removal prompts for a retry. Reopening the app resumes a marked erase before loading lessons. If the OS denies all storage access, clear the app or site data in device settings. Externally saved files and operating system backups remain under the learner's control.
