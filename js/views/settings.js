@@ -5,7 +5,7 @@ import { voiceBanner, voiceInstallHelp } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
-import { saveTextFile } from '../native.js';
+import { cancelExports, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
@@ -14,6 +14,8 @@ import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolv
 // The same recovery screen handles an interrupted erase at startup. A partial
 // wipe must not silently resume lessons with storage writes disabled.
 export async function finishErasing(store) {
+  // A pending file write can finish while the phone is cancelling reminders.
+  cancelExports({ erase: true });
   const reminders = await syncReminders({ settings: { reminder: false } });
   for (;;) {
     try {

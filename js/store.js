@@ -9,7 +9,7 @@
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
 // once when the app is hidden, closed or paused, so closing it loses nothing.
 import { meta } from './languages/meta.js';
-import { clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
+import { cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 const KEY = 'lisan:v1';
@@ -720,6 +720,7 @@ export function exportData() {
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 
 function activateReplacement(next, value) {
+  cancelExports();
   cancelWrites();
   state = next;
   json = value;
@@ -818,6 +819,7 @@ export function importData(text) {
   try { d = JSON.parse(text); } catch { d = null; }
   if (!isObj(d) || !isObj(d.progress)) throw new Error('That file is not a Verbuzo backup.');
   state = fromData(d);
+  cancelExports();
   save();
   flush();
 }
@@ -828,6 +830,7 @@ export function importData(text) {
  * its "goal met" flag, so resetting can't earn today's daily goal twice.
  */
 export function resetProgress(lang) {
+  cancelExports();
   const k = dayKey();
   const met = !!state.progress[lang]?.days?.[k]?.goalMet;
   // Saved words and phrases are a phrasebook, not progress: they stay.
@@ -845,6 +848,7 @@ export function resetProgress(lang) {
  * The caller reloads the app afterwards.
  */
 function beginErase() {
+  cancelExports({ erase: true });
   wiped = true;
   state = fresh();
   memDeviceId = null;

@@ -57,15 +57,47 @@ export function feedbackTap(duration) {
 // Use a separate directory for every handoff, even for the same day's backup.
 const EXPORTS = 'verbuzo-exports';
 const GRACE = 10 * 60 * 1000;
+let exportGeneration = 0;
+let erasing = false;
+const pendingExportWrites = new Set();
+
+// Stop a stale snapshot reaching the share sheet or marking newer progress as
+// backed up. An erase also blocks new exports until the app reloads.
+export function cancelExports({ erase = false } = {}) {
+  exportGeneration++;
+  if (erase) erasing = true;
+}
 
 async function clearExport(path) {
   try { await plugin('Filesystem').rmdir({ directory: 'CACHE', path, recursive: true }); }
   catch { /* Already evicted or inaccessible. Retry remaining directories on next launch. */ }
 }
 
+// Reloading after erasure must not strand a late cache file. Wait only for
+// writes, never for an open chooser. A stalled bridge leaves the erase
+// marker in place and sends the learner to the normal retry screen.
+async function drainExportWrites() {
+  if (!pendingExportWrites.size) return;
+  let timer;
+  try {
+    await Promise.race([
+      Promise.allSettled([...pendingExportWrites]),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Export still pending. Retry erasing data.')), 10_000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Recover from a killed WebView or a suspended timer without touching unrelated cache files. */
 export async function clearOldExports({ all = false } = {}) {
   if (!hasPlugin('Filesystem')) return;
+  if (all) {
+    cancelExports();
+    await drainExportWrites();
+  }
   const cutoff = Date.now() - GRACE;
   try {
     const { files } = await plugin('Filesystem').readdir({ directory: 'CACHE', path: EXPORTS });
@@ -93,15 +125,21 @@ export async function clearOldExports({ all = false } = {}) {
  * the web as a download.
  */
 export async function saveTextFile(name, text, { type = 'text/plain', dialogTitle = 'Save the file' } = {}) {
+  if (erasing) throw new Error('Export cancelled');
   if (hasPlugin('Filesystem') && hasPlugin('Share')) {
     if (!name || /[\\/\x00-\x1f]/.test(name) || name === '.' || name === '..') throw new Error('Invalid export name.');
     const suffix = Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
     const folder = EXPORTS + '/' + Date.now() + '-' + suffix;
+    const generation = exportGeneration;
     try {
-      const { uri } = await plugin('Filesystem').writeFile({
+      const write = plugin('Filesystem').writeFile({
         path: folder + '/' + name, data: text, directory: 'CACHE', encoding: 'utf8', recursive: true,
       });
+      pendingExportWrites.add(write);
+      const { uri } = await write.finally(() => pendingExportWrites.delete(write));
+      if (generation !== exportGeneration) throw new Error('Export cancelled');
       const result = await plugin('Share').share({ title: name, files: [uri], dialogTitle });
+      if (generation !== exportGeneration) throw new Error('Export cancelled');
       setTimeout(() => clearExport(folder), GRACE).unref?.();
       return result;
     } catch (error) {

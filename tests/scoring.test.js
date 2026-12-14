@@ -265,6 +265,26 @@ test('tricky letters (Turkish): the wrong readings are the special letters read 
   assert.ok(n >= 300 && rich >= 120, `${n} Turkish words to ask, ${rich} with two or more wrong readings`);
 });
 
+test('in context: older iPhone WebViews can match whole words without lookbehind', async t => {
+  const { clozeItem } = await import('../js/exercises.js');
+  const Original = globalThis.RegExp;
+  t.after(() => { globalThis.RegExp = Original; });
+  globalThis.RegExp = class extends Original {
+    constructor(pattern, flags) {
+      if (/\(\?<[!=]/.test(pattern)) throw new SyntaxError('Lookbehind is unavailable');
+      super(pattern, flags);
+    }
+  };
+  const item = (lang, word, sentence) => clozeItem(lang, { tr: word, example: { tr: sentence, en: 'x' } });
+  assert.deepEqual(item(tr, 'ev', 'Ev güzel.'), { before: '', answer: 'Ev', after: ' güzel.', en: 'x' });
+  assert.deepEqual(item(uk, 'дім', 'Це 🏡Дім!'), { before: 'Це 🏡', answer: 'Дім', after: '!', en: 'x' });
+  assert.deepEqual(item(ar, 'بَيْت', 'هذا بَيْت.'), { before: 'هذا ', answer: 'بَيْت', after: '.', en: 'x' });
+  assert.deepEqual(item(ja, '家', '私の家だ。'), { before: '私の', answer: '家', after: 'だ。', en: 'x' });
+  for (const sentence of ['Bu ev,ev.', 'Bu 2ev.', 'Bu ev2.', 'Bu e\u0301ev.', 'Bu ev\u0301.']) {
+    assert.equal(item(tr, 'ev', sentence), null, sentence);
+  }
+});
+
 test('in context: the example sentence with the word taken out, when it stands there as written', async () => {
   const { clozeItem } = await import('../js/exercises.js');
   const { clozable, chooseReviewType } = await import('../js/stats.js');
