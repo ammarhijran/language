@@ -1,4 +1,4 @@
-"""Launch an unsigned Verbuzo simulator product twice on a fresh iPad or watch."""
+"""Check an installed simulator iPhone or create a fresh iPad or watch for two launches."""
 import argparse
 import json
 import os
@@ -63,9 +63,10 @@ def choose(runtimes, device_types, watch, minimum):
     return max(choices)[2:] if choices else None
 
 
-def sim(*args, timeout=25):
+def sim(*args, timeout=25, attempt=None):
+    env = None if attempt is None else {**os.environ, "SIMCTL_CHILD_VERBUZO_WELCOME_CHECK": attempt}
     return subprocess.run(["xcrun", "simctl", *args], check=True, timeout=timeout,
-                          stdout=subprocess.PIPE, text=True).stdout.strip()
+                          stdout=subprocess.PIPE, text=True, env=env).stdout.strip()
 
 
 def product(app, watch):
@@ -83,6 +84,62 @@ def product(app, watch):
     return path, bundle, exe, version(info["MinimumOSVersion"])
 
 
+def read_welcome(path, attempt):
+    # The simulator cache can survive relaunch. Only this attempt may pass.
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 128:
+        return None
+    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]*) (appeared|ready ([0-9]+))",
+                         path.read_text(encoding="utf-8"))
+    return (match[1], match[3]) if match else None
+
+
+def check_launches(device, bundle, exe):
+    marker = None
+    if bundle == BUNDLE:
+        container = Path(sim("get_app_container", device, bundle, "data"))
+        if not container.is_absolute() or container == Path("/"):
+            raise ValueError("Expected a simulator data container")
+        marker = container / "Library/Caches/verbuzo-welcome-check.txt"
+    previous = None
+    for phase in ("launch", "relaunch"):
+        attempt = str(uuid.uuid4()).upper() if marker else None
+        options = ["--terminate-running-process"] if previous else []
+        started = time.monotonic()
+        try:
+            output = sim("launch", *options, device, bundle, timeout=240 if marker else 120, attempt=attempt)
+        except subprocess.TimeoutExpired:
+            if marker:
+                sample = read_welcome(marker, attempt)
+                state = "no matching app marker"
+                if sample:
+                    state = "view appeared" if sample[1] is None else f"Welcome ready in {sample[1]} ms"
+                print(f"{phase} command timed out with {state}", flush=True)
+            raise
+        elapsed = time.monotonic() - started
+        warning = "::warning::" if elapsed > 8 else ""
+        print(f"{warning}{exe} {phase} command took {elapsed:.1f}s", flush=True)
+        match = re.fullmatch(re.escape(bundle) + r": ([1-9][0-9]*)", output)
+        if not match or match[1] == previous:
+            raise RuntimeError(f"Expected a fresh process for {phase}")
+        previous = match[1]
+        time.sleep(8)
+        command = subprocess.check_output(["/bin/ps", "-ww", "-p", previous, "-o", "comm="],
+                                          text=True, timeout=10)
+        if Path(command.strip()).name != exe:
+            raise RuntimeError(f"Wrong executable after {phase}")
+        print(f"{exe} still running eight seconds after {phase}", flush=True)
+        if marker:
+            sample = read_welcome(marker, attempt)
+            if not sample or sample[0] != previous:
+                raise RuntimeError(f"No matching simulator view appeared on {phase}")
+            if sample[1] is None:
+                raise RuntimeError(f"Welcome controls did not become ready on {phase}")
+            ms = int(sample[1])
+            print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
+            if ms > 8000:
+                raise RuntimeError(f"Welcome exceeded eight seconds on {phase}")
+
+
 def exercise(target, path, bundle, exe):
     kind, runtime = target
     print(f"Testing {kind} on {runtime}", flush=True)
@@ -94,24 +151,7 @@ def exercise(target, path, bundle, exe):
         print("Simulator ready for install", flush=True)
         sim("install", device, str(path), timeout=120)
         print("Installed simulator product", flush=True)
-        previous = None
-        for phase in ("launch", "relaunch"):
-            started = time.monotonic()
-            output = sim("launch", "--terminate-running-process", device, bundle, timeout=120)
-            elapsed = time.monotonic() - started
-            # A long command must remain visible even if the app subsequently runs.
-            warning = "::warning::" if elapsed > 8 else ""
-            print(f"{warning}{exe} {phase} command took {elapsed:.1f}s", flush=True)
-            match = re.fullmatch(re.escape(bundle) + r": ([1-9][0-9]*)", output)
-            if not match or match[1] == previous:
-                raise RuntimeError(f"Expected a fresh process for {phase}")
-            previous = match[1]
-            time.sleep(8)
-            command = subprocess.check_output(["/bin/ps", "-ww", "-p", previous, "-o", "comm="],
-                                              text=True, timeout=10)
-            if Path(command.strip()).name != exe:
-                raise RuntimeError(f"Wrong executable after {phase}")
-            print(f"{exe} still running eight seconds after {phase}", flush=True)
+        check_launches(device, bundle, exe)
     finally:
         try:
             if booted:
@@ -122,10 +162,16 @@ def exercise(target, path, bundle, exe):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=["ipad", "watch", "probe-watch"])
+    parser.add_argument("check", choices=["iphone", "ipad", "watch", "probe-watch"])
     parser.add_argument("app", type=Path, nargs="?",
                         help="Parent App.app from the simulator build (defaults to the local beta or Actions product)")
     args = parser.parse_args()
+    if args.check == "iphone":
+        if not args.app or not os.getenv("DEVICE"):
+            raise SystemExit("Expected the temporary iPhone UUID and the installed app path.")
+        _, bundle, exe, _ = product(args.app, False)
+        check_launches(str(uuid.UUID(os.environ["DEVICE"])).upper(), bundle, exe)
+        return
     watch = args.check != "ipad"
     path, bundle, exe, minimum = product(args.app or default_app(), watch)
     target = choose(json.loads(sim("list", "runtimes", "--json"))["runtimes"],

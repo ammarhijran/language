@@ -83,23 +83,15 @@ jobs:
           xcrun simctl install "${DEVICE:?}" build/Build/Products/Debug-iphonesimulator/App.app
 
       - name: Launch and reopen Verbuzo
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           DEVICE: ${{ steps.phone.outputs.device }}
           RUNTIME: ${{ steps.phone.outputs.runtime }}
         shell: bash
         run: |
           set -euo pipefail
-          for check in launch relaunch; do
-            echo "Checking $check on ${RUNTIME:?}"
-            response=$(xcrun simctl launch --terminate-running-process "${DEVICE:?}" com.ammarmahdi.lisan)
-            pid=${response##*: }
-            [[ "$pid" =~ ^[1-9][0-9]*$ ]]
-            sleep 8
-            executable=$(/bin/ps -ww -p "$pid" -o comm=)
-            test "${executable##*/}" = App
-            echo "Verbuzo remained running after $check on $RUNTIME"
-          done
+          echo "Checking iPhone 14 Pro Max on ${RUNTIME:?}"
+          python3 -B scripts/check_simulators.py iphone build/Build/Products/Debug-iphonesimulator/App.app
 
       # Free the phone's CPU and memory before booting a second runtime.
       - name: Release the temporary iPhone
@@ -123,7 +115,7 @@ jobs:
           path: Lisan-simulator.zip
 
       - name: Check fresh iPad launch and relaunch
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: python3 -B scripts/check_simulators.py ipad
 
       # Check the watch independently. An iPad failure still fails this job.

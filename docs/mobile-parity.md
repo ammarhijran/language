@@ -84,11 +84,27 @@ The separate offline voice comparison page uses two human recording excerpts per
 
 ### Additional Apple simulator checks
 
-The iOS workflow first tests the simulator helper with local fixtures. It then builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. Booting iOS, installing the app and checking both launches have separate limits of 12, 5 and 6 minutes. A timeout leaves the corresponding check unverified. The artifact requires all three steps to pass. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
+The [iOS workflow](../.github/workflows/ios.yml) tests the helper with local fixtures before building an unsigned Debug app on a disposable GitHub-hosted Mac. It boots a fresh iPhone 14 Pro Max simulator, installs Verbuzo and runs a launch and a relaunch. It removes that temporary iPhone before packaging the simulator app. The artifact requires the iPhone checks to pass.
 
-After packaging the iPhone simulator build, the same job checks that the app targets both iPhone and iPad, then launches and reopens it on a new iPad mini or standard iPad. The runner also probes its installed watchOS simulators. A compatible runtime and model trigger a standalone launch and relaunch of the embedded watch app. A missing runtime or compatible model produces a warning and skips the watch step. A skipped check leaves watch launch unverified. Read these results separately from the earlier artifact.
+The same job then checks that the app targets both iPhone and iPad and runs it twice on a fresh iPad mini or standard iPad. An iPad failure fails the job but still allows the standalone watch check to run. If the runner lacks a compatible watchOS runtime or model, it warns and skips the watch check. The earlier artifact alone cannot confirm either result.
 
-Each launch must return a new process ID with the expected executable still running after eight seconds. Only devices created by these checks are installed on and removed. The job shuts down and removes its temporary iPhone before starting the iPad. The iPad and watch steps each have a 20-minute limit. An iPad failure still fails the job and leaves the watch probe eligible. A launch command that takes more than eight seconds emits a separate warning. Its two-minute timeout still fails the step.
+Each launch must return a new process ID with the expected executable still running after eight seconds. The updated check also requires the Welcome screen and an interactive **Continue** button on fresh iPhone and iPad simulators. This extra check runs only in iOS Simulator Debug builds. The readiness result must match both the unique launch attempt and its process ID. An earlier result cannot satisfy a relaunch. The standalone watch check covers process survival only.
+
+The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. The simulator records only the attempt ID, process ID, stage and elapsed time in the app cache. The check fails if readiness exceeds eight seconds from controller creation. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
+
+| Simulator | Workflow step limits | Limit per `simctl launch` command |
+| --- | --- | --- |
+| iPhone 14 Pro Max | 12 minutes to boot, 5 to install, 10 for both launches | 240 seconds |
+| iPad | 25 minutes for the whole step | 240 seconds |
+| Apple Watch | 20 minutes for the standalone step | 120 seconds |
+
+These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
+
+#### Recorded runs
+
+[Run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322) at `8d6a18d8` **failed on iPad**. The iPad mini A17 Pro running iOS 26.5 booted and installed the app, but the first launch command reached the previous 120-second limit. Neither iPad launch was verified. On the iPhone 14 Pro Max with iOS 26.5, the combined launch and relaunch step passed in 152 seconds total. The standalone Apple Watch Series 6 (40 mm) running watchOS 26.5 passed both checks. Its launch commands took 5.3 and 6.2 seconds. This run predates the Welcome check.
+
+Earlier runs below also checked process survival only.
 
 [Run 49457026913](https://github.com/ammarhijran/language/actions/runs/49457026913) verified the iPhone 14 Pro Max process twice. On the iPad mini A17 Pro simulator the first launch command timed out at 45 seconds. That run established neither a responsive iPad screen nor a watch launch.
 
@@ -98,7 +114,9 @@ Each launch must return a new process ID with the expected executable still runn
 
 [Run 49591000207](https://github.com/ammarhijran/language/actions/runs/49591000207) at `9e573646` passed the iPhone and watch process checks. The watch relaunch command took 12.5 seconds. The iPad step stopped in a path test before opening an iPad. On macOS, `/tmp` links to `/private/tmp`, so the parent directory resolves to `/private`. The helper tests now create their own symlinks, check an actual root reference and run as a separate step before the build.
 
-The checks do not download a runtime, pair devices or upload additional files. They cannot establish screen usability, watch communication, sensor behavior or Mac availability.
+#### Repeat the checks locally
+
+The helper uses installed runtimes and removes only simulators it creates. It does not pair devices or upload files. Check actual taps, watch communication, microphone access, speech quality and Mac availability separately.
 
 Run `python3 -B scripts/test_check_simulators.py` on any development machine to exercise simulated paths, inventories, launch results and cleanup. On a Mac with the iOS and watchOS platforms installed, use the same checkout for these commands.
 

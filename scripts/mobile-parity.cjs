@@ -38,8 +38,8 @@ function verifyBundle(os) {
   console.log(os, files.length, 'matching bundled files and all ten Capacitor plugins');
 }
 
-function bridge({ os, locales, simulateOffline }) {
-  if (!sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
+function bridge({ os, locales, simulateOffline, fresh }) {
+  if (!fresh && !sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
     settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false }, progress: {
       tr: { fav: { [os === 'ios' ? 'merhaba' : 'selam']: { last: 100 } } },
     }, game: {},
@@ -138,7 +138,7 @@ function bridge({ os, locales, simulateOffline }) {
   };
 }
 
-async function openApp(browser, os, { width, height, ua }, desktop = false) {
+async function openApp(browser, os, { width, height, ua, fresh = false }, desktop = false) {
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: ua, isMobile: !desktop, hasTouch: !desktop,
     serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
@@ -155,7 +155,7 @@ async function openApp(browser, os, { width, height, ua }, desktop = false) {
   // WebKit blocks even intercepted local assets during an offline reload.
   // Simulate connectivity across reloads while keeping the route restriction.
   const simulateOffline = engine === 'webkit';
-  await p.addInitScript(bridge, { os, locales, simulateOffline });
+  await p.addInitScript(bridge, { os, locales, simulateOffline, fresh });
   const setOffline = offline => {
     if (!simulateOffline) return ctx.setOffline(offline);
     return p.evaluate(value => {
@@ -739,6 +739,30 @@ async function checkHandsFreeInterrupt(browser, os) {
   }
 }
 
+// Exercise the simulator's readiness predicate without using an Apple SDK.
+async function checkWelcomeProbe(browser) {
+  const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
+  const [, script] = native.match(/let script = """([\s\S]+?)"""/);
+  for (const [width, height] of [[430, 932], [744, 1133]]) {
+    const { p, ctx, problems } = await openApp(browser, 'ios', { ...phones.ios, width, height, fresh: true });
+    try {
+      await p.goto(site + '/');
+      await p.waitForFunction(script);
+      await p.reload();
+      await p.waitForFunction(script);
+      const next = p.locator('.welcome-foot .step-next');
+      await next.evaluate(el => { el.disabled = true; });
+      assert.equal(await p.evaluate(script), false);
+      await next.evaluate(el => { el.disabled = false; });
+      await next.tap();
+      await p.waitForURL('**/#/welcome/goal');
+      assert.equal(await p.evaluate(script), false);
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }
+  console.log('Welcome launch, reload, disabled controls and Continue checked at phone and tablet sizes.');
+}
+
 async function checkWatch(browser) {
   const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
   try {
@@ -865,6 +889,7 @@ async function checkWatch(browser) {
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    await checkWelcomeProbe(browser);
     await checkWindows(browser, false);
     await checkWindows(browser, true);
     await checkWatch(browser);

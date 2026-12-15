@@ -51,10 +51,15 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Start with [the recorded launch checks](docs/mobile-parity.md#additional-apple-simulator-checks).
-  At `38e69374` both iPad commands triggered slow-launch warnings. Time the first usable
-  screen on the same device across repeated launches. Then try paired watch delivery,
-  hardware keyboard input and speech recovery with a disconnected headset.
+- Recheck iPad startup first. At `8d6a18d8`, [run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322)
+  booted an iPad mini A17 Pro on iOS 26.5 and installed Verbuzo. The first launch command
+  timed out at 120 seconds. The iPhone 14 Pro Max on iOS 26.5 passed both launches in a
+  single 152-second step. The standalone 40 mm Apple Watch Series 6 on watchOS 26.5
+  passed with command times of 5.3 and 6.2 seconds. These were process checks only.
+- Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
+  Treat timeouts as limits on the runner. Time the first usable screen separately on a real
+  device across repeated launches. Then try paired watch delivery, hardware keyboard input
+  and speech recovery with a disconnected headset.
 - Before distributing a new build, verify the actual store track, the selected commit,
   current signing and privacy disclosures. An internal upload can reach testers automatically.
   Keep releases separate from branch maintenance.
@@ -200,7 +205,8 @@ cases to repeat when changing the corresponding feature.
 
 | Trigger | What to verify |
 | --- | --- |
-| Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py`. The Mac beta script and GitHub Actions use different DerivedData directories. Run helper tests before Xcode and report launch failures separately. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. A process surviving eight seconds does not establish screen usability. |
+| Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py` before Xcode. Report helper failures separately from launch failures. The Mac beta script and GitHub Actions use different DerivedData directories. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. |
+| Apple launch and relaunch | Verify each new process survives eight seconds. For fresh iOS Simulator Debug builds also require Welcome and an interactive Continue button. Reject a readiness result from another launch attempt or process ID. Keep the check out of device and release builds. |
 | Japanese text composition | Pick 日本語 with Enter in Search and the Phrasebook. The first Enter accepts the candidate and keeps focus. The second submits. Keep incomplete input out of recent searches. Repeat on hardware and software keyboards. |
 | Audio or speech changes | Compare course playback with the installed voices in Settings. Run `node scripts/voice-smoke.cjs` for the separate fixed samples. The eight human excerpts and two synthetic Egyptian samples stay outside the lesson bundle. Judge [naturalness](docs/voices.md) by listening. |
 | Lost microphone or app focus | Interrupt both scoring and private comparison playback. Check that no late score or private clip starts and a new mic tap works. Check both Arabic varieties. A capture failure must never start a dialect retry. |

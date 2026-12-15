@@ -1,6 +1,7 @@
 """Local inventory, process and cleanup tests. Never invoke Xcode."""
 import os
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -109,18 +110,33 @@ class SimulatorTests(unittest.TestCase):
             (watch / "Info.plist").write_bytes(plistlib.dumps(info))
             self.assertEqual(ci.product(path, True)[0], watch)
 
-    def run_mock(self, pids, command="/tmp/App.app/App", device=DEVICE):
+    def run_mock(self, pids, command="/tmp/App.app/App", device=DEVICE, receipt="ready 750", watch=False):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        marker = Path(directory.name) / "Library/Caches/verbuzo-welcome-check.txt"
+        marker.parent.mkdir(parents=True)
+        bundle = ci.BUNDLE + ".watchkitapp" if watch else ci.BUNDLE
+        exe = "VerbuzoWatch" if watch else "App"
         def fake(action, *args, **kwargs):
             if action == "create":
                 return device
             self.assertIn(DEVICE, args)
             self.assertNotIn("booted", args)
+            if action == "get_app_container":
+                self.assertFalse(watch)
+                return directory.name
             if action == "launch":
-                return ci.BUNDLE + ": " + next(pids)
+                pid = next(pids)
+                attempt = kwargs["attempt"]
+                if not watch and receipt:
+                    marker.write_text(f"{attempt} {pid} {receipt}")
+                if pid == "timeout":
+                    raise subprocess.TimeoutExpired("launch", kwargs["timeout"])
+                return bundle + ": " + pid
         with patch("builtins.print") as printer, patch.object(ci, "sim", side_effect=fake) as sim, patch.object(ci.time, "sleep") as wait, \
              patch.object(ci.subprocess, "check_output", return_value=command) as ps:
             self.sim, self.printer = sim, printer
-            ci.exercise((MINI, "runtime"), Path("App.app"), ci.BUNDLE, "App")
+            ci.exercise((WATCH if watch else MINI, "runtime"), Path("App.app"), bundle, exe)
             self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "102"])
             self.assertEqual([call.args for call in wait.call_args_list], [(8,), (8,)])
 
@@ -132,7 +148,7 @@ class SimulatorTests(unittest.TestCase):
         with patch.object(ci.time, "monotonic", side_effect=[0, 46, 60, 62]):
             self.run_mock(iter(["101", "102"]))
         self.assertEqual([call.kwargs["timeout"] for call in self.sim.call_args_list
-                          if call.args[0] == "launch"], [120, 120])
+                          if call.args[0] == "launch"], [240, 240])
         self.printer.assert_any_call("::warning::App launch command took 46.0s", flush=True)
         self.printer.assert_any_call("App relaunch command took 2.0s", flush=True)
 
@@ -141,6 +157,50 @@ class SimulatorTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.run_mock(iter(responses), command)
             self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_only_relaunch_terminates_and_each_attempt_has_its_own_receipt(self):
+        self.run_mock(iter(["101", "102"]))
+        first, second = [call for call in self.sim.call_args_list if call.args[0] == "launch"]
+        self.assertNotIn("--terminate-running-process", first.args)
+        self.assertIn("--terminate-running-process", second.args)
+        self.assertTrue(first.kwargs["attempt"])
+        self.assertNotEqual(first.kwargs["attempt"], second.kwargs["attempt"])
+        self.printer.assert_any_call("Welcome ready 750 ms after controller creation on relaunch", flush=True)
+
+    def test_a_running_process_alone_or_late_welcome_cannot_pass(self):
+        for marker in (None, "appeared", "ready 8001", "ready -1"):
+            with self.subTest(marker=marker), self.assertRaises(RuntimeError):
+                self.run_mock(iter(["101", "102"]), receipt=marker)
+            self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_prior_receipt_and_links_do_not_confirm_a_new_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "receipt"
+            path.write_text("previous 101 ready 42")
+            self.assertIsNone(ci.read_welcome(path, "current"))
+            self.assertEqual(ci.read_welcome(path, "previous"), ("101", "42"))
+            alias = Path(tmp) / "alias"
+            alias.symlink_to(path)
+            self.assertIsNone(ci.read_welcome(alias, "previous"))
+
+    def test_timeout_cleans_up_and_does_not_attempt_a_relaunch(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.run_mock(iter(["timeout"]))
+        self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_watch_still_uses_process_checks_without_web_content(self):
+        self.run_mock(iter(["101", "102"]), command="/tmp/VerbuzoWatch.app/VerbuzoWatch", watch=True)
+        launches = [call for call in self.sim.call_args_list if call.args[0] == "launch"]
+        self.assertEqual([call.kwargs["timeout"] for call in launches], [120, 120])
+        self.assertTrue(all(call.kwargs["attempt"] is None for call in launches))
+
+    def test_phone_is_scoped_to_a_specific_installed_device(self):
+        with patch.dict(os.environ, {"DEVICE": "booted"}), patch("sys.argv",
+             ["check_simulators.py", "iphone", "App.app"]), patch.object(ci, "product",
+             return_value=(None, ci.BUNDLE, "App", None)), patch.object(ci, "sim") as sim:
+            with self.assertRaises(ValueError):
+                ci.main()
+            sim.assert_not_called()
 
     def test_invalid_creation_cannot_target_an_existing_device(self):
         with self.assertRaises(ValueError):
