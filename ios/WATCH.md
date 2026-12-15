@@ -4,7 +4,7 @@ This review branch embeds a watchOS 10 or later companion in the iOS 15.0 or lat
 
 Practice seven Arabic essentials without a phone or network. **Reveal** shows the transliteration and English meaning. **Got it** removes the card for this round. **Repeat later** puts it at the back. Complete the round and start again. The watch keeps no recordings or lesson history.
 
-**Practice on iPhone** asks the paired phone to open practice setup. It does not transfer the card queue, grant microphone access, play a voice or begin scoring. Verify the request while audio, a dialog, a recording or an exercise is active. The current activity should keep control.
+**Practice on iPhone** asks the paired phone to open practice setup. It does not transfer the card queue, grant microphone access, play a voice or begin scoring. Verify the request while audio, a dialog, a recording or an exercise is active. The current activity should keep control. VoiceOver should read the request status on the button. While a request is pending, leave the watch app and return. Check that a late reply cannot replace the new status or reset the current card. Check the phone before trying again because leaving the watch cannot retract a delivered action.
 
 Test large text, Arabic reading direction and VoiceOver on a small watch. Verify all seven cards against the [Arabic course](../js/languages/ar/vocab.js). Disconnect from iPhone and confirm the local deck still works.
 

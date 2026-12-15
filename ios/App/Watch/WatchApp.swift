@@ -32,9 +32,20 @@ struct VerbuzoWatch: App {
 }
 
 private struct PocketPractice: View {
+    @Environment(\.scenePhase) private var scene
     @StateObject private var link = WristLink.shared
     @State private var round = PhraseRound()
     private let lilac = Color(red: 0.75, green: 0.68, blue: 1.0)
+
+    private var phoneStatus: String {
+        switch link.delivery {
+        case .idle: return ""
+        case .pending: return "Requesting practice on iPhone…"
+        case .accepted: return "Choose practice on iPhone."
+        case .retry: return "Open Verbuzo on iPhone and finish your current activity."
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
@@ -62,15 +73,20 @@ private struct PocketPractice: View {
                     Button("Practice again") { round = PhraseRound() }
                 }
                 Divider()
-                Button("Practice on iPhone") { link.send(0) }.disabled(link.delivery == .pending)
-                if link.delivery == .retry {
-                    Text("Open Verbuzo on iPhone and finish your current activity.").font(.footnote)
-                } else if link.delivery == .accepted {
-                    Text("Choose practice on iPhone.").font(.footnote)
+                Button("Practice on iPhone") { link.send(0) }
+                    .disabled(scene != .active || link.delivery == .pending)
+                    .accessibilityValue(Text(phoneStatus))
+                if !phoneStatus.isEmpty {
+                    Text(phoneStatus).font(.footnote).accessibilityHidden(true)
                 }
                 Text("Cards stay on this watch.").font(.footnote).foregroundStyle(.secondary)
             }.multilineTextAlignment(.center)
-        }.onAppear { link.connect() }
+        }
+        .onAppear { link.connect() }
+        .onChange(of: scene) { _, phase in
+            // Keep the local deck. A late phone reply belongs to the previous visit.
+            if phase != .active { link.clear() }
+        }
     }
 }
 #endif
