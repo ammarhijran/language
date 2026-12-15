@@ -451,7 +451,8 @@ function watchPractice(event) {
   const path = currentPath();
   if (stack[here]?.path !== path || !['', 'practice', 'me'].includes(path) && !path.startsWith('learn/g/')) return;
   if (ctx.inSession || panelOpen() || document.querySelector(
-    '#boot, dialog[open], [role="dialog"], [role="alertdialog"], .recall-answer, .recall-card:focus-within',
+    '#boot, dialog[open], [role="dialog"], [role="alertdialog"], ' +
+    '.recall-card[data-recall="active"], .recall-card:not([data-recall]):focus-within',
   ) || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
   if (path !== 'practice') {
     // Finish in this dispatch. A queued hashchange could replace a new

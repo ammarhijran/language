@@ -40,6 +40,10 @@ func verifyInbox() {
         precondition(busy.receive(live, now: now) != nil)
     }
     precondition(busy.receive(action, now: now) == nil)
+    // A later tap declined at capacity is still live when the first twelve expire.
+    let overflow = WristAction.message(value: minimum, now: now + 3)!
+    precondition(busy.receive(overflow, now: now + 3) == nil)
+    precondition(busy.receive(overflow, now: now + 10) == nil)
     let after = WristAction.message(value: minimum, now: now + 10)!
     precondition(busy.receive(after, now: now + 10) != nil)
 }

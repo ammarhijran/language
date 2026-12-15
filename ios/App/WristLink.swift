@@ -31,12 +31,19 @@ struct WristAction {
 // The foreground phone remembers only a bounded set of live identifiers.
 // A declined request cannot run later when a screen becomes available.
 struct WristInbox {
+    private var declinedThrough = -Double.infinity
     private var received: [UUID: Double] = [:]
 
     mutating func receive(_ fields: [String: Any], now: Double) -> WristAction? {
         guard let action = WristAction(fields, now: now) else { return nil }
         received = received.filter { $0.value > now }
-        guard received[action.id] == nil, received.count < 12 else { return nil }
+        guard received[action.id] == nil, action.expires > declinedThrough else { return nil }
+        // A request refused at capacity can outlive the stored IDs. Keep one
+        // cutoff so it cannot run when space opens, without evicting a live ID.
+        guard received.count < 12 else {
+            declinedThrough = action.expires
+            return nil
+        }
         // A delayed request must not displace a newer phone action.
         guard !received.values.contains(where: { $0 > action.expires }) else { return nil }
         received[action.id] = action.expires

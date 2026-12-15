@@ -816,6 +816,40 @@ async function checkWatch(browser) {
     await button('Start').tap();
     await p.locator('body.in-session').waitFor();
     assert.equal(await requestPractice(p), false, 'active practice round remains in progress');
+
+    // On iPhone a touch can advance Quick recall without focusing its button.
+    await p.evaluate(async () => {
+      const store = await import('/js/store.js');
+      const { markKnown } = await import('/js/srs.js');
+      store.resetProgress('tr');
+      for (const id of ['merhaba', 'selam', 'evet']) store.setCard('tr', id, markKnown());
+      store.flush();
+    });
+    await go('');
+    const recall = p.locator('.recall-card');
+    const word = recall.locator('strong');
+    const first = await word.innerText();
+    await button('Reveal meaning').tap();
+    assert.equal(await requestPractice(p), false, 'a revealed meaning stays visible');
+    await button('Next word').tap();
+    await recall.locator('button').blur();
+    const second = await word.innerText();
+    assert.notEqual(second, first);
+    assert.equal(await recall.locator('.recall-answer').count(), 0);
+    assert.equal(await requestPractice(p), false, 'an unfocused middle word is still in progress');
+    assert.equal(await word.innerText(), second);
+    for (let i = 0; i < 2; i++) {
+      await button('Reveal meaning').tap();
+      await button('Next word').tap();
+    }
+    assert.equal(await word.innerText(), first);
+    assert.equal(await requestPractice(p), true, 'finishing the round releases Home');
+    await p.goBack();
+    await button('Reveal meaning').tap();
+    await p.locator('.tabbar a[href="#/me"]').tap();
+    await p.waitForURL('**/#/me');
+    await p.locator('.tabbar a[href="#/me"].active').waitFor();
+    assert.equal(await requestPractice(p), true, 'phone navigation can end Quick recall early');
     assert.deepEqual(problems, []);
     console.log('iPhone watch navigation and interruption checks passed');
   } finally { await ctx.close(); }

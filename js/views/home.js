@@ -242,9 +242,12 @@ function levelLine(ctx) {
 
 // Low-pressure recall without advancing the spaced review schedule.
 function recallCard(ctx, learned) {
-  let index = localDayIndex() % learned.length;
+  const first = localDayIndex() % learned.length;
+  let index = first;
   const prompt = h('div', { 'aria-live': 'polite' });
   const button = h('button', { type: 'button', class: 'btn ghost small' });
+  const card = h('section', { class: 'card recall-card' },
+    h('p', { class: 'kicker' }, 'Quick recall · Your words'), prompt, button);
   let revealed = false;
   function draw() {
     const word = learned[index];
@@ -255,9 +258,11 @@ function recallCard(ctx, learned) {
   button.addEventListener('click', () => {
     if (revealed) index = (index + 1) % learned.length;
     revealed = !revealed;
+    // Touch may leave the button unfocused. Protect a round between answers
+    // until the last word wraps back to the day's first hidden prompt.
+    card.dataset.recall = revealed || index !== first ? 'active' : 'complete';
     draw();
   });
   draw();
-  return h('section', { class: 'card recall-card' },
-    h('p', { class: 'kicker' }, 'Quick recall · Your words'), prompt, button);
+  return card;
 }

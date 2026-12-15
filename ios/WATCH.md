@@ -20,6 +20,8 @@ A request must stay in the same active phone session. Backgrounding or closing t
 
 Hold a lesson button down and request Practice. Release the phone button and confirm the lesson opens normally. Repeat with Space held on a keyboard and with a pending microphone prompt. From idle Home, a new request should open the Practice menu immediately. Go Back once and verify Home returns.
 
+With three learned words, tap **Reveal meaning** and **Next word** on Home. Request Practice from the watch while the second meaning is hidden. The phone should keep the second word even when the button has lost focus. Finish the round and advance back to the first word. A fresh request should open Practice. You can also leave the round at any time using the phone tabs.
+
 ## Building and testing
 
 1. Use the repository's [iOS instructions](../docs/IOS-BETA.md) with the watchOS and iOS platforms installed in Xcode. The companion identifier is `com.ammarmahdi.lisan.watchkitapp`. Both products must have matching marketing versions and build numbers.
@@ -28,3 +30,5 @@ Hold a lesson button down and request Practice. Release the phone button and con
 4. Resize the iPad app from a narrow split view to full screen in both orientations. On an Apple silicon Mac choose **My Mac (Designed for iPad)**, check keyboard focus, menus and resizing. App Store Connect availability and signed distribution need separate confirmation.
 
 Hardware, Apple provisioning and store eligibility remain unverified for this candidate.
+
+The phone remembers up to 12 live request IDs. If the list fills, a declined request stays declined even after an earlier ID expires. Wait until the phone is ready and make a fresh request.

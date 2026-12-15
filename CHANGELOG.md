@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Practice on iPhone now leaves an unfinished Quick recall round in place even if the button loses focus between words. The shortcut works again after the round ends or you leave the card.
 - Japanese keyboards can confirm a conversion in Search and the Phrasebook before a second Enter submits. Unfinished searches stay out of recent history.
 - Wide tablet windows put navigation beside the lesson. Narrow windows keep the tabs below it.
 - Apple Watch has seven offline Arabic cards. Practice on iPhone asks an idle paired phone to open the menu. A held button, an active exercise or a pending microphone prompt keeps priority. Retry after a connection failure without losing your card.
