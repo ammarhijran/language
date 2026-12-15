@@ -6,9 +6,9 @@ This review covers `parity/iphone-features`. Internal iPhone build 2 came from `
 
 [Both packages](../scripts/build-web.js) contain the same four courses, five tabs, reading, speaking practice, phrasebook, progress, settings and offline content. No course or tab has an iPhone exclusion. The [Android registrations](../android/app/capacitor.build.gradle) and [iOS Podfile](../ios/App/Podfile) list the same ten plugins. The differences below come from platform services and feature checks.
 
-| Feature and source | Android | iPhone |
+| Feature and source | Android | iPhone, iPad and Apple silicon Mac |
 | --- | --- | --- |
-| [Device support](../android/variables.gradle) and [launch](../ios/App/App/Info.plist) | Android 7 or later, API 24 minimum and 36 target. The microphone is optional. | iOS 15 or later, arm64. The [Xcode target](../ios/App/App.xcodeproj/project.pbxproj) includes iPhone and iPad. Portrait and both landscape directions work on iPhone. |
+| [Device support](../android/variables.gradle) and [launch](../ios/App/App/Info.plist) | Android 7 or later, API 24 minimum and 36 target. The microphone is optional. | iOS 15 or later, arm64. The [Xcode target](../ios/App/App.xcodeproj/project.pbxproj) includes iPhone and iPad. The iPhone configuration allows portrait and landscape. The iPad configuration allows all four orientations and resizable windows. The iOS target also opts into Designed for iPad on Apple silicon. |
 | [Appearance](../capacitor.config.json) and [navigation](../js/native.js) | SplashScreen, App and built-in SystemBars. WebView versions before 140 keep the system icon style. Hardware Back dismisses overlays or navigates through lessons. | SplashScreen, App and SystemBars. The page manages display insets. Use the visible Back and Close controls. |
 | [Playback](../js/speech.js) | TextToSpeech can open the system voice installer. Android voices show their identifying codes where available. | TextToSpeech uses the playback audio category. Settings > Audio distinguishes Compact, Enhanced and Premium downloads when their identifiers reveal the tier. |
 | [Practice and scoring](../js/components.js) | Verbuzo checks the speech service at launch and on return. Speaking controls update in place when the service changes. Android can detect silence. Losing app focus stops capture. | Each mic tap checks the requested language before asking for speech and microphone access. An unresponsive language check times out after three seconds. Tap again to finish speaking. Backgrounding stops capture. |
@@ -28,6 +28,15 @@ This review covers `parity/iphone-features`. Internal iPhone build 2 came from `
 ## Private comparison playback
 
 In Read, test Listen and repeat, Role-play and Record the speech with a disposable take. Ask for scoring while the model speaks, pause between lines or lock the phone. A failed, interrupted or unconfirmed model must leave the recording silent. Mine should remain available for deliberate playback. Check that a new voice stops a clip already playing and an uninterrupted comparison still plays the model followed by the recording. These checks concern playback order. Check voice quality by listening on each phone.
+
+## iPad, Mac and watch checks
+
+The iOS target declares one resizable scene to avoid competing microphone sessions or simultaneous edits to the same progress. Test iPad multitasking alongside a different app. The same layout applies to wide Android tablets. The following checks require native devices.
+
+- Open a disposable profile on iPad mini, a standard or Air model and a large Pro. Rotate through all orientations. Move between a narrow split, full screen and a resizable window while searching, using the reader and editing Settings. Check large text, VoiceOver, the software keyboard and a hardware keyboard. The side navigation should move below the content when the window is narrow or short. The active tab and draft search should survive.
+- On an Apple silicon Mac, test the iOS app as Designed for iPad. Resize the window while reading. Use the trackpad to open Settings, Tab through the panel and press Escape to restore focus. Try a system share sheet for a disposable export. Cancel and reopen before sharing. Compare with the iPad popover in landscape. The Capacitor Share plugin anchors the popover to the presenting view.
+- Deny speech and microphone permissions independently. Try a missing recognition language. Listening, typed answers and navigation should stay usable. Try a disconnected microphone and headphones. Check that switching away stops any private recording and that returning requires a new tap. OS speech availability, recording support and haptic hardware vary.
+- Use the [watch companion](../ios/WATCH.md) with an iPhone. Check the offline cards with the phone unavailable. Open Practice with the phone unlocked, foregrounded and idle on Home. It should display the menu only. Confirm a request leaves an active lesson, playback, microphone use, a modal dialog, locked phone or unfinished setup untouched. No later action should fire on returning to the app.
 
 ## Physical checks before release
 

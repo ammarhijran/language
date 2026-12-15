@@ -1,0 +1,22 @@
+# Verbuzo on Apple Watch
+
+This review branch embeds a watchOS 10 or later companion in the iOS 15.0 or later app. It targets iPhone and iPad and uses the iPad app on Apple silicon Macs. The live watch link requires a paired iPhone. An iPad or Mac cannot take its place.
+
+Practice seven Arabic essentials without a phone or network. **Reveal** shows the transliteration and English meaning. **Got it** removes the card for this round. **Repeat later** puts it at the back. Complete the round and start again. The watch keeps no recordings or lesson history.
+
+**Practice on iPhone** asks the paired phone to open practice setup. It does not transfer the card queue, grant microphone access, play a voice or begin scoring. Verify the request while audio, a dialog, a recording or an exercise is active. The current activity should keep control.
+
+Test large text, Arabic reading direction and VoiceOver on a small watch. Verify all seven cards against the [Arabic course](../js/languages/ar/vocab.js). Disconnect from iPhone and confirm the local deck still works.
+
+## Live requests
+
+The two targets share [WristLink.swift](App/WristLink.swift). WatchConnectivity sends an explicit, short-lived message with an action, integer, identifier and timestamp. The phone checks pairing, installation, protected data availability and foreground status. It rejects stale or duplicate requests and hands validated fields to the local Capacitor page only. The page may decline. There is no background queue, personal data sync or new server. Use synthetic data for testing.
+
+## Building and testing
+
+1. Use the repository's [iOS instructions](../docs/IOS-BETA.md) with the watchOS and iOS platforms installed in Xcode. The companion identifier is `com.ammarmahdi.lisan.watchkitapp`. Both products must have matching marketing versions and build numbers.
+2. Run `sh scripts/test-watch.sh` from the repository root for pure Swift logic, request validation and platform syntax. Run the web tests for phone acceptance rules. Neither check links Apple's frameworks.
+3. Run the unsigned simulator build with `bash scripts/ios-beta.sh simulator`. Verify the embedded app under `App.app/Watch`. Exercise both watch sizes and pairing on a Mac. Repeat the action on an unlocked paired iPhone, with the app in the background and while disconnected. Never include real records in shared reports.
+4. Resize the iPad app from a narrow split view to full screen in both orientations. On an Apple silicon Mac choose **My Mac (Designed for iPad)**, check keyboard focus, menus and resizing. App Store Connect availability and signed distribution need separate confirmation.
+
+Hardware, Apple provisioning and store eligibility remain unverified for this candidate.

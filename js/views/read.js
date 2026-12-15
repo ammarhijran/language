@@ -109,6 +109,12 @@ function focusHeading(root) {
   el.focus({ preventScroll: true });
 }
 
+// The side navigation on wide screens does not cover the bottom of the text.
+// Read actual layout so resizing the window also moves the sticky player.
+function bottomInset(tabs) {
+  return tabs && tabs.offsetWidth >= document.documentElement.clientWidth ? tabs.offsetHeight : 0;
+}
+
 // Large text can wrap the player over most of a short screen. Let it scroll
 // with the text if pinning it would leave less than half the reading area.
 function stickUnderTopbar(ctx, el) {
@@ -118,7 +124,7 @@ function stickUnderTopbar(ctx, el) {
     const parent = el.parentElement;
     if (!parent) return;
     const top = header?.offsetHeight || 0;
-    const bottom = tabs?.offsetHeight || 0;
+    const bottom = bottomInset(tabs);
     const height = el.offsetHeight + 4;
     const sticky = height * 2 <= window.innerHeight - top - bottom;
     el.classList.toggle('read-flow', !sticky);
@@ -145,7 +151,7 @@ function bringIntoView(row, bar) {
   if (bar?.classList.contains('read-flow')) bar = null;
   const r = row.getBoundingClientRect();
   const topbar = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
-  const bottom = window.innerHeight - (document.querySelector('.tabbar')?.getBoundingClientRect().height || 0) - 8;
+  const bottom = window.innerHeight - bottomInset(document.querySelector('.tabbar')) - 8;
   if (r.top >= Math.max(topbar, bar?.getBoundingClientRect().bottom || 0) + 8 && r.bottom <= bottom) return;
   // Aim below where the sticky bar will be once the page has scrolled: a bar
   // still lower down in the page (not stuck yet) moves up with the scroll, so

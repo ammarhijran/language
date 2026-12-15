@@ -14,6 +14,10 @@ From the repository root, run `scripts/ios-beta.sh launch`. This installs the pr
 
 Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
 
+## iPad, Mac and Apple Watch
+
+Use the same iOS target for iPad and Apple silicon. Verify all four iPad orientations and the [window and hardware checks](PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks). Confirm Mac eligibility and availability separately in App Store Connect. Xcode targeting alone cannot make a build downloadable. For paired watch tests use an iPhone and follow the [watch guide](../ios/WATCH.md).
+
 ## Test this build
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.

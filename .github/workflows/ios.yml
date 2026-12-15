@@ -35,13 +35,16 @@ jobs:
             -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
           app=build/Build/Products/Debug-iphonesimulator/App.app
           test -s "$app/public/index.html"
+          watch="$app/Watch/VerbuzoWatch.app"
+          test -s "$watch/Assets.car"
+          plutil -lint "$watch/PrivacyInfo.xcprivacy"
+          test "$(plutil -extract WKCompanionAppBundleIdentifier raw "$watch/Info.plist")" = com.ammarmahdi.lisan
           test -s "$app/Assets.car"
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.ammarmahdi.lisan

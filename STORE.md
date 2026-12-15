@@ -128,7 +128,7 @@ The release coordinator reported an active Apple Developer membership and the fo
 | SKU | `lisan` |
 | Version | App Store draft 1.0, candidate 1.0.0 from `package.json` |
 
-This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
+The iOS target supports iPhone and iPad on iOS 15 or later. The review branch opts into Designed for iPad on Apple silicon. Verify eligibility and availability in App Store Connect and repeat the [device checks](docs/PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks) before offering the Mac build. The [Apple Watch companion](ios/WATCH.md) needs its own bundle identifier and provisioning. Verify embedding and signing on the Mac before any archive. Recheck iPad screenshots after the navigation change.
 
 ### 3.2 Run an internal beta
 

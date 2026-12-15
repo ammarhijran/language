@@ -16,6 +16,36 @@
   .tabbar a { font-size: calc(var(--fs-2xs) * .88); }
   .tabbar a > span:not(.icon) { overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
 }
+/* Keep the same landmarks, links and focus as a tablet rotates or a window
+   resizes. The header spans both columns. Lessons and setup stay centred. */
+@media (min-width: 1000px) and (min-height: 520px) {
+  body:not(.bare):not(.in-session) {
+    --tabbar-h: 0px;
+    --rail-width: 220px;
+    --shell-width: calc(760px + var(--rail-width));
+  }
+  .topbar { max-width: var(--shell-width, 760px); }
+  body:not(.bare):not(.in-session) main {
+    margin-inline-start: calc((100% - var(--shell-width)) / 2 + var(--rail-width));
+  }
+  .tabbar {
+    inset: auto;
+    inset-block-start: calc(env(safe-area-inset-top) + 76px);
+    inset-inline-start: calc((100% - var(--shell-width)) / 2 + var(--sp-4));
+    width: calc(var(--rail-width) - var(--sp-5)); height: auto;
+    flex-direction: column; gap: var(--sp-1); padding: var(--sp-2);
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background: var(--surface); box-shadow: var(--shadow);
+  }
+  .tabbar a {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: var(--sp-3);
+    min-height: var(--tap-main); max-width: none; padding: 0 var(--sp-3);
+    border-radius: var(--r-md); font-size: var(--fs-sm);
+  }
+  .tabbar a:hover, .tabbar a:focus-visible { color: var(--action); background: var(--bg); }
+  .tabbar a.active { background: var(--action-soft); }
+  .tab-badge, .tab-dot { left: 26px; }
+}
 body.showing { overflow: hidden; }
 
 /* ---------- Home: today ---------- */

@@ -50,7 +50,7 @@ function bridge({ os, locales, simulateOffline }) {
   voices.push({ lang: 'ar-EG', name: 'Second Egyptian', voiceURI: 'eg2', localService: true });
   const events = new Map();
   const mock = window.mock = {
-    mic: 'denied', notify: 'denied', starts: 0, stops: 0, clips: 0, released: 0, pending: {},
+    mic: 'denied', notify: 'denied', starts: 0, stops: 0, spoken: 0, clips: 0, released: 0, pending: {},
     service: os === 'android' && !sessionStorage.getItem('noService'), checks: 0, prompts: 0,
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
     active(isActive) { this.emit('appStateChange', { isActive }); },
@@ -97,13 +97,14 @@ function bridge({ os, locales, simulateOffline }) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
         case 'TextToSpeech.speak':
+          mock.spoken++;
           mock.voice = voices[opts.voice]?.voiceURI;
           mock.rate = opts.rate;
           if (mock.holdModel) return new Promise(resolve => { mock.finishModel = resolve; });
           break;
         // The phone's default locale can be unavailable while the course works.
         case 'SpeechRecognition.available': mock.checks++; return { available: mock.service };
-        case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
+        case 'SpeechRecognition.getSupportedLanguages': return { languages: mock.languages ?? locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
         case 'SpeechRecognition.requestPermissions':
           mock.prompts++;
@@ -136,17 +137,13 @@ function bridge({ os, locales, simulateOffline }) {
   };
 }
 
-async function check(browser, os) {
-  verifyBundle(os);
-  const { width, height, ua } = phones[os];
+async function openApp(browser, os, { width, height, ua }, desktop = false) {
   const ctx = await browser.newContext({
-    viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
+    viewport: { width, height }, userAgent: ua, isMobile: !desktop, hasTouch: !desktop,
     serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
   });
   const p = await ctx.newPage();
   const problems = [];
-  const screens = {};
-  const paired = new Map();
   p.setDefaultTimeout(15000);
   p.on('pageerror', error => problems.push(error.message));
   await ctx.route('**/*', route => {
@@ -173,6 +170,18 @@ async function check(browser, os) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
+  return { ctx, p, button, go, problems, setOffline };
+}
+
+const requestPractice = (p, detail = { action: 'practice', value: 0 }) =>
+  p.evaluate(detail => !window.dispatchEvent(new CustomEvent('watch-quick-action', { cancelable: true, detail })), detail);
+
+async function check(browser, os) {
+  verifyBundle(os);
+  const { width, height } = phones[os];
+  const { ctx, p, button, go, problems, setOffline } = await openApp(browser, os, phones[os]);
+  const screens = {};
+  const paired = new Map();
   const shot = async (name, compare = false) => {
     // A previous click can leave WebKit highlighting a native checkbox when
     // its label moves under the pointer. Compare both screens at rest.
@@ -266,6 +275,7 @@ async function check(browser, os) {
     await p.evaluate(() => mock.active(true));
   }
   await p.waitForFunction(() => mock.starts === 1);
+  assert.equal(await requestPractice(p), false, 'watch cannot interrupt scoring');
   if (os === 'android') {
     await p.evaluate(() => mock.changeService(false));
     assert.equal(await button('Stop listening').isEnabled(), true);
@@ -279,6 +289,7 @@ async function check(browser, os) {
   if (os === 'ios') await p.evaluate(() => mock.active(true));
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
+  assert.equal(await requestPractice(p), false, 'watch cannot interrupt a recording');
   if (os === 'android') {
     await p.evaluate(() => mock.changeService(true));
     await p.locator('.mic-btn:enabled').waitFor();
@@ -512,6 +523,7 @@ async function check(browser, os) {
     await p.setViewportSize(commonViewport);
     await p.locator('#boot').waitFor({ state: 'detached' });
     await p.locator('#welcome-lang').waitFor();
+    assert.equal(await requestPractice(p), false, 'watch cannot skip setup');
     await shot('welcome', true);
     for (const step of ['goal', 'sound', 'start']) {
       await button('Continue').click();
@@ -554,6 +566,122 @@ async function check(browser, os) {
   return { screens, paired, encrypted, receive };
 }
 
+// Resize the same scene. Keep phone comparison images independent of these
+// synthetic tablet and pointer checks, which use the packaged iOS assets.
+async function checkWindows(browser, desktop) {
+  const model = desktop ? 'mac' : 'ipad';
+  const profile = desktop
+    ? { width: 1440, height: 900, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15' }
+    : { width: 744, height: 1133, ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' };
+  const { ctx, p, go, button, problems } = await openApp(browser, 'ios', profile, desktop);
+  const resize = async (width, height) => {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const error = await p.evaluate(() => {
+      const menu = document.querySelector('.tabbar');
+      const rail = menu.getBoundingClientRect();
+      const content = document.querySelector('main').getBoundingClientRect();
+      if (document.documentElement.scrollWidth > innerWidth + 1) return 'horizontal overflow';
+      if (innerWidth >= 1000 && innerHeight >= 520) {
+        if (rail.right > content.left || rail.left < 0) return 'column overlap';
+      } else if (Math.abs(rail.bottom - innerHeight) > 1) return 'tabs off screen';
+      if (menu.children.length !== 5) return 'missing tabs';
+      for (const link of menu.children) {
+        const box = link.getBoundingClientRect();
+        const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        if (!link.contains(middle) || box.height < 48 || box.width < 48) return link.hash + ' unreachable';
+      }
+      return null;
+    });
+    assert.equal(error, null, model + ' ' + width + 'x' + height + ' ' + error);
+  };
+  try {
+    await go('');
+    const sizes = desktop
+      ? [[1280, 800], [1024, 500], [780, 640], [1440, 900]]
+      : [[320, 660], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [1024, 1366], [1032, 1376], [1366, 1024]];
+    for (const size of sizes) await resize(...size);
+    if (output) await p.screenshot({ path: path.join(output, 'devices', model + '-home.png') });
+    const open = p.locator('.top-settings');
+    await open.focus();
+    await p.keyboard.press('Enter');
+    await p.locator('.panel').waitFor();
+    assert.equal(await requestPractice(p), false, 'settings owns the window');
+    await p.keyboard.press('Tab');
+    assert.ok(await p.evaluate(() => !!document.activeElement.closest('.panel')));
+    await p.keyboard.press('Escape');
+    await p.locator('.panel').waitFor({ state: 'detached' });
+    await p.waitForFunction(() => document.activeElement.matches('.top-settings'));
+
+    await p.locator('.top-search').click();
+    const input = p.locator('.search-bar input');
+    await input.fill('merhaba');
+    await resize(320, 660);
+    await resize(profile.width, profile.height);
+    assert.equal(await input.inputValue(), 'merhaba');
+    assert.equal(await requestPractice(p), false, 'cannot discard a search draft');
+    await input.press('Enter');
+    await p.locator('.search-results a[href="#/word/merhaba"]').first().waitFor();
+
+    await go('read/first-day-introduction');
+    for (const [w, h] of [[744, 1133], [1366, 1024]]) {
+      await resize(w, h);
+      await p.waitForFunction(expected => {
+        const reader = document.querySelector('[style*="--read-bottom"]');
+        return reader?.style.getPropertyValue('--read-bottom') === expected;
+      }, w === 744 ? '64px' : '0px');
+    }
+    // An unsupported course language must leave the microphone closed.
+    await go('speak/drill');
+    await p.evaluate(() => { mock.languages = ['ja-JP']; });
+    await button('Speak now').click();
+    await p.getByText(/doesn’t support this language/).waitFor();
+    assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
+
+    assert.deepEqual(problems, []);
+    console.log(model, 'resize, keyboard, reading and missing course speech checked');
+  } finally { await ctx.close(); }
+}
+
+// Exercise a watch request in a separate paired iPhone profile so a test
+// round cannot leak into the phone screenshot or transfer fixtures.
+async function checkWatch(browser) {
+  const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
+  try {
+    await go('');
+    await p.evaluate(() => {
+      const dialog = document.createElement('dialog');
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    assert.equal(await requestPractice(p), false, 'a modal on Home keeps focus');
+    await p.evaluate(() => {
+      document.querySelector('dialog').remove();
+      mock.active(false);
+    });
+    assert.equal(await requestPractice(p), false, 'inactive app stays put');
+    await p.evaluate(() => { mock.active(true); mock.holdModel = true; });
+    await p.locator('button.play').first().tap();
+    await p.waitForFunction(() => !!mock.finishModel);
+    assert.equal(await requestPractice(p), false, 'playing word stays audible');
+    await p.evaluate(() => { mock.holdModel = false; mock.finishModel(); });
+    await p.waitForFunction(async () => !(await import('/js/speech.js')).nativeAudioBusy());
+    for (const request of [{ action: 'start', value: 0 }, { action: 'practice', value: 1 },
+      { action: 'practice', value: 0, route: '/practice/mixed' }]) assert.equal(await requestPractice(p, request), false);
+    const state = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), mock.starts, mock.prompts, mock.clips, mock.spoken]);
+    const before = await state();
+    assert.equal(await requestPractice(p), true);
+    await p.waitForURL('**/#/practice');
+    await button('Start').waitFor();
+    assert.deepEqual(await state(), before, 'navigation alone never starts a round or changes progress');
+    await button('Start').tap();
+    await p.locator('body.in-session').waitFor();
+    assert.equal(await requestPractice(p), false, 'active practice round remains in progress');
+    assert.deepEqual(problems, []);
+    console.log('iPhone watch navigation and interruption checks passed');
+  } finally { await ctx.close(); }
+}
+
 (async () => {
   assert.ok(['chromium', 'webkit'].includes(engine), 'MOBILE_BROWSER must be chromium or webkit');
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
@@ -564,6 +692,9 @@ async function check(browser, os) {
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    await checkWindows(browser, false);
+    await checkWindows(browser, true);
+    await checkWatch(browser);
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

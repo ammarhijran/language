@@ -521,6 +521,8 @@ let nativeListener;
 // only that request, never an active recorder or an earlier comparison.
 let inactive = false;
 let iosPrompt;
+// Count pending voice lookups and permission prompts as well as live audio.
+export const nativeAudioBusy = () => !!(inactive || microphone || iosPrompt || interruptNativeSpeech);
 function finishPrompt(owner) {
   if (iosPrompt?.owner !== owner) return;
   iosPrompt.resume?.();

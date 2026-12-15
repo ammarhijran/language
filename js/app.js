@@ -6,7 +6,7 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, onBackButton, backAction, leaveApp, systemBars } from './native.js';
+import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars } from './native.js';
 import { bootDone, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -91,7 +91,7 @@ const ROUTES = {
   placement: placementView,
 };
 
-// Bottom navigation: Home (today), Learn (topics, grammar, texts), Practice
+// Main navigation: Home (today), Learn (topics, grammar, texts), Practice
 // (reviews, quick rounds, speaking), Phrasebook, Me (progress, goals, settings).
 const TABS = [
   { id: '', label: 'Home', icon: 'home' },
@@ -437,6 +437,26 @@ function onBack({ canGoBack }) {
   else { speech.cancelSpeech(); leaveApp(); }
 }
 
+// A paired watch can ask to show one menu. The native bridge validates its
+// sender. The DOM event carries no URL or authority to start a study round.
+function watchPractice(event) {
+  const request = event.detail;
+  if (!event.cancelable || event.defaultPrevented || request?.action !== 'practice' ||
+      request.value !== 0 || Object.keys(request).length !== 2) return;
+  if (document.visibilityState !== 'visible' || !document.hasFocus() ||
+      !ctx.settings.onboarded || store.erasurePending() || speech.nativeAudioBusy()) return;
+
+  // Only navigate from idle tab roots. Block the gap between a new address
+  // and its render, so a simultaneous tap on a lesson always wins.
+  const path = currentPath();
+  if (stack[here]?.path !== path || !['', 'practice', 'me'].includes(path) && !path.startsWith('learn/g/')) return;
+  if (ctx.inSession || panelOpen() || document.querySelector(
+    '#boot, dialog[open], [role="dialog"], [role="alertdialog"], .recall-answer, .recall-card:focus-within',
+  ) || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
+  if (path !== 'practice') ctx.go('/practice');
+  event.preventDefault(); // native acknowledgement, synchronous even on the current tab
+}
+
 // First launch: show the welcome screen. People who already have progress
 // (e.g. from before onboarding existed, or an import) skip it.
 if (!store.getSettings().onboarded) {
@@ -491,5 +511,6 @@ render();
 // The first screen is up: drop the loading screen; on the website, also
 // register the service worker (offline files, update prompt).
 bootDone(ctx);
+if (nativePlatform() === 'ios') window.addEventListener('watch-quick-action', watchPractice);
 planReminders();
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());
