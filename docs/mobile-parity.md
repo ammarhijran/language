@@ -74,3 +74,18 @@ A confirmed erase blocks further progress writes, waits for outstanding native w
 Starting an erase cancels pending file exports immediately. If writing an export to the app cache takes more than ten seconds after cleanup starts, retry the erase when the phone responds. A restore, sync merge or language reset cancels pending exports of the earlier progress. Verbuzo cannot withdraw a file already given to another app.
 
 The iOS workflow builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. Booting iOS, installing the app and checking both launches have separate limits of 12, 5 and 6 minutes. A timeout leaves the corresponding check unverified. The artifact requires all three steps to pass. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
+
+### Additional Apple simulator checks
+
+After packaging the iPhone simulator build, the same job checks that the app targets both iPhone and iPad, then launches and reopens it on a new iPad mini or standard iPad. The runner also probes its installed watchOS simulators. A compatible runtime and model trigger a standalone launch and relaunch of the embedded watch app. A missing runtime or compatible model produces a warning and skips the watch step. A skipped check leaves watch launch unverified. Read these results separately from the earlier artifact.
+
+Each launch must return a new process ID with the expected executable still running after eight seconds. Only devices created by these checks are installed on and removed. Each device step has a 15-minute limit. The checks do not download a runtime, pair devices or upload additional files. They cannot establish screen usability, watch communication, sensor behavior or Mac availability.
+
+Run `python3 -B scripts/test_check_simulators.py` anywhere to exercise simulated inventories, launch results and cleanup. On a Mac with the unsigned simulator build, pass the path to its `App.app` as the last argument below. If omitted, it defaults to the CI build directory.
+
+```sh
+python3 -B scripts/check_simulators.py ipad
+python3 -B scripts/check_simulators.py probe-watch
+# Only when the probe prints "available"
+python3 -B scripts/check_simulators.py watch
+```

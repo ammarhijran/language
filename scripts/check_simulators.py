@@ -1,0 +1,120 @@
+"""Launch an unsigned Verbuzo simulator product twice on a fresh iPad or watch."""
+import argparse
+import json
+import plistlib
+import re
+import subprocess
+import time
+import uuid
+from pathlib import Path
+
+BUNDLE = "com.ammarmahdi.lisan"
+TYPE = "com.apple.CoreSimulator.SimDeviceType."
+DEFAULT_APP = Path("build/Build/Products/Debug-iphonesimulator/App.app")
+
+
+def version(text):
+    if not re.fullmatch(r"\d+(?:\.\d+){0,2}", text):
+        raise ValueError("Unexpected OS version")
+    return tuple(map(int, text.split("."))) + (0,) * (2 - text.count("."))
+
+
+def choose(runtimes, device_types, watch, minimum):
+    """Use only compatible installed devices. Prefer mini or a small watch."""
+    platform = "watchOS" if watch else "iOS"
+    choices = []
+    for runtime in runtimes:
+        prefix = "com.apple.CoreSimulator.SimRuntime." + platform + "-"
+        if not runtime.get("isAvailable") or not runtime["identifier"].startswith(prefix):
+            continue
+        os = version(runtime["version"])
+        if os < minimum:
+            continue
+        for device in runtime.get("supportedDeviceTypes") or device_types:
+            identifier = device["identifier"]
+            if not identifier.startswith(TYPE):
+                continue
+            name = identifier[len(TYPE):]
+            if watch:
+                match = re.fullmatch(r"Apple-Watch-.*?([0-9]{2})mm(?:-.*)?", name)
+                if not match:
+                    continue
+                priority = -int(match[1])
+            else:
+                if not re.fullmatch(r"iPad-(mini-.+|[0-9]+(?:st|nd|rd|th)-generation|A[0-9]+)", name):
+                    continue
+                priority = int(name.startswith("iPad-mini-"))
+            if version(device.get("minRuntimeVersionString", "0")) <= os <= version(device.get("maxRuntimeVersionString", "99999")):
+                choices.append((os, priority, identifier, runtime["identifier"]))
+    return max(choices)[2:] if choices else None
+
+
+def sim(*args, timeout=25):
+    return subprocess.run(["xcrun", "simctl", *args], check=True, timeout=timeout,
+                          stdout=subprocess.PIPE, text=True).stdout.strip()
+
+
+def product(app, watch):
+    path = app / "Watch/VerbuzoWatch.app" if watch else app
+    info = plistlib.loads((path / "Info.plist").read_bytes())
+    bundle = BUNDLE + ".watchkitapp" if watch else BUNDLE
+    exe = "VerbuzoWatch" if watch else "App"
+    if info.get("CFBundleIdentifier") != bundle or info.get("CFBundleExecutable") != exe:
+        raise ValueError("Unexpected simulator app identity")
+    if sorted(info.get("UIDeviceFamily", [])) != ([4] if watch else [1, 2]):
+        raise ValueError("Expected a universal iPhone and iPad app and watch family 4")
+    if watch and (info.get("WKCompanionAppBundleIdentifier") != BUNDLE
+                  or info.get("WKRunsIndependentlyOfCompanionApp") is not True):
+        raise ValueError("Expected an independently runnable Verbuzo watch app")
+    return path, bundle, exe, version(info["MinimumOSVersion"])
+
+
+def exercise(target, path, bundle, exe):
+    kind, runtime = target
+    print(f"Testing {kind} on {runtime}", flush=True)
+    device = str(uuid.UUID(sim("create", "Verbuzo-" + str(uuid.uuid4()), kind, runtime))).upper()
+    booted = False
+    try:
+        sim("bootstatus", device, "-b", timeout=480)
+        booted = True
+        sim("install", device, str(path), timeout=120)
+        previous = None
+        for phase in ("launch", "relaunch"):
+            output = sim("launch", "--terminate-running-process", device, bundle, timeout=45)
+            match = re.fullmatch(re.escape(bundle) + r": ([1-9][0-9]*)", output)
+            if not match or match[1] == previous:
+                raise RuntimeError(f"Expected a fresh process for {phase}")
+            previous = match[1]
+            time.sleep(8)
+            command = subprocess.check_output(["/bin/ps", "-ww", "-p", previous, "-o", "comm="],
+                                              text=True, timeout=10)
+            if Path(command.strip()).name != exe:
+                raise RuntimeError(f"Wrong executable after {phase}")
+            print(f"{exe} still running eight seconds after {phase}", flush=True)
+    finally:
+        try:
+            if booted:
+                sim("shutdown", device, timeout=30)
+        finally:
+            sim("delete", device, timeout=45)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("check", choices=["ipad", "watch", "probe-watch"])
+    parser.add_argument("app", type=Path, nargs="?", default=DEFAULT_APP)
+    args = parser.parse_args()
+    watch = args.check != "ipad"
+    path, bundle, exe, minimum = product(args.app, watch)
+    target = choose(json.loads(sim("list", "runtimes", "--json"))["runtimes"],
+                    json.loads(sim("list", "devicetypes", "--json"))["devicetypes"], watch, minimum)
+    if args.check == "probe-watch":
+        print("available" if target else "unavailable")
+        return
+    if not target:
+        raise SystemExit(f"No compatible {args.check} simulator installed. Launch unverified.")
+    exercise(target, path, bundle, exe)
+
+
+if __name__ == "__main__":
+    main()

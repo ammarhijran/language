@@ -105,3 +105,24 @@ jobs:
         with:
           name: lisan-ios-simulator-app
           path: Lisan-simulator.zip
+
+      - name: Check fresh iPad launch and relaunch
+        timeout-minutes: 15
+        run: |
+          python3 -B scripts/test_check_simulators.py
+          python3 -B scripts/check_simulators.py ipad
+
+      - name: Check installed watchOS runtimes
+        timeout-minutes: 2
+        id: wrist
+        run: |
+          status=$(python3 -B scripts/check_simulators.py probe-watch)
+          if [[ "$status" == unavailable ]]; then
+            echo "::warning::Watch launch unverified. No compatible watchOS simulator installed."
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Check standalone Apple Watch launch and relaunch
+        if: steps.wrist.outputs.status == 'available'
+        timeout-minutes: 15
+        run: python3 -B scripts/check_simulators.py watch
