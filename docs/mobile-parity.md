@@ -94,6 +94,10 @@ In Hands-free, interrupt playback during a spoken word and between words. The ro
 
 The separate offline voice comparison page uses two human recording excerpts per language outside Egyptian Arabic. Run `node scripts/voice-smoke.cjs` with Playwright and Chromium to check all five pairs, switching during load and interruptions. The test checks playback only. It cannot judge naturalness or change the voices installed on a phone.
 
+### Opening a study reminder
+
+The mobile browser test uses a reminder scheduled by the app. Each simulated phone bridge holds one action until the page registers its listener. A tap during restart must open Review. The next ordinary restart and a dismissal must both leave the learner on Home. The browser test starts each attempt on Home, so a leftover Review address cannot pass it. Native delivery from a closed app still needs a [device check](PLATFORM-COVERAGE.md).
+
 ### Additional Apple simulator checks
 
 The [iOS workflow](../.github/workflows/ios.yml) tests the helper with local fixtures before building an unsigned Debug app on a disposable GitHub-hosted Mac. It boots a fresh iPhone 14 Pro Max simulator, installs Verbuzo and runs a launch and a relaunch. It removes that temporary iPhone before packaging the simulator app. Packaging requires a successful build. A failed iPhone launch still fails the job but allows independent packaging, iPad and watch checks to proceed. Inspect each step when using an artifact.

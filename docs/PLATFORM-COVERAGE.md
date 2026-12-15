@@ -2,7 +2,9 @@
 
 This review covers `parity/iphone-features`. Internal iPhone build 2 came from `44da4a40`. That upload predates the new course-language check, recording cleanup and native feedback. The checks below apply to a **new build** from this branch.
 
-**iPhone and iPad launch.** Try both a fresh install and an upgrade with a saved phrase. Check that the launch artwork gives way to one interactive screen, that the saved phrase survives the upgrade and that the iPad window still rotates and resizes. Open a supported app link from a closed app, then try Practice from a paired watch with the phone idle. Confirm one navigation per action. Repeat with no watch connected. Record the model, OS, build and elapsed time to a successful tap without sharing profile content.
+**iPhone and iPad launch.** Try both a fresh install and an upgrade with a saved phrase. Check that the launch artwork gives way to one interactive screen, that the saved phrase survives the upgrade and that the iPad window still rotates and resizes. Try Practice from a paired watch with the phone idle. Confirm one navigation per action. Repeat the launch with no watch connected.
+
+**Study reminders on both phones.** Use a disposable profile that has not met today’s goal. Enable **Settings → Daily reminder → Remind me to practise** and choose a future time. Close the app and tap the delivered notification. Expect Review once. Close the app and reopen normally to check that the tap does not replay. Repeat the notification tap from the background. Dismiss another notification and check that the app stays on its current screen. Check actual delivery separately from the browser tests. Record the model, OS, build and elapsed time to a successful tap without sharing profile content.
 
 **Course startup.** Time a language selection on Welcome, finish setup and save a phrase. For each course, close the app and reopen it offline. Check that the correct course, speaker and saved phrase return and time the first action on Home. Use the same phone and tablet for comparisons. A simulated delay while loading course files cannot predict the time a real device will take.
 

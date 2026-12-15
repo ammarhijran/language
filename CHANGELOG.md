@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- On iPhone and iPad, Verbuzo now opens through a single window setup that handles Apple Watch shortcuts and app links. The launch artwork stays the same.
+- On iPhone and iPad, Verbuzo now opens through a single window setup that handles Apple Watch shortcuts and iPad rotation. The launch artwork stays the same.
 - Verbuzo now requests the files needed for your last selected course together at startup. Reading texts still load when opened.
 - If Verbuzo takes three seconds or more to open, the first screen appears as soon as it is ready. Faster launches keep the usual entrance animation.
 - On a fresh phone launch, Verbuzo can check saved progress while its screens load. Lessons still wait for the check to finish.

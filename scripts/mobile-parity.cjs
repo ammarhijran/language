@@ -90,6 +90,14 @@ function bridge({ os, locales, simulateOffline, fresh }) {
     addListener(_, event, fn) {
       if (!events.has(event)) events.set(event, new Set());
       events.get(event).add(fn);
+      // Simulate one action held by the native plugin until the web listener subscribes.
+      if (event === 'localNotificationActionPerformed') {
+        const pending = sessionStorage.getItem('launchAction');
+        if (pending) {
+          sessionStorage.removeItem('launchAction');
+          queueMicrotask(() => fn(JSON.parse(pending)));
+        }
+      }
       return { remove: () => events.get(event).delete(fn) };
     },
     async nativePromise(plugin, method, opts) {
@@ -709,8 +717,38 @@ async function checkWindows(browser, desktop) {
   } finally { await ctx.close(); }
 }
 
-// Exercise a watch request in a separate paired iPhone profile so a test
-// round cannot leak into the phone screenshot or transfer fixtures.
+async function checkReminderLaunch(browser, os) {
+  const { ctx, p, go, problems } = await openApp(browser, os, phones[os]);
+  try {
+    await go('settings/reminder');
+    await p.evaluate(() => { mock.notify = 'granted'; });
+    await p.locator('#set-group-reminder input[type=checkbox]').click();
+    await p.getByText(/reminders scheduled at/).waitFor();
+    const notification = await p.evaluate(() => Object.values(mock.pending)[0]);
+    assert.equal(notification.extra.route, '/review');
+
+    // Restart from Home for each case. A previous hash must never satisfy the tap.
+    for (const actionId of ['tap', null, 'dismiss']) {
+      await p.evaluate(action => {
+        history.replaceState(null, '', '/#/');
+        if (action.actionId) sessionStorage.setItem('launchAction', JSON.stringify(action));
+      }, { actionId, notification });
+      await p.reload();
+      await p.locator('#boot').waitFor({ state: 'detached' });
+      if (actionId === 'tap') {
+        await p.getByText('No words to review yet', { exact: true }).waitFor();
+        assert.equal(new URL(p.url()).hash, '#/review');
+      } else {
+        await p.locator('.lang-pill [lang=tr]').waitFor();
+        assert.equal(new URL(p.url()).hash, '#/');
+      }
+      assert.equal(await p.evaluate(() => sessionStorage.getItem('launchAction')), null);
+    }
+    assert.deepEqual(problems, []);
+    console.log(os, 'retained study reminder opens Review, dismissal and ordinary restart stay on Home');
+  } finally { await ctx.close(); }
+}
+
 async function checkHandsFreeInterrupt(browser, os) {
   const { ctx, p, go, problems } = await openApp(browser, os, phones[os]);
   try {
@@ -945,6 +983,8 @@ async function checkWelcomeProbe(browser) {
   console.log('Welcome launch, reload, disabled controls and Continue checked at phone and tablet sizes.');
 }
 
+// Exercise a watch request in a separate paired iPhone profile so a test
+// round cannot leak into the phone screenshot or transfer fixtures.
 async function checkWatch(browser) {
   const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
   try {
@@ -1075,6 +1115,7 @@ async function checkWatch(browser) {
     await checkWindows(browser, false);
     await checkWindows(browser, true);
     await checkWatch(browser);
+    await Promise.all(['ios', 'android'].map(os => checkReminderLaunch(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkHandsFreeInterrupt(browser, os)));
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
