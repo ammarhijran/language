@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Android and iOS load the Welcome screen from fewer local files. Each course stays available offline, and reading texts still load on demand.
 - Practice on iPhone now leaves an unfinished Quick recall round in place even if the button loses focus between words. The shortcut works again after the round ends or you leave the card.
 - Japanese keyboards can confirm a conversion in Search and the Phrasebook before a second Enter submits. Unfinished searches stay out of recent history.
 - Wide tablet windows put navigation beside the lesson. Narrow windows keep the tabs below it.

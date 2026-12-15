@@ -15,9 +15,9 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - Use Node 22.12 or newer. `npm test` runs without an install. For the native projects, `npm ci`
   installs the locked dependencies and patches the iOS speech plugin. Verify the patch with
   `node scripts/patch-ios-speech.mjs --verify`.
-- `npm run build` uses the pinned Rollup WebAssembly package for both Capacitor apps.
-  The website still uses plain modules. Test course changes in both builds. The mobile build
-  compares course exports and serialized data and keeps reading texts separate.
+- Use plain modules for the shared Android and Apple build. The compact trial at
+  `574d65c2` remains in Git for comparison. Both first launches failed and the iPhone
+  relaunch exceeded eight seconds. Recheck real devices before reconsidering it.
 - For mobile changes, compare the two native web bundles with `npm run check:mobile`, then
   `MOBILE_BROWSER=webkit npm run check:mobile`. See [setup](docs/mobile-parity.md#local-verification)
   for Playwright and the limits of the simulated native services.
@@ -59,7 +59,7 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   on iPad mini A17 Pro from controller creation. Both exceeded eight seconds before the
   probe saw the intro. Both relaunches passed at 4,064 ms and 4,623 ms respectively.
   Compare [app and simulator timings](docs/mobile-parity.md#recorded-runs) separately.
-  A new run is needed to assess any change in speed.
+  Use repeated launches on the same hardware to check for a speed change.
 - The standalone 40 mm Apple Watch Series 6 on watchOS 26.5 passed both process checks
   at that revision. The validated simulator artifact included the watch app. All 122 web
   file hashes matched [verified Android build 367](https://github.com/ammarhijran/language/actions/runs/49615701125).

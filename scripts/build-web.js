@@ -1,19 +1,18 @@
-// The website uses plain ES modules. The two Capacitor apps additionally
-// combine modules to reduce requests through the WebView asset handler.
+// Copies the static web app into www/ - the folder the native apps (Capacitor)
+// and the GitHub Pages deploy are built from. No bundling: the app is plain
+// ES modules. The only change to the files is that the language packs' data
+// files are written compactly (see below).
 import { cp, rm, mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { join, resolve, relative, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const native = process.argv[2] === '--native';
-const out = resolve(root, process.argv[native ? 3 : 2] || 'www');
+const out = resolve(root, process.argv[2] || 'www');
 const FILES = ['index.html', 'privacy.html', 'support.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons'];
 
-// Resolve the build tool before touching an existing mobile package. Only
-// the two dedicated output directories can be replaced recursively.
-const rollup = native ? (await import('@rollup/wasm-node')).rollup : null;
+// Only dedicated output directories can be replaced recursively.
 if (out === join(root, 'www') || out === join(root, '_site')) {
   await rm(out, { recursive: true, force: true });
 }
@@ -63,52 +62,9 @@ async function walk(file) {
   }
   for (const [, spec] of src.matchAll(/^\s*import\s+['"](\.[^'"]+)['"]/gm)) await walk(join(file, '..', spec).split('\\').join('/'));
 }
-const absorbed = new Set();
-if (native) {
-  // Keep one shared instance of the store, speech engine and pack registry.
-  // The registry and reader still load individual courses and texts on demand.
-  for (const name of ['store', 'speech', 'srs', 'languages/index', 'languages/common']) {
-    await walk('js/' + name + '.js');
-  }
-  const shared = new Set([...graph].map(f => join(out, f)));
-  const courses = await readdir(join(out, 'js/languages'), { withFileTypes: true });
-  const entries = ['js/app.js', ...courses.filter(d => d.isDirectory()).map(d => 'js/languages/' + d.name + '/index.js')];
-  for (const entry of entries) {
-    const bundle = await rollup({
-      input: join(out, entry),
-      external: id => shared.has(id),
-      onwarn(warning) { throw new Error(warning.message); },
-    });
-    try {
-      const { output } = await bundle.generate({ format: 'es', file: join(out, entry) });
-      if (output.length !== 1 || output[0].type !== 'chunk') throw new Error('Expected one module for ' + entry);
-      const chunk = output[0];
-      for (const id of Object.keys(chunk.modules)) {
-        const file = relative(out, id).split(sep).join('/');
-        if (!file.startsWith('js/') || !file.endsWith('.js')) throw new Error('Unexpected module ' + id);
-        if (file !== entry) absorbed.add(file);
-      }
-      await writeFile(join(out, entry), chunk.code);
-    } finally {
-      await bundle.close();
-    }
-  }
-  for (const file of absorbed) await rm(join(out, file));
-  // A smaller package must preserve every course export and its data.
-  for (const entry of entries.slice(1)) {
-    const [source, mobile] = await Promise.all([root, out].map(dir => import(pathToFileURL(join(dir, entry)).href)));
-    if (!isDeepStrictEqual(Object.keys(source), Object.keys(mobile)) ||
-        JSON.stringify(source) !== JSON.stringify(mobile)) throw new Error('Course changed in ' + entry);
-  }
-}
 await walk('js/app.js');
 const htmlPath = join(out, 'index.html');
-let html = await readFile(htmlPath, 'utf8');
-if (native) {
-  const packs = "['index', 'vocab', 'more', 'grammar', 'examples', 'sounds']";
-  if (!html.includes(packs)) throw new Error('Check the course preload list');
-  html = html.replace(packs, "['index']");
-}
+const html = await readFile(htmlPath, 'utf8');
 const MARK = '<!-- modulepreload:app (filled in by scripts/build-web.js) -->';
 if (!html.includes(MARK)) throw new Error('index.html: modulepreload marker not found');
 const links = [...graph].filter((f) => f !== 'js/app.js').sort().map((f) => `<link rel="modulepreload" href="${f}">`).join('\n  ');
@@ -118,13 +74,11 @@ await writeFile(htmlPath, html.replace(MARK, links));
 // caches. Each deploy that changes a file is then a new offline version, and
 // the worker can check that it downloaded exactly these files.
 const swPath = join(out, 'sw.js');
-let sw = await readFile(swPath, 'utf8');
+const sw = await readFile(swPath, 'utf8');
 const list = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
 if (!list) throw new Error('sw.js: ASSETS list not found');
 const hashes = {};
-const urls = [...list[1].matchAll(/'([^']+)'/g)].map(m => m[1]).filter(url => !absorbed.has(url));
-if (native) sw = sw.replace(list[0], 'const ASSETS = ' + JSON.stringify(urls) + ';');
-for (const url of urls) {
+for (const [, url] of list[1].matchAll(/'([^']+)'/g)) {
   const file = url === './' ? 'index.html' : url;
   hashes[file] = createHash('sha256').update(await readFile(join(out, file))).digest('hex').slice(0, 16);
 }

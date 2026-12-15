@@ -755,8 +755,11 @@ async function checkWelcomeProbe(browser) {
       await p.goto(site + '/');
       await p.waitForFunction(ready);
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
-      assert.ok(scripts.size <= 13, 'Too many startup modules');
-      assert.deepEqual([...scripts].filter(f => /\/languages\/[a-z]{2}\//.test(f)), ['/js/languages/tr/index.js']);
+      assert.ok(scripts.size <= 70, 'Too many startup modules');
+      const packs = [...scripts].filter(f => /\/languages\/[a-z]{2}\//.test(f));
+      assert.ok(packs.includes('/js/languages/tr/index.js'));
+      assert.ok(packs.every(f => f.startsWith('/js/languages/tr/') && !f.endsWith('/texts.js')),
+        'Opening Welcome must not load another course or its reading texts');
       await p.reload();
       await p.waitForFunction(ready);
       await p.evaluate(() => {

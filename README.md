@@ -153,7 +153,7 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
 ```bash
 npm start        # serves the website at http://localhost:8000 (no install needed)
 npm test         # unit tests (Node 22+)
-npm run build    # prepares www/ for both native apps after npm ci with dev dependencies
+npm run build    # copies the shared app into www/ for Android and iOS
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build a separate offline listening page with ten fixed clips
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)

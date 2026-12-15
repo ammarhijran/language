@@ -18,9 +18,7 @@ A viewport at least 1000 CSS pixels wide and 520 high uses the existing five lin
 
 ## Local verification
 
-The Android and Apple packages use the same `npm run build` output. The mobile build combines the main screen code and each course separately with a pinned build dependency, `@rollup/wasm-node`. It keeps the store, audio engine and language registry shared. The website uses the original modules and has no new runtime dependency.
-
-On a fresh profile the browser check allows at most 13 distinct JavaScript files through Welcome, including the default Turkish course. It rejects requests for another course or its reading texts during startup. The earlier iPhone fixture requested 70 files in both engines. File counts measure WebView requests. Use the Apple simulator checks and real devices to measure elapsed time.
+The Android and Apple packages again use plain modules from the same `npm run build` output. On a fresh profile the browser check allows at most 70 distinct JavaScript files through Welcome. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
 
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
 
@@ -105,6 +103,10 @@ The Debug probe checks the Welcome heading, a language choice and Continue in th
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+The [compact trial](https://github.com/ammarhijran/language/actions/runs/49621695731) at `574d65c2` cut the initial request count from 70 to 13 in the iPhone browser fixture. The iPhone 14 Pro Max and iPad mini A17 Pro simulators on iOS 26.5 both failed to confirm Welcome on first launch. The last recorded stage was the intro. The iPhone relaunch reached Welcome in 15,783 ms and failed the eight-second limit. The iPad relaunch passed at 4,942 ms. The unpaired watch passed both process checks. All 40 packaged files matched [Android build 368](https://github.com/ammarhijran/language/actions/runs/49621695719).
+
+The default build returned to the previous packaging. A single run on each hosted Mac cannot show whether packaging caused the slower result. The previous first launches also exceeded the target. Compare the two revisions on the same device using the same fresh profile and the same screen readiness test. Keep the compact build isolated in a disposable checkout if repeating the comparison.
 
 [Run 49615701325](https://github.com/ammarhijran/language/actions/runs/49615701325) at `55ffa224` is the **baseline before startup optimization**. On both iOS 26.5 simulators, Welcome took longer than eight seconds on first launch and passed on relaunch. The app measured readiness from controller creation. The host measured each launch command separately.
 
