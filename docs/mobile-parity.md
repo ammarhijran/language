@@ -84,7 +84,7 @@ The separate offline voice comparison page uses two human recording excerpts per
 
 ### Additional Apple simulator checks
 
-The iOS workflow builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. Booting iOS, installing the app and checking both launches have separate limits of 12, 5 and 6 minutes. A timeout leaves the corresponding check unverified. The artifact requires all three steps to pass. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
+The iOS workflow first tests the simulator helper with local fixtures. It then builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. Booting iOS, installing the app and checking both launches have separate limits of 12, 5 and 6 minutes. A timeout leaves the corresponding check unverified. The artifact requires all three steps to pass. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
 
 After packaging the iPhone simulator build, the same job checks that the app targets both iPhone and iPad, then launches and reopens it on a new iPad mini or standard iPad. The runner also probes its installed watchOS simulators. A compatible runtime and model trigger a standalone launch and relaunch of the embedded watch app. A missing runtime or compatible model produces a warning and skips the watch step. A skipped check leaves watch launch unverified. Read these results separately from the earlier artifact.
 
@@ -95,6 +95,8 @@ Each launch must return a new process ID with the expected executable still runn
 [Run 49459945454](https://github.com/ammarhijran/language/actions/runs/49459945454) subsequently passed launch and relaunch on iPhone 14 Pro Max and iPad mini A17 Pro with iOS 26.5 and Apple Watch Series 6 (40 mm) with watchOS 26.5. The iPad relaunch command took 9.2 seconds. The run used revision `783826d5`, before the speech interruption changes.
 
 [Run 49553180330](https://github.com/ammarhijran/language/actions/runs/49553180330) passed launch and relaunch at `38e69374` on the same iPhone, iPad and unpaired watch models and OS versions. Both iPad commands triggered warnings at 9.2 and 12.3 seconds. These include simulator overhead. Time the first usable screen on an iPad before attributing a delay to the app. The [Android run](https://github.com/ammarhijran/language/actions/runs/49553180329) also passed. A comparison of the extracted APK and iOS simulator app at that revision found 122 matching web files.
+
+[Run 49591000207](https://github.com/ammarhijran/language/actions/runs/49591000207) at `9e573646` passed the iPhone and watch process checks. The watch relaunch command took 12.5 seconds. The iPad step stopped in a path test before opening an iPad. On macOS, `/tmp` links to `/private/tmp`, so the parent directory resolves to `/private`. The helper tests now create their own symlinks, check an actual root reference and run as a separate step before the build.
 
 The checks do not download a runtime, pair devices or upload additional files. They cannot establish screen usability, watch communication, sensor behavior or Mac availability.
 

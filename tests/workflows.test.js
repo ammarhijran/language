@@ -62,3 +62,10 @@ test('simulator checks release the created phone and still probe the watch if iP
   assert.ok(ios.includes("!cancelled() && steps.wrist.outcome == 'success' && steps.wrist.outputs.status == 'available'"));
   assert.doesNotMatch(ios, /continue-on-error|simctl (?:shutdown|delete) (?:all|booted)/);
 });
+
+test('simulator helper failures are reported before building or opening an iPad', () => {
+  const ios = workflow('ios');
+  assert.match(ios, /run: python3 -B scripts\/test_check_simulators\.py[\s\S]+xcodebuild/);
+  assert.equal(ios.match(/test_check_simulators\.py/g)?.length, 1);
+  assert.match(ios, /run: python3 -B scripts\/check_simulators\.py ipad/);
+});

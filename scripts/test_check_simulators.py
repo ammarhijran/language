@@ -40,10 +40,28 @@ class SimulatorTests(unittest.TestCase):
     def test_custom_derived_data_matches_beta_script_validation(self):
         with patch.dict(os.environ, {"PHONE_SIMULATOR_DERIVED_DATA": "/tmp/My builds"}, clear=True):
             self.check_product_path(Path("/tmp/My builds/Build/Products/Debug-iphonesimulator/App.app"))
-            for invalid in ["relative", "/", "/tmp/.."]:
+            for invalid in ["relative", "/", "/.."]:
                 os.environ["PHONE_SIMULATOR_DERIVED_DATA"] = invalid
                 with self.assertRaises(SystemExit):
                     ci.default_app()
+
+    def test_derived_directory_resolves_links_before_checking_root(self):
+        # On macOS /tmp is a link to /private/tmp. Do not assume its parent is /.
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            base = Path(temp)
+            target = base / "private/tmp"
+            target.mkdir(parents=True)
+            alias = base / "tmp"
+            alias.symlink_to(target, target_is_directory=True)
+            os.environ["PHONE_SIMULATOR_DERIVED_DATA"] = str(alias / "..")
+            result = ci.default_app()
+            self.assertEqual(result.resolve(), (target.parent / "Build/Products/Debug-iphonesimulator/App.app").resolve())
+
+            root = base / "root"
+            root.symlink_to("/", target_is_directory=True)
+            os.environ["PHONE_SIMULATOR_DERIVED_DATA"] = str(root)
+            with self.assertRaises(SystemExit):
+                ci.default_app()
 
     def test_explicit_product_wins_even_with_invalid_default(self):
         with patch.dict(os.environ, {"PHONE_SIMULATOR_DERIVED_DATA": "relative"}):

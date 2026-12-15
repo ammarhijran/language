@@ -200,7 +200,7 @@ cases to repeat when changing the corresponding feature.
 
 | Trigger | What to verify |
 | --- | --- |
-| Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py`. The Mac beta script and GitHub Actions use different DerivedData directories. An explicit path selects the parent app even for a watch check. A process surviving eight seconds does not establish screen usability. |
+| Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py`. The Mac beta script and GitHub Actions use different DerivedData directories. Run helper tests before Xcode and report launch failures separately. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. A process surviving eight seconds does not establish screen usability. |
 | Japanese text composition | Pick 日本語 with Enter in Search and the Phrasebook. The first Enter accepts the candidate and keeps focus. The second submits. Keep incomplete input out of recent searches. Repeat on hardware and software keyboards. |
 | Audio or speech changes | Compare course playback with the installed voices in Settings. Run `node scripts/voice-smoke.cjs` for the separate fixed samples. The eight human excerpts and two synthetic Egyptian samples stay outside the lesson bundle. Judge [naturalness](docs/voices.md) by listening. |
 | Lost microphone or app focus | Interrupt both scoring and private comparison playback. Check that no late score or private clip starts and a new mic tap works. Check both Arabic varieties. A capture failure must never start a dialect retry. |

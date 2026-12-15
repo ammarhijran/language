@@ -21,6 +21,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Test simulator helpers before building
+        run: python3 -B scripts/test_check_simulators.py
+
       - run: npm ci
       - run: npm test
       - name: Copy web app into the iOS project and install pods
@@ -121,9 +124,7 @@ jobs:
 
       - name: Check fresh iPad launch and relaunch
         timeout-minutes: 20
-        run: |
-          python3 -B scripts/test_check_simulators.py
-          python3 -B scripts/check_simulators.py ipad
+        run: python3 -B scripts/check_simulators.py ipad
 
       # Check the watch independently. An iPad failure still fails this job.
       - name: Check installed watchOS runtimes
