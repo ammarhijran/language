@@ -505,6 +505,7 @@ export const manualStop = () => NATIVE && nativePlatform() === 'ios';
 
 function nativeError(err) {
   const msg = String(err?.message || err || '').toLowerCase();
+  if (err?.code === 'audio-capture' || msg === 'audio-capture' || msg === 'audio recording error') return 'audio-capture';
   if (/permission|denied|not authori[sz]ed|insufficient/.test(msg)) return 'not-allowed';
   if (/no match|no speech|didn.?t|1110|timeout|speech timeout/.test(msg)) return 'no-speech';
   if (/network|server|connection/.test(msg)) return 'network';
@@ -781,7 +782,7 @@ export const RECOGNITION_ERRORS = {
     : 'Microphone access is blocked. Allow the microphone for this site in your browser settings.',
   'service-not-allowed': 'Speech recognition is blocked in this browser. Try Chrome, Edge or Safari.',
   'no-speech': 'I didn’t catch that - tap the mic and speak a little louder.',
-  'audio-capture': 'No microphone was found.',
+  'audio-capture': 'Microphone unavailable. Check your audio input, then tap the mic to try again.',
   network: 'Speech recognition needs an internet connection.',
   busy: 'The microphone is busy - wait a moment and try again.',
   'language-not-supported': 'Speech recognition on this device doesn’t support this language.',

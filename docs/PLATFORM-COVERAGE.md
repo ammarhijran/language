@@ -25,6 +25,12 @@ This review covers `parity/iphone-features`. Internal iPhone build 2 came from `
 - The [Apple privacy manifest](../ios/App/App/PrivacyInfo.xcprivacy) declares tracking off and lists UserDefaults and file timestamps. Device backups can contain progress. The [transfer code](../js/sync.js) uses encryption only with a passphrase. Treat unprotected codes, JSON and CSV as readable. Erase cannot remove files copied elsewhere.
 - The [website update prompt](../js/boot.js) does not run in the native apps. Updates require a new store build. Browser-only speech, recording and transfer fallbacks cannot guarantee the same device behavior.
 
+## Microphone recovery
+
+During pronunciation scoring, Android’s `Audio recording error` and the iOS plugin’s `audio-capture` error both end the attempt and show “Microphone unavailable.” On iOS the [Swift guard](../scripts/patch-ios-speech.mjs) checks input availability, sample rates and channel counts before attaching a microphone tap. Only an unsupported language can trigger an automatic dialect retry.
+
+On Android, iPhone, iPad and an Apple silicon Mac, try **Practice > Speak** with a headset. Disconnect it as you tap the mic. If the system switches to a working built-in microphone, repeat with an unavailable input where possible. On capture failure, check that the app stays open, the mic indicator clears and no score or automatic retry follows. Try a typed exercise. Restore the input, return to Speak and tap the mic again. Confirm the next attempt can score without restarting the app. Test permission denial separately.
+
 ## Private comparison playback
 
 In Read, test Listen and repeat, Role-play and Record the speech with a disposable take. Ask for scoring while the model speaks, pause between lines or lock the phone. A failed, interrupted or unconfirmed model must leave the recording silent. Mine should remain available for deliberate playback. Check that a new voice stops a clip already playing and an uninterrupted comparison still plays the model followed by the recording. These checks concern playback order. Check voice quality by listening on each phone.

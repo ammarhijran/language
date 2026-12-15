@@ -28,6 +28,11 @@ target 'App' do
   # Add your Pods here
 end
 
+# Keep this outside capacitor_pods, which cap sync regenerates.
+pre_install do |_installer|
+  Pod::Executable.execute_command('node', [File.expand_path('../../scripts/patch-ios-speech.mjs', __dir__)])
+end
+
 post_install do |installer|
   assertDeploymentTarget(installer)
 end

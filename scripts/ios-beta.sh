@@ -32,6 +32,7 @@ prepare() {
   npm ci
   npm run build
   ./node_modules/.bin/cap sync ios
+  node scripts/patch-ios-speech.mjs --verify
 }
 
 # Validate the built product, including resources, before installing or distributing it.

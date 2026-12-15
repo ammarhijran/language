@@ -111,6 +111,7 @@ function bridge({ os, locales, simulateOffline }) {
           if (mock.mic === 'pending') return new Promise(resolve => { mock.allow = () => resolve({ speechRecognition: 'granted' }); });
           return { speechRecognition: mock.mic };
         case 'SpeechRecognition.start':
+          if (mock.noInput) throw new Error(os === 'ios' ? 'audio-capture' : 'Audio recording error');
           mock.starts++;
           return new Promise(resolve => { mock.respond = () => resolve({ matches: ['test'] }); });
         case 'SpeechRecognition.stop': mock.stops++; break;
@@ -260,7 +261,12 @@ async function check(browser, os) {
   const mic = button('Speak now');
   await mic.click();
   await p.getByText(/Microphone or speech recognition access is off/).waitFor();
-  await p.evaluate(() => { mock.mic = 'pending'; });
+  await p.evaluate(() => { mock.mic = 'granted'; mock.noInput = true; });
+  await mic.click();
+  await p.getByText(/Microphone unavailable. Check your audio input/).waitFor();
+  assert.equal(await mic.isEnabled(), true);
+  assert.equal(await p.evaluate(() => mock.starts), 0);
+  await p.evaluate(() => { mock.noInput = false; mock.mic = 'pending'; });
   await mic.click();
   await p.waitForFunction(() => !!mock.allow);
   await button('Next').click();

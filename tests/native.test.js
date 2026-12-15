@@ -600,6 +600,32 @@ test('iOS listening checks the exact locale and both permissions before starting
   assert.equal(countCalls('SpeechRecognition', 'start'), starts + 1);
 });
 
+test('an unavailable input ends the attempt without a dialect retry and releases the mic', async (t) => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; platform = 'android'; });
+  const pack = { speech: () => ({ lang: 'ar-EG' }), speechLang: 'ar-SA' };
+  for (const [os, error] of [
+    ['ios', { code: 'audio-capture', message: 'Input failed' }],
+    ['ios', new Error('audio-capture')],
+    ['android', new Error('Audio recording error')],
+  ]) {
+    platform = os;
+    handlers.SpeechRecognition = {
+      getSupportedLanguages: () => ({ languages: ['ar_EG', 'ar_SA'] }),
+      checkPermissions: () => ({ speechRecognition: 'granted' }),
+      requestPermissions: () => ({ speechRecognition: 'granted' }),
+      start: () => { throw error; },
+    };
+    const starts = countCalls('SpeechRecognition', 'start');
+    assert.deepEqual(await speech.listenFor(pack, {}).result, { ok: false, error: 'audio-capture' });
+    assert.equal(countCalls('SpeechRecognition', 'start'), starts + 1);
+    assert.equal(speech.nativeAudioBusy(), false);
+    handlers.SpeechRecognition.start = () => ({ matches: ['مرحبا'] });
+    assert.equal((await speech.listenFor(pack, {}).result).ok, true);
+    assert.equal(countCalls('SpeechRecognition', 'start'), starts + 2);
+  }
+});
+
 test('leaving an iOS exercise during the permission dialog cannot start recording later', async (t) => {
   const previous = handlers.SpeechRecognition;
   platform = 'ios';

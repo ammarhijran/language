@@ -14,6 +14,12 @@ From the repository root, run `scripts/ios-beta.sh launch`. This installs the pr
 
 Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
 
+### Verify microphone support before building
+
+A normal `npm ci` runs [Verbuzo’s Swift speech patch](../scripts/patch-ios-speech.mjs) during preparation. CocoaPods and `npm run ios:open` also apply it. The beta script runs `node scripts/patch-ios-speech.mjs --verify` after the iOS sync. This read-only check confirms the reviewed source for version 7.0.1 of the speech recognition plugin. It cannot verify microphone hardware.
+
+If npm scripts were disabled, run `npx cap sync ios` with CocoaPods installed and repeat the verification before opening Xcode. Copying web assets alone skips CocoaPods. If the source check fails, restore the locked dependencies with `npm ci` or review the plugin update before building.
+
 ## iPad, Mac and Apple Watch
 
 Use the same iOS target for iPad and Apple silicon. Verify all four iPad orientations and the [window and hardware checks](PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks). Confirm Mac eligibility and availability separately in App Store Connect. Xcode targeting alone cannot make a build downloadable. For paired watch tests use an iPhone and follow the [watch guide](../ios/WATCH.md).
@@ -23,6 +29,7 @@ Use the same iOS target for iPad and Apple silicon. Verify all four iPad orienta
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Play a long device voice sample. Choose a second voice before it finishes and try the microphone while it speaks. Stop a comparison just after review playback starts. Listen for only the requested audio. The interrupted comparison should never replay a private recording on its own. Confirm a fresh sample works.
 - Open Practice and choose Speak while offline. The microphone should remain available on a phone with speech recognition. Reconnect, leave the app and return. Check that the microphone stays off until you tap it. Try a language different from the iPhone system language. If a language check fails, tap again without restarting. Verify the score and manual stop on the phone.
+- Test [microphone recovery](PLATFORM-COVERAGE.md#microphone-recovery) with an external headset on a real device. Compare with Android.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue. Interrupt recording or lock the phone before the final clip arrives. Check that the microphone turns off and the previous clip remains available. An incomplete recording must never be credited or played as a successful attempt.
 - Set a study reminder and cancel it. Open the support and privacy pages. Relaunch offline to check saved progress.
 - Test the lesson experience separately from the sample comparison. The comparison recordings do not replace device speech.
