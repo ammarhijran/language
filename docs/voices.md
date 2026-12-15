@@ -34,7 +34,9 @@ Each course keeps its own speed. Read & Listen uses the same setting. The two Ar
 
 Run `npm run voices` with Node 22 or newer. Open `dist/voice-trial/review.html` in a browser. Choose a language and tap A or B, or use **Play both** to hear the same line twice in sequence. Tapping the active control stops playback. The page embeds ten MP3s and works offline. Source links and additional provider demos open online. Those demos use different sentences.
 
-The eight new clips are recordings of people reading aloud. Each pair uses the same wording. The Standard Arabic sentence was read in Egypt. The app's `ar-SA` course key does not identify the recording's accent. These are fixed listening references. They cannot speak other course text.
+The Turkish, Ukrainian, Japanese and Standard Arabic pairs are recordings of people reading aloud. Each pair uses the same wording. The Standard Arabic sentence was read in Egypt. The app's `ar-SA` course key does not identify the recording's accent. These are fixed listening references. They cannot speak other course text.
+
+For a listening check, compare A and B without opening the credits. Note the course, clip, syllable or phrase and what sounds flat or unnatural. Try the same sentence in a lesson or **My texts** using the device voice. Record the system voice name and speed separately. A preferred recording on the comparison page cannot change the system voice. Use only public course text and leave personal recordings out of feedback.
 
 ### Credits
 

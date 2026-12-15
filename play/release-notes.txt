@@ -1,3 +1,3 @@
 <en-US>
-The iPhone and Android apps now match: the same start screen, phrase order and controls. An interrupted recording is discarded, and listening stops when the app goes to the background. Transfer codes work on older phones, a changed passphrase clears the old code, and a failed save leaves your progress unchanged. Shared files use temporary copies that are cleaned up, and exported words stay as text in spreadsheets.
+Japanese keyboards can confirm a word before submitting a search. Wide tablet windows show the tabs beside the lesson. Speaking practice checks for a speech service when you return, and you can retry after a microphone failure. An interrupted comparison keeps your recording silent. Larger text leaves glossary buttons within reach in the reader. When you change a reminder, Verbuzo checks the new schedule before removing the old one.
 </en-US>

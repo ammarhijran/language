@@ -1,6 +1,6 @@
 # Verbuzo: vocabulary & pronunciation
 
-*(Called Lisan, then Four Tongues, until 29 November 2026; the repository, the package ID `com.ammarmahdi.lisan` and internal names keep the old word, so existing installs keep updating.)*
+*(Called Lisan, then Four Tongues, until 29 November 2026; the package ID `com.ammarmahdi.lisan` and internal names keep the old word so existing installs can update in place.)*
 
 A language-learning app focused on **vocabulary** and **pronunciation** in four languages: **Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**.
 
@@ -8,7 +8,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 ## Apple devices on the review branch
 
-Verbuzo includes iPhone and iPad layouts. Wide windows put the five tabs beside the lesson and compact windows keep them below it. The iOS target opts into Designed for iPad on Macs with Apple silicon. Store availability and native testing are still required. The [Apple Watch companion](ios/WATCH.md) offers offline English and Arabic phrase cards and can ask an idle paired iPhone to open Practice. See [device checks](docs/PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks).
+Verbuzo includes iPhone and iPad layouts. Wide windows put the five tabs beside the lesson and compact windows keep them below it. The iOS target opts into Designed for iPad on Macs with Apple silicon. Store availability and native testing are still required. The [Apple Watch companion](ios/WATCH.md) offers seven offline Arabic cards with transliteration and English meanings. It can ask an idle paired iPhone to open Practice setup. See [device checks](docs/PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks).
 
 ## Quick recall
 
@@ -20,7 +20,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 ### Getting around
 - **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, settings, sync).
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
-- **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
+- **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (transferable with a sync code) and a big-text **Show** mode for showing your phone to someone.
 - **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
 - **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Appearance).
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
@@ -84,7 +84,7 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 - **Player:** Play all (line by line, current line highlighted), slow mode, a speed control, translation shown / on tap / hidden, readings on or off, "Listen first" with the text hidden, tap any line to hear it, **Keep playing** on to the next text, a **sleep timer**, and **continue where you stopped** (in the text, in the list and from Home).
 - **Tap-a-word glossary:** key words are underlined in the text; tap one for its meaning, reading and audio, and add it to your reviews.
 - **Fill the gaps:** each line with one glossary word left out and four words of the text to choose from - up to ten gaps a round, different ones each time; also for your own texts.
-- **Comprehension questions** with XP and badges, synced between devices.
+- **Comprehension questions** with XP and badges that you can transfer using sync codes.
 - **My texts:** paste your own speech or text and practise it with the same tools (line-by-line voice, listen & repeat, shadowing, recording). The app reads it as written; it doesn’t correct or translate it.
 - **Speech practice:** listen & repeat line by line (scored by speech recognition, or record yourself), shadowing with the text fading out over three rounds, and recording the whole speech (1:30 to 5:00, depending on its length) to compare with the model. Dialogues have a **role-play** mode: pick a speaker and say your lines.
 
@@ -121,17 +121,17 @@ Merge rules
 - **Badges:** combined. A reward is never paid twice.
 - **Reset progress** stays on the device where you use it; **Erase all data** (Settings) erases everything on that device.
 
-Every code is checked before merging: malformed or absurd values are dropped, so a damaged or crafted code can't break the app.
+Verbuzo checks the code before merging. Use only a code from a trusted source and review the preview first.
 
 A typical code is under 1 kB. Even every word in all four languages fits in about 20 kB.
 
 ### Pronunciation
 - **Native-voice audio** at normal and slow speed, using your device's text-to-speech voices - chosen carefully:
   - **Compare voices** in Settings > Audio. Keep a speaking speed per course and pick separate Standard and Egyptian Arabic voices. [Voice selection, eight human samples, the original Egyptian Arabic pair and an optional Azure trial](docs/voices.md)
-  - the best installed voice for the language (enhanced/neural voices first; novelty voices last), and **never a voice of another language** - if none is installed you get a clear hint instead of the word read in English or Russian;
+  - Automatic prefers an installed voice for the course locale. Available downloads and quality labels depend on the device. An online voice can send the text, including personal text, to its provider. Test a lesson offline if local playback matters to you.
   - **Arabic** is spoken in the pausal form the transliteration shows (no unspoken case endings), and Egyptian entries use an Egyptian voice when the device has one;
   - **Japanese** words whose kanji have several readings (counters, 開く, 辛い, 明日…) are given to the voice with the right reading;
-  - slow mode keeps the voice natural and adds pauses between words in phrases instead of stretching every sound;
+  - slow mode adds pauses in phrases. Listen on your device to compare speeds and voices.
   - **Voice says it wrong?** - on a word’s page, under its example sentence and for any line of a text (🔧 in the player), respell it for the voice only; kept on the device and in backups, listed in Settings → Audio;
   - two switches to try in Settings → Audio: **Ukrainian** entries sent with their stress marked (молоко́), **Japanese** single words sent in kana so the reading is always the course’s.
 - **Breakdown for every word:**
@@ -140,7 +140,7 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
   - an English-friendly "say it like" respelling (e.g. *merhaba* → `MEHR-hah-bah`)
   - tips on surprising letters (c, ç, ğ, ı, ö, ş, ü, j)
 - **Speak & score:** say a word into the microphone. Speech recognition transcribes it, the app gives you a score, and the letters you missed are highlighted with tips. Scoring is word-aware: saying a different word (or the opposite, like *anlıyorum* for *anlamıyorum*) never counts as right, while valid spellings and homophones (多分/たぶん, hala/hâlâ, Egyptian spellings) do.
-- **Record yourself** and hear your attempt played straight after the voice’s version.
+- **Record yourself** on supported devices and compare your clip with the model. An interrupted comparison leaves your clip silent until you request playback.
 - **Speak (pronunciation lab):**
   - **Alphabet:** every letter (or kana) with its sound and an example word, plus the letter and rule quizzes
   - **Sounds:** guides to ı, ö, ü, ğ, the tapped r, double consonants, word stress and vowel harmony
@@ -155,12 +155,13 @@ npm start        # serves the website at http://localhost:8000 (no install neede
 npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
+npm run voices   # build a separate offline listening page with ten fixed clips
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 
-Any static file server works too, e.g. `python3 -m http.server`.
+The web app can also run on a static server. See [mobile test setup](docs/mobile-parity.md#local-verification) for the locked native dependencies, Playwright and a second pass with WebKit.
 
 The Pages workflow publishes the app from `main` on each push or a manual run from that branch. The site is <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
 
@@ -180,20 +181,20 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 ### Getting a build
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs from `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
-- **iOS:** every push compiles the app for the iOS Simulator to prove it builds. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
+- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs from `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Sideload APKs use a public test key. Install only a trusted artifact from the expected workflow run. Export a backup before moving between a test APK and Google Play because their signatures differ.
+- **iOS:** the [simulator workflow](docs/mobile-parity.md#additional-apple-simulator-checks) checks launch on iPhone, iPad and a standalone watch when a compatible watch runtime is available. A branch push does not deliver an update to a device. For an iPhone install use Xcode or [TestFlight](docs/IOS-BETA.md).
 
 ### Running on your phone yourself
 
 ```bash
-npm install
+npm ci                    # Node 22.12+ and npm, including the speech plugin patch
 npm run cap:sync          # copies the web app into android/ and ios/
 npm run android:open      # opens Android Studio → press Run with your phone plugged in
 npm run ios:open          # opens Xcode (Mac only) → pick your iPhone → Run
 ```
 
 - **Android:** needs Android Studio and JDK 21.
-- **iOS:** needs a Mac with Xcode and CocoaPods. In Xcode, open *Signing & Capabilities* and select your Apple ID as the team. A free Apple ID can install on your own iPhone, but the app expires after 7 days.
+- **iOS:** needs a Mac with Xcode, iOS and watchOS platform support and CocoaPods. For an unsigned build use `bash scripts/ios-beta.sh simulator`. For a physical device, verify signing for both targets in *Signing & Capabilities*.
 
 Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.html`.
 

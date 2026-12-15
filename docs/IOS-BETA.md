@@ -8,11 +8,11 @@ See [platform coverage and physical phone checks](PLATFORM-COVERAGE.md) before a
 
 ## On the Mac
 
-Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
+Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode with iOS and watchOS platform support, the iOS simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
-Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
+Run `npm run check:mobile` and `MOBILE_BROWSER=webkit npm run check:mobile` with [Playwright installed](mobile-parity.md#local-verification). These browser checks simulate native plugins. The Xcode launch installs the app but does not inspect the displayed lesson or exercise the microphone. Both wrappers disable web inspection and native logging.
 
 ### Verify microphone support before building
 
@@ -22,10 +22,13 @@ If npm scripts were disabled, run `npx cap sync ios` with CocoaPods installed an
 
 ## iPad, Mac and Apple Watch
 
+After a simulator build, follow the [iPad and watch launch checks](mobile-parity.md#additional-apple-simulator-checks). The helper accepts the parent `App.app` path printed by the beta script. A standalone Apple Watch launch exercises the process only.
+
 Use the same iOS target for iPad and Apple silicon. Verify all four iPad orientations and the [window and hardware checks](PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks). Confirm Mac eligibility and availability separately in App Store Connect. Xcode targeting alone cannot make a build downloadable. For paired watch tests use an iPhone and follow the [watch guide](../ios/WATCH.md).
 
 ## Test this build
 
+- Test Japanese input with a software keyboard and a hardware keyboard. Enter should confirm the conversion first and submit the search only on a second press. Check that recent searches contain the completed text only.
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Play a long device voice sample. Choose a second voice before it finishes and try the microphone while it speaks. Stop a comparison just after review playback starts. Listen for only the requested audio. The interrupted comparison should never replay a private recording on its own. Confirm a fresh sample works.
 - Open Practice and choose Speak while offline. The microphone should remain available on a phone with speech recognition. Reconnect, leave the app and return. Check that the microphone stays off until you tap it. Try a language different from the iPhone system language. If a language check fails, tap again without restarting. Verify the score and manual stop on the phone.

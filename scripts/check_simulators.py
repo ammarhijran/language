@@ -1,6 +1,7 @@
 """Launch an unsigned Verbuzo simulator product twice on a fresh iPad or watch."""
 import argparse
 import json
+import os
 import plistlib
 import re
 import subprocess
@@ -10,7 +11,20 @@ from pathlib import Path
 
 BUNDLE = "com.ammarmahdi.lisan"
 TYPE = "com.apple.CoreSimulator.SimDeviceType."
-DEFAULT_APP = Path("build/Build/Products/Debug-iphonesimulator/App.app")
+
+
+def default_app():
+    """Follow ios-beta.sh locally and the iOS workflow on GitHub Actions."""
+    override = os.getenv("PHONE_SIMULATOR_DERIVED_DATA")
+    if override:
+        derived = Path(override)
+        if not derived.is_absolute() or derived.resolve() == Path("/"):
+            raise SystemExit("Use an absolute non-root directory for simulator DerivedData.")
+    elif os.getenv("GITHUB_ACTIONS") == "true":
+        derived = Path("build")
+    else:
+        derived = Path.home() / "Library/Developer/iOSBetas" / BUNDLE / "Simulator"
+    return derived / "Build/Products/Debug-iphonesimulator/App.app"
 
 
 def version(text):
@@ -109,10 +123,11 @@ def exercise(target, path, bundle, exe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("check", choices=["ipad", "watch", "probe-watch"])
-    parser.add_argument("app", type=Path, nargs="?", default=DEFAULT_APP)
+    parser.add_argument("app", type=Path, nargs="?",
+                        help="Parent App.app from the simulator build (defaults to the local beta or Actions product)")
     args = parser.parse_args()
     watch = args.check != "ipad"
-    path, bundle, exe, minimum = product(args.app, watch)
+    path, bundle, exe, minimum = product(args.app or default_app(), watch)
     target = choose(json.loads(sim("list", "runtimes", "--json"))["runtimes"],
                     json.loads(sim("list", "devicetypes", "--json"))["devicetypes"], watch, minimum)
     if args.check == "probe-watch":

@@ -1,4 +1,5 @@
 """Local inventory, process and cleanup tests. Never invoke Xcode."""
+import os
 import plistlib
 import tempfile
 import unittest
@@ -18,6 +19,36 @@ def runtime(platform, version, *models):
 
 
 class SimulatorTests(unittest.TestCase):
+    def check_product_path(self, expected, *args):
+        # Stop at product inspection, before querying the local Xcode installation.
+        with patch("sys.argv", ["check_simulators.py", "watch", *args]), \
+             patch.object(ci, "product", side_effect=FileNotFoundError) as inspect:
+            with self.assertRaises(FileNotFoundError):
+                ci.main()
+            inspect.assert_called_once_with(expected, True)
+
+    def test_beta_build_and_actions_use_different_derived_data(self):
+        suffix = Path("Build/Products/Debug-iphonesimulator/App.app")
+        with patch.dict(os.environ, {"HOME": "/tmp/Tester Home"}, clear=True):
+            expected = Path("/tmp/Tester Home/Library/Developer/iOSBetas/com.ammarmahdi.lisan/Simulator")
+            self.check_product_path(expected / suffix)
+            os.environ["PHONE_SIMULATOR_DERIVED_DATA"] = ""
+            self.check_product_path(expected / suffix)
+            os.environ["GITHUB_ACTIONS"] = "true"
+            self.check_product_path(Path("build") / suffix)
+
+    def test_custom_derived_data_matches_beta_script_validation(self):
+        with patch.dict(os.environ, {"PHONE_SIMULATOR_DERIVED_DATA": "/tmp/My builds"}, clear=True):
+            self.check_product_path(Path("/tmp/My builds/Build/Products/Debug-iphonesimulator/App.app"))
+            for invalid in ["relative", "/", "/tmp/.."]:
+                os.environ["PHONE_SIMULATOR_DERIVED_DATA"] = invalid
+                with self.assertRaises(SystemExit):
+                    ci.default_app()
+
+    def test_explicit_product_wins_even_with_invalid_default(self):
+        with patch.dict(os.environ, {"PHONE_SIMULATOR_DERIVED_DATA": "relative"}):
+            self.check_product_path(Path("custom/App.app"), "custom/App.app")
+
     def test_prefer_mini_at_latest_compatible_ios_version(self):
         ios = runtime("iOS", "18.10", ci.TYPE + "iPad-10th-generation", MINI)
         unavailable = dict(runtime("iOS", "26", MINI), isAvailable=False)

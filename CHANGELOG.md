@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- On Apple Watch, retry a Practice request after a connection failure. An expired or interrupted reply cannot replace the new result.
+- Japanese keyboards can confirm a conversion in Search and the Phrasebook before a second Enter submits. Unfinished searches stay out of recent history.
+- Wide tablet windows put navigation beside the lesson. Narrow windows keep the tabs below it.
+- Apple Watch has seven offline Arabic cards. Practice on iPhone asks an idle paired phone to open the menu. A held button, an active exercise or a pending microphone prompt keeps priority. Retry after a connection failure without losing your card.
+- A disconnected microphone can show a retry message. An interrupted comparison no longer starts a private recording after the model stops. Android rechecks speech service availability when you return.
+- The reader keeps glossary buttons reachable below the player with larger text. The app checks replacement study reminders before retiring the previous schedule.
 
 - iPhone now opens with the violet Verbuzo artwork used on Android. Both apps discard interrupted recordings and stop listening when sent to the background.
 - Transfer codes work on older phones by default. Compression is optional. A changed passphrase clears the previous code, and a failed save leaves local progress unchanged.
@@ -41,7 +45,7 @@
 - **Home: shorter "New in Verbuzo" card:** it shows the three newest things, and a button for the rest.
 - **Tea was the standard colour from 26 to 29 November (violet since then):** buttons, links and highlights take the terracotta of the app icon instead of indigo. If you had the old standard colour you move to Tea once; any other colour you picked stays, and Indigo is still in Settings → Display → Colour.
 - **Wrong answers were magenta under Tea (red again since 29 November),** so they never look like the terracotta you tap. They still carry a ✗ and give a little shake.
-- **Name: Four Tongues from 24 to 29 November, then Verbuzo** (was Lisan, a name several other apps on Google Play already use). The launcher label, the app’s title, the web app’s name, messages and the privacy policy all say Four Tongues; the package ID stays `com.ammarmahdi.lisan`, so it updates in place.
+- **Name: Four Tongues from 24 to 29 November, then Verbuzo** (was Lisan, a name several other apps on Google Play already use). During that period, the launcher label, titles, messages and privacy policy said Four Tongues; the package ID stays `com.ammarmahdi.lisan`, so it updates in place.
 - **App icon from 24 to 29 November (the buzzing V since then):** a glass of tea whose steam curls up into a speech bubble, with four dots in the colours of the four languages, on terracotta. Android gets an adaptive icon with a themed (monochrome) version for Android 13+; the web app gets a separate maskable icon so launchers that crop to a circle keep the whole drawing.
 - **Privacy policy:** it now gives a contact address.
 - **App ID is now `com.ammarmahdi.lisan`** (was `app.lisan.turkish`), ahead of the first store upload. A test build with the new ID installs as a separate app next to an older one: move your progress with a backup file or a sync code, then remove the old app.
