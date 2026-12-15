@@ -53,14 +53,44 @@ test('Pages deploys from main without executing project code in the deployment j
   assert.doesNotMatch(deploy, /checkout@|\brun:/);
 });
 
-test('simulator checks release the created phone and still probe the watch if iPad fails', () => {
+test('a failed iPhone check keeps cleanup, the unsigned app and independent device checks', () => {
   const ios = workflow('ios');
+  const steps = ios.split('\n      - ').slice(1);
+  function step(token) {
+    const matches = steps.filter(s => s.includes(token));
+    assert.equal(matches.length, 1, token);
+    return matches[0];
+  }
+  function after(token, prerequisite, extra = '') {
+    const guard = "if: ${{ !cancelled() && steps." + prerequisite + ".outcome == 'success'" + extra + ' }}';
+    assert.equal(step(token).split('\n').find(line => line.trim().startsWith('if:'))?.trim(), guard, token);
+  }
+  const build = step('xcodebuild');
+  assert.match(build, /id: simulator_build\n/);
+  assert.match(build, /CODE_SIGNING_ALLOWED=NO/);
+  assert.doesNotMatch(ios, /continue-on-error|simctl (?:shutdown|delete) (?:all|booted)|\|\| true|secrets\./);
+  // The initial phone steps retain the default success() condition.
+  for (const token of ['simctl create', 'simctl install', 'scripts/check_simulators.py iphone']) {
+    assert.ok(steps.indexOf(step(token)) > steps.indexOf(build), token);
+    assert.doesNotMatch(step(token), /^ +if:/m);
+  }
+  after('simctl delete "$DEVICE"', 'phone');
   assert.ok(ios.indexOf('simctl delete "$DEVICE"') > ios.indexOf('simctl shutdown "$DEVICE"'));
   assert.ok(ios.indexOf('simctl delete "$DEVICE"') < ios.indexOf('scripts/check_simulators.py ipad'));
-  assert.ok(ios.includes("!cancelled() && steps.phone.outcome == 'success'"));
-  assert.ok(ios.includes("!cancelled() && steps.simulator_app.outcome == 'success'"));
-  assert.ok(ios.includes("!cancelled() && steps.wrist.outcome == 'success' && steps.wrist.outputs.status == 'available'"));
-  assert.doesNotMatch(ios, /continue-on-error|simctl (?:shutdown|delete) (?:all|booted)/);
+  after('zip -qr', 'simulator_build');
+  assert.match(step('zip -qr'), /id: simulator_app\n/);
+  after('actions/upload-artifact@', 'simulator_app');
+  after('scripts/check_simulators.py ipad', 'simulator_build');
+  after('scripts/check_simulators.py probe-watch', 'simulator_build');
+  after('scripts/check_simulators.py watch', 'wrist', " && steps.wrist.outputs.status == 'available'");
+});
+
+test('simulator checks allow two bounded launches plus device setup and cleanup', () => {
+  const steps = workflow('ios').split('\n      - ');
+  for (const [device, minutes] of [['iphone', 12], ['ipad', 28], ['watch', 22]]) {
+    const step = steps.find(s => s.includes('scripts/check_simulators.py ' + device));
+    assert.ok(step?.includes('timeout-minutes: ' + minutes + '\n'), device);
+  }
 });
 
 test('simulator helper failures are reported before building or opening an iPad', () => {

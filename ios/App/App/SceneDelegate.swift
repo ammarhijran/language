@@ -51,8 +51,9 @@ private final class VerbuzoViewController: CAPBridgeViewController {
 
     #if DEBUG && targetEnvironment(simulator)
     // Opt in only on a new simulator. Never send page content to the test host.
-    private let created = Date()
+    private let created = DispatchTime.now()
     private var checkingWelcome = false
+    private var lastStage = ""
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -63,15 +64,23 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         checkingWelcome = true
         let marker = cache.appendingPathComponent("verbuzo-welcome-check.txt")
         let identity = "\(attempt.uuidString) \(ProcessInfo.processInfo.processIdentifier)"
-        try? "\(identity) appeared".write(to: marker, atomically: true, encoding: .utf8)
-        checkWelcome(marker, identity: identity, remaining: 40)
+        checkWelcome(marker, identity: identity, stage: "appeared", remaining: 250)
     }
 
-    private func checkWelcome(_ marker: URL, identity: String, remaining: Int) {
-        guard remaining > 0 else { return }
+    private func checkWelcome(_ marker: URL, identity: String, stage: String, remaining: Int) {
+        // Include app time even if simctl returned before the controller was created.
+        let ms = (DispatchTime.now().uptimeNanoseconds - created.uptimeNanoseconds) / 1_000_000
+        if stage != lastStage {
+            try? "\(identity) \(stage) \(ms)".write(to: marker, atomically: true, encoding: .utf8)
+            lastStage = stage
+        }
+        guard stage != "ready", remaining > 0, ms < 55_000 else { return }
         let script = """
             (() => {
-                if (location.hash !== '#/welcome' || document.hidden || document.querySelector('#boot')) return false;
+                if (document.hidden) return 'hidden';
+                if (document.querySelector('#boot.failed')) return 'boot-error';
+                if (document.querySelector('#boot')) return 'intro';
+                if (location.hash !== '#/welcome') return 'route';
                 const visible = el => {
                     if (!el || el.disabled) return false;
                     const r = el.getBoundingClientRect();
@@ -79,23 +88,25 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                         el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
                 };
                 const title = document.querySelector('.welcome-hero h1');
-                return title?.textContent === 'Welcome to Verbuzo' && visible(title) &&
-                    visible(document.querySelector('.welcome .lang-card')) &&
-                    visible(document.querySelector('.welcome-foot .step-next'));
+                if (title?.textContent !== 'Welcome to Verbuzo' || !visible(title)) return 'heading';
+                if (!visible(document.querySelector('.welcome .lang-card'))) return 'language';
+                if (!visible(document.querySelector('.welcome-foot .step-next'))) return 'continue';
+                return 'ready';
             })()
             """
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-            guard let self, let page = self.webView else { return }
-            guard self.view.window != nil, isWatchPage(page.url), !page.isLoading else {
-                return self.checkWelcome(marker, identity: identity, remaining: remaining - 1)
+            guard let self else { return }
+            let next: (String) -> Void = { [weak self] state in
+                self?.checkWelcome(marker, identity: identity, stage: state, remaining: remaining - 1)
             }
-            page.evaluateJavaScript(script) { [weak self] result, _ in
-                guard let self else { return }
-                guard result as? Bool == true else {
-                    return self.checkWelcome(marker, identity: identity, remaining: remaining - 1)
-                }
-                let ms = Int(Date().timeIntervalSince(self.created) * 1000)
-                try? "\(identity) ready \(ms)".write(to: marker, atomically: true, encoding: .utf8)
+            guard let page = self.webView, self.view.window != nil else { return next("window") }
+            guard isWatchPage(page.url) else { return next("navigation") }
+            guard !page.isLoading else { return next("loading") }
+            page.evaluateJavaScript(script) { result, _ in
+                // Fixed codes only. Never persist an arbitrary JS value, URL or exception.
+                let allowed = ["hidden", "boot-error", "intro", "route", "heading", "language", "continue", "ready"]
+                guard let state = result as? String, allowed.contains(state) else { return next("evaluation") }
+                next(state)
             }
         }
     }

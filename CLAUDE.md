@@ -51,7 +51,11 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Recheck iPad startup first. At `8d6a18d8`, [run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322)
+- Recheck first launch and relaunch on iPhone and iPad. At `bd633b0d`, the [first Welcome
+  check](https://github.com/ammarhijran/language/actions/runs/49612904413) saw the iPhone view
+  and a live process but could not confirm interactive controls. Inspect each platform step.
+  The eight-second app limit uses the controller’s clock. Simulator command times are separate.
+- The earlier iPad check had a different failure. At `8d6a18d8`, [run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322)
   booted an iPad mini A17 Pro on iOS 26.5 and installed Verbuzo. The first launch command
   timed out at 120 seconds. The iPhone 14 Pro Max on iOS 26.5 passed both launches in a
   single 152-second step. The standalone 40 mm Apple Watch Series 6 on watchOS 26.5

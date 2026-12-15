@@ -743,20 +743,37 @@ async function checkHandsFreeInterrupt(browser, os) {
 async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
   const [, script] = native.match(/let script = """([\s\S]+?)"""/);
+  const ready = `(${script}) === 'ready'`;
   for (const [width, height] of [[430, 932], [744, 1133]]) {
     const { p, ctx, problems } = await openApp(browser, 'ios', { ...phones.ios, width, height, fresh: true });
     try {
       await p.goto(site + '/');
-      await p.waitForFunction(script);
+      await p.waitForFunction(ready);
       await p.reload();
-      await p.waitForFunction(script);
+      await p.waitForFunction(ready);
+      await p.evaluate(() => {
+        const overlay = document.createElement('div');
+        overlay.id = 'boot';
+        document.body.append(overlay);
+      });
+      assert.equal(await p.evaluate(script), 'intro');
+      await p.locator('#boot').evaluate(el => el.className = 'failed');
+      assert.equal(await p.evaluate(script), 'boot-error');
+      await p.locator('#boot').evaluate(el => el.remove());
+      for (const [selector, stage] of [['.welcome-hero h1', 'heading'], ['.welcome .lang-card', 'language']]) {
+        const item = p.locator(selector).first();
+        await item.evaluate(el => el.style.visibility = 'hidden');
+        assert.equal(await p.evaluate(script), stage);
+        await item.evaluate(el => el.style.removeProperty('visibility'));
+      }
       const next = p.locator('.welcome-foot .step-next');
       await next.evaluate(el => { el.disabled = true; });
-      assert.equal(await p.evaluate(script), false);
+      assert.equal(await p.evaluate(script), 'continue');
       await next.evaluate(el => { el.disabled = false; });
+      assert.equal(await p.evaluate(script), 'ready');
       await next.tap();
       await p.waitForURL('**/#/welcome/goal');
-      assert.equal(await p.evaluate(script), false);
+      assert.equal(await p.evaluate(script), 'route');
       assert.deepEqual(problems, []);
     } finally { await ctx.close(); }
   }

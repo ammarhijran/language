@@ -84,23 +84,25 @@ The separate offline voice comparison page uses two human recording excerpts per
 
 ### Additional Apple simulator checks
 
-The [iOS workflow](../.github/workflows/ios.yml) tests the helper with local fixtures before building an unsigned Debug app on a disposable GitHub-hosted Mac. It boots a fresh iPhone 14 Pro Max simulator, installs Verbuzo and runs a launch and a relaunch. It removes that temporary iPhone before packaging the simulator app. The artifact requires the iPhone checks to pass.
+The [iOS workflow](../.github/workflows/ios.yml) tests the helper with local fixtures before building an unsigned Debug app on a disposable GitHub-hosted Mac. It boots a fresh iPhone 14 Pro Max simulator, installs Verbuzo and runs a launch and a relaunch. It removes that temporary iPhone before packaging the simulator app. Packaging requires a successful build. A failed iPhone launch still fails the job but allows independent packaging, iPad and watch checks to proceed. Inspect each step when using an artifact.
 
 The same job then checks that the app targets both iPhone and iPad and runs it twice on a fresh iPad mini or standard iPad. An iPad failure fails the job but still allows the standalone watch check to run. If the runner lacks a compatible watchOS runtime or model, it warns and skips the watch check. The earlier artifact alone cannot confirm either result.
 
 Each launch must return a new process ID with the expected executable still running after eight seconds. The updated check also requires the Welcome screen and an interactive **Continue** button on fresh iPhone and iPad simulators. This extra check runs only in iOS Simulator Debug builds. The readiness result must match both the unique launch attempt and its process ID. An earlier result cannot satisfy a relaunch. The standalone watch check covers process survival only.
 
-The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. The simulator records only the attempt ID, process ID, stage and elapsed time in the app cache. The check fails if readiness exceeds eight seconds from controller creation. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
+The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. The simulator records only the attempt ID, process ID, stage and elapsed time in the app cache. Readiness must occur within eight seconds of controller creation on the app’s monotonic clock. The host checks process survival eight seconds after the simulator answers. It can wait another 45 seconds for a matching result if the controller started later. This wait cannot turn a slow app into a pass. The probe reports fixed stages for navigation, loading, the intro and each visible control. It never includes page text or URLs. A readiness failure still allows an independent relaunch measurement after a successful process check. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
 
 | Simulator | Workflow step limits | Limit per `simctl launch` command |
 | --- | --- | --- |
-| iPhone 14 Pro Max | 12 minutes to boot, 5 to install, 10 for both launches | 240 seconds |
-| iPad | 25 minutes for the whole step | 240 seconds |
-| Apple Watch | 20 minutes for the standalone step | 120 seconds |
+| iPhone 14 Pro Max | 12 minutes to boot, 5 to install, 12 for both launches | 240 seconds |
+| iPad | 28 minutes for the whole step | 240 seconds |
+| Apple Watch | 22 minutes for the standalone step | 120 seconds |
 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49612904413](https://github.com/ammarhijran/language/actions/runs/49612904413) at `bd633b0d` **failed to confirm Welcome** on the iPhone 14 Pro Max simulator running iOS 26.5. The first launch command took 1.5 seconds. The process survived eight seconds and the view appeared, but the check saw no ready result. The old helper sampled once on the host clock and stopped after that failure. It could not identify the last loading stage. The relaunch, iPad and watch checks did not run. The [Android build](https://github.com/ammarhijran/language/actions/runs/49612904468) passed. Its APK signature verified and all 122 web files matched the pinned source.
 
 [Run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322) at `8d6a18d8` **failed on iPad**. The iPad mini A17 Pro running iOS 26.5 booted and installed the app, but the first launch command reached the previous 120-second limit. Neither iPad launch was verified. On the iPhone 14 Pro Max with iOS 26.5, the combined launch and relaunch step passed in 152 seconds total. The standalone Apple Watch Series 6 (40 mm) running watchOS 26.5 passed both checks. Its launch commands took 5.3 and 6.2 seconds. This run predates the Welcome check.
 

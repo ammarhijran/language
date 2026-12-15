@@ -88,9 +88,35 @@ def read_welcome(path, attempt):
     # The simulator cache can survive relaunch. Only this attempt may pass.
     if not path.is_file() or path.is_symlink() or path.stat().st_size > 128:
         return None
-    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]*) (appeared|ready ([0-9]+))",
+    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]*) "
+                         r"(appeared|window|navigation|loading|evaluation|hidden|boot-error|"
+                         r"intro|route|heading|language|continue|ready) ([0-9]+)",
                          path.read_text(encoding="utf-8"))
-    return (match[1], match[3]) if match else None
+    return (match[1], match[2], int(match[3])) if match else None
+
+
+def welcome_result(marker, attempt, pid, phase):
+    # The host can return from launch before UIKit creates a controller. Give the
+    # simulator time to report, but enforce eight seconds on the app's own clock.
+    last = None
+    for tick in range(46):
+        if tick:
+            time.sleep(1)
+        sample = read_welcome(marker, attempt)
+        if not sample or sample[0] != pid:
+            continue
+        _, stage, ms = sample
+        if stage == "ready":
+            print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
+            if ms > 8000:
+                return f"Welcome exceeded eight seconds on {phase}"
+            return None
+        if last != stage:
+            print(f"Welcome waiting on {phase} at {stage} ({ms} ms)", flush=True)
+            last = stage
+    if last is None:
+        return f"No matching simulator view appeared on {phase}"
+    return f"Welcome controls did not become ready on {phase} (last stage {last})"
 
 
 def check_launches(device, bundle, exe):
@@ -101,6 +127,7 @@ def check_launches(device, bundle, exe):
             raise ValueError("Expected a simulator data container")
         marker = container / "Library/Caches/verbuzo-welcome-check.txt"
     previous = None
+    failures = []
     for phase in ("launch", "relaunch"):
         attempt = str(uuid.uuid4()).upper() if marker else None
         options = ["--terminate-running-process"] if previous else []
@@ -112,7 +139,7 @@ def check_launches(device, bundle, exe):
                 sample = read_welcome(marker, attempt)
                 state = "no matching app marker"
                 if sample:
-                    state = "view appeared" if sample[1] is None else f"Welcome ready in {sample[1]} ms"
+                    state = f"Welcome stage {sample[1]} at {sample[2]} ms"
                 print(f"{phase} command timed out with {state}", flush=True)
             raise
         elapsed = time.monotonic() - started
@@ -129,15 +156,12 @@ def check_launches(device, bundle, exe):
             raise RuntimeError(f"Wrong executable after {phase}")
         print(f"{exe} still running eight seconds after {phase}", flush=True)
         if marker:
-            sample = read_welcome(marker, attempt)
-            if not sample or sample[0] != previous:
-                raise RuntimeError(f"No matching simulator view appeared on {phase}")
-            if sample[1] is None:
-                raise RuntimeError(f"Welcome controls did not become ready on {phase}")
-            ms = int(sample[1])
-            print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
-            if ms > 8000:
-                raise RuntimeError(f"Welcome exceeded eight seconds on {phase}")
+            failure = welcome_result(marker, attempt, previous, phase)
+            if failure:
+                failures.append(failure)
+                print(f"::error::{failure}", flush=True)
+    if failures:
+        raise RuntimeError(" / ".join(failures))
 
 
 def exercise(target, path, bundle, exe):

@@ -168,20 +168,40 @@ class SimulatorTests(unittest.TestCase):
         self.printer.assert_any_call("Welcome ready 750 ms after controller creation on relaunch", flush=True)
 
     def test_a_running_process_alone_or_late_welcome_cannot_pass(self):
-        for marker in (None, "appeared", "ready 8001", "ready -1"):
+        for marker in (None, "appeared 14", "ready 8001", "ready -1"):
             with self.subTest(marker=marker), self.assertRaises(RuntimeError):
                 self.run_mock(iter(["101", "102"]), receipt=marker)
+            self.assertEqual(sum(c.args[0] == "launch" for c in self.sim.call_args_list), 2)
             self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_host_delay_cannot_consume_or_extend_the_app_limit(self):
+        for elapsed in (8000, 8001):
+            samples = [None, ("100", "ready", 1), ("101", "loading", 623), ("101", "ready", elapsed)]
+            with patch.object(ci, "read_welcome", side_effect=samples), patch.object(ci.time, "sleep") as wait, \
+                 patch("builtins.print") as printer:
+                failure = ci.welcome_result(None, "attempt", "101", "launch")
+                self.assertEqual(bool(failure), elapsed > 8000)
+                self.assertEqual(wait.call_count, 3)
+                printer.assert_any_call("Welcome waiting on launch at loading (623 ms)", flush=True)
+
+    def test_noninteractive_screen_reports_the_stage_and_stops_waiting(self):
+        for stage in ["hidden", "intro", "continue", "boot-error", "heading", "language"]:
+            with patch.object(ci, "read_welcome", return_value=("101", stage, 800)), \
+                 patch.object(ci.time, "sleep") as wait, patch("builtins.print"):
+                self.assertIn("last stage " + stage, ci.welcome_result(None, "attempt", "101", "launch"))
+                self.assertEqual(wait.call_count, 45)
 
     def test_prior_receipt_and_links_do_not_confirm_a_new_launch(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "receipt"
             path.write_text("previous 101 ready 42")
             self.assertIsNone(ci.read_welcome(path, "current"))
-            self.assertEqual(ci.read_welcome(path, "previous"), ("101", "42"))
+            self.assertEqual(ci.read_welcome(path, "previous"), ("101", "ready", 42))
             alias = Path(tmp) / "alias"
             alias.symlink_to(path)
             self.assertIsNone(ci.read_welcome(alias, "previous"))
+            path.write_text("previous 101 arbitrary 42")
+            self.assertIsNone(ci.read_welcome(path, "previous"))
 
     def test_timeout_cleans_up_and_does_not_attempt_a_relaunch(self):
         with self.assertRaises(subprocess.TimeoutExpired):
