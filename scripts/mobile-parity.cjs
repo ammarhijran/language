@@ -754,14 +754,33 @@ async function checkEarlyRead(browser, os) {
     await route.fallback();
   });
   try {
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.goto(site + '/', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.mock?.reads === 1, null, { timeout: 5000 });
     await p.locator('#boot').waitFor();
     assert.equal(await p.locator('#view > *').count(), 0);
     assert.equal(await requestPractice(p), false);
     assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+    // Simulate three seconds on the page without advancing the module or
+    // native read. Sample the first Welcome render before a timer can hide
+    // an extra beat or fade while Playwright waits for the card.
+    await p.evaluate(() => {
+      const now = performance.now.bind(performance);
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => now() + 3000 });
+      const observer = new MutationObserver(() => {
+        if (!document.querySelector('.welcome .lang-card')) return;
+        observer.disconnect();
+        window.mock.coveredAtWelcome = !!document.getElementById('boot');
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
     release();
     await p.locator('.welcome .lang-card').first().waitFor();
+    assert.equal(await p.evaluate(() => window.mock.coveredAtWelcome), false, 'A slow launch must uncover Welcome immediately');
+    const japanese = p.locator('.welcome .lang-card').filter({ has: p.locator('[lang=ja]') });
+    assert.equal(await japanese.getAttribute('aria-pressed'), 'false');
+    await japanese.tap();
+    assert.equal(await japanese.getAttribute('aria-pressed'), 'true');
     assert.ok(requested, 'The fixture must hold a required module');
     assert.equal(await p.evaluate(() => window.mock.reads), 1);
     assert.deepEqual(problems, []);

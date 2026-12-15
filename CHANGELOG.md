@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- If Verbuzo takes three seconds or more to open, the first screen appears as soon as it is ready. Faster launches keep the usual entrance animation.
 - On a fresh phone launch, Verbuzo can check saved progress while its screens load. Lessons still wait for the check to finish.
 - Finishing an interrupted erase now stops the old page from opening a lesson. If the phone delays reopening, use **Reopen Verbuzo**.
 - After 15 seconds of loading, the launch artwork moves out of the way so you can read the message and tap Try again. You can also keep waiting. The recovery controls scroll in short windows.

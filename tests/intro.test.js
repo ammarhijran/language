@@ -6,10 +6,12 @@ import { introWait, isDeepLink, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('the start screen: about a second, a short beat after a slow start, none for a deep link or a tap', () => {
+test('the start screen: about a second, a short beat on ordinary starts, no extra wait after three seconds', () => {
   assert.ok(INTRO_MS <= 1000, 'about a second at most');
   assert.equal(introWait(200), INTRO_MS - 200, 'a fast start still shows the whole entrance');
-  assert.equal(introWait(3000), INTRO_BEAT_MS, 'a slow start only adds a short beat');
+  assert.equal(introWait(2999), INTRO_BEAT_MS, 'the regular entrance still has its short beat');
+  assert.equal(introWait(3000), 0, 'the intro should be gone once the first screen is ready');
+  assert.equal(introWait(12000), 0, 'a delayed opening must not queue a fresh timeout');
   assert.equal(introWait(200, { deepLink: true }), 0, 'a reminder or shortcut goes straight to its screen');
   assert.equal(introWait(200, { skipped: true }), 0, 'a tap skips it');
   for (const h of ['', '#', '#/', '#/welcome']) assert.equal(isDeepLink(h), false, h);

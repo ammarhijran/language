@@ -4,6 +4,7 @@ import json
 import os
 import plistlib
 import re
+import stat
 import subprocess
 import time
 import uuid
@@ -84,37 +85,82 @@ def product(app, watch):
     return path, bundle, exe, version(info["MinimumOSVersion"])
 
 
-def read_welcome(path, attempt):
-    # The simulator cache can survive relaunch. Only this attempt may pass.
-    if not path.is_file() or path.is_symlink() or path.stat().st_size > 128:
+MAX_WELCOME_BYTES = 1024
+WELCOME_STAGES = {
+    "appeared", "window", "navigation", "loading", "evaluation", "hidden", "boot-error",
+    "intro", "storage", "erase", "course", "render", "handoff",
+    "route", "heading", "language", "continue",
+}
+
+
+def read_welcome(path, attempt, *, history=None):
+    """Validate one atomic snapshot. Older apps wrote just the current line."""
+    # Read and bound the same file even if the app replaces the marker.
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_WELCOME_BYTES:
+                return None
+            data = os.read(fd, MAX_WELCOME_BYTES + 1)
+        finally:
+            os.close(fd)
+    except OSError:
         return None
-    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]*) "
-                         r"(appeared|window|navigation|loading|evaluation|hidden|boot-error|"
-                         r"intro|storage|erase|course|render|handoff|"
-                         r"route|heading|language|continue|ready) ([0-9]+)",
-                         path.read_text(encoding="utf-8"))
-    return (match[1], match[2], int(match[3])) if match else None
+    if len(data) != info.st_size or not data.isascii():
+        return None
+    # The simulator cache can survive relaunch. Only this attempt may pass.
+    header, *rows = data.decode("ascii").split("\n")
+    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]{0,9}) ([a-z-]+) ([0-9]{1,14})", header)
+    if not match or len(rows) > len(WELCOME_STAGES):
+        return None
+    pid, stage, ms = match[1], match[2], int(match[3])
+    if stage != "ready" and stage not in WELCOME_STAGES:
+        return None
+    first = {}
+    prior = 0
+    for row in rows:
+        item = re.fullmatch(r"([a-z-]+) ([0-9]{1,14})", row)
+        if not item:
+            return None
+        name, elapsed = item[1], int(item[2])
+        if name not in WELCOME_STAGES or name in first or not prior <= elapsed <= ms:
+            return None
+        if not first and name != "appeared":
+            return None
+        first[name] = prior = elapsed
+    if history is not None:
+        history.update(first)
+    return pid, stage, ms
 
 
 def welcome_result(marker, attempt, pid, phase):
     # The host can return from launch before UIKit creates a controller. Give the
     # simulator time to report, but enforce eight seconds on the app's own clock.
     last = None
+    reported = set()
     for tick in range(46):
         if tick:
             time.sleep(1)
-        sample = read_welcome(marker, attempt)
+        observations = {}
+        sample = read_welcome(marker, attempt, history=observations)
         if not sample or sample[0] != pid:
             continue
         _, stage, ms = sample
+        # simctl can return after the app is already ready. Replay earlier
+        # observations once, retaining first entry even on a repeated stage.
+        if stage != "ready":
+            observations.setdefault(stage, ms)
+        for name, elapsed in observations.items():
+            if name not in reported:
+                print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
+                reported.add(name)
         if stage == "ready":
             print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
             if ms > 8000:
                 return f"Welcome exceeded eight seconds on {phase}"
             return None
-        if last != stage:
-            print(f"Welcome waiting on {phase} at {stage} ({ms} ms)", flush=True)
-            last = stage
+        last = stage
     if last is None:
         return f"No matching simulator view appeared on {phase}"
     return f"Welcome controls did not become ready on {phase} (last stage {last})"

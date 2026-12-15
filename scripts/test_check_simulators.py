@@ -184,6 +184,53 @@ class SimulatorTests(unittest.TestCase):
                 self.assertEqual(wait.call_count, 3)
                 printer.assert_any_call("Welcome waiting on launch at loading (623 ms)", flush=True)
 
+    def test_first_poll_can_recover_prior_samples_after_ready(self):
+        receipt = "ready 8000\nappeared 30\nloading 550\nstorage 715\ncourse 715\nhandoff 7800"
+        with patch.object(ci.time, "monotonic", side_effect=[0, 98, 99, 110]):
+            self.run_mock(iter(["101", "102"]), receipt=receipt)
+        messages = [call.args[0] for call in self.printer.call_args_list if call.args[0].startswith("Welcome")]
+        expected = []
+        for phase in ("launch", "relaunch"):
+            for name, ms in [("appeared", 30), ("loading", 550), ("storage", 715), ("course", 715), ("handoff", 7800)]:
+                expected.append(f"Welcome waiting on {phase} at {name} ({ms} ms)")
+            expected.append(f"Welcome ready 8000 ms after controller creation on {phase}")
+        self.assertEqual(messages, expected)
+        with self.assertRaisesRegex(RuntimeError, "Welcome exceeded eight seconds"):
+            self.run_mock(iter(["101", "102"]), receipt=receipt.replace("8000", "8001"))
+
+    def test_only_first_observation_of_each_stage_is_reported_for_the_matching_process(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            history = "\nappeared 10\nloading 20\ncourse 30"
+            marker.write_text("attempt 100 ready 12\nappeared 5\nwindow 8")
+            samples = iter(["attempt 101 loading 20\nappeared 10",
+                            "attempt 101 loading 40" + history,
+                            "attempt 101 ready 50" + history])
+            with patch.object(ci.time, "sleep", side_effect=lambda _: marker.write_text(next(samples))), \
+                 patch("builtins.print") as printer:
+                self.assertIsNone(ci.welcome_result(marker, "attempt", "101", "launch"))
+            self.assertEqual([call.args[0] for call in printer.call_args_list], [
+                "Welcome waiting on launch at appeared (10 ms)",
+                "Welcome waiting on launch at loading (20 ms)",
+                "Welcome waiting on launch at course (30 ms)",
+                "Welcome ready 50 ms after controller creation on launch",
+            ])
+
+    def test_reject_invalid_history_even_when_the_header_says_ready(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            for suffix in (b"\n", b"\nloading 6", b"\nappeared 5\n", b"\nappeared 5\nready 7",
+                           b"\nappeared 5\ncourse 6\ncourse 8", b"\nappeared 5\nloading 4",
+                           b"\nappeared 5\nrender 11", b"\nappeared -5", b"\nappeared 5\nunknown 7",
+                           b"\nappeared 5\nloading 8 note", b"\nappeared 5\nloading \xff",
+                           b"\nappeared 5\nloading \xd9\xa7", b"\nappeared 1\r\nloading 7",
+                           b"\nappeared 1\nstorage " + b"0" * 1024):
+                with self.subTest(suffix=suffix):
+                    marker.write_bytes(b"attempt 101 ready 10" + suffix)
+                    self.assertIsNone(ci.read_welcome(marker, "attempt"))
+            marker.write_text("previous 101 ready 10\nappeared 1\nloading 7")
+            self.assertIsNone(ci.read_welcome(marker, "current"))
+
     def test_noninteractive_screen_reports_the_stage_and_stops_waiting(self):
         for stage in ["hidden", "intro", "continue", "boot-error", "heading", "language"]:
             with patch.object(ci, "read_welcome", return_value=("101", stage, 800)), \
@@ -211,6 +258,17 @@ class SimulatorTests(unittest.TestCase):
             self.assertEqual(ci.welcome_result(marker, "attempt", "101", "launch"),
                              "No matching simulator view appeared on launch")
             printer.assert_not_called()
+
+    def test_only_a_complete_regular_marker_can_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "receipt"
+            self.assertIsNone(ci.read_welcome(Path(tmp), "current"))
+            os.mkfifo(path)
+            self.assertIsNone(ci.read_welcome(path, "current"))
+            path.unlink()
+            path.write_text("current 101 ready 5\nappeared 3")
+            with patch.object(ci.os, "read", return_value=b"current 101 ready 5"):
+                self.assertIsNone(ci.read_welcome(path, "current"))
 
     def test_prior_receipt_and_links_do_not_confirm_a_new_launch(self):
         with tempfile.TemporaryDirectory() as tmp:

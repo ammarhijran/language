@@ -53,7 +53,7 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     // Opt in only on a new simulator. Never send page content to the test host.
     private let created = DispatchTime.now()
     private var checkingWelcome = false
-    private var lastStage = ""
+    private var timeline = WelcomeTimeline()
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -70,9 +70,8 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     private func checkWelcome(_ marker: URL, identity: String, stage: String, remaining: Int) {
         // Include app time even if simctl returned before the controller was created.
         let ms = (DispatchTime.now().uptimeNanoseconds - created.uptimeNanoseconds) / 1_000_000
-        if stage != lastStage {
-            try? "\(identity) \(stage) \(ms)".write(to: marker, atomically: true, encoding: .utf8)
-            lastStage = stage
+        if let sample = timeline.record(identity: identity, stage: stage, ms: ms) {
+            try? sample.write(to: marker, atomically: true, encoding: .utf8)
         }
         guard stage != "ready", remaining > 0, ms < 55_000 else { return }
         let script = """
@@ -118,3 +117,26 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     }
     #endif
 }
+
+#if DEBUG && targetEnvironment(simulator)
+// The launch command can outlast the entire startup. Keep each fixed stage's first
+// observation in the same atomic snapshot as the current state. A stage can repeat
+// but the history is bounded by the native and JavaScript allow-lists above.
+private struct WelcomeTimeline {
+    private var lastStage = ""
+    private var first: [(stage: String, ms: UInt64)] = []
+
+    mutating func record(identity: String, stage: String, ms: UInt64) -> String? {
+        guard stage != lastStage else { return nil }
+        lastStage = stage
+        var sample = "\(identity) \(stage) \(ms)"
+        for item in first {
+            sample += "\n\(item.stage) \(item.ms)"
+        }
+        if stage != "ready", !first.contains(where: { $0.stage == stage }) {
+            first.append((stage, ms))
+        }
+        return sample
+    }
+}
+#endif
