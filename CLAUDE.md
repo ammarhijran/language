@@ -54,12 +54,13 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Recheck the [restored build](https://github.com/ammarhijran/language/actions/runs/49626748796)
-  at `4b8ffd8e`. On iOS 26.5 both first launches and the iPhone relaunch failed the
-  eight-second limit. The iPad relaunch passed. The standalone watch passed both process
-  checks. The 122 packaged files matched Android build 369. The current revision adds
-  more specific startup phases and fixes a covered Try again button. Measure launch
-  times separately from the recovery checks. See the [recorded runs](docs/mobile-parity.md#recorded-runs).
+- Compare with the [first phase measurements](https://github.com/ammarhijran/language/actions/runs/49634761671)
+  at `b1837942`. The iPhone took 32.766 s on first launch. The iPad last reported
+  `storage` without reaching Welcome. Both first launches missed eight seconds.
+  The new read starts during module loading, so measure the total time until the
+  controls respond. A shorter `storage` phase alone cannot prove a faster launch.
+  Keep retries, visibility changes and unfinished erasures in the regression checks.
+  See the [recorded runs](docs/mobile-parity.md#recorded-runs).
 - Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
   Treat timeouts as limits on the runner. Time the first usable screen separately on a real
   device across repeated launches. Then try paired watch delivery, hardware keyboard input

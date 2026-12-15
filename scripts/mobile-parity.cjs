@@ -126,6 +126,7 @@ function bridge({ os, locales, simulateOffline, fresh }) {
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
         case 'Preferences.get':
+          mock.reads = (mock.reads || 0) + 1;
           if (window.holdFirstRead) await window.holdFirstRead;
           if (sessionStorage.getItem('denyRead')) throw new Error('synthetic storage lock');
           return { value: sessionStorage.getItem('mirror') };
@@ -740,25 +741,72 @@ async function checkHandsFreeInterrupt(browser, os) {
   }
 }
 
+async function checkEarlyRead(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  // Hold one mandatory screen module until Preferences has started. A
+  // sequential startup would wait forever, so bound this by a short timeout.
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let requested = false;
+  await ctx.route('**/js/views/home.js', async route => {
+    requested = true;
+    await held;
+    await route.fallback();
+  });
+  try {
+    await p.goto(site + '/', { waitUntil: 'commit' });
+    await p.waitForFunction(() => window.mock?.reads === 1, null, { timeout: 5000 });
+    await p.locator('#boot').waitFor();
+    assert.equal(await p.locator('#view > *').count(), 0);
+    assert.equal(await requestPractice(p), false);
+    assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+    release();
+    await p.locator('.welcome .lang-card').first().waitFor();
+    assert.ok(requested, 'The fixture must hold a required module');
+    assert.equal(await p.evaluate(() => window.mock.reads), 1);
+    assert.deepEqual(problems, []);
+  } finally { release(); await ctx.close(); }
+}
+
 async function checkDelayedLaunch(browser, script) {
-  for (const [os, width, height, retry] of [
+  const saved = JSON.stringify({
+    settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false },
+    progress: { tr: { fav: { merhaba: { last: 100 } } } }, game: {},
+  });
+  const erasing = '{"erasing":true}';
+  for (const [os, width, height, retry, mirror = null] of [
     ['ios', 430, 932, true], ['ios', 844, 390, true], ['ios', 744, 1133, false], ['android', 412, 915, true],
+    ['ios', 430, 932, false, saved], ['ios', 430, 932, true, saved],
+    ['android', 412, 915, false, saved], ['android', 412, 915, true, saved],
+    ['ios', 430, 932, true, erasing], ['android', 412, 915, true, erasing],
   ]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
     try {
+      // Only an unfinished erase has a stale local profile. The native
+      // marker must take precedence even when that profile is readable.
+      const local = mirror === erasing ? saved : null;
+      const copies = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]);
       // Stall a single native read. Advance just the watchdog, leaving the
       // real navigation, button events and native recovery path intact.
-      await p.addInitScript(() => {
+      await p.addInitScript(({ local, mirror, blockHistory }) => {
+        if (blockHistory && sessionStorage.getItem('alreadyWaited') && sessionStorage.getItem('mirror') === mirror) {
+          history.replaceState = () => {
+            sessionStorage.setItem('blockedOnce', 'yes');
+            throw new DOMException('History unavailable', 'SecurityError');
+          };
+        }
         if (sessionStorage.getItem('alreadyWaited')) return;
         sessionStorage.setItem('alreadyWaited', 'yes');
+        if (local) localStorage.setItem('lisan:v1', local);
+        if (mirror) sessionStorage.setItem('mirror', mirror);
         window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
         const later = window.setTimeout;
         window.setTimeout = (fn, ms, ...args) => {
           if (ms === 15000 && !window.showDelay) window.showDelay = fn;
           return later(fn, ms, ...args);
         };
-      });
-      await p.goto(site + '/', { waitUntil: 'commit' });
+      }, { local, mirror, blockHistory: mirror === erasing && os === 'android' });
+      await p.goto(site + (mirror ? '/#/phrases/saved' : '/'), { waitUntil: 'commit' });
       await p.locator('#boot[data-phase="storage"]').waitFor();
       await p.evaluate(() => window.showDelay());
       assert.equal(await p.evaluate(script), 'storage');
@@ -770,17 +818,29 @@ async function checkDelayedLaunch(browser, script) {
       }), 'The splash must never cover Try again');
       assert.ok(await p.locator('#boot-text').evaluate(el =>
         getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
+      assert.equal(await requestPractice(p), false, 'Watch cannot start a lesson before storage is ready');
+      assert.equal(await p.locator('#view > *').count(), 0);
+      assert.deepEqual(await copies(), [local, mirror], 'No progress writes during a slow read');
       if (retry) {
         await Promise.all([p.waitForEvent('domcontentloaded'), action.tap()]);
       } else {
         await p.evaluate(() => window.finishRead());
       }
       await p.locator('#boot').waitFor({ state: 'detached' });
-      await p.locator('.welcome .lang-card').first().waitFor();
+      if (mirror === saved) {
+        await p.locator('.phrase-row .pr-main[href="#/word/merhaba"]').waitFor();
+        for (const raw of await copies()) assert.equal(JSON.parse(raw).progress.tr.fav.merhaba.last, 100);
+      } else {
+        await p.locator('.welcome .lang-card').first().waitFor();
+        if (mirror === erasing) {
+          if (os === 'android') assert.equal(await p.evaluate(() => sessionStorage.getItem('blockedOnce')), 'yes');
+          for (const raw of await copies()) assert.doesNotMatch(raw || '', /merhaba|"erasing"/);
+        }
+      }
       assert.deepEqual(problems, []);
     } finally { await ctx.close(); }
   }
-  console.log('Waiting and retrying a delayed startup worked on both phone bridges, landscape and iPad.');
+  console.log('Delayed startup passed for clean profiles, native progress recovery and pending erasure on both phone bridges.');
 }
 
 // Exercise the simulator's readiness predicate without using an Apple SDK.
@@ -788,6 +848,7 @@ async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
   const [, script] = native.match(/let script = """([\s\S]+?)"""/);
   const ready = `(${script}) === 'ready'`;
+  for (const os of ['ios', 'android']) await checkEarlyRead(browser, os);
   await checkDelayedLaunch(browser, script);
   for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });

@@ -18,7 +18,11 @@ A viewport at least 1000 CSS pixels wide and 520 high uses the existing five lin
 
 ## Local verification
 
-Both phone bridges test a held Preferences read with a fresh profile. The browser check triggers the actual slow-start handler, verifies that the screen accepts a tap at the centre of **Try again** and checks that both waiting and reloading can reach Welcome. The landscape case covers the message that previously fell below the screen. A separate timer test verifies the full 15-second delay and preserves an existing storage error or completed startup.
+On a visible, new native navigation the app can start one Preferences read while the screen modules load. The WebView keeps the response in memory until startup checks the local profile and any pending deletion. An interruption drops that response. A rejected early request falls back to a fresh read. Reloads, hidden pages and browsers without native Preferences skip the early request. No timeout counts as an empty profile.
+
+The mobile checks hold a required screen module until the bridge has received its first read. Each bridge must reach Welcome with one request and no early progress writes. Other checks begin with only a saved favorite in Preferences or a pending deletion there and an older local copy. Test both waiting and retrying. The interrupted erase must finish before opening the new profile. On WebKit, starting a course in the old document while the new one loads can cause an import failure.
+
+Both phone bridges also test a held Preferences read with a fresh profile. The browser check triggers the actual slow-start handler, verifies that the screen accepts a tap at the centre of **Try again** and checks that both waiting and reloading can reach Welcome. The landscape case covers the message that previously fell below the screen. A separate timer test verifies the full 15-second delay and preserves an existing storage error or completed startup.
 
 On a device, keep the app open if a launch stalls. At 15 seconds of page time expect **Still loading…** and a reachable **Try again**. Try larger text, landscape and a small window. A storage error uses its own retry. Confirm the original profile reopens before recording any new progress. These instructions only apply once the loading page itself has loaded.
 
@@ -102,7 +106,7 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 
 | Last phase | What was happening |
 | --- | --- |
-| `intro` | The loading page exists and there is no recognized app phase yet. |
+| `intro` | The loading page exists and there is no recognized app phase yet. The early native read may already be running. |
 | `storage` | The app is checking local progress and the native mirror. |
 | `erase` | A previously requested deletion must finish before lessons can open. |
 | `course` | The app is waiting for the selected course. |
@@ -118,6 +122,8 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49634761671](https://github.com/ammarhijran/language/actions/runs/49634761671) at `b1837942` is the baseline before overlapping the native read with module loading. On iOS 26.5 the iPhone 14 Pro Max reported `storage` at 11,536 ms, then `course` at 31,361 ms. Welcome took 32,766 ms and 4,367 ms. The first iPad mini A17 Pro launch last reported `storage` at 18,136 ms without a ready result. Relaunch took 15,570 ms. Shutdown later timed out. Only the iPhone relaunch met the limit. These observations do not measure Preferences in isolation. The unpaired Series 6 passed both process checks. The 122 web files matched [Android build 370](https://github.com/ammarhijran/language/actions/runs/49634761676).
 
 [Run 49626748796](https://github.com/ammarhijran/language/actions/runs/49626748796) at `4b8ffd8e` failed after restoring plain modules. On iOS 26.5 the iPhone 14 Pro Max last reported the intro on first launch. Welcome took 34,223 ms on relaunch. The iPad mini A17 Pro measured 31,559 ms and 7,066 ms. Only the iPad relaunch passed. The standalone Apple Watch Series 6 passed both process checks. The 122 web files matched [Android build 369](https://github.com/ammarhijran/language/actions/runs/49626748303). This run predates the detailed phase codes. It cannot identify the cause of the stall.
 
