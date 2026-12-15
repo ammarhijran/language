@@ -2,6 +2,8 @@
 
 This review covers `parity/iphone-features`. Internal iPhone build 2 came from `44da4a40`. That upload predates the new course-language check, recording cleanup and native feedback. The checks below apply to a **new build** from this branch.
 
+**iPhone and iPad launch.** Try both a fresh install and an upgrade with a saved phrase. Check that the launch artwork gives way to one interactive screen, that the saved phrase survives the upgrade and that the iPad window still rotates and resizes. Open a supported app link from a closed app, then try Practice from a paired watch with the phone idle. Confirm one navigation per action. Repeat with no watch connected. Record the model, OS, build and elapsed time to a successful tap without sharing profile content.
+
 **Course startup.** Time a language selection on Welcome, finish setup and save a phrase. For each course, close the app and reopen it offline. Check that the correct course, speaker and saved phrase return and time the first action on Home. Use the same phone and tablet for comparisons. A simulated delay while loading course files cannot predict the time a real device will take.
 
 **Microphone interruptions.** On a fresh iPhone installation, grant speech and microphone access at the system prompt and return to practice. Then open Control Center during scoring, recording and playback of a private recording. Verify each stops, no late score is applied and no recording restarts on return. A real permission dialog can take as long as needed. After a grant the app waits up to two seconds to regain focus. Repeat on Android with the system overlay and test denial and retry on both phones.

@@ -54,12 +54,11 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Compare with [the first run with an overlapping read](https://github.com/ammarhijran/language/actions/runs/49642260931)
-  at `bc632bed`. Welcome took 27.514 s on iPhone and 12.504 s on iPad. Both first
-  launches missed eight seconds and both relaunches passed. The simulator now keeps
-  the first observation of each sampled stage. Some stages can still finish between
-  samples. Time a real tap on fresh and saved profiles as well.
-  Keep retries, visibility changes and unfinished erasures in the regression checks.
+- Compare the single-window build with [the previous simulator build](https://github.com/ammarhijran/language/actions/runs/49657588248)
+  at `561ee326`. Welcome took 15.730 s on iPhone and 18.545 s on iPad on first launch.
+  Both relaunches passed. That package still declared a generic Main storyboard along
+  with the custom scene. The package alone cannot show how often UIKit initialized a bridge.
+  Keep the same eight-second limit. Check fresh installs and upgrades with saved profiles.
   See the [recorded runs](docs/mobile-parity.md#recorded-runs).
 - Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
   Treat timeouts as limits on the runner. Time the first usable screen separately on a real
@@ -210,6 +209,7 @@ cases to repeat when changing the corresponding feature.
 
 | Trigger | What to verify |
 | --- | --- |
+| Apple window or bridge changes | Keep window creation in `SceneDelegate` with `VerbuzoViewController`. Inspect the built simulator app for a stale Main storyboard and a missing LaunchScreen. Exercise app links, iPad rotation and paired Practice after an upgrade. |
 | Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py` before Xcode. Report helper failures separately from launch failures. The Mac beta script and GitHub Actions use different DerivedData directories. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. |
 | Course startup | Keep the hints in `index.html` aligned with the selected course’s static imports. `node --test tests/themes.test.js` covers all four. Check in WebKit and Chromium that a slow course entry file does not delay its phonetics request and that no reading texts or unrelated course start loading on a fresh profile. |
 | Apple launch and relaunch | Verify each new process survives eight seconds. For fresh iOS Simulator Debug builds also require Welcome and an interactive Continue button. Reject a readiness result from another launch attempt or process ID. Test a delayed host read, repeated stages, corrupt history, and the 8,000 and 8,001 ms boundary. Keep the check out of device and release builds. |

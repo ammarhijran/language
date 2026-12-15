@@ -19,6 +19,18 @@ def runtime(platform, version, *models):
                 isAvailable=True, version=version, supportedDeviceTypes=[dict(identifier=m) for m in models])
 
 
+def phone_info():
+    return dict(CFBundleIdentifier=ci.BUNDLE, CFBundleExecutable="App", UIDeviceFamily=[1, 2],
+                MinimumOSVersion="15.0", UILaunchStoryboardName="LaunchScreen",
+                UIApplicationSceneManifest={
+                    "UIApplicationSupportsMultipleScenes": False,
+                    "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [
+                        {"UISceneConfigurationName": "Default Configuration",
+                         "UISceneDelegateClassName": "App.SceneDelegate"}
+                    ]},
+                })
+
+
 class SimulatorTests(unittest.TestCase):
     def check_product_path(self, expected, *args):
         # Stop at product inspection, before querying the local Xcode installation.
@@ -88,11 +100,35 @@ class SimulatorTests(unittest.TestCase):
         watch = runtime("watchOS", "11", ci.TYPE + "Apple-Watch-Ultra-49mm", WATCH)
         self.assertEqual(ci.choose([watch], [], True, (10,))[0], WATCH)
 
+    def test_phone_rejects_another_storyboard_or_missing_scene_delegate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            base = path / "Base.lproj"
+            (base / "LaunchScreen.storyboardc").mkdir(parents=True)
+            for key in ("UIMainStoryboardFile", "UIMainStoryboardFile~ipad",
+                        "UISceneStoryboardFile", "UISceneDelegateClassName", "UISceneConfigurationName"):
+                info = phone_info()
+                scene = info["UIApplicationSceneManifest"]["UISceneConfigurations"]["UIWindowSceneSessionRoleApplication"][0]
+                target = info if key.startswith("UIMain") else scene
+                target[key] = "Main"
+                (path / "Info.plist").write_bytes(plistlib.dumps(info))
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, "scene"):
+                    ci.product(path, False)
+            (path / "Info.plist").write_bytes(plistlib.dumps(phone_info()))
+            (base / "Main.storyboardc").mkdir()
+            with self.assertRaisesRegex(ValueError, "storyboard"):
+                ci.product(path, False)
+            (base / "Main.storyboardc").rmdir()
+            (base / "LaunchScreen.storyboardc").rmdir()
+            with self.assertRaisesRegex(ValueError, "storyboard"):
+                ci.product(path, False)
+
     def test_device_families_and_watch_pairing(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
-            info = dict(CFBundleIdentifier=ci.BUNDLE, CFBundleExecutable="App",
-                        UIDeviceFamily=[1], MinimumOSVersion="15.0")
+            info = phone_info()
+            info["UIDeviceFamily"] = [1]
+            (path / "Base.lproj/LaunchScreen.storyboardc").mkdir(parents=True)
             (path / "Info.plist").write_bytes(plistlib.dumps(info))
             with self.assertRaises(ValueError):
                 ci.product(path, False)

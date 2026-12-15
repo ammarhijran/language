@@ -70,6 +70,25 @@ def sim(*args, timeout=25, attempt=None):
                           stdout=subprocess.PIPE, text=True, env=env).stdout.strip()
 
 
+def check_scene(path, info):
+    # UIKit must not install a generic Capacitor controller before SceneDelegate
+    # creates Verbuzo's window. The splash plugin still uses LaunchScreen.
+    manifest = info.get("UIApplicationSceneManifest")
+    expected = {
+        "UIApplicationSupportsMultipleScenes": False,
+        "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [
+            {"UISceneConfigurationName": "Default Configuration", "UISceneDelegateClassName": "App.SceneDelegate"}
+        ]},
+    }
+    if manifest != expected or any(key.startswith(("UIMainStoryboardFile", "UIApplicationSceneManifest~",
+                                                   "UIApplicationSceneManifest-")) for key in info):
+        raise ValueError("Expected a single programmatic Verbuzo scene")
+    if (info.get("UILaunchStoryboardName") != "LaunchScreen" or
+            not (path / "Base.lproj/LaunchScreen.storyboardc").is_dir() or
+            (path / "Main.storyboardc").exists() or any(path.glob("*.lproj/Main.storyboardc"))):
+        raise ValueError("Expected the launch storyboard without a second application storyboard")
+
+
 def product(app, watch):
     path = app / "Watch/VerbuzoWatch.app" if watch else app
     info = plistlib.loads((path / "Info.plist").read_bytes())
@@ -79,6 +98,8 @@ def product(app, watch):
         raise ValueError("Unexpected simulator app identity")
     if sorted(info.get("UIDeviceFamily", [])) != ([4] if watch else [1, 2]):
         raise ValueError("Expected a universal iPhone and iPad app and watch family 4")
+    if not watch:
+        check_scene(path, info)
     if watch and (info.get("WKCompanionAppBundleIdentifier") != BUNDLE
                   or info.get("WKRunsIndependentlyOfCompanionApp") is not True):
         raise ValueError("Expected an independently runnable Verbuzo watch app")
