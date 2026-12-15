@@ -68,9 +68,9 @@ class SimulatorTests(unittest.TestCase):
             self.assertNotIn("booted", args)
             if action == "launch":
                 return ci.BUNDLE + ": " + next(pids)
-        with patch("builtins.print"), patch.object(ci, "sim", side_effect=fake) as sim, patch.object(ci.time, "sleep") as wait, \
+        with patch("builtins.print") as printer, patch.object(ci, "sim", side_effect=fake) as sim, patch.object(ci.time, "sleep") as wait, \
              patch.object(ci.subprocess, "check_output", return_value=command) as ps:
-            self.sim = sim
+            self.sim, self.printer = sim, printer
             ci.exercise((MINI, "runtime"), Path("App.app"), ci.BUNDLE, "App")
             self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "102"])
             self.assertEqual([call.args for call in wait.call_args_list], [(8,), (8,)])
@@ -78,6 +78,14 @@ class SimulatorTests(unittest.TestCase):
     def test_launch_twice_on_only_the_new_device(self):
         self.run_mock(iter(["101", "102"]))
         self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_slow_launch_is_reported_separately_from_the_liveness_check(self):
+        with patch.object(ci.time, "monotonic", side_effect=[0, 46, 60, 62]):
+            self.run_mock(iter(["101", "102"]))
+        self.assertEqual([call.kwargs["timeout"] for call in self.sim.call_args_list
+                          if call.args[0] == "launch"], [120, 120])
+        self.printer.assert_any_call("::warning::App launch command took 46.0s", flush=True)
+        self.printer.assert_any_call("App relaunch command took 2.0s", flush=True)
 
     def test_unexpected_process_or_pid_fails_and_cleans_up(self):
         for responses, command in [(["101"], "Other"), (["0"], "App"), (["101", "101"], "App")]:

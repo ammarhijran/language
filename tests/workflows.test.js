@@ -52,3 +52,13 @@ test('Pages deploys from main without executing project code in the deployment j
   assert.match(deploy, /needs: build[\s\S]+pages: write[\s\S]+id-token: write[\s\S]+deploy-pages@/);
   assert.doesNotMatch(deploy, /checkout@|\brun:/);
 });
+
+test('simulator checks release the created phone and still probe the watch if iPad fails', () => {
+  const ios = workflow('ios');
+  assert.ok(ios.indexOf('simctl delete "$DEVICE"') > ios.indexOf('simctl shutdown "$DEVICE"'));
+  assert.ok(ios.indexOf('simctl delete "$DEVICE"') < ios.indexOf('scripts/check_simulators.py ipad'));
+  assert.ok(ios.includes("!cancelled() && steps.phone.outcome == 'success'"));
+  assert.ok(ios.includes("!cancelled() && steps.simulator_app.outcome == 'success'"));
+  assert.ok(ios.includes("!cancelled() && steps.wrist.outcome == 'success' && steps.wrist.outputs.status == 'available'"));
+  assert.doesNotMatch(ios, /continue-on-error|simctl (?:shutdown|delete) (?:all|booted)/);
+});

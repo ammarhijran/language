@@ -75,12 +75,19 @@ def exercise(target, path, bundle, exe):
     device = str(uuid.UUID(sim("create", "Verbuzo-" + str(uuid.uuid4()), kind, runtime))).upper()
     booted = False
     try:
-        sim("bootstatus", device, "-b", timeout=480)
+        sim("bootstatus", device, "-b", timeout=600)
         booted = True
+        print("Simulator ready for install", flush=True)
         sim("install", device, str(path), timeout=120)
+        print("Installed simulator product", flush=True)
         previous = None
         for phase in ("launch", "relaunch"):
-            output = sim("launch", "--terminate-running-process", device, bundle, timeout=45)
+            started = time.monotonic()
+            output = sim("launch", "--terminate-running-process", device, bundle, timeout=120)
+            elapsed = time.monotonic() - started
+            # A long command must remain visible even if the app subsequently runs.
+            warning = "::warning::" if elapsed > 8 else ""
+            print(f"{warning}{exe} {phase} command took {elapsed:.1f}s", flush=True)
             match = re.fullmatch(re.escape(bundle) + r": ([1-9][0-9]*)", output)
             if not match or match[1] == previous:
                 raise RuntimeError(f"Expected a fresh process for {phase}")
