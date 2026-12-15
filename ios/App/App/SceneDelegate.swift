@@ -87,6 +87,10 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 if (location.hash !== '#/welcome') return 'route';
                 const visible = el => {
                     if (!el || el.disabled) return false;
+                    // A transparent entrance frame can still receive a tap.
+                    for (let node = el; node; node = node.parentElement) {
+                        if (Number(getComputedStyle(node).opacity) === 0) return false;
+                    }
                     const r = el.getBoundingClientRect();
                     return r.width > 0 && r.height > 0 &&
                         el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));

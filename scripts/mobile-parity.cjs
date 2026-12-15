@@ -906,6 +906,13 @@ async function checkWelcomeProbe(browser) {
         assert.equal(await p.evaluate(script), stage);
         await item.evaluate(el => el.style.removeProperty('visibility'));
       }
+      // An opacity-zero control can still win a hit test during the entrance.
+      for (const [selector, stage] of [['.welcome-body', 'heading'], ['.welcome .lang-card', 'language'], ['.welcome-foot', 'continue']]) {
+        const item = p.locator(selector).first();
+        await item.evaluate(el => el.style.setProperty('opacity', '0', 'important'));
+        assert.equal(await p.evaluate(script), stage, `A transparent ${selector} cannot be ready`);
+        await item.evaluate(el => el.style.removeProperty('opacity'));
+      }
       const next = p.locator('.welcome-foot .step-next');
       await next.evaluate(el => { el.disabled = true; });
       assert.equal(await p.evaluate(script), 'continue');
