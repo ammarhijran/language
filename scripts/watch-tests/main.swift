@@ -22,6 +22,59 @@ for value in [minimum, maximum] {
 }
 print("Verified live \(WristAction.name) message format, bounds, lifetime and malformed requests.")
 
+func verifyInbox() {
+    var inbox = WristInbox()
+    let action = WristAction.message(value: minimum, now: now)!
+    precondition(inbox.receive(action, now: now) != nil)
+    precondition(inbox.receive(action, now: now) == nil)
+    precondition(inbox.receive(action, now: now + 10) == nil)
+    var busy = WristInbox()
+    for _ in 0..<12 {
+        let live = WristAction.message(value: minimum, now: now)!
+        precondition(busy.receive(live, now: now) != nil)
+    }
+    precondition(busy.receive(action, now: now) == nil)
+    let after = WristAction.message(value: minimum, now: now + 10)!
+    precondition(busy.receive(after, now: now + 10) != nil)
+}
+verifyInbox()
+print("Verified phone duplicate rejection, request limits and expiry.")
+
+func verifyDelivery() {
+    precondition(WristDelivery.accepted(["accepted": true]))
+    precondition(WristDelivery.accepted(["accepted": NSNumber(value: true)]))
+    for invalid: [String: Any] in [
+        [:], ["accepted": false], ["accepted": 1], ["accepted": 1.0],
+        ["accepted": "true"], ["accepted": true, "other": "value"]
+    ] {
+        precondition(!WristDelivery.accepted(invalid))
+    }
+    let start = ContinuousClock.now
+    var delivery = WristDelivery()
+    let cancelled = delivery.begin(at: start)!
+    precondition(delivery.state == .pending && delivery.begin() == nil)
+    delivery.clear()
+    delivery.finish(cancelled, accepted: true, at: start)
+    precondition(delivery.state == .idle)
+    let first = delivery.begin(at: start)!
+    delivery.finish(cancelled, accepted: false, at: start)
+    precondition(delivery.state == .pending)
+    delivery.finish(first, accepted: true, at: start.advanced(by: .milliseconds(11999)))
+    delivery.finish(first, accepted: false, at: start.advanced(by: .seconds(12)))
+    precondition(delivery.state == .accepted)
+    for seconds in [-1, 12, 60] {
+        let late = delivery.begin(at: start)!
+        delivery.finish(late, accepted: true, at: start.advanced(by: .seconds(seconds)))
+        precondition(delivery.state == .retry)
+    }
+    let retry = delivery.begin(at: start)!
+    delivery.finish(retry, accepted: false, at: start)
+    delivery.finish(retry, accepted: true, at: start)
+    precondition(delivery.state == .retry)
+}
+verifyDelivery()
+print("Verified watch response shape, deadlines, interruption, duplicate callbacks and retry.")
+
 precondition(WristAction.name == "practice")
 var round = PhraseRound()
 precondition(round.queue.count == 7)

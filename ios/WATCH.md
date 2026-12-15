@@ -12,6 +12,10 @@ Test large text, Arabic reading direction and VoiceOver on a small watch. Verify
 
 The two targets share [WristLink.swift](App/WristLink.swift). WatchConnectivity sends an explicit, short-lived message with an action, integer, identifier and timestamp. The phone checks pairing, installation, protected data availability and foreground status. It rejects stale or duplicate requests and hands validated fields to the local Capacitor page only. The page may decline. There is no background queue, personal data sync or new server. Use synthetic data for testing.
 
+A failed WatchConnectivity activation can retry when the iPhone returns to the foreground or the wearer requests the action again. The phone only accepts a fresh request while the local app is active and focused. The watch waits up to 12 seconds for a matching reply. A timeout does not undo a request the phone already handled.
+
+Interrupt a request, return and send another from the same watch card. A late reply must leave the new status and study queue intact. Confirm the paired iPhone opens only Practice setup.
+
 ## Building and testing
 
 1. Use the repository's [iOS instructions](../docs/IOS-BETA.md) with the watchOS and iOS platforms installed in Xcode. The companion identifier is `com.ammarmahdi.lisan.watchkitapp`. Both products must have matching marketing versions and build numbers.

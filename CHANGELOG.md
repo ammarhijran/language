@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On Apple Watch, retry a Practice request after a connection failure. An expired or interrupted reply cannot replace the new result.
+
 - iPhone now opens with the violet Verbuzo artwork used on Android. Both apps discard interrupted recordings and stop listening when sent to the background.
 - Transfer codes work on older phones by default. Compression is optional. A changed passphrase clears the previous code, and a failed save leaves local progress unchanged.
 - Native file sharing now uses separate temporary copies and cleans up expired files. Exported words and notes stay text in spreadsheet applications.

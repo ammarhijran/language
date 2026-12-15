@@ -16,10 +16,10 @@ struct WristAction {
 
     init?(_ fields: [String: Any], now: Double) {
         guard fields.count == 4, fields["action"] as? String == Self.name,
-              let rawID = fields["id"] as? String, rawID.count == 36, let id = UUID(uuidString: rawID),
-              let raw = fields["value"] as? String, raw.count <= 8,
+              let rawID = fields["id"] as? String, rawID.utf8.count == 36, let id = UUID(uuidString: rawID),
+              let raw = fields["value"] as? String, raw.utf8.count <= 8,
               let value = Int(raw), raw == String(value), Self.allowed.contains(value),
-              let stamp = fields["sent"] as? String, stamp.count <= 25,
+              let stamp = fields["sent"] as? String, stamp.utf8.count <= 25,
               let sent = Double(stamp), now.isFinite, sent.isFinite,
               now >= sent - 2, now < sent + 10 else { return nil }
         self.id = id
@@ -27,6 +27,61 @@ struct WristAction {
         self.expires = sent + 10
     }
 }
+
+// The foreground phone remembers only a bounded set of live identifiers.
+// A declined request cannot run later when a screen becomes available.
+struct WristInbox {
+    private var received: [UUID: Double] = [:]
+
+    mutating func receive(_ fields: [String: Any], now: Double) -> WristAction? {
+        guard let action = WristAction(fields, now: now) else { return nil }
+        received = received.filter { $0.value > now }
+        guard received[action.id] == nil, received.count < 12 else { return nil }
+        received[action.id] = action.expires
+        return action
+    }
+}
+
+#if !os(iOS)
+import CoreFoundation
+
+// The main queue can be suspended. Never infer freshness from which callback
+// runs first. Only a matching, live request can change the visible result.
+struct WristDelivery {
+    enum State { case idle, pending, accepted, retry }
+    static let timeout = 12
+    private(set) var state = State.idle
+    private var pending: (id: UUID, start: ContinuousClock.Instant)?
+
+    mutating func begin(at instant: ContinuousClock.Instant = .now) -> UUID? {
+        guard pending == nil else { return nil }
+        let id = UUID()
+        pending = (id, instant)
+        state = .pending
+        return id
+    }
+
+    mutating func clear() {
+        pending = nil
+        state = .idle
+    }
+
+    // WatchConnectivity bridges property-list booleans and integers to
+    // NSNumber. A numeric 1 must not masquerade as a phone acknowledgement.
+    static func accepted(_ response: [String: Any]) -> Bool {
+        guard response.count == 1, let answer = response["accepted"] as? NSNumber,
+              CFGetTypeID(answer) == CFBooleanGetTypeID() else { return false }
+        return answer.boolValue
+    }
+
+    mutating func finish(_ id: UUID, accepted: Bool, at instant: ContinuousClock.Instant = .now) {
+        guard let pending, pending.id == id else { return }
+        self.pending = nil
+        let elapsed = pending.start.duration(to: instant)
+        state = accepted && elapsed >= .zero && elapsed < .seconds(Self.timeout) ? .accepted : .retry
+    }
+}
+#endif
 
 #if os(iOS) || os(watchOS)
 import WatchConnectivity
@@ -41,6 +96,7 @@ import WebKit
 final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
     static let shared = WristLink()
     private override init() { super.init() }
+    private var activating = false
 
     func connect() {
         #if os(iOS)
@@ -48,53 +104,50 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
         #endif
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
-        if session.delegate == nil {
-            session.delegate = self
-            session.activate()
-        }
+        if session.delegate == nil { session.delegate = self }
+        // Failed activation leaves this delegate installed. An explicit retry
+        // or foreground entry may activate again, never while already starting.
+        guard session.delegate === self, !activating, session.activationState == .notActivated else { return }
+        activating = true
+        session.activate()
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
+    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        DispatchQueue.main.async { [weak self] in self?.activating = false }
+    }
 
     #if os(watchOS)
-    enum Delivery { case idle, pending, accepted, retry }
-    @Published private(set) var delivery = Delivery.idle
-    private var pending: UUID?
+    @Published private var request = WristDelivery()
+    var delivery: WristDelivery.State { request.state }
 
-    func clear() {
-        pending = nil
-        delivery = .idle
-    }
+    func clear() { request.clear() }
 
     func send(_ value: Int) {
-        guard pending == nil else { return }
+        guard let ticket = request.begin() else { return }
         connect()
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,
               WCSession.default.isReachable,
               let message = WristAction.message(value: value, now: Date().timeIntervalSince1970) else {
-            delivery = .retry
+            request.finish(ticket, accepted: false)
             return
         }
-        let ticket = UUID()
-        pending = ticket
-        delivery = .pending
-        func finish(_ result: Bool) {
+        func finish(_ accepted: Bool) {
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.pending == ticket else { return }
-                self.pending = nil
-                self.delivery = result ? .accepted : .retry
+                self?.request.finish(ticket, accepted: accepted)
             }
         }
         WCSession.default.sendMessage(message, replyHandler: { response in
-            finish(response["accepted"] as? Bool == true)
+            finish(WristDelivery.accepted(response))
         }, errorHandler: { _ in finish(false) })
-        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { finish(false) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(WristDelivery.timeout)) { finish(false) }
     }
     #else
-    private var received: [UUID: Double] = [:]
+    private var inbox = WristInbox()
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
-    func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    func sessionDidDeactivate(_ session: WCSession) {
+        DispatchQueue.main.async { [weak self] in self?.connect() }
+    }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any],
                  replyHandler: @escaping ([String: Any]) -> Void) {
@@ -102,11 +155,9 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
             let now = Date().timeIntervalSince1970
             let reply: (Bool) -> Void = { replyHandler(["accepted": $0]) }
             guard let self, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-                  UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable,
-                  let action = WristAction(message, now: now) else { return reply(false) }
-            self.received = self.received.filter { $0.value > now }
-            guard self.received[action.id] == nil, self.received.count < 12 else { return reply(false) }
-            self.received[action.id] = action.expires
+                  let action = self.inbox.receive(message, now: now),
+                  UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable
+            else { return reply(false) }
             self.handle(action, reply: reply)
         }
     }
@@ -123,7 +174,8 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
         // The UI must explicitly accept it in the current state. Never queue a future write.
         page.callAsyncJavaScript("""
             if (location.protocol !== 'capacitor:' || location.hostname !== 'localhost' ||
-                document.hidden || Date.now() >= expiry) return false;
+                document.hidden || !document.hasFocus() || Date.now() < expiry - 12000 ||
+                Date.now() >= expiry) return false;
             return !window.dispatchEvent(new CustomEvent('watch-quick-action', {
                 cancelable: true, detail: { action: name, value: amount }
             }));
