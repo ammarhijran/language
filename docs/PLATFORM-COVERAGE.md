@@ -2,6 +2,8 @@
 
 This review covers `parity/iphone-features`. Internal iPhone build 2 came from `44da4a40`. That upload predates the new course-language check, recording cleanup and native feedback. The checks below apply to a **new build** from this branch.
 
+**Course startup.** Time a language selection on Welcome, finish setup and save a phrase. For each course, close the app and reopen it offline. Check that the correct course, speaker and saved phrase return and time the first action on Home. Use the same phone and tablet for comparisons. A simulated delay while loading course files cannot predict the time a real device will take.
+
 **Microphone interruptions.** On a fresh iPhone installation, grant speech and microphone access at the system prompt and return to practice. Then open Control Center during scoring, recording and playback of a private recording. Verify each stops, no late score is applied and no recording restarts on return. A real permission dialog can take as long as needed. After a grant the app waits up to two seconds to regain focus. Repeat on Android with the system overlay and test denial and retry on both phones.
 
 [Both packages](../scripts/build-web.js) contain the same four courses, five tabs, reading, speaking practice, phrasebook, progress, settings and offline content. No course or tab has an iPhone exclusion. The [Android registrations](../android/app/capacitor.build.gradle) and [iOS Podfile](../ios/App/Podfile) list the same ten plugins. The differences below come from platform services and feature checks.

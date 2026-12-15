@@ -862,6 +862,24 @@ async function checkDelayedLaunch(browser, script) {
   console.log('Delayed startup passed for clean profiles, native progress recovery and pending erasure on both phone bridges.');
 }
 
+// Both requests must start before the course entry point can reveal its imports.
+async function openWelcomeWithHeldCourse(p) {
+  const pack = site + '/js/languages/tr/';
+  const gate = Promise.withResolvers();
+  await p.context().route(pack + 'index.js', async route => {
+    await gate.promise;
+    await route.fallback();
+  }, { times: 1 });
+  try {
+    await Promise.all([
+      p.waitForRequest(pack + 'index.js', { timeout: 5000 }),
+      p.waitForRequest(pack + 'phonetics.js', { timeout: 5000 }),
+      p.goto(site + '/', { waitUntil: 'commit' }),
+    ]);
+  } finally { gate.resolve(); }
+  await p.waitForLoadState('load');
+}
+
 // Exercise the simulator's readiness predicate without using an Apple SDK.
 async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
@@ -877,7 +895,7 @@ async function checkWelcomeProbe(browser) {
         const file = new URL(request.url()).pathname;
         if (file.endsWith('.js')) scripts.add(file);
       });
-      await p.goto(site + '/');
+      await openWelcomeWithHeldCourse(p);
       await p.waitForFunction(ready);
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
       assert.ok(scripts.size <= 70, 'Too many startup modules');

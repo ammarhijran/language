@@ -240,6 +240,24 @@ function firstPaint(p) {
   vm.runInNewContext(code, { document: p.document, localStorage: p.localStorage, window: { matchMedia: p.matchMedia }, matchMedia: p.matchMedia, JSON });
 }
 
+test('first paint preloads exactly the selected course and its static dependencies', () => {
+  for (const lang of ['tr', 'uk', 'ja', 'ar', undefined, ['ar'], '../ja', 'constructor']) {
+    const code = ['tr', 'uk', 'ja', 'ar'].includes(lang) ? lang : 'tr';
+    const base = 'js/languages/' + code + '/';
+    const required = new Set([base + 'index.js']);
+    for (const file of required) {
+      for (const [, name] of read(file).matchAll(/^\s*(?:import|export)\s+(?:[^'"]*?from\s+)?['"]\.\/([\w-]+\.js)['"]/gm)) {
+        required.add(base + name);
+      }
+    }
+    const p = page({ stored: { 'lisan:v1': JSON.stringify({ settings: { lang } }) } });
+    const files = [];
+    p.document.head.appendChild = link => files.push([link.rel, link.href]);
+    firstPaint(p);
+    assert.deepEqual(files.sort(), [...required].sort().map(file => ['modulepreload', file]), String(lang));
+  }
+});
+
 test('the page applies the theme before the first paint', () => {
   const html = read('index.html');
   const at = (s) => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; };

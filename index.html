@@ -113,8 +113,15 @@
       if (s.headings === 'serif') r.dataset.headings = 'serif';
       if (s.motion === 'off') r.dataset.motion = 'off';
       var l = s.lang;
-      if (!/^(tr|uk|ja|ar)$/.test(l)) l = 'tr';
-      ['index', 'vocab', 'more', 'grammar', 'examples', 'sounds'].forEach(function (f) {
+      if (typeof l !== 'string' || !/^(tr|uk|ja|ar)$/.test(l)) l = 'tr';
+      // Request the chosen pack's static imports together. Reading texts stay on demand.
+      var extra = {
+        tr: ['phonetics'],
+        uk: ['feminine', 'phonetics'],
+        ja: ['readings', 'kana', 'say', 'homophones'],
+        ar: ['readings', 'translit', 'say', 'feminine']
+      };
+      ['index', 'vocab', 'more', 'grammar', 'examples', 'sounds'].concat(extra[l]).forEach(function (f) {
         var k = document.createElement('link');
         k.rel = 'modulepreload';
         k.href = 'js/languages/' + l + '/' + f + '.js';

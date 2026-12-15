@@ -26,6 +26,8 @@ Both phone bridges also test a held Preferences read with a fresh profile. The b
 
 On a device, keep the app open if a launch stalls. At 15 seconds of page time expect **Still loading…** and a reachable **Try again**. Try larger text, landscape and a small window. A storage error uses its own retry. Confirm the original profile reopens before recording any new progress. These instructions only apply once the loading page itself has loaded.
 
+The page requests the static imports for the course in local settings at the same time as its entry file. Missing or invalid course codes default to Turkish. These hints only schedule downloads. The restore and erase checks still decide which course opens. The first-paint test compares all four courses with their static imports. The mobile checks hold the Turkish entry file until the browser also requests its phonetics module.
+
 The Android and Apple packages again use plain modules from the same `npm run build` output. On a fresh profile the browser check allows at most 70 distinct JavaScript files through Welcome. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
 
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
