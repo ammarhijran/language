@@ -453,8 +453,33 @@ function watchPractice(event) {
   if (ctx.inSession || panelOpen() || document.querySelector(
     '#boot, dialog[open], [role="dialog"], [role="alertdialog"], .recall-answer, .recall-card:focus-within',
   ) || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
-  if (path !== 'practice') ctx.go('/practice');
-  event.preventDefault(); // native acknowledgement, synchronous even on the current tab
+  if (path !== 'practice') {
+    // Finish in this dispatch. A queued hashchange could replace a new
+    // lesson after the phone had already acknowledged the request.
+    history.pushState(null, '', '#/practice');
+    render();
+  }
+  if (document.querySelector('#view .practice-modes')) event.preventDefault();
+}
+
+function listenForWatchPractice() {
+  // A press on the phone owns the screen before its click changes the
+  // address. Safari does not always focus the link or button on touch.
+  const held = new Set();
+  window.addEventListener('pointerdown', e => held.add(e.pointerId), true);
+  for (const name of ['pointerup', 'pointercancel']) {
+    window.addEventListener(name, e => held.delete(e.pointerId), true);
+  }
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') held.add(e.key);
+  }, true);
+  window.addEventListener('keyup', e => held.delete(e.key), true);
+  // A system interruption can swallow the release event.
+  window.addEventListener('blur', () => held.clear());
+  document.addEventListener('visibilitychange', () => held.clear());
+  window.addEventListener('watch-quick-action', event => {
+    if (!held.size) watchPractice(event);
+  });
 }
 
 // First launch: show the welcome screen. People who already have progress
@@ -511,6 +536,6 @@ render();
 // The first screen is up: drop the loading screen; on the website, also
 // register the service worker (offline files, update prompt).
 bootDone(ctx);
-if (nativePlatform() === 'ios') window.addEventListener('watch-quick-action', watchPractice);
+if (nativePlatform() === 'ios') listenForWatchPractice();
 planReminders();
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());

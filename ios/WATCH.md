@@ -16,6 +16,10 @@ A failed WatchConnectivity activation can retry when the iPhone returns to the f
 
 Interrupt a request, return and send another from the same watch card. A late reply must leave the new status and study queue intact. Confirm the paired iPhone opens only Practice setup.
 
+A request must stay in the same active phone session. Backgrounding or closing the window retires pending requests. A new page, focus change or visibility change invalidates queued WebKit calls. Only the bundled entry page and its fragment routes can receive an action. Keep the phone active during testing. Interrupt a request, then return promptly and check that the old request does not run. If the phone already acted before an interruption, check the result on the phone before retrying.
+
+Hold a lesson button down and request Practice. Release the phone button and confirm the lesson opens normally. Repeat with Space held on a keyboard and with a pending microphone prompt. From idle Home, a new request should open the Practice menu immediately. Go Back once and verify Home returns.
+
 ## Building and testing
 
 1. Use the repository's [iOS instructions](../docs/IOS-BETA.md) with the watchOS and iOS platforms installed in Xcode. The companion identifier is `com.ammarmahdi.lisan.watchkitapp`. Both products must have matching marketing versions and build numbers.

@@ -37,10 +37,56 @@ struct WristInbox {
         guard let action = WristAction(fields, now: now) else { return nil }
         received = received.filter { $0.value > now }
         guard received[action.id] == nil, received.count < 12 else { return nil }
+        // A delayed request must not displace a newer phone action.
+        guard !received.values.contains(where: { $0 > action.expires }) else { return nil }
         received[action.id] = action.expires
         return action
     }
 }
+
+#if !os(watchOS)
+// WatchConnectivity calls from a private queue. Bind delivery to the same
+// uninterrupted foreground visit before dispatching to the UI thread.
+final class WristVisit {
+    private let lock = NSLock()
+    private var active: UUID?
+
+    func enter() {
+        lock.lock()
+        defer { lock.unlock() }
+        active = UUID()
+    }
+
+    func leave() {
+        lock.lock()
+        defer { lock.unlock() }
+        active = nil
+    }
+
+    func capture() -> UUID? {
+        lock.lock()
+        defer { lock.unlock() }
+        return active
+    }
+
+    func includes(_ ticket: UUID?) -> Bool {
+        guard let ticket else { return false }
+        return ticket == capture()
+    }
+}
+#endif
+
+#if !os(watchOS)
+// Only the bundled entry document handles watch actions. App routes are
+// fragments of this URL. Other local resources are not app entry points.
+func isWatchPage(_ url: URL?) -> Bool {
+    guard let url, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          parts.scheme == "capacitor", parts.host == "localhost",
+          parts.user == nil, parts.password == nil, parts.port == nil, parts.query == nil
+    else { return false }
+    return ["", "/", "/index.html"].contains(parts.percentEncodedPath)
+}
+#endif
 
 #if !os(iOS)
 import CoreFoundation
@@ -142,6 +188,26 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(WristDelivery.timeout)) { finish(false) }
     }
     #else
+    // A script submitted to WebKit can run after focus returns. A fresh
+    // document or any interruption invalidates calls issued before it.
+    static func prepare(_ page: WKWebView?) {
+        let boundary = WKUserScript(source: """
+            (() => {
+                let changed = Date.now();
+                const advance = () => { changed = Date.now(); };
+                for (const event of ['pagehide', 'pageshow', 'blur', 'focus']) {
+                    window.addEventListener(event, advance);
+                }
+                document.addEventListener('visibilitychange', advance);
+                Object.defineProperty(window, '__wristCurrent', {
+                    value: received => received > changed && received <= Date.now()
+                });
+            })();
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        page?.configuration.userContentController.addUserScript(boundary)
+    }
+
+    let visit = WristVisit()
     private var inbox = WristInbox()
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -151,36 +217,45 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any],
                  replyHandler: @escaping ([String: Any]) -> Void) {
+        let received = Date().timeIntervalSince1970
+        let ticket = visit.capture()
         DispatchQueue.main.async { [weak self] in
             let now = Date().timeIntervalSince1970
             let reply: (Bool) -> Void = { replyHandler(["accepted": $0]) }
             guard let self, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-                  let action = self.inbox.receive(message, now: now),
+                  let action = self.inbox.receive(message, now: now), self.visit.includes(ticket),
                   UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable
             else { return reply(false) }
-            self.handle(action, reply: reply)
+            self.handle(action, visit: ticket, received: received, reply: reply)
         }
     }
 
-    private func handle(_ action: WristAction, reply: @escaping (Bool) -> Void) {
+    private func handle(_ action: WristAction, visit ticket: UUID?, received: Double,
+                        reply: @escaping (Bool) -> Void) {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
                   .first(where: { $0.activationState == .foregroundActive }),
               let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController as? CAPBridgeViewController,
               root.presentedViewController == nil, let page = root.webView,
-              !page.isLoading, page.url?.scheme == "capacitor", page.url?.host == "localhost" else {
+              !page.isLoading, isWatchPage(page.url) else {
             return reply(false)
         }
         // A fixed, local event with typed arguments. No watch-provided script, URL or HTML.
         // The UI must explicitly accept it in the current state. Never queue a future write.
         page.callAsyncJavaScript("""
-            if (location.protocol !== 'capacitor:' || location.hostname !== 'localhost' ||
-                document.hidden || !document.hasFocus() || Date.now() < expiry - 12000 ||
+            if (location.protocol !== 'capacitor:' || location.host !== 'localhost' ||
+                location.username || location.password || location.search ||
+                !['', '/', '/index.html'].includes(location.pathname) ||
+                document.visibilityState !== 'visible' || !document.hasFocus() ||
+                window.__wristCurrent?.(received) !== true || Date.now() < expiry - 12000 ||
                 Date.now() >= expiry) return false;
             return !window.dispatchEvent(new CustomEvent('watch-quick-action', {
                 cancelable: true, detail: { action: name, value: amount }
             }));
-            """, arguments: ["name": WristAction.name, "amount": action.value, "expiry": action.expires * 1000],
-             in: nil, in: .page) { result in
+            """, arguments: ["name": WristAction.name, "amount": action.value,
+                             "received": floor(received * 1000), "expiry": action.expires * 1000],
+             in: nil, in: .page) { [weak self] result in
+            guard self?.visit.includes(ticket) == true, Date().timeIntervalSince1970 < action.expires
+            else { return reply(false) }
             switch result {
             case .success(let response): reply(response as? Bool == true)
             case .failure: reply(false)

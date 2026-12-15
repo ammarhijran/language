@@ -5,7 +5,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func sceneDidBecomeActive(_ scene: UIScene) {
+        WristLink.shared.visit.enter()
         WristLink.shared.connect()
+    }
+
+    func sceneWillResignActive(_ scene: UIScene) {
+        WristLink.shared.visit.leave()
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        WristLink.shared.visit.leave()
     }
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
@@ -31,6 +40,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // Capacitor 8 reads the phone orientation list from the base plist key.
 // Honour the full iPad list, including upside-down, in resizable windows.
 private final class VerbuzoViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        WristLink.prepare(webView)
+    }
+
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         UIDevice.current.userInterfaceIdiom == .pad ? .all : super.supportedInterfaceOrientations
     }

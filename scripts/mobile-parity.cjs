@@ -174,8 +174,13 @@ async function openApp(browser, os, { width, height, ua }, desktop = false) {
   return { ctx, p, button, go, problems, setOffline };
 }
 
-const requestPractice = (p, detail = { action: 'practice', value: 0 }) =>
-  p.evaluate(detail => !window.dispatchEvent(new CustomEvent('watch-quick-action', { cancelable: true, detail })), detail);
+const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.evaluate(detail => {
+  const accepted = !window.dispatchEvent(new CustomEvent('watch-quick-action', { cancelable: true, detail }));
+  if (accepted && (location.hash !== '#/practice' || !document.querySelector('#view .practice-modes'))) {
+    throw Error('Watch received an acknowledgement before Practice was ready');
+  }
+  return accepted;
+}, detail);
 
 async function check(browser, os) {
   verifyBundle(os);
@@ -222,6 +227,7 @@ async function check(browser, os) {
 
   for (const route of tabs) {
     await go(route);
+    if (!route && os === 'android') assert.equal(await requestPractice(p), false, 'Apple Watch event is iOS only');
     await shot(route || 'home');
   }
   assert.deepEqual(screens.home.tabs, ['#/', '#/learn', '#/practice', '#/phrases', '#/me']);
@@ -690,6 +696,41 @@ async function checkWatch(browser) {
   const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
   try {
     await go('');
+    const lesson = p.locator('a[href="#/learn/essentials"]').first();
+    await lesson.scrollIntoViewIfNeeded();
+    const box = await lesson.boundingBox();
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.down();
+    assert.equal(await requestPractice(p), false, 'the lesson press wins before its click changes the URL');
+    await p.mouse.up();
+    await p.locator('body.in-session').waitFor();
+    assert.equal(await requestPractice(p), false, 'cannot leave a lesson');
+    assert.equal(await p.evaluate(() => location.hash), '#/learn/essentials');
+    await go('mywords');
+    const draft = p.locator('#mw-tr');
+    await draft.fill('unfinished');
+    await draft.blur();
+    assert.equal(await requestPractice(p), false, 'a draft is still busy after the keyboard closes');
+    assert.equal(await draft.inputValue(), 'unfinished');
+    await go('');
+    await p.locator('.wotd').waitFor();
+    await p.keyboard.down('Space');
+    assert.equal(await requestPractice(p), false, 'an activation key is still held');
+    await p.keyboard.up('Space');
+    // Isolate the microphone guard from the separate route guard. A native
+    // permission prompt can still be open while the lesson is closing.
+    await p.evaluate(async () => {
+      const speech = await import('/js/speech.js');
+      mock.holdRecording = true;
+      mock.recording = speech.startRecording({ maxMs: 60000 });
+    });
+    assert.equal(await requestPractice(p), false, 'cannot interrupt a pending microphone grant');
+    await p.evaluate(async () => { mock.grantRecording(); await mock.recording; });
+    assert.equal(await requestPractice(p), false, 'a live recording owns the microphone');
+    await p.evaluate(() => { mock.active(false); mock.active(true); });
+    assert.equal(await p.evaluate(async () => (await mock.recording).stopped), null);
+    assert.equal(await p.evaluate(() => mock.released), 1);
+    assert.equal(await p.evaluate(() => location.hash), '#/', 'declined requests do not replay on resume');
     await p.evaluate(() => {
       const dialog = document.createElement('dialog');
       document.body.append(dialog);
@@ -711,10 +752,20 @@ async function checkWatch(browser) {
       { action: 'practice', value: 0, route: '/practice/mixed' }]) assert.equal(await requestPractice(p, request), false);
     const state = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), mock.starts, mock.prompts, mock.clips, mock.spoken]);
     const before = await state();
-    assert.equal(await requestPractice(p), true);
+    await p.dispatchEvent('.wotd', 'pointerdown', { pointerType: 'touch', pointerId: 7 });
+    assert.equal(await requestPractice(p), false, 'touch is still held');
+    await p.dispatchEvent('.wotd', 'pointercancel', { pointerType: 'touch', pointerId: 7 });
+    assert.equal(await requestPractice(p), true, 'a cancelled gesture no longer blocks Practice');
     await p.waitForURL('**/#/practice');
     await button('Start').waitFor();
     assert.deepEqual(await state(), before, 'navigation alone never starts a round or changes progress');
+    const mode = p.locator('.practice-modes button').filter({ hasText: 'Listening' });
+    await mode.tap();
+    assert.equal(await requestPractice(p), true, 'already on Practice');
+    assert.equal(await mode.getAttribute('aria-pressed'), 'true', 'do not reset the selected exercise');
+    await p.goBack();
+    await p.locator('.wotd').waitFor();
+    assert.equal(await requestPractice(p), true, 'one Back returns to Home');
     await button('Start').tap();
     await p.locator('body.in-session').waitFor();
     assert.equal(await requestPractice(p), false, 'active practice round remains in progress');

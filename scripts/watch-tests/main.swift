@@ -28,6 +28,12 @@ func verifyInbox() {
     precondition(inbox.receive(action, now: now) != nil)
     precondition(inbox.receive(action, now: now) == nil)
     precondition(inbox.receive(action, now: now + 10) == nil)
+    var reordered = WristInbox()
+    let earlier = WristAction.message(value: minimum, now: now - 1)!
+    precondition(reordered.receive(action, now: now) != nil)
+    precondition(reordered.receive(earlier, now: now) == nil)
+    let fresh = WristAction.message(value: minimum, now: now + 1)!
+    precondition(reordered.receive(fresh, now: now + 1) != nil)
     var busy = WristInbox()
     for _ in 0..<12 {
         let live = WristAction.message(value: minimum, now: now)!
@@ -39,6 +45,44 @@ func verifyInbox() {
 }
 verifyInbox()
 print("Verified phone duplicate rejection, request limits and expiry.")
+
+func verifyVisit() {
+    let visit = WristVisit()
+    let sleeping = visit.capture()
+    precondition(!visit.includes(sleeping))
+    visit.enter()
+    let first = visit.capture()
+    precondition(visit.includes(first) && !visit.includes(sleeping))
+    visit.leave()
+    precondition(!visit.includes(first))
+    let interrupted = visit.capture()
+    visit.enter()
+    precondition(!visit.includes(first) && !visit.includes(interrupted))
+    let next = visit.capture()
+    precondition(visit.includes(next))
+    // Even if a lifecycle notification was missed, a new activation
+    // cannot inherit queued work from an older foreground visit.
+    visit.enter()
+    precondition(!visit.includes(next) && visit.includes(visit.capture()))
+}
+verifyVisit()
+print("Verified active delivery and rejection across interruption, resume and reactivation.")
+
+func verifyWatchPage() {
+    for path in ["", "/", "/index.html", "/#/practice", "/index.html#/train"] {
+        precondition(isWatchPage(URL(string: "capacitor://localhost" + path)))
+    }
+    precondition(!isWatchPage(nil))
+    for url in [
+        "https://localhost/", "capacitor://other/", "capacitor://localhost:8080/",
+        "capacitor://user@localhost/", "capacitor://localhost/second.html",
+        "capacitor://localhost/index.html?source=elsewhere", "capacitor://localhost/%69ndex.html"
+    ] {
+        precondition(!isWatchPage(URL(string: url)))
+    }
+}
+verifyWatchPage()
+print("Verified that only the bundled app entry point and its fragment routes are eligible.")
 
 func verifyDelivery() {
     precondition(WristDelivery.accepted(["accepted": true]))
