@@ -125,7 +125,12 @@ function credit(row) {
   add(details, 'p', 'Excerpts trimmed, filtered, faded at the edges, levelled and encoded as MP3. English translations added.');
 }
 let pair = null;
+let playback = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
+window.addEventListener('pagehide', () => stopAll());
 function stopAll(except) {
+  playback++;
+  for (const clip of document.querySelectorAll('.clip')) clip.setAttribute('aria-pressed', 'false');
   pair = null;
   find('#pair').textContent = 'Play both';
   for (const audio of document.querySelectorAll('audio')) {
@@ -159,17 +164,19 @@ function player(clip, label, human) {
     if (!audio.paused) return;
     button.setAttribute('aria-pressed', 'false');
     progress(0);
+    if (pair?.[0] === play && !audio.ended) stopAll();
   };
   async function play() {
+    const ticket = ++playback;
     find('#status').textContent = '';
     audio.currentTime = 0;
     button.setAttribute('aria-pressed', 'true');
     try {
       await audio.play();
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (ticket !== playback) return;
       stopAll();
-      button.setAttribute('aria-pressed', 'false');
+      if (error.name === 'AbortError') return;
       find('#status').textContent = 'Audio could not play. Open this file in a browser with MP3 support.';
     }
   }

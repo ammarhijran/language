@@ -286,7 +286,10 @@ async function check(browser, os) {
   if (os === 'android') assert.equal(await mic.isDisabled(), true);
   assert.equal(await p.evaluate(() => mock.stops), 1);
   assert.equal(await p.locator('.speak-result:visible').count(), 0);
-  if (os === 'ios') await p.evaluate(() => mock.active(true));
+  // Neither OS should accept a queued record action while inactive.
+  await button('Record myself').click();
+  assert.equal(await p.evaluate(() => mock.clips), 0);
+  await p.evaluate(() => mock.active(true));
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
   assert.equal(await requestPractice(p), false, 'watch cannot interrupt a recording');
@@ -299,6 +302,7 @@ async function check(browser, os) {
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
+  await p.evaluate(() => mock.active(true));
   if (os === 'ios') {
     await p.evaluate(() => { mock.holdRecording = true; });
     await button('Record myself').click();
@@ -332,6 +336,7 @@ async function check(browser, os) {
   await p.evaluate(() => { mock.background(); mock.holdModel = false; mock.finishModel(); });
   await p.waitForFunction(() => document.querySelector('.read-recorder .speak-status').textContent === '');
   assert.equal(await p.evaluate(() => mock.plays), 0);
+  await p.evaluate(() => mock.active(true));
   await button('Model, then mine').click();
   await p.waitForFunction(() => mock.plays === 1);
   if (os === 'ios') {
@@ -645,6 +650,36 @@ async function checkWindows(browser, desktop) {
 
 // Exercise a watch request in a separate paired iPhone profile so a test
 // round cannot leak into the phone screenshot or transfer fixtures.
+async function checkHandsFreeInterrupt(browser, os) {
+  const { ctx, p, go, problems } = await openApp(browser, os, phones[os]);
+  try {
+    await go('practice/handsfree/all');
+    await p.evaluate(() => { mock.holdModel = true; });
+    const player = p.locator('.hf-play');
+    await player.click();
+    await p.waitForFunction(() => !!mock.finishModel);
+    const spoken = await p.evaluate(() => {
+      mock.active(false);
+      mock.finishModel();
+      delete mock.finishModel;
+      mock.active(true);
+      return mock.spoken;
+    });
+    await p.getByText('Paused', { exact: true }).waitFor();
+    assert.equal(await p.evaluate(() => mock.spoken), spoken);
+    assert.match(await player.innerText(), /Continue/);
+    await player.click();
+    await p.waitForFunction(() => !!mock.finishModel);
+    assert.equal(await p.evaluate(() => mock.spoken), spoken + 1);
+    await player.click();
+    await p.evaluate(() => mock.finishModel());
+    assert.deepEqual(problems, []);
+    console.log(os, 'hands-free interruption and explicit resume passed');
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function checkWatch(browser) {
   const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
   try {
@@ -695,6 +730,7 @@ async function checkWatch(browser) {
     await checkWindows(browser, false);
     await checkWindows(browser, true);
     await checkWatch(browser);
+    await Promise.all(['ios', 'android'].map(os => checkHandsFreeInterrupt(browser, os)));
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

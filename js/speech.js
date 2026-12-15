@@ -378,7 +378,7 @@ function utter(text, { lang, rate, voice }, onFail) {
 // Resolve the dialect, text and native index against the same list. A new
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
-  if (!ttsSupported()) return Promise.resolve(false);
+  if (inactive || !ttsSupported()) return Promise.resolve(false);
   comparisonListeners.forEach(stop => stop('voice'));
   if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
@@ -550,6 +550,9 @@ function interruptCapture(reason) {
     microphone?.abort();
   }
   comparisonListeners.forEach(stop => stop('capture'));
+  // Retire an in-flight lookup as well as a live utterance. A denied mic
+  // request may return before native recognition ever reaches TTS.stop().
+  if (interruptNativeSpeech) stopNativeSpeech();
 }
 function beginCapture() {
   interruptCapture();
@@ -562,8 +565,13 @@ function endCapture(owner) {
 }
 if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
   plugin('App').addListener('appStateChange', (state) => {
-    if (state?.isActive === false) interruptCapture();
-    else if (state?.isActive === true) checkRecognition();
+    if (state?.isActive === false) {
+      inactive = true;
+      interruptCapture();
+    } else if (state?.isActive === true) {
+      inactive = false;
+      checkRecognition();
+    }
   }).catch(() => {});
 } else if (NATIVE) {
   onAppPause(interruptCapture);
@@ -792,7 +800,6 @@ export const RECOGNITION_ERRORS = {
  */
 export async function startRecording({ maxMs = 5000, signal } = {}) {
   if (signal?.aborted || inactive) return null;
-  if (interruptNativeSpeech) stopNativeSpeech();
   const owner = beginCapture();
   const cancel = () => owner.abort();
   signal?.addEventListener('abort', cancel);

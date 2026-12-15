@@ -41,6 +41,37 @@ async function check(page) {
   await clips.last().tap();
   assert.ok(await audio.last().evaluate(player => player.paused));
 
+  // A user switches players while the old clip is still loading. An error
+  // for the detached source must not interrupt the newly selected clip.
+  await audio.first().evaluate(player => {
+    player.play = () => new Promise((_, reject) => { window.failOld = reject; });
+  });
+  await clips.first().tap();
+  await tabs.nth(2).tap();
+  await clips.last().tap();
+  await page.evaluate(() => window.failOld(new DOMException('old source', 'NotSupportedError')));
+  assert.equal(await page.locator('#status').innerText(), '');
+  assert.ok(await audio.last().evaluate(player => !player.paused));
+  await clips.last().tap();
+
+  // A system pause or a hidden document must retire the whole sequence.
+  for (const reason of ['pause', 'hide']) {
+    await pair.tap();
+    await page.waitForFunction(() => document.querySelector('audio').currentTime > 0);
+    await page.evaluate(reason => {
+      if (reason === 'pause') document.querySelector('audio').pause();
+      else {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+      }
+    }, reason);
+    await page.waitForFunction(() => document.querySelector('#pair').textContent === 'Play both', undefined,
+      { timeout: 1000 });
+    assert.ok(await audio.evaluateAll(players => players.every(player => player.paused)));
+    assert.equal(await page.locator('.clip[aria-pressed=true]').count(), 0);
+  }
+
   for (const tab of await tabs.all()) {
     await tab.tap();
     const course = await tab.textContent();
@@ -70,7 +101,7 @@ async function check(page) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
   try {
     const page = await browser.newPage({
       offline: true, isMobile: true, hasTouch: true, viewport: { width: 320, height: 812 },

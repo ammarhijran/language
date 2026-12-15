@@ -113,6 +113,36 @@ test('iPhone late cancellation success cannot finish a replacement sample or a l
   assert.equal(await third, false);
 });
 
+test('iOS interrupts a pending comparison on focus loss and ignores a late success on pause', async t => {
+  t.after(() => { play = null; spoken.length = 0; setActive(true); });
+  let failed = 0;
+  const compare = () => speech.previewVoice('こんにちは', enhanced, 1, () => failed++);
+  const lookup = compare();
+  setActive(false);
+  setActive(true);
+  assert.equal(await lookup, false);
+  assert.deepEqual(spoken, []);
+  let finish;
+  play = () => new Promise(resolve => { finish = resolve; });
+  const playing = compare();
+  await flush();
+  background();
+  finish({});
+  assert.equal(await playing, false);
+  assert.equal(failed, 0);
+  play = null;
+  assert.equal(await compare(), true);
+});
+
+test('a microphone tap cancels speech before the iOS language and permission checks', async t => {
+  t.after(() => { locales = undefined; actions.length = spoken.length = 0; });
+  locales = () => ({ languages: ['ja-JP'] });
+  const preview = speech.previewVoice('こんにちは', enhanced, 1);
+  assert.equal((await listen().result).error, 'language-not-supported');
+  assert.equal(await preview, false);
+  assert.deepEqual(spoken, []);
+});
+
 test('iPhone Speak stays available for the course after a failed locale check and resume', async () => {
   await flush();
   assert.equal(speech.recognitionSupported(), true);

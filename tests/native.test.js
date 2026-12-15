@@ -66,6 +66,34 @@ test('voice list: a failed first request is retried instead of reporting "no voi
   assert.ok(notified >= 1, 'listeners hear about the voices');
 });
 
+test('leaving Android before a sample voice lookup completes cannot start it later', async t => {
+  const { default: tr } = await import('../js/languages/tr/index.js');
+  const sample = () => speech.sayFor(tr, tr.sampleSentence, { sample: true });
+  t.after(() => listeners['App.appStateChange']({ isActive: true }));
+  const before = countCalls('TextToSpeech', 'speak');
+  const interrupted = sample();
+  listeners['App.appStateChange']({ isActive: false });
+  listeners['App.appStateChange']({ isActive: true });
+  assert.equal(await interrupted, false);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before);
+  assert.equal(await sample(), true);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before + 1);
+});
+
+test('asking for the Android mic retires a pending voice even if permission is denied', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; });
+  handlers.SpeechRecognition = {
+    checkPermissions: () => ({ speechRecognition: 'prompt' }),
+    requestPermissions: () => ({ speechRecognition: 'denied' }),
+  };
+  const before = countCalls('TextToSpeech', 'speak');
+  const pending = speech.speak('Merhaba', { lang: 'tr-TR' });
+  assert.equal((await speech.listen({ lang: 'tr-TR' }).result).error, 'not-allowed');
+  assert.equal(await pending, false);
+  assert.equal(countCalls('TextToSpeech', 'speak'), before);
+});
+
 test('Android rechecks the speech service on return without opening the mic or asking for access', async t => {
   const original = handlers.SpeechRecognition.available;
   const changes = [];
@@ -610,6 +638,12 @@ test('a background interruption aborts a native session even if the recogniser n
   mock.timers.tick(20000);
   await flush();
   assert.equal(countCalls('SpeechRecognition', 'stop'), stops + 1);
+  // Requests queued before the activity resumes must not open a mic or speak.
+  const starts = countCalls('SpeechRecognition', 'start');
+  assert.equal((await speech.listen({ lang: 'tr-TR' }).result).error, 'aborted');
+  assert.equal(countCalls('SpeechRecognition', 'start'), starts);
+  assert.equal(await speech.speak('Merhaba', { lang: 'tr-TR' }), false);
+  listeners['App.appStateChange']({ isActive: true });
   const next = speech.listen({ lang: 'tr-TR', timeout: 3000 });
   await flush();
   mock.timers.tick(3000);
@@ -635,12 +669,14 @@ test('a late native start is stopped again unless the learner began another atte
   assert.equal((await attempt.result).error, 'aborted');
   started();
   assert.equal(stops(), before + 2, 'the engine started after the first stop');
+  listeners['App.appStateChange']({ isActive: true });
   const next = speech.listen({ lang: 'tr-TR' });
   await flush();
   started();
   assert.equal(stops(), before + 2, 'a new active session must be left alone');
   listeners['App.appStateChange']({ isActive: false });
   await next.result;
+  listeners['App.appStateChange']({ isActive: true });
 });
 
 test('Egyptian practice prefers the requested locale and retries only a confirmed missing dialect', async t => {

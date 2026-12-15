@@ -75,6 +75,14 @@ Starting an erase cancels pending file exports immediately. If writing an export
 
 The iOS workflow builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. Booting iOS, installing the app and checking both launches have separate limits of 12, 5 and 6 minutes. A timeout leaves the corresponding check unverified. The artifact requires all three steps to pass. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
 
+### Speech interruption checks
+
+Start a voice comparison, then leave the app before the voice list returns. Returning must not restart the sample. Repeat with a microphone tap and deny access. A late speech callback must neither play over recording nor trigger a false missing-voice warning. The iOS system permission prompt can temporarily cover the app. An actual background transition cancels the recording.
+
+In Hands-free, interrupt playback during a spoken word and between words. The round should pause, release the screen wake request and wait for Continue. The paired browser tests simulate both native bridges. Physical phones still need a lock, call and microphone check.
+
+The separate offline voice comparison page uses two human recording excerpts per language outside Egyptian Arabic. Run `node scripts/voice-smoke.cjs` with Playwright and Chromium to check all five pairs, switching during load and interruptions. The test checks playback only. It cannot judge naturalness or change the voices installed on a phone.
+
 ### Additional Apple simulator checks
 
 After packaging the iPhone simulator build, the same job checks that the app targets both iPhone and iPad, then launches and reopens it on a new iPad mini or standard iPad. The runner also probes its installed watchOS simulators. A compatible runtime and model trigger a standalone launch and relaunch of the embedded watch app. A missing runtime or compatible model produces a warning and skips the watch step. A skipped check leaves watch launch unverified. Read these results separately from the earlier artifact.
@@ -82,6 +90,8 @@ After packaging the iPhone simulator build, the same job checks that the app tar
 Each launch must return a new process ID with the expected executable still running after eight seconds. Only devices created by these checks are installed on and removed. The job shuts down and removes its temporary iPhone before starting the iPad. The iPad and watch steps each have a 20-minute limit. An iPad failure still fails the job and leaves the watch probe eligible. A launch command that takes more than eight seconds emits a separate warning. Its two-minute timeout still fails the step.
 
 [Run 49457026913](https://github.com/ammarhijran/language/actions/runs/49457026913) verified the iPhone 14 Pro Max process twice. On the iPad mini A17 Pro simulator the first launch command timed out at 45 seconds. That run established neither a responsive iPad screen nor a watch launch.
+
+[Run 49459945454](https://github.com/ammarhijran/language/actions/runs/49459945454) subsequently passed launch and relaunch on iPhone 14 Pro Max and iPad mini A17 Pro with iOS 26.5 and Apple Watch Series 6 (40 mm) with watchOS 26.5. The iPad relaunch command took 9.2 seconds. The run used revision `783826d5`, before the speech interruption changes.
 
 The checks do not download a runtime, pair devices or upload additional files. They cannot establish screen usability, watch communication, sensor behavior or Mac availability.
 
