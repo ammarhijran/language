@@ -1,7 +1,7 @@
 import { loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks } from './ui.js';
+import { h, icon, toast, set, applyLooks, isComposingKey } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
@@ -471,6 +471,7 @@ function listenForWatchPractice() {
     window.addEventListener(name, e => held.delete(e.pointerId), true);
   }
   window.addEventListener('keydown', e => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Enter' || e.key === ' ') held.add(e.key);
   }, true);
   window.addEventListener('keyup', e => held.delete(e.key), true);

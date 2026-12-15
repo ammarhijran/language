@@ -171,7 +171,14 @@ async function openApp(browser, os, { width, height, ua }, desktop = false) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
-  return { ctx, p, button, go, problems, setOffline };
+  async function chooseLanguage(code) {
+    await go('language');
+    await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
+    await p.waitForURL('**/#/');
+    await p.locator('.lang-pill [lang=' + code + ']').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+  }
+  return { ctx, p, button, go, problems, setOffline, chooseLanguage };
 }
 
 const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.evaluate(detail => {
@@ -185,7 +192,7 @@ const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.eval
 async function check(browser, os) {
   verifyBundle(os);
   const { width, height } = phones[os];
-  const { ctx, p, button, go, problems, setOffline } = await openApp(browser, os, phones[os]);
+  const { ctx, p, button, go, problems, setOffline, chooseLanguage } = await openApp(browser, os, phones[os]);
   const screens = {};
   const paired = new Map();
   const shot = async (name, compare = false) => {
@@ -396,13 +403,6 @@ async function check(browser, os) {
   await p.evaluate(n => mock.emit('localNotificationActionPerformed', { actionId: 'tap', notification: n }), pending[0]);
   await p.waitForURL('**/#/review');
 
-  async function chooseLanguage(code) {
-    await go('language');
-    await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
-    await p.waitForURL('**/#/');
-    await p.locator('.lang-pill [lang=' + code + ']').waitFor();
-    await p.locator('#boot').waitFor({ state: 'detached' });
-  }
   for (const code of ['uk', 'ja', 'ar']) {
     await chooseLanguage(code);
     await go('settings/audio');
@@ -576,11 +576,52 @@ async function check(browser, os) {
         os + ' ' + code + ' reader overflow with extra large text');
     }
 
+    // Test both packaged phone bridges with the large type and narrow viewport still active.
+    await chooseLanguage('ja');
+    await checkJapaneseInput(p, go);
     assert.deepEqual(problems, []);
     await ctx.close();
-    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer, storage recovery, erase retry and extra large reader controls passed');
+    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer, storage recovery, erase retry, Japanese composition and extra large reader controls passed');
   }
   return { screens, paired, encrypted, receive };
+}
+
+// Simulate the two orders of candidate confirmation, including WebKit's
+// unflagged Enter after compositionend. Only a second, ordinary Enter submits.
+async function checkJapaneseInput(p, go) {
+  const recent = () => p.evaluate(() => JSON.parse(localStorage.getItem('lisan:nav') || '{}').recent?.ja || []);
+  for (const [route, selector] of [['search', '.search-view'], ['phrases', '.phrasebook']]) {
+    await go(route);
+    const field = p.locator(selector + ' .search-bar input');
+    await field.focus();
+    const before = await recent();
+    const url = p.url();
+    await field.evaluate(input => {
+      input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      input.value = 'にほんご';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+    });
+    await p.waitForTimeout(220); // Longer than the search debounce.
+    assert.equal(p.url(), url, route + ' must not route partial text');
+    assert.deepEqual(await recent(), before);
+    assert.ok(await field.evaluate(input => document.activeElement === input));
+    await field.evaluate(input => {
+      input.value = '日本語';
+      input.dispatchEvent(new CompositionEvent('compositionend', { data: input.value, bubbles: true }));
+      input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      const key = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+      Object.defineProperty(key, 'keyCode', { value: 229 });
+      input.dispatchEvent(key);
+    });
+    assert.ok(await field.evaluate(input => document.activeElement === input));
+    assert.deepEqual(await recent(), before);
+    await field.press('Enter');
+    assert.ok(await field.evaluate(input => document.activeElement !== input));
+    assert.ok(decodeURIComponent(p.url()).endsWith('/日本語'));
+    await p.locator(selector + ' .phrase-row').filter({ hasText: '日本語' }).first().waitFor();
+    assert.deepEqual(await recent(), ['日本語']);
+  }
 }
 
 // Resize the same scene. Keep phone comparison images independent of these
@@ -590,7 +631,7 @@ async function checkWindows(browser, desktop) {
   const profile = desktop
     ? { width: 1440, height: 900, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15' }
     : { width: 744, height: 1133, ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' };
-  const { ctx, p, go, button, problems } = await openApp(browser, 'ios', profile, desktop);
+  const { ctx, p, go, button, problems, chooseLanguage } = await openApp(browser, 'ios', profile, desktop);
   const resize = async (width, height) => {
     await p.setViewportSize({ width, height });
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -626,6 +667,10 @@ async function checkWindows(browser, desktop) {
     assert.equal(await requestPractice(p), false, 'settings owns the window');
     await p.keyboard.press('Tab');
     assert.ok(await p.evaluate(() => !!document.activeElement.closest('.panel')));
+    assert.ok(await p.evaluate(() => document.activeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, cancelable: true, bubbles: true }),
+    )), 'a composition cancellation belongs to the keyboard');
+    assert.ok(await p.locator('.panel').isVisible());
     await p.keyboard.press('Escape');
     await p.locator('.panel').waitFor({ state: 'detached' });
     await p.waitForFunction(() => document.activeElement.matches('.top-settings'));
@@ -655,8 +700,10 @@ async function checkWindows(browser, desktop) {
     await p.getByText(/doesn’t support this language/).waitFor();
     assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
 
+    await chooseLanguage('ja');
+    await checkJapaneseInput(p, go);
     assert.deepEqual(problems, []);
-    console.log(model, 'resize, keyboard, reading and missing course speech checked');
+    console.log(model, 'resize, keyboard, Japanese composition, reading and missing course speech checked');
   } finally { await ctx.close(); }
 }
 

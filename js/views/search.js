@@ -2,7 +2,7 @@
 // romanisation, or English, including each entry's other-register form),
 // topics, grammar lessons and Read & Listen texts. Opened from the search
 // button in the top bar; recent searches are kept on this device.
-import { h, icon, set, growList, debounce } from '../ui.js';
+import { h, icon, set, growList, debounce, searchEvents } from '../ui.js';
 import { phraseRow, topicTile, devicePref, setDevicePref, backLink } from '../components.js';
 import { topicCounts } from '../stats.js';
 import { status } from '../srs.js';
@@ -278,8 +278,10 @@ export default function search(ctx, initial = '') {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
     placeholder: `Search ${lang.name} or English…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-    oninput: (e) => { query = e.target.value; later(); },
-    onkeydown: (e) => { if (e.key === 'Enter') { later.cancel(); update(); rememberSearch(lang.code, query); input.blur(); } },
+    ...searchEvents(
+      value => { query = value; later(); },
+      () => { later.cancel(); update(); rememberSearch(lang.code, query); },
+    ),
   });
   const later = debounce(update, 160);
   ctx.onCleanup(() => {
