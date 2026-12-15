@@ -15,6 +15,9 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - Use Node 22.12 or newer. `npm test` runs without an install. For the native projects, `npm ci`
   installs the locked dependencies and patches the iOS speech plugin. Verify the patch with
   `node scripts/patch-ios-speech.mjs --verify`.
+- `npm run build` uses the pinned Rollup WebAssembly package for both Capacitor apps.
+  The website still uses plain modules. Test course changes in both builds. The mobile build
+  compares course exports and serialized data and keeps reading texts separate.
 - For mobile changes, compare the two native web bundles with `npm run check:mobile`, then
   `MOBILE_BROWSER=webkit npm run check:mobile`. See [setup](docs/mobile-parity.md#local-verification)
   for Playwright and the limits of the simulated native services.
@@ -51,15 +54,15 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Recheck first launch and relaunch on iPhone and iPad. At `bd633b0d`, the [first Welcome
-  check](https://github.com/ammarhijran/language/actions/runs/49612904413) saw the iPhone view
-  and a live process but could not confirm interactive controls. Inspect each platform step.
-  The eight-second app limit uses the controller’s clock. Simulator command times are separate.
-- The earlier iPad check had a different failure. At `8d6a18d8`, [run 49607532322](https://github.com/ammarhijran/language/actions/runs/49607532322)
-  booted an iPad mini A17 Pro on iOS 26.5 and installed Verbuzo. The first launch command
-  timed out at 120 seconds. The iPhone 14 Pro Max on iOS 26.5 passed both launches in a
-  single 152-second step. The standalone 40 mm Apple Watch Series 6 on watchOS 26.5
-  passed with command times of 5.3 and 6.2 seconds. These were process checks only.
+- Recheck startup against the [baseline before optimization](https://github.com/ammarhijran/language/actions/runs/49615701325)
+  at `55ffa224`. On iOS 26.5, Welcome took 10,646 ms on iPhone 14 Pro Max and 16,244 ms
+  on iPad mini A17 Pro from controller creation. Both exceeded eight seconds before the
+  probe saw the intro. Both relaunches passed at 4,064 ms and 4,623 ms respectively.
+  Compare [app and simulator timings](docs/mobile-parity.md#recorded-runs) separately.
+  A new run is needed to assess any change in speed.
+- The standalone 40 mm Apple Watch Series 6 on watchOS 26.5 passed both process checks
+  at that revision. The validated simulator artifact included the watch app. All 122 web
+  file hashes matched [verified Android build 367](https://github.com/ammarhijran/language/actions/runs/49615701125).
 - Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
   Treat timeouts as limits on the runner. Time the first usable screen separately on a real
   device across repeated launches. Then try paired watch delivery, hardware keyboard input

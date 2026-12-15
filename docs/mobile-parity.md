@@ -18,6 +18,10 @@ A viewport at least 1000 CSS pixels wide and 520 high uses the existing five lin
 
 ## Local verification
 
+The Android and Apple packages use the same `npm run build` output. The mobile build combines the main screen code and each course separately with a pinned build dependency, `@rollup/wasm-node`. It keeps the store, audio engine and language registry shared. The website uses the original modules and has no new runtime dependency.
+
+On a fresh profile the browser check allows at most 13 distinct JavaScript files through Welcome, including the default Turkish course. It rejects requests for another course or its reading texts during startup. The earlier iPhone fixture requested 70 files in both engines. File counts measure WebView requests. Use the Apple simulator checks and real devices to measure elapsed time.
+
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
 
 Use Node 22.12 or newer and install the locked dependencies with `npm ci`. The browser tests use Playwright and Chromium by default. As with `npm run smoke`, use an existing installation or install locally with `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`.
@@ -101,6 +105,19 @@ The Debug probe checks the Welcome heading, a language choice and Continue in th
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49615701325](https://github.com/ammarhijran/language/actions/runs/49615701325) at `55ffa224` is the **baseline before startup optimization**. On both iOS 26.5 simulators, Welcome took longer than eight seconds on first launch and passed on relaunch. The app measured readiness from controller creation. The host measured each launch command separately.
+
+| Simulator | Launch | Command | Welcome ready | Result |
+| --- | --- | ---: | ---: | --- |
+| iPhone 14 Pro Max | First | 1.2 s | 10,646 ms | Failed |
+| iPhone 14 Pro Max | Relaunch | 5.2 s | 4,064 ms | Passed |
+| iPad mini A17 Pro | First | 10.1 s | 16,244 ms | Failed |
+| iPad mini A17 Pro | Relaunch | 11.7 s | 4,623 ms | Passed |
+
+On first launch the probe observed loading, then the intro at 9,082 ms on iPhone and 14,377 ms on iPad. Both had already exceeded the limit by then. The standalone Apple Watch Series 6 (40 mm) on watchOS 26.5 passed both process survival checks. Its commands took 4.1 s and 2.8 s.
+
+The simulator artifact passed validation, including the embedded watch app. All 122 bundled web file hashes matched [verified Android build 367](https://github.com/ammarhijran/language/actions/runs/49615701125). Repeat the checks on a new build to measure the effect of startup changes.
 
 [Run 49612904413](https://github.com/ammarhijran/language/actions/runs/49612904413) at `bd633b0d` **failed to confirm Welcome** on the iPhone 14 Pro Max simulator running iOS 26.5. The first launch command took 1.5 seconds. The process survived eight seconds and the view appeared, but the check saw no ready result. The old helper sampled once on the host clock and stopped after that failure. It could not identify the last loading stage. The relaunch, iPad and watch checks did not run. The [Android build](https://github.com/ammarhijran/language/actions/runs/49612904468) passed. Its APK signature verified and all 122 web files matched the pinned source.
 

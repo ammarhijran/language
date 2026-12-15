@@ -12,7 +12,7 @@
     "parity": "npm run build && cap sync android && cap copy ios && node scripts/mobile-parity.cjs",
     "monkey": "node scripts/monkey.mjs",
     "words": "node scripts/wordbreak.mjs",
-    "build": "node scripts/build-web.js",
+    "build": "node scripts/build-web.js --native",
     "cap:sync": "npm run build && cap sync",
     "android:open": "cap open android",
     "prepare": "node scripts/patch-ios-speech.mjs",
@@ -39,6 +39,7 @@
     "@capacitor/splash-screen": "^8.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "8.7.1",
+    "@rollup/wasm-node": "4.62.2"
   }
 }

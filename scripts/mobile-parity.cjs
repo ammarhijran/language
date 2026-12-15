@@ -744,11 +744,19 @@ async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
   const [, script] = native.match(/let script = """([\s\S]+?)"""/);
   const ready = `(${script}) === 'ready'`;
-  for (const [width, height] of [[430, 932], [744, 1133]]) {
-    const { p, ctx, problems } = await openApp(browser, 'ios', { ...phones.ios, width, height, fresh: true });
+  for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
+    const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
     try {
+      const scripts = new Set();
+      p.on('request', request => {
+        const file = new URL(request.url()).pathname;
+        if (file.endsWith('.js')) scripts.add(file);
+      });
       await p.goto(site + '/');
       await p.waitForFunction(ready);
+      console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
+      assert.ok(scripts.size <= 13, 'Too many startup modules');
+      assert.deepEqual([...scripts].filter(f => /\/languages\/[a-z]{2}\//.test(f)), ['/js/languages/tr/index.js']);
       await p.reload();
       await p.waitForFunction(ready);
       await p.evaluate(() => {

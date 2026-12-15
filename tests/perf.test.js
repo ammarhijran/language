@@ -4,7 +4,7 @@
 // loading screen in index.html.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -289,6 +289,19 @@ function worker(source, serve) {
     get: (path, mode = 'cors') => fire('fetch', { request: { url: new URL(path, ORIGIN).href, method: 'GET', mode } }),
   };
 }
+
+test('a custom build destination cannot erase existing files', () => {
+  const target = mkdtempSync(join(tmpdir(), 'lisan-keep-'));
+  try {
+    const saved = join(target, 'keep.txt');
+    writeFileSync(saved, 'original');
+    assert.throws(() => execFileSync(process.execPath, [join(root, 'scripts/build-web.js'), target],
+      { stdio: 'pipe' }), /empty custom build directory/);
+    assert.equal(readFileSync(saved, 'utf8'), 'original');
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
 
 // One build for all the service worker tests below.
 const out = mkdtempSync(join(tmpdir(), 'lisan-build-'));
