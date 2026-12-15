@@ -126,6 +126,7 @@ function bridge({ os, locales, simulateOffline, fresh }) {
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
         case 'Preferences.get':
+          if (window.holdFirstRead) await window.holdFirstRead;
           if (sessionStorage.getItem('denyRead')) throw new Error('synthetic storage lock');
           return { value: sessionStorage.getItem('mirror') };
         case 'Preferences.remove':
@@ -739,11 +740,55 @@ async function checkHandsFreeInterrupt(browser, os) {
   }
 }
 
+async function checkDelayedLaunch(browser, script) {
+  for (const [os, width, height, retry] of [
+    ['ios', 430, 932, true], ['ios', 844, 390, true], ['ios', 744, 1133, false], ['android', 412, 915, true],
+  ]) {
+    const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
+    try {
+      // Stall a single native read. Advance just the watchdog, leaving the
+      // real navigation, button events and native recovery path intact.
+      await p.addInitScript(() => {
+        if (sessionStorage.getItem('alreadyWaited')) return;
+        sessionStorage.setItem('alreadyWaited', 'yes');
+        window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
+        const later = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => {
+          if (ms === 15000 && !window.showDelay) window.showDelay = fn;
+          return later(fn, ms, ...args);
+        };
+      });
+      await p.goto(site + '/', { waitUntil: 'commit' });
+      await p.locator('#boot[data-phase="storage"]').waitFor();
+      await p.evaluate(() => window.showDelay());
+      assert.equal(await p.evaluate(script), 'storage');
+      const action = p.getByRole('button', { name: 'Try again', exact: true });
+      await action.waitFor();
+      assert.ok(await action.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }), 'The splash must never cover Try again');
+      assert.ok(await p.locator('#boot-text').evaluate(el =>
+        getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
+      if (retry) {
+        await Promise.all([p.waitForEvent('domcontentloaded'), action.tap()]);
+      } else {
+        await p.evaluate(() => window.finishRead());
+      }
+      await p.locator('#boot').waitFor({ state: 'detached' });
+      await p.locator('.welcome .lang-card').first().waitFor();
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }
+  console.log('Waiting and retrying a delayed startup worked on both phone bridges, landscape and iPad.');
+}
+
 // Exercise the simulator's readiness predicate without using an Apple SDK.
 async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
   const [, script] = native.match(/let script = """([\s\S]+?)"""/);
   const ready = `(${script}) === 'ready'`;
+  await checkDelayedLaunch(browser, script);
   for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
     try {
@@ -768,6 +813,10 @@ async function checkWelcomeProbe(browser) {
         document.body.append(overlay);
       });
       assert.equal(await p.evaluate(script), 'intro');
+      for (const stage of ['storage', 'erase', 'course', 'render', 'handoff', 'unknown']) {
+        await p.locator('#boot').evaluate((el, value) => { el.dataset.phase = value; }, stage);
+        assert.equal(await p.evaluate(script), stage === 'unknown' ? 'intro' : stage);
+      }
       await p.locator('#boot').evaluate(el => el.className = 'failed');
       assert.equal(await p.evaluate(script), 'boot-error');
       await p.locator('#boot').evaluate(el => el.remove());

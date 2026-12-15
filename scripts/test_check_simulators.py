@@ -191,6 +191,27 @@ class SimulatorTests(unittest.TestCase):
                 self.assertIn("last stage " + stage, ci.welcome_result(None, "attempt", "101", "launch"))
                 self.assertEqual(wait.call_count, 45)
 
+    def test_startup_phases_report_progress_without_satisfying_welcome(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            for stage in ("storage", "erase", "course", "render", "handoff"):
+                with self.subTest(stage=stage), patch.object(ci.time, "sleep") as wait, \
+                     patch("builtins.print") as printer:
+                    marker.write_text(f"attempt 101 {stage} 622")
+                    self.assertEqual(ci.read_welcome(marker, "attempt"), ("101", stage, 622))
+                    failure = ci.welcome_result(marker, "attempt", "101", "launch")
+                    self.assertIn("last stage " + stage, failure)
+                    printer.assert_called_once_with(f"Welcome waiting on launch at {stage} (622 ms)", flush=True)
+                    self.assertEqual(wait.call_count, 45)
+
+    def test_unknown_progress_cannot_reach_diagnostics(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci.time, "sleep"), patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            marker.write_text("attempt 101 course/unknown 622")
+            self.assertEqual(ci.welcome_result(marker, "attempt", "101", "launch"),
+                             "No matching simulator view appeared on launch")
+            printer.assert_not_called()
+
     def test_prior_receipt_and_links_do_not_confirm_a_new_launch(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "receipt"

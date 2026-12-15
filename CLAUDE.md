@@ -54,15 +54,12 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Recheck startup against the [baseline before optimization](https://github.com/ammarhijran/language/actions/runs/49615701325)
-  at `55ffa224`. On iOS 26.5, Welcome took 10,646 ms on iPhone 14 Pro Max and 16,244 ms
-  on iPad mini A17 Pro from controller creation. Both exceeded eight seconds before the
-  probe saw the intro. Both relaunches passed at 4,064 ms and 4,623 ms respectively.
-  Compare [app and simulator timings](docs/mobile-parity.md#recorded-runs) separately.
-  Use repeated launches on the same hardware to check for a speed change.
-- The standalone 40 mm Apple Watch Series 6 on watchOS 26.5 passed both process checks
-  at that revision. The validated simulator artifact included the watch app. All 122 web
-  file hashes matched [verified Android build 367](https://github.com/ammarhijran/language/actions/runs/49615701125).
+- Recheck the [restored build](https://github.com/ammarhijran/language/actions/runs/49626748796)
+  at `4b8ffd8e`. On iOS 26.5 both first launches and the iPhone relaunch failed the
+  eight-second limit. The iPad relaunch passed. The standalone watch passed both process
+  checks. The 122 packaged files matched Android build 369. The current revision adds
+  more specific startup phases and fixes a covered Try again button. Measure launch
+  times separately from the recovery checks. See the [recorded runs](docs/mobile-parity.md#recorded-runs).
 - Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
   Treat timeouts as limits on the runner. Time the first usable screen separately on a real
   device across repeated launches. Then try paired watch delivery, hardware keyboard input

@@ -18,6 +18,10 @@ A viewport at least 1000 CSS pixels wide and 520 high uses the existing five lin
 
 ## Local verification
 
+Both phone bridges test a held Preferences read with a fresh profile. The browser check triggers the actual slow-start handler, verifies that the screen accepts a tap at the centre of **Try again** and checks that both waiting and reloading can reach Welcome. The landscape case covers the message that previously fell below the screen. A separate timer test verifies the full 15-second delay and preserves an existing storage error or completed startup.
+
+On a device, keep the app open if a launch stalls. At 15 seconds of page time expect **Still loading…** and a reachable **Try again**. Try larger text, landscape and a small window. A storage error uses its own retry. Confirm the original profile reopens before recording any new progress. These instructions only apply once the loading page itself has loaded.
+
 The Android and Apple packages again use plain modules from the same `npm run build` output. On a fresh profile the browser check allows at most 70 distinct JavaScript files through Welcome. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
 
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
@@ -94,6 +98,17 @@ Each launch must return a new process ID with the expected executable still runn
 
 The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. The simulator records only the attempt ID, process ID, stage and elapsed time in the app cache. Readiness must occur within eight seconds of controller creation on the app’s monotonic clock. The host checks process survival eight seconds after the simulator answers. It can wait another 45 seconds for a matching result if the controller started later. This wait cannot turn a slow app into a pass. The probe reports fixed stages for navigation, loading, the intro and each visible control. It never includes page text or URLs. A readiness failure still allows an independent relaunch measurement after a successful process check. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
 
+When the loading page is still present, use the fixed phase codes to narrow the search. The code records where the app was observed, without logging settings, course names, progress, URLs or errors. Slow-load recovery does not change the eight-second readiness limit.
+
+| Last phase | What was happening |
+| --- | --- |
+| `intro` | The loading page exists and there is no recognized app phase yet. |
+| `storage` | The app is checking local progress and the native mirror. |
+| `erase` | A previously requested deletion must finish before lessons can open. |
+| `course` | The app is waiting for the selected course. |
+| `render` | The course loaded and the app is preparing the first screen. |
+| `handoff` | The screen was rendered and the loading overlay is still present. |
+
 | Simulator | Workflow step limits | Limit per `simctl launch` command |
 | --- | --- | --- |
 | iPhone 14 Pro Max | 12 minutes to boot, 5 to install, 12 for both launches | 240 seconds |
@@ -103,6 +118,8 @@ The Debug probe checks the Welcome heading, a language choice and Continue in th
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49626748796](https://github.com/ammarhijran/language/actions/runs/49626748796) at `4b8ffd8e` failed after restoring plain modules. On iOS 26.5 the iPhone 14 Pro Max last reported the intro on first launch. Welcome took 34,223 ms on relaunch. The iPad mini A17 Pro measured 31,559 ms and 7,066 ms. Only the iPad relaunch passed. The standalone Apple Watch Series 6 passed both process checks. The 122 web files matched [Android build 369](https://github.com/ammarhijran/language/actions/runs/49626748303). This run predates the detailed phase codes. It cannot identify the cause of the stall.
 
 The [compact trial](https://github.com/ammarhijran/language/actions/runs/49621695731) at `574d65c2` cut the initial request count from 70 to 13 in the iPhone browser fixture. The iPhone 14 Pro Max and iPad mini A17 Pro simulators on iOS 26.5 both failed to confirm Welcome on first launch. The last recorded stage was the intro. The iPhone relaunch reached Welcome in 15,783 ms and failed the eight-second limit. The iPad relaunch passed at 4,942 ms. The unpaired watch passed both process checks. All 40 packaged files matched [Android build 368](https://github.com/ammarhijran/language/actions/runs/49621695719).
 

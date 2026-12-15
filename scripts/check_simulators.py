@@ -90,7 +90,8 @@ def read_welcome(path, attempt):
         return None
     match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]*) "
                          r"(appeared|window|navigation|loading|evaluation|hidden|boot-error|"
-                         r"intro|route|heading|language|continue|ready) ([0-9]+)",
+                         r"intro|storage|erase|course|render|handoff|"
+                         r"route|heading|language|continue|ready) ([0-9]+)",
                          path.read_text(encoding="utf-8"))
     return (match[1], match[2], int(match[3])) if match else None
 

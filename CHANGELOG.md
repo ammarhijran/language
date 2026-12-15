@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After 15 seconds of loading, the launch artwork moves out of the way so you can read the message and tap Try again. You can also keep waiting. The recovery controls scroll in short windows.
+
 - Practice on iPhone now leaves an unfinished Quick recall round in place even if the button loses focus between words. The shortcut works again after the round ends or you leave the card.
 - Japanese keyboards can confirm a conversion in Search and the Phrasebook before a second Enter submits. Unfinished searches stay out of recent history.
 - Wide tablet windows put navigation beside the lesson. Narrow windows keep the tabs below it.

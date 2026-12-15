@@ -79,7 +79,12 @@ private final class VerbuzoViewController: CAPBridgeViewController {
             (() => {
                 if (document.hidden) return 'hidden';
                 if (document.querySelector('#boot.failed')) return 'boot-error';
-                if (document.querySelector('#boot')) return 'intro';
+                const boot = document.querySelector('#boot');
+                if (boot) {
+                    const phase = boot.dataset.phase;
+                    const phases = ['storage', 'erase', 'course', 'render', 'handoff'];
+                    return phases.includes(phase) ? phase : 'intro';
+                }
                 if (location.hash !== '#/welcome') return 'route';
                 const visible = el => {
                     if (!el || el.disabled) return false;
@@ -104,7 +109,8 @@ private final class VerbuzoViewController: CAPBridgeViewController {
             guard !page.isLoading else { return next("loading") }
             page.evaluateJavaScript(script) { result, _ in
                 // Fixed codes only. Never persist an arbitrary JS value, URL or exception.
-                let allowed = ["hidden", "boot-error", "intro", "route", "heading", "language", "continue", "ready"]
+                let allowed = ["hidden", "boot-error", "intro", "storage", "erase", "course",
+                               "render", "handoff", "route", "heading", "language", "continue", "ready"]
                 guard let state = result as? String, allowed.contains(state) else { return next("evaluation") }
                 next(state)
             }
