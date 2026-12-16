@@ -107,6 +107,12 @@ On Android, exercise both a temporary pause and a full background transition. A 
 
 Set different Standard Arabic and Egyptian voices and try **فرن** (oven) with autoplay on. The word page, manual playback, speaking drill and Already learned should all request the Standard voice. Verify personal pronunciation overrides with two entries that share a spelling.
 
+Type a phrase in Search and immediately open Settings with the toolbar button. Wait for the results timer. Settings should still be open. Use Back and check the query and results. Repeat in Phrasebook. On a second run reload while in Settings and check focus on the panel heading. Verify the same flow with a Japanese keyboard after composition ends.
+
+Open Practice after a fresh launch without visiting Sound check. Start Listening with a delayed list that lacks the course language. The written word should appear in the same question when playback fails. Answer once and verify the next control. Leave during the lookup and check that a late result cannot overwrite the next card.
+
+Repeat with Hands-free while an English check is still pending. Start the round. The learner should hear the course words without a silent English step. With no English voice installed, both English controls stay unavailable. Change the pause, then install an English voice and return. Check that the original meaning and recall preferences are available again.
+
 Start a voice comparison, then leave the app before the voice list returns. Returning must not restart the sample. Repeat with a microphone tap and deny access. A late speech callback must neither play over recording nor trigger a false missing-voice warning. The iOS system permission prompt can temporarily cover the app. An actual background transition cancels the recording.
 
 In Hands-free, interrupt playback during a spoken word and between words. The round should pause, release the screen wake request and wait for Continue. The paired browser tests simulate both native bridges. Physical phones still need a lock, call and microphone check.
@@ -173,6 +179,15 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+The following two measurements precede the change to load the Apple voice list on demand. The eight-second limit applies to each launch independently. Both Apple Watch Series 6 simulators kept the process open eight seconds after each launch.
+
+| iOS 26.5 simulator build | iPhone 14 Pro Max first / reopen | iPad mini A17 Pro first / reopen |
+| --- | --- | --- |
+| [`d838be5e`](https://github.com/ammarhijran/language/actions/runs/49844275285/attempts/2) | 11.962 s / 5.289 s | 4.729 s / 5.653 s |
+| [`ff455de2`](https://github.com/ammarhijran/language/actions/runs/49832091267) | 13.865 s / 3.453 s | 10.435 s / 4.742 s |
+
+At `d838be5e` the first job could not obtain a Mac runner. On the retry, the first iPhone asset request was observed at 4.314 seconds, followed by the isolated document message at 10.407 seconds. The page clock read 6.087 seconds at that message. Welcome followed another 1.555 seconds later. Delaying the speech plugin call removes work after the document starts. Measure the earlier WebKit interval independently, keeping the same readiness test. On a physical phone, also measure the first successful language selection from the app icon.
 
 [Run 49822462297](https://github.com/ammarhijran/language/actions/runs/49822462297) at `f5669b93` took 12,381 ms on a fresh iPhone 14 Pro Max and 21,208 ms on a fresh iPad mini A17 Pro. Both missed eight seconds. Relaunches took 4,359 and 3,688 ms respectively. The watch process stayed open twice. These results predate the separate WebKit clock and focus checks.
 

@@ -244,6 +244,12 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Continuous learning
 
+Type a Search or Phrasebook query and open Settings in the same event loop turn. A delayed results update could rewrite the Settings address and break reload. Keep address updates bound to their view. Save the pending query before the Settings link opens so Back can restore it. Test reload and Back separately.
+
+For iOS startup, check native calls before and after the first audio action. Opening a course used to request all installed voices even when no sound was needed. The iOS plugin enumerates voices on the bridge queue. Keep Welcome and Goal free of that request. Test both a first tap on Play and a first visit to Sound check. Both paths should share a pending lookup and refresh on return from Settings. Android still warms its speech service on launch. Measure time to the first document and first usable control separately.
+
+Before changing when voice data loads, open Listening and Hands-free as the first audio screen. A pending lookup left the first Listen card without a word and enabled English options on devices missing that voice. Simulate a delayed list, a missing language, a downloaded English voice, an interrupted replay and a completed answer. Preserve scoring, focus and preferences.
+
 For the web smoke test, provide the whole speech object before loading lessons. Patching methods on WebKit’s native object let the host voice list replace the seven test voices between screens. Keep the course, speed and Egyptian voice assertions in both engines.
 
 In both recorder views, test playback that was already in progress and a delayed Mine tap after the app has paused. The second case exposed an unwanted replay even when stopping the first worked. Include the pending microphone prompt, a detached button and a fresh tap after activation. Keep both paths on the shared [recording player](js/reader.js). Repeat with window blur alone and page hiding alone. A native pause in every test can mask an interruption that happens without one.

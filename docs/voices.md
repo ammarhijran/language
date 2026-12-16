@@ -8,6 +8,10 @@ Open **Settings > Audio > Find a more natural voice** for the device's install s
 
 On both phones, choosing a second sample or taking over the microphone ends the first playback request. A cancelled comparison should never start the learner’s recording later, even when the speech engine completes late. Test the installed voices separately from the fixed comparison recordings. Changing how a sample stops does not change the voice model or its quality.
 
+On iPhone and iPad, the first screen that needs voices starts the lookup. Opening the language and goal choices does not enumerate installed voices. Sound check may briefly show a search message while it checks. A Play tap can use the same pending request. After installing a voice, return to the app and check the list in Settings. Android still starts connecting to its speech service during launch.
+
+**When a voice is missing** · If the first Listening question opens while the voice list is loading and playback fails, the card shows the word in writing with the same choices. You can answer or try Play again. In Hands-free, English prompts stay off while the app checks for an English voice. Start can play the course language immediately. Your previous English choices return when a usable voice is available.
+
 **Automatic** on Android and iPhone prefers an installed voice for the course locale. Standard Arabic looks for installed Saudi or World Arabic voices, including for number practice. If neither is installed, the phone tries a general Arabic download labelled `ar` or `ar-XA` before switching to a network voice or another dialect. A generic label cannot establish the actual accent.
 
 A word card passes its own course entry to the voice engine. Autoplay, the replay button, the speaking drill and Already learned should use the same pronunciation, even when an example uses the same spelling in another dialect. To check, choose different voices for Standard and Egyptian Arabic, enable automatic playback and try **فرن** (oven). Listen again in the speaking drill and in Already learned. A Standard Arabic word should keep the Standard voice there.

@@ -1168,6 +1168,34 @@ function captureBootWatchdog() {
   };
 }
 
+async function checkSearchUnderSettings(browser, os) {
+  const { p, ctx, go, problems } = await openApp(browser, os, phones[os]);
+  try {
+    for (const route of ['search', 'phrases']) {
+      await go(route);
+      const field = p.locator('#view input[type=search]').first();
+      await field.waitFor();
+      // Type and navigate in the same event loop turn so the 160 ms search
+      // debounce cannot finish before the Settings panel opens.
+      await field.evaluate(input => {
+        input.value = 'merhaba';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        document.querySelector('.top-settings').click();
+      });
+      await p.locator('.panel-title:focus').waitFor();
+      await p.waitForTimeout(250);
+      assert.equal(await p.evaluate(() => location.hash), '#/settings', route + ' replaced Settings');
+      await p.evaluate(() => history.back());
+      await p.locator('.panel-title').waitFor({ state: 'detached' });
+      await field.waitFor();
+      assert.equal(await field.inputValue(), 'merhaba', route + ' lost the draft on Back');
+      assert.equal(await p.evaluate(() => location.hash.endsWith('/merhaba')), true);
+    }
+    assert.deepEqual(problems, []);
+    console.log(os, 'Search and Phrasebook kept Settings and restored the pending query on Back');
+  } finally { await ctx.close(); }
+}
+
 async function checkDelayedSearchFocus(browser, os) {
   const { p, ctx, problems } = await openApp(browser, os, phones[os]);
   const held = await holdModule(ctx, os, 'js/views/search.js');
@@ -2048,6 +2076,7 @@ async function checkWatch(browser) {
     await Promise.all(['ios', 'android'].map(os => checkIntroFade(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkIntroStatus(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkDelayedSearchFocus(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkSearchUnderSettings(browser, os)));
     const [appleChoices, androidChoices] = await Promise.all(
       ['ios', 'android'].map(os => checkWelcomeNavigation(browser, os)));
     for (const name of ['welcome-320-focus', 'welcome-360-xl']) {
