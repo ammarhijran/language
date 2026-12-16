@@ -251,7 +251,7 @@
       // don't know about the screen.
       var poll = setInterval(function () {
         if (window.__lisanBooted) { clearInterval(poll); return; }
-        if (!document.querySelector('#view > *')) return;
+        if (!document.querySelector('#view > *') || document.querySelector('#view > [data-loading-view]')) return;
         clearInterval(poll);
         window.__lisanBooted = true;
         var el = $('boot');

@@ -401,7 +401,13 @@ export default function search(ctx, initial = '') {
 
   update();
   // Ready to type (after the app has put focus on the screen's heading).
-  setTimeout(() => { if (input.isConnected && !query) input.focus({ preventScroll: true }); }, 0);
+  setTimeout(() => {
+    if (!input.isConnected || query) return;
+    const focus = document.activeElement;
+    if (focus === document.body || focus === input.closest('main') || focus?.matches('#view h1')) {
+      input.focus({ preventScroll: true });
+    }
+  }, 0);
 
   return h('div', { class: 'view search-view' },
     backLink(ctx, '#/', 'Home'),

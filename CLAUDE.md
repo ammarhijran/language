@@ -54,12 +54,14 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
-- Compare the single-window build with [the previous simulator build](https://github.com/ammarhijran/language/actions/runs/49657588248)
-  at `561ee326`. Welcome took 15.730 s on iPhone and 18.545 s on iPad on first launch.
-  Both relaunches passed. That package still declared a generic Main storyboard along
-  with the custom scene. The package alone cannot show how often UIKit initialized a bridge.
-  Keep the same eight-second limit. Check fresh installs and upgrades with saved profiles.
-  See the [recorded runs](docs/mobile-parity.md#recorded-runs).
+- Compare with the [single-window run](https://github.com/ammarhijran/language/actions/runs/49672802338)
+  at `51ee05d7`. The first Welcome took 10.248 s on iPhone and 12.939 s on iPad.
+  Both relaunches passed. Keep the eight-second target and check the first document
+  callbacks separately from the rest of startup. See the [recorded runs](docs/mobile-parity.md#recorded-runs).
+- Preserve the eager routes used at launch, during erasure and by reminders and Apple Watch.
+  Keep deferred screen paths literal and in the offline files. Test a slow import followed
+  by navigation, a toolbar focus change and a reload on a saved list. A loading placeholder
+  must never signal a successful restore or allow a watch shortcut.
 - Use the [current simulator checks and limits](docs/mobile-parity.md#additional-apple-simulator-checks).
   Treat timeouts as limits on the runner. Time the first usable screen separately on a real
   device across repeated launches. Then try paired watch delivery, hardware keyboard input

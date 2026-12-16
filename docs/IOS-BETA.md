@@ -24,6 +24,8 @@ If npm scripts were disabled, run `npx cap sync ios` with CocoaPods installed an
 
 After a simulator build, follow the [iPad and watch launch checks](mobile-parity.md#additional-apple-simulator-checks). The helper accepts the parent `App.app` path printed by the beta script. A standalone Apple Watch launch exercises the process only.
 
+On an opt-in Debug simulator, compare `load-request`, `document-start`, `document-end` and `load-finished` in the launch report. They record WebKit callbacks and the first observed end of loading. Only a successful Welcome check can pass the eight-second startup test. See [launch diagnostics](mobile-parity.md#additional-apple-simulator-checks).
+
 For a fresh iPhone or iPad launch, check the first observation of each reported phase and the time Welcome became ready. On a physical device, time a real language selection and repeat after closing the app. Repeat with saved progress. If the loading page stays visible for three seconds, expect the first screen to replace it immediately once ready. After 15 seconds of waiting, **Try again** should be reachable.
 
 Use the same iOS target for iPad and Apple silicon. Verify all four iPad orientations and the [window and hardware checks](PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks). Confirm Mac eligibility and availability separately in App Store Connect. Xcode targeting alone cannot make a build downloadable. For paired watch tests use an iPhone and follow the [watch guide](../ios/WATCH.md).

@@ -28,7 +28,9 @@ On a device, keep the app open if a launch stalls. At 15 seconds of page time ex
 
 The page requests the static imports for the course in local settings at the same time as its entry file. Missing or invalid course codes default to Turkish. These hints only schedule downloads. The restore and erase checks still decide which course opens. The first-paint test compares all four courses with their static imports. The mobile checks hold the Turkish entry file until the browser also requests its phonetics module.
 
-The Android and Apple packages again use plain modules from the same `npm run build` output. On a fresh profile the browser check allows at most 70 distinct JavaScript files through Welcome. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
+The Android and Apple packages use plain modules from the same `npm run build` output. On a fresh profile the browser check allows at most 48 distinct JavaScript files through Welcome. Home, onboarding, review, settings and the watch shortcut stay available at startup. Fourteen other routes import their screen code from fixed paths on first use. Both phone packages and the web offline cache include every screen.
+
+The previous build requested 70 JavaScript files through Welcome. The shared browser test holds Learn during startup, interrupts it with a search and checks the draft and Back action. It also tries a direct link to a saved phrase list, a failed Search import, toolbar focus and a watch interruption. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
 
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
 
@@ -110,6 +112,15 @@ Each launch must return a new process ID with the expected executable still runn
 
 The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. A fully transparent control or parent during the entrance animation cannot count as ready. The simulator writes the attempt ID, process ID, current stage and elapsed milliseconds to its cache. The same atomic snapshot includes the first observation of each earlier stage, starting with `appeared`. A slow launch command can finish after Welcome. Its earlier observations still appear in the report. Each stage is reported once. These are sampled times since controller creation. A stage can finish between samples. Only the current `ready` result can pass. Readiness must occur within eight seconds of controller creation on the app’s monotonic clock. The host checks process survival eight seconds after the simulator answers. It can wait another 45 seconds for a matching result if the controller started later. This wait cannot turn a slow app into a pass. The probe reports fixed stages for navigation, loading, the intro and each visible control. It never includes page text or URLs. A readiness failure still allows an independent relaunch measurement after a successful process check. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
 
+The opt-in simulator build also records four optional observations on that same monotonic clock. They cannot replace the Welcome check. The two document callbacks are restricted to the local main frame in an isolated WebKit content world. Times are when the controller receives each callback. Do not subtract them to estimate CPU time.
+
+| Observation | Meaning |
+| --- | --- |
+| `load-request` | The controller is about to call Capacitor’s loading method. |
+| `document-start` | WebKit ran the document-start script. |
+| `document-end` | WebKit ran the document-end script. Imported modules may still have work to do. |
+| `load-finished` | The first poll after appearance that saw the local WebView finish loading. |
+
 When the loading page is still present, use the fixed phase codes to narrow the search. The code records where the app was observed, without logging settings, course names, progress, URLs or errors. Slow-load recovery does not change the eight-second readiness limit.
 
 | Last phase | What was happening |
@@ -130,6 +141,8 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49672802338](https://github.com/ammarhijran/language/actions/runs/49672802338) at `51ee05d7` is the single-window baseline before deferring secondary views. On iOS 26.5, the iPhone 14 Pro Max reached Welcome at 10,248 ms on first launch and 4,655 ms on relaunch. The iPad mini took 12,939 ms and 5,996 ms. Both first launches failed. Both unpaired Apple Watch process checks passed.
 
 [Run 49657588248](https://github.com/ammarhijran/language/actions/runs/49657588248) at `561ee326` is the baseline before removing the Main storyboard. With course preloading on iOS 26.5, the iPhone 14 Pro Max reached Welcome in 15,730 ms and 3,885 ms. The iPad mini A17 Pro took 18,545 ms and 4,159 ms. Both first launches missed eight seconds. The first observations of loading and the intro were 2,234 ms and 13,981 ms on iPhone, 1,526 ms and 17,145 ms on iPad. The samples do not isolate the cause of the delay.
 

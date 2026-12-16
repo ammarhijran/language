@@ -52,14 +52,32 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     #if DEBUG && targetEnvironment(simulator)
     // Opt in only on a new simulator. Never send page content to the test host.
     private let created = DispatchTime.now()
+    private let welcomeAttempt = ProcessInfo.processInfo.environment["VERBUZO_WELCOME_CHECK"]
+        .flatMap { UUID(uuidString: $0) }
     private var checkingWelcome = false
     private var timeline = WelcomeTimeline()
 
+    private var elapsedMS: UInt64 {
+        (DispatchTime.now().uptimeNanoseconds - created.uptimeNanoseconds) / 1_000_000
+    }
+
+    override func viewDidLoad() {
+        // Capacitor creates the WebView in loadView and starts loading in
+        // super.viewDidLoad(). Leave its navigation delegate in place.
+        if welcomeAttempt != nil, let page = webView {
+            let observer = WelcomeDocumentObserver { [weak self] stage in
+                guard let self else { return }
+                self.timeline.observe(stage: stage, ms: self.elapsedMS)
+            }
+            observer.install(on: page)
+            timeline.observe(stage: "load-request", ms: elapsedMS)
+        }
+        super.viewDidLoad()
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        guard !checkingWelcome,
-              let raw = ProcessInfo.processInfo.environment["VERBUZO_WELCOME_CHECK"],
-              let attempt = UUID(uuidString: raw),
+        guard !checkingWelcome, let attempt = welcomeAttempt,
               let cache = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
         checkingWelcome = true
         let marker = cache.appendingPathComponent("verbuzo-welcome-check.txt")
@@ -69,11 +87,14 @@ private final class VerbuzoViewController: CAPBridgeViewController {
 
     private func checkWelcome(_ marker: URL, identity: String, stage: String, remaining: Int) {
         // Include app time even if simctl returned before the controller was created.
-        let ms = (DispatchTime.now().uptimeNanoseconds - created.uptimeNanoseconds) / 1_000_000
+        let ms = elapsedMS
         if let sample = timeline.record(identity: identity, stage: stage, ms: ms) {
             try? sample.write(to: marker, atomically: true, encoding: .utf8)
         }
-        guard stage != "ready", remaining > 0, ms < 55_000 else { return }
+        guard stage != "ready", remaining > 0, ms < 55_000 else {
+            WelcomeDocumentObserver.remove(from: webView)
+            return
+        }
         let script = """
             (() => {
                 if (document.hidden) return 'hidden';
@@ -110,6 +131,8 @@ private final class VerbuzoViewController: CAPBridgeViewController {
             guard let page = self.webView, self.view.window != nil else { return next("window") }
             guard isWatchPage(page.url) else { return next("navigation") }
             guard !page.isLoading else { return next("loading") }
+            // First idle poll on the local page, independent of the JS result.
+            self.timeline.observe(stage: "load-finished", ms: self.elapsedMS)
             page.evaluateJavaScript(script) { result, _ in
                 // Fixed codes only. Never persist an arbitrary JS value, URL or exception.
                 let allowed = ["hidden", "boot-error", "intro", "storage", "erase", "course",
@@ -123,23 +146,64 @@ private final class VerbuzoViewController: CAPBridgeViewController {
 }
 
 #if DEBUG && targetEnvironment(simulator)
+// The observer lives in a WebKit content world isolated from page scripts.
+// Timestamp receipt on the main actor, using the controller's monotonic clock.
+@MainActor
+private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
+    private static let channel = "verbuzoWelcome"
+    private let observe: (String) -> Void
+
+    init(observe: @escaping (String) -> Void) {
+        self.observe = observe
+    }
+
+    func install(on page: WKWebView) {
+        let content = page.configuration.userContentController
+        content.add(self, contentWorld: .defaultClient, name: Self.channel)
+        for time in [WKUserScriptInjectionTime.atDocumentStart, .atDocumentEnd] {
+            let stage = time == .atDocumentStart ? "document-start" : "document-end"
+            // On later navigations the handler may already have been removed.
+            let source = "window.webkit?.messageHandlers?.\(Self.channel)?.postMessage('\(stage)')"
+            content.addUserScript(WKUserScript(source: source, injectionTime: time,
+                                               forMainFrameOnly: true, in: .defaultClient))
+        }
+    }
+
+    static func remove(from page: WKWebView?) {
+        page?.configuration.userContentController.removeScriptMessageHandler(
+            forName: channel, contentWorld: .defaultClient)
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, isWatchPage(message.frameInfo.request.url),
+              let stage = message.body as? String, stage == "document-start" || stage == "document-end" else { return }
+        observe(stage)
+    }
+}
+
 // The launch command can outlast the entire startup. Keep each fixed stage's first
 // observation in the same atomic snapshot as the current state. A stage can repeat
 // but the history is bounded by the native and JavaScript allow-lists above.
 private struct WelcomeTimeline {
     private var lastStage = ""
     private var first: [(stage: String, ms: UInt64)] = []
+    private var changed = false
+
+    mutating func observe(stage: String, ms: UInt64) {
+        guard !first.contains(where: { $0.stage == stage }) else { return }
+        first.append((stage, ms))
+        changed = true
+    }
 
     mutating func record(identity: String, stage: String, ms: UInt64) -> String? {
-        guard stage != lastStage else { return nil }
+        guard changed || stage != lastStage else { return nil }
         lastStage = stage
         var sample = "\(identity) \(stage) \(ms)"
         for item in first {
             sample += "\n\(item.stage) \(item.ms)"
         }
-        if stage != "ready", !first.contains(where: { $0.stage == stage }) {
-            first.append((stage, ms))
-        }
+        if stage != "ready" { observe(stage: stage, ms: ms) }
+        changed = false
         return sample
     }
 }

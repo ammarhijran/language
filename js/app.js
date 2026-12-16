@@ -12,29 +12,15 @@ import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
 import home from './views/home.js';
-import learn from './views/learn.js';
 import review from './views/review.js';
 import practice from './views/practice.js';
-import numbersView from './views/numbers.js';
-import placementView from './views/placement.js';
-import pronounce from './views/pronounce.js';
 import progress from './views/progress.js';
 import settingsView, { finishErasing } from './views/settings.js';
-import wordView from './views/word.js';
 import welcome, { STEPS as WELCOME_STEPS } from './views/welcome.js';
 import journey from './views/journey.js';
-import syncView from './views/sync.js';
-import grammarView from './views/grammar.js';
-import readView from './views/read.js';
 import * as game from './game.js';
 import { initCelebrations } from './celebrate.js';
-import known from './views/known.js';
-import myWords from './views/mywords.js';
-import helpView from './views/help.js';
 import language from './views/language.js';
-import topic from './views/topic.js';
-import phrases from './views/phrases.js';
-import search from './views/search.js';
 import me from './views/me.js';
 
 // Fixed stages let the simulator distinguish a slow start from a stuck intro.
@@ -77,30 +63,58 @@ function applyDisplaySettings() {
 }
 applyDisplaySettings();
 
+// Keep boot, recovery, reminders and the watch shortcut synchronous. Other
+// screens import only their own fixed module, never a path from the URL.
+function onDemand(load) {
+  let view;
+  return (ctx, ...params) => {
+    if (view) return view(ctx, ...params);
+    const path = currentPath();
+    const pending = h('div', { class: 'view', dataset: { loadingView: '' } },
+      h('p', { role: 'status', class: 'muted' }, 'Loading…'));
+    // After a second navigation even the same address may be a new visit.
+    const active = () => pending.isConnected && currentPath() === path &&
+      !panelOpen() && !ctx.store.erasurePending();
+    load().then(module => {
+      view = module.default;
+      if (active()) ctx.rerender();
+    }, () => {
+      if (!active()) return;
+      // Browsers can cache a failed module import for the document's lifetime.
+      set(pending, h('div', { class: 'summary' },
+        h('h2', { role: 'alert' }, 'This screen couldn’t load'),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => location.reload() }, 'Reload screen'),
+        h('a', { href: '#/' }, 'Back home')));
+      finishStartup();
+    });
+    return pending;
+  };
+}
+
 const ROUTES = {
   '': home,
-  learn,
+  learn: onDemand(() => import('./views/learn.js')),
   review,
   practice,
-  speak: pronounce,
+  speak: onDemand(() => import('./views/pronounce.js')),
   progress,
   settings: settingsView,
-  word: wordView,
+  word: onDemand(() => import('./views/word.js')),
   welcome,
-  known,
-  mywords: myWords,
-  help: helpView,
+  known: onDemand(() => import('./views/known.js')),
+  mywords: onDemand(() => import('./views/mywords.js')),
+  help: onDemand(() => import('./views/help.js')),
   language,
   journey,
-  sync: syncView,
-  grammar: grammarView,
-  read: readView,
-  topic,
-  phrases,
-  search,
+  sync: onDemand(() => import('./views/sync.js')),
+  grammar: onDemand(() => import('./views/grammar.js')),
+  read: onDemand(() => import('./views/read.js')),
+  topic: onDemand(() => import('./views/topic.js')),
+  phrases: onDemand(() => import('./views/phrases.js')),
+  search: onDemand(() => import('./views/search.js')),
   me,
-  numbers: numbersView,
-  placement: placementView,
+  numbers: onDemand(() => import('./views/numbers.js')),
+  placement: onDemand(() => import('./views/placement.js')),
 };
 
 // Main navigation: Home (today), Learn (topics, grammar, texts), Practice
@@ -267,8 +281,11 @@ function keepFocusInView(main) {
 
 function parse() {
   const raw = location.hash.replace(/^#\/?/, '');
-  const [name = '', ...params] = raw.split('/').map((p) => decodeURIComponent(p));
-  return { name: name in ROUTES ? name : '', params };
+  try {
+    const [name, ...params] = raw.split('/').map(decodeURIComponent);
+    if (Object.hasOwn(ROUTES, name)) return { name, params };
+  } catch { /* Incomplete percent escapes in a bookmark. */ }
+  return { name: ctx.settings.onboarded ? '' : 'welcome', params: [] };
 }
 
 // ---------- Where the learner came from ----------
@@ -384,6 +401,10 @@ function render() {
   cleanups = [];
   speech.cancelSpeech();
 
+  // Keyboard users may have moved to the toolbar during a slow import.
+  const focus = document.activeElement;
+  const keepFocus = name === lastView && main.firstElementChild?.hasAttribute('data-loading-view') &&
+    focus && focus !== document.body && !main.contains(focus);
   let el;
   try {
     el = ROUTES[name](ctx, ...params);
@@ -395,7 +416,9 @@ function render() {
   }
   // A screen that is new (not the same one drawn again) comes in with a short
   // animation (css/styles.css "Motion"); a rerender stays still.
-  if (name !== lastView && el?.classList) el.classList.add('enter');
+  const waiting = el?.hasAttribute?.('data-loading-view');
+  const arriving = name !== lastView || main.firstElementChild?.hasAttribute('data-loading-view');
+  if (arriving && !waiting) el?.classList?.add('enter');
   set(main, el);
   document.body.classList.toggle('bare', name === 'welcome');
 
@@ -421,12 +444,13 @@ function render() {
   const title = titleOf(name, params);
   track(name, params, title || 'Verbuzo', tab);
   document.title = title ? `${title} · Verbuzo ${lang.name}` : `Verbuzo · ${lang.name}`;
-  window.scrollTo(0, keepScroll ?? 0);
+  if (!keepFocus) window.scrollTo(0, keepScroll ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
-  if (lastView !== null) focusView(main, { restoreKey, title: title || 'Verbuzo' });
+  if (lastView !== null && !keepFocus) focusView(main, { restoreKey, title: title || 'Verbuzo' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   lastView = name;
+  if (!waiting) finishStartup();
 }
 
 // Android's back button / gesture: close an open dialog first, otherwise go
@@ -463,7 +487,7 @@ function watchPractice(event) {
   const path = currentPath();
   if (stack[here]?.path !== path || !['', 'practice', 'me'].includes(path) && !path.startsWith('learn/g/')) return;
   if (ctx.inSession || panelOpen() || document.querySelector(
-    '#boot, dialog[open], [role="dialog"], [role="alertdialog"], ' +
+    '#boot, #view [data-loading-view], dialog[open], [role="dialog"], [role="alertdialog"], ' +
     '.recall-card[data-recall="active"], .recall-card:not([data-recall]):focus-within',
   ) || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
   if (path !== 'practice') {
@@ -543,14 +567,20 @@ game.onReward((r) => {
   if (r.kind === 'achievement' && ctx.settings.gameOn) document.querySelector('.tab-dot')?.removeAttribute('hidden');
 });
 
+// A direct link (including a restored saved phrase list) may need a module.
+// Leave the intro in place until a screen or its recovery controls are ready.
+let started = false;
+function finishStartup() {
+  if (started) return;
+  started = true;
+  startupPhase('handoff');
+  bootDone(ctx);
+  if (nativePlatform() === 'ios') listenForWatchPractice();
+  planReminders();
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());
+}
+
 shell();
 window.addEventListener('hashchange', render);
 onBackButton(onBack);
 render();
-// The first screen is up: drop the loading screen; on the website, also
-// register the service worker (offline files, update prompt).
-startupPhase('handoff');
-bootDone(ctx);
-if (nativePlatform() === 'ios') listenForWatchPractice();
-planReminders();
-(window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());

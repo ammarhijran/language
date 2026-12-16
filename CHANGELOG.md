@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Verbuzo now loads lessons, reading, search and other secondary screens when you open them. A slow lesson can no longer delay Welcome or replace a search you started in the meantime.
+- Reopening a saved phrase list keeps the start screen up until your phrases or recovery controls are ready. Broken links return to Welcome or Home.
+
 - On iPhone and iPad, Verbuzo now opens through a single window setup that handles Apple Watch shortcuts and iPad rotation. The launch artwork stays the same.
 - Verbuzo now requests the files needed for your last selected course together at startup. Reading texts still load when opened.
 - If Verbuzo takes three seconds or more to open, the first screen appears as soon as it is ready. Faster launches keep the usual entrance animation.

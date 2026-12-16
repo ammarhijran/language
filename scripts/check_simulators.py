@@ -112,6 +112,9 @@ WELCOME_STAGES = {
     "intro", "storage", "erase", "course", "render", "handoff",
     "route", "heading", "language", "continue",
 }
+WEB_TIMINGS = {"load-request", "document-start", "document-end", "load-finished"}
+HISTORY = WELCOME_STAGES | WEB_TIMINGS
+AFTER_APPEARANCE = (WELCOME_STAGES - {"appeared"}) | {"load-finished"}
 
 
 def read_welcome(path, attempt, *, history=None):
@@ -133,7 +136,7 @@ def read_welcome(path, attempt, *, history=None):
     # The simulator cache can survive relaunch. Only this attempt may pass.
     header, *rows = data.decode("ascii").split("\n")
     match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]{0,9}) ([a-z-]+) ([0-9]{1,14})", header)
-    if not match or len(rows) > len(WELCOME_STAGES):
+    if not match or len(rows) > len(HISTORY):
         return None
     pid, stage, ms = match[1], match[2], int(match[3])
     if stage != "ready" and stage not in WELCOME_STAGES:
@@ -145,11 +148,20 @@ def read_welcome(path, attempt, *, history=None):
         if not item:
             return None
         name, elapsed = item[1], int(item[2])
-        if name not in WELCOME_STAGES or name in first or not prior <= elapsed <= ms:
+        if name not in HISTORY or name in first or not prior <= elapsed <= ms:
             return None
-        if not first and name != "appeared":
+        # Only document callbacks can follow the load request before viewDidAppear.
+        # They are diagnostics, never a current stage or a readiness signal.
+        if name == "load-request" and first:
+            return None
+        if name in WEB_TIMINGS and name != "load-request" and "load-request" not in first:
+            return None
+        if name in AFTER_APPEARANCE and "appeared" not in first:
             return None
         first[name] = prior = elapsed
+    # A history-bearing snapshot must include appearance exactly once.
+    if rows and (stage == "appeared") == ("appeared" in first):
+        return None
     if history is not None:
         history.update(first)
     return pid, stage, ms

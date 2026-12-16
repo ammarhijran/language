@@ -234,6 +234,42 @@ class SimulatorTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Welcome exceeded eight seconds"):
             self.run_mock(iter(["101", "102"]), receipt=receipt.replace("8000", "8001"))
 
+    def test_web_timings_can_precede_appearance_but_never_satisfy_welcome(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci.time, "sleep"), patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            early = "\nload-request 5\ndocument-start 15"
+            marker.write_text("attempt 101 appeared 20" + early)
+            self.assertEqual(ci.read_welcome(marker, "attempt"), ("101", "appeared", 20))
+            history = early + "\nappeared 20\nloading 100\ndocument-end 1200\nload-finished 1900"
+            marker.write_text("attempt 101 loading 2000" + history)
+            self.assertIn("last stage loading", ci.welcome_result(marker, "attempt", "101", "launch"))
+            for elapsed in (8000, 8001):
+                printer.reset_mock()
+                marker.write_text(f"attempt 101 ready {elapsed}" + history)
+                result = ci.welcome_result(marker, "attempt", "101", "launch")
+                self.assertEqual(bool(result), elapsed > 8000)
+                for row in history.strip().splitlines():
+                    stage, ms = row.split()
+                    printer.assert_any_call(f"Welcome waiting on launch at {stage} ({ms} ms)", flush=True)
+
+    def test_web_timings_are_bounded_history_only_and_cannot_replace_appearance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            marker.write_text("attempt 101 appeared 15\nload-request 5\nappeared 10")
+            self.assertIsNone(ci.read_welcome(marker, "attempt"))
+            for stage in ("load-request", "document-start", "document-end", "load-finished"):
+                marker.write_text(f"attempt 101 {stage} 15\nappeared 10")
+                self.assertIsNone(ci.read_welcome(marker, "attempt"))
+            for invalid in ("load-request 1", "load-request 1\nloading 2\nappeared 3",
+                            "appeared 1\nload-request 2", "appeared 1\ndocument-start 2",
+                            "load-request 1\nload-finished 2\nappeared 3",
+                            "load-request 1\nappeared 2\ndocument-start 3\ndocument-start 4",
+                            "load-request 1\nappeared 2\ndocument-content 3",
+                            "load-request 1\ndocument-end 2\nappeared 1"):
+                with self.subTest(invalid=invalid):
+                    marker.write_text("attempt 101 ready 100\n" + invalid)
+                    self.assertIsNone(ci.read_welcome(marker, "attempt"))
+
     def test_only_first_observation_of_each_stage_is_reported_for_the_matching_process(self):
         with tempfile.TemporaryDirectory() as tmp:
             marker = Path(tmp) / "receipt"

@@ -407,6 +407,25 @@ test('service worker: a version installs completely or not at all', async () => 
   assert.deepEqual(await missing.caches.keys(), []);
 });
 
+test('all deferred screens are shipped offline and can load on their first visit', async () => {
+  const sw = worker(builtSw, fromBuild());
+  await sw.install();
+  await sw.activate();
+  sw.net.log.length = 0;
+  sw.net.offline = true;
+  const app = await (await sw.get('js/app.js')).text();
+  const html = await (await sw.get('index.html')).text();
+  const views = [...app.matchAll(/onDemand\(\(\) => import\('\.\/(views\/[a-z]+\.js)'\)\)/g)];
+  assert.equal(views.length, 14);
+  assert.ok(html.includes('href="js/views/home.js"'));
+  for (const [, file] of views) {
+    const url = 'js/' + file;
+    assert.ok(!html.includes('href="' + url + '"'), url + ' should wait until requested');
+    assert.equal(await (await sw.get(url)).text(), readFileSync(join(out, url), 'utf8'), url);
+  }
+  assert.deepEqual(sw.net.log, []);
+});
+
 test('service worker: cache first; offline, pages get the app and scripts never get HTML', async () => {
   const sw = worker(builtSw, fromBuild());
   await sw.install();

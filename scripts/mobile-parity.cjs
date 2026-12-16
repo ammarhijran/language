@@ -177,7 +177,7 @@ async function openApp(browser, os, { width, height, ua, fresh = false }, deskto
   const go = async route => {
     await p.goto(site + '/#/' + route);
     await p.locator('#boot').waitFor({ state: 'detached' });
-    await p.waitForFunction(() => window.__lisanBooted && document.querySelector('#view > *'));
+    await p.waitForFunction(() => window.__lisanBooted && document.querySelector('#view > :not([data-loading-view])'));
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
@@ -779,6 +779,93 @@ async function checkHandsFreeInterrupt(browser, os) {
   }
 }
 
+// A lesson loading slowly must neither hold Home nor reopen over the next task.
+async function checkDeferredRoutes(browser, os) {
+  const { p, ctx, go, problems } = await openApp(browser, os, phones[os]);
+  const learn = site + '/js/views/learn.js';
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let requests = 0;
+  await ctx.route(learn, async route => {
+    requests++;
+    await gate;
+    await route.fallback();
+  });
+  try {
+    await p.goto(site + '/', { waitUntil: 'commit' });
+    await p.locator('.wotd').waitFor({ timeout: 5000 });
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    assert.equal(requests, 0);
+    await p.evaluate(() => { location.hash = '#/learn/g/words'; });
+    await p.locator('#view [data-loading-view]').waitFor({ state: 'attached' });
+    assert.equal(await requestPractice(p), false);
+    await p.locator('.top-search').tap();
+    await p.locator('.search-view input').first().fill('merhaba');
+    const loaded = p.waitForResponse(learn);
+    release();
+    await loaded;
+    // Wait until the exact module (including all of its imports) has settled.
+    await p.evaluate(url => import(url).then(() => {}), learn);
+    assert.equal(await p.locator('.search-view input').first().inputValue(), 'merhaba');
+    await p.goBack();
+    await p.locator('#view .view-switch').first().waitFor();
+    assert.equal(requests, 1);
+    if (os === 'ios') assert.equal(await requestPractice(p), true);
+    for (const path of ['constructor', '__proto__', 'word/%E0%A4%A']) {
+      await go(path);
+      await p.locator('.wotd').waitFor();
+    }
+    assert.deepEqual(problems, []);
+    console.log(os, 'deferred lesson, interruption, back navigation and invalid links passed');
+  } finally { release(); await ctx.close(); }
+}
+
+async function checkFirstRouteAndFocus(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, phones[os]);
+  const first = Promise.withResolvers();
+  const second = Promise.withResolvers();
+  await ctx.route('**/js/views/phrases.js', async route => { await first.promise; await route.fallback(); });
+  try {
+    await p.goto(site + '/#/phrases/saved');
+    await p.locator('#view [data-loading-view]').waitFor({ state: 'attached' });
+    // The legacy page watchdog also polls for a rendered view every 250 ms.
+    await p.waitForTimeout(500);
+    assert.equal(await p.evaluate(() => !!window.__lisanBooted), false);
+    assert.equal(await p.locator('#boot').count(), 1);
+    first.resolve();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    assert.equal(await p.locator('.phrase-row .pr-main').count(), 1);
+
+    // Phrasebook imports the search engine. Start a new document for the focus check.
+    await p.evaluate(() => history.replaceState(null, '', '#/'));
+    await p.reload();
+    await p.locator('.wotd').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    await ctx.route('**/js/views/search.js', async route => { await second.promise; await route.fallback(); });
+
+    await p.locator('.top-search').tap();
+    await p.locator('#view [data-loading-view]').waitFor({ state: 'attached' });
+    await p.locator('.top-settings').focus();
+    second.resolve();
+    await p.locator('.search-view input').first().waitFor();
+    await p.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
+    assert.equal(await p.locator('.top-settings:focus').count(), 1);
+    assert.deepEqual(problems, []);
+  } finally { first.resolve(); second.resolve(); await ctx.close(); }
+}
+
+async function checkRouteRecovery(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, phones[os]);
+  try {
+    await ctx.route('**/js/views/search.js', route => route.abort(), { times: 1 });
+    await p.goto(site + '/#/search');
+    await p.getByRole('button', { name: 'Reload screen' }).tap();
+    await p.locator('.search-view input').first().waitFor();
+    assert.deepEqual(problems, []);
+    console.log(os, 'direct search link recovered after a failed module');
+  } finally { await ctx.close(); }
+}
+
 async function checkEarlyRead(browser, os) {
   const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   // Hold one mandatory screen module until Preferences has started. A
@@ -936,7 +1023,10 @@ async function checkWelcomeProbe(browser) {
       await openWelcomeWithHeldCourse(p);
       await p.waitForFunction(ready);
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
-      assert.ok(scripts.size <= 70, 'Too many startup modules');
+      assert.ok(scripts.size <= 48, 'Too many startup modules');
+      for (const view of ['learn', 'read', 'word', 'sync', 'search']) {
+        assert.ok(!scripts.has('/js/views/' + view + '.js'), 'Welcome should defer ' + view);
+      }
       const packs = [...scripts].filter(f => /\/languages\/[a-z]{2}\//.test(f));
       assert.ok(packs.includes('/js/languages/tr/index.js'));
       assert.ok(packs.every(f => f.startsWith('/js/languages/tr/') && !f.endsWith('/texts.js')),
@@ -1111,6 +1201,9 @@ async function checkWatch(browser) {
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    await Promise.all(['ios', 'android'].map(os => checkDeferredRoutes(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkRouteRecovery(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkFirstRouteAndFocus(browser, os)));
     await checkWelcomeProbe(browser);
     await checkWindows(browser, false);
     await checkWindows(browser, true);
