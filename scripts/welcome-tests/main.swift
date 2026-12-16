@@ -384,6 +384,72 @@ private func testAssetTiming() {
 
 testAssetTiming()
 
+private func testPollGaps() {
+    let id = "attempt 101"
+    func report(_ polls: [UInt64], appeared: UInt64? = 5, start: UInt64 = 10, end: UInt64 = 100,
+                ready: UInt64 = 110) -> String {
+        var timeline = WelcomeTimeline()
+        timeline.observe(stage: "load-request", ms: 1)
+        if let appeared { _ = timeline.record(identity: id, stage: "appeared", ms: appeared) }
+        timeline.observe(stage: "asset-request", ms: start)
+        for (i, ms) in polls.enumerated() {
+            let sample = timeline.record(identity: id, stage: "loading", ms: ms)
+            // Identical states still advance the measurement without writing another file.
+            precondition((sample != nil) == (i == 0))
+            precondition(sample?.contains("poll-") != true)
+        }
+        timeline.observe(stage: "early-document", ms: end)
+        return timeline.record(identity: id, stage: "ready", ms: ready)!
+    }
+    precondition(report([60, 80, 90]).hasSuffix("\npoll-count 3\npoll-gap 50"))
+    precondition(report([20, 80, 90]).hasSuffix("\npoll-count 3\npoll-gap 60"))
+    precondition(report([20, 30, 40]).hasSuffix("\npoll-count 3\npoll-gap 60"))
+    precondition(report([]).hasSuffix("\npoll-count 0\npoll-gap 90"))
+    // Milliseconds can coincide, even though the callbacks are ordered.
+    precondition(report([10, 10], appeared: 10, end: 10).hasSuffix("\npoll-count 2\npoll-gap 0"))
+    precondition(report(Array(repeating: 10, count: 300), end: 60_010, ready: 60_011)
+        .hasSuffix("\npoll-count 300\npoll-gap 60000"))
+    for invalid in [report([], appeared: nil), report([], appeared: 11), report([9]),
+                    report([40, 30, 80]), report([101]), report([], end: 9), report([], ready: 99),
+                    report(Array(repeating: 10, count: 301)), report([], end: 60_011, ready: 60_012),
+                    report([], end: .max, ready: .max)] {
+        precondition(!invalid.contains("poll-"))
+    }
+
+    var base = WelcomeTimeline()
+    base.observe(stage: "load-request", ms: 0)
+    _ = base.record(identity: id, stage: "appeared", ms: 1)
+    _ = base.record(identity: id, stage: "loading", ms: 2)
+    for stages in [["asset-request"], ["early-document"], ["early-document", "asset-request", "early-document"]] {
+        var timeline = base
+        for stage in stages { timeline.observe(stage: stage, ms: 4) }
+        let ready = timeline.record(identity: id, stage: "ready", ms: 20)!
+        precondition(!ready.contains("poll-"))
+    }
+    var late = WelcomeTimeline()
+    late.observe(stage: "load-request", ms: 0)
+    late.observe(stage: "asset-request", ms: 1)
+    _ = late.record(identity: id, stage: "appeared", ms: 1)
+    late.observe(stage: "asset-request", ms: 3)
+    late.observe(stage: "early-document", ms: 4)
+    precondition(!late.record(identity: id, stage: "ready", ms: 10)!.contains("poll-"))
+
+    var timeline = base
+    timeline.observe(stage: "asset-request", ms: 10)
+    _ = timeline.record(identity: id, stage: "loading", ms: 12)
+    timeline.observe(stage: "asset-request", ms: 17)
+    _ = timeline.record(identity: id, stage: "window", ms: 18)
+    timeline.observe(stage: "early-document", ms: 20, timing: WelcomePageTiming(["early-document", 4]))
+    timeline.observe(stage: "web-response", ms: 22, timing: WelcomePageTiming(["web-response", 4, 1, 5, 6]))
+    timeline.observe(stage: "early-document", ms: 35)
+    precondition(!timeline.record(identity: id, stage: "loading", ms: 40)!.contains("poll-"))
+    let ready = timeline.record(identity: id, stage: "ready", ms: 50)!
+    precondition(ready.hasSuffix("\npoll-count 2\npoll-gap 6\nweb-response-start 1\nweb-response-end 5\nweb-response-clock 6\nweb-clock 4"))
+    print("Verified poll count and maximum gap across the asset and document callbacks.")
+}
+
+testPollGaps()
+
 private func testWebClock() {
     let page = Page()
     let other = Page()

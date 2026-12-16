@@ -134,6 +134,31 @@ def observation(row):
     return match[1], int(match[2])
 
 
+def _poll_timings(rows, stage):
+    """Optional controller observations, separate from WebKit's page clock."""
+    if not rows or not rows[-1].startswith("poll-gap "):
+        return None
+    gap = re.fullmatch(r"poll-gap (0|[1-9][0-9]{0,4})", rows.pop())
+    count = rows and re.fullmatch(r"poll-count (0|[1-9][0-9]{0,2})", rows.pop())
+    if not gap or not count or stage != "ready":
+        raise ValueError(INVALID_REPORT)
+    return int(count[1]), int(gap[1])
+
+
+def _check_poll_window(polls, first):
+    if polls is None:
+        return
+    count, gap = polls
+    # Timestamps can tie. The order in the history still has to match the callbacks.
+    order = ("appeared", "asset-request", "early-document")
+    if tuple(name for name in first if name in order) != order:
+        raise ValueError(INVALID_REPORT)
+    span = first["early-document"] - first["asset-request"]
+    # N polls split the wait into N + 1 gaps, including both edges.
+    if count > 300 or span > 60_000 or not gap <= span <= gap * (count + 1):
+        raise ValueError(INVALID_REPORT)
+
+
 def _page_timings(rows, stage):
     """Consume only the ordered, optional renderer footer. Its clock has a separate origin."""
     def take(name):
@@ -197,6 +222,7 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=
     header, *rows = report.split("\n")
     stage, ms = observation(header)
     web_clock, response_start, response_end, response_clock = _page_timings(rows, stage)
+    polls = _poll_timings(rows, stage)
     if (stage != "ready" and stage not in WELCOME_STAGES) or len(rows) > len(HISTORY):
         raise ValueError(INVALID_REPORT)
     first = {}
@@ -219,7 +245,9 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=
         raise ValueError(INVALID_REPORT)
     if web_clock is not None and "early-document" not in first:
         raise ValueError(INVALID_REPORT)
+    _check_poll_window(polls, first)
     if diagnostics is not None:
+        diagnostics["polls"] = polls
         diagnostics["web_clock"] = web_clock
         diagnostics["web_response_start"] = response_start
         diagnostics["web_response_end"] = response_end
@@ -274,6 +302,9 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
             if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
         if stage == "ready":
+            if diagnostics.get("polls") is not None:
+                count, gap = diagnostics["polls"]
+                print(f"Welcome document wait on {phase} had {count} polls with maximum gap {gap} ms", flush=True)
             for event in ("start", "end", "clock"):
                 value = diagnostics.get(f"web_response_{event}")
                 if value is not None:

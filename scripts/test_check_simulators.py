@@ -409,6 +409,51 @@ class SimulatorTests(unittest.TestCase):
             self.assertIn("same process", result)
             printer.assert_not_called()
 
+    def test_document_polling_preserves_the_original_deadline_and_process_check(self):
+        history = "ready 8001\nload-request 1\nappeared 10\nasset-request 20\nearly-document 920"
+        report = history + "\npoll-count 3\npoll-gap 400\nweb-clock 58"
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            marker.write_text(PREFIX + report)
+            with patch.object(ci, "process_command", return_value="other"):
+                result = ci.welcome_result(marker, ATTEMPT, "101", "launch", expected_command="/App")
+            self.assertIn("same process", result)
+            printer.assert_not_called()
+            with patch.object(ci, "process_command", return_value="/App"):
+                result = ci.welcome_result(marker, ATTEMPT, "101", "launch", expected_command="/App")
+            self.assertIn("eight seconds", result)
+            printer.assert_any_call("Welcome document wait on launch had 3 polls with maximum gap 400 ms", flush=True)
+            marker.write_text(PREFIX + history.replace("8001", "8000") + "\npoll-count 0\npoll-gap 900")
+            self.assertIsNone(ci.welcome_result(marker, ATTEMPT, "101", "relaunch"))
+            printer.assert_any_call("Welcome document wait on relaunch had 0 polls with maximum gap 900 ms", flush=True)
+
+    def test_document_polling_requires_consistent_endpoints_and_a_bounded_pair(self):
+        ready = "ready 999\nload-request 1\nappeared 10\nasset-request 20\nearly-document 920"
+        count, gap = "\npoll-count 2", "\npoll-gap 300"
+        both = count + gap
+        invalid = [
+            ready + count, ready + gap, ready + gap + count, ready + both + both,
+            ready + "\nweb-clock 3" + both, ready + both + "\nintro 980",
+            ready + count + "\npoll-gap 299", ready + count + "\npoll-gap 901",
+            ready + "\npoll-count 0" + gap, ready + "\npoll-count 301" + gap,
+            ready.replace("ready", "loading") + both,
+            ready.replace("\nearly-document 920", "") + both,
+            ready.replace("\nasset-request 20", "") + both,
+            ready.replace("appeared 10\nasset-request 20", "asset-request 10\nappeared 20") + both,
+            ready.replace("asset-request 20\nearly-document 920", "early-document 20\nasset-request 20")
+            + "\npoll-count 0\npoll-gap 0",
+            ready.replace("999", "70000").replace("920", "60021") + "\npoll-count 1\npoll-gap 40000",
+        ]
+        for value in ("-1", "00", "1 ", "+1", "123456", "detail"):
+            invalid.append(ready + "\npoll-count " + value + gap)
+            invalid.append(ready + count + "\npoll-gap " + value)
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            for sample in invalid:
+                with self.subTest(sample=sample), self.assertRaisesRegex(ValueError, "Invalid Verbuzo"):
+                    marker.write_text(PREFIX + sample)
+                    ci.read_welcome(marker, ATTEMPT)
+
     def test_page_response_is_optional_and_printed_only_after_process_verification(self):
         history = "\nload-request 1\nappeared 10\nearly-document 75"
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:

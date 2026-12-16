@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On Android, a delayed Back gesture can no longer close a dialog or undo a setup step while another window has focus.
+
 - Releasing Continue after switching windows leaves Welcome in place. A fresh tap still works. If you go back while a speaker choice is saving, your next language selection stays put.
 
 - A delayed tap on Mine stays silent while the app is covered or the microphone is busy. Switching windows stops private playback even if the lesson stays visible. You can replay a finished recording after returning.

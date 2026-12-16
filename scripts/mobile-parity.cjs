@@ -704,6 +704,7 @@ async function checkDialogKeys(p, selector) {
     const ime = [escape({ isComposing: true }), escape({ keyCode: 229 })];
     document.hasFocus = () => false;
     const blurred = escape({});
+    mock.emit('backButton', { canGoBack: true });
     delete document.hasFocus;
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     const hidden = escape({});
@@ -1477,6 +1478,19 @@ async function checkWelcomeInterruption(browser, os) {
     await next.press('Space');
     await p.locator('.welcome .choice-grid').waitFor();
     assert.equal(await p.locator('.lang-pill [lang=ja]').count(), 1);
+    if (os === 'android') {
+      // A visible window can lose focus without an activity pause.
+      await p.evaluate(() => {
+        document.hasFocus = () => false;
+        try { mock.emit('backButton', { canGoBack: false }); }
+        finally { delete document.hasFocus; }
+      });
+      assert.equal(await p.evaluate(() => location.hash), '#/welcome/goal', 'Unfocused Back dismissed Goal');
+      assert.ok(await p.locator('.welcome .choice-grid').isVisible());
+      await p.evaluate(() => mock.emit('backButton', { canGoBack: false }));
+      await japanese.waitFor();
+      assert.equal(await japanese.getAttribute('aria-pressed'), 'true');
+    }
     assert.deepEqual(problems, []);
   } finally { await ctx.close(); }
 }

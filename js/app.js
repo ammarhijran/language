@@ -601,7 +601,7 @@ function render() {
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
-  if (paused || document.hidden || store.erasurePending()) return;
+  if (paused || document.hidden || !document.hasFocus() || store.erasurePending()) return;
   const dialog = topDialog();
   const { name, params } = parse();
   if (choosingCourse && name !== 'welcome' && !dialog) { ctx.replace('/welcome'); return; }

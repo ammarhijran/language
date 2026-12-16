@@ -541,6 +541,24 @@ private struct WelcomeTimeline {
     private var changed = false
     private var pageTiming: WelcomePageTiming?
     private var awaitingResponse = false
+    private var polls: (start: UInt64, last: UInt64, count: UInt64, gap: UInt64)?
+    private var pollSummary: (end: UInt64, count: UInt64, gap: UInt64)?
+
+    // Measure gaps in the existing checks, including the partial intervals at
+    // both ends. The callback that closes the window is not itself a poll.
+    private mutating func advancePolls(to ms: UInt64, closing: Bool) {
+        guard let prior = polls else { return }
+        polls = nil
+        guard ms >= prior.last, ms - prior.start <= 60_000 else { return }
+        let gap = max(prior.gap, ms - prior.last)
+        if closing {
+            let duration = ms - prior.start
+            guard gap <= duration, duration <= gap * (prior.count + 1) else { return }
+            pollSummary = (ms, prior.count, gap)
+        } else if prior.count < 300 {
+            polls = (prior.start, ms, prior.count + 1, gap)
+        }
+    }
 
     mutating func observe(stage: String, ms: UInt64, timing: WelcomePageTiming? = nil) {
         // A second navigation must not complete the first document's sample,
@@ -556,8 +574,15 @@ private struct WelcomeTimeline {
             if stage == "early-document" { awaitingResponse = false }
             return
         }
+        // Use callback order even when timestamps round to the same millisecond.
+        // If polling started late we cannot measure the entire interval.
+        if stage == "asset-request", let appeared = first.first(where: { $0.stage == "appeared" }),
+           appeared.ms <= ms, !first.contains(where: { $0.stage == "early-document" }) {
+            polls = (ms, ms, 0, 0)
+        }
         first.append((stage, ms))
         if stage == "early-document" {
+            advancePolls(to: ms, closing: true)
             pageTiming = timing
             awaitingResponse = timing != nil
         }
@@ -565,11 +590,16 @@ private struct WelcomeTimeline {
     }
 
     mutating func record(identity: String, stage: String, ms: UInt64) -> String? {
+        // Count repeated checks without forcing another marker write.
+        advancePolls(to: ms, closing: false)
         guard changed || stage != lastStage else { return nil }
         lastStage = stage
         var sample = "\(identity) \(stage) \(ms)"
         for item in first {
             sample += "\n\(item.stage) \(item.ms)"
+        }
+        if stage == "ready", let summary = pollSummary, summary.end <= ms {
+            sample += "\npoll-count \(summary.count)\npoll-gap \(summary.gap)"
         }
         if stage == "ready", let timing = pageTiming {
             if let start = timing.responseStart { sample += "\nweb-response-start \(start)" }
