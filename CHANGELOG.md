@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On small screens, tabbing through saved phrases keeps the current button and its focus ring visible above the navigation bar.
 - Android and Apple devices can start fetching Verbuzo’s code while the page styles load. Your lessons still work offline.
 - If you switch apps while Verbuzo opens on an Apple device, the loading message can return until the first page arrives. After a three-second wait, Verbuzo skips the second entrance.
 - On Android, iPhone, iPad and Mac, switching setup steps now focuses the heading once. Using Tab immediately no longer sends you back to the heading after you reach the next button.

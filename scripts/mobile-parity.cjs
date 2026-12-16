@@ -1288,6 +1288,44 @@ async function checkSyncRecovery(browser, os, fromWelcome) {
   } finally { await ctx.close(); }
 }
 
+// Tab must reveal each control without a test click or scrollIntoView
+// correcting the browser's scroll position. Include the whole focus ring.
+async function checkSavedPhraseFocus(browser, os) {
+  const controls = ['#saved-share', '.phrase-row .play', '.phrase-row .pr-main',
+    '.phrase-row .fav-btn', '.phrase-row .show-btn', '.phrasebook .quick-link'];
+  for (const [width, height] of [[320, 568], [375, 615]]) {
+    const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], width, height });
+    async function check(selector, key) {
+      if (key) await p.keyboard.press(key);
+      const error = await p.locator(selector).evaluate(async el => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (document.activeElement !== el) return 'focus on ' + document.activeElement.className;
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        if (!el.contains(hit)) return 'center covered by ' + (hit?.className || 'viewport edge');
+        const style = getComputedStyle(el);
+        const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        if (!el.matches(':focus-visible') || !(ring > 0)) return 'missing focus ring';
+        const top = document.querySelector('.topbar').getBoundingClientRect().bottom;
+        const bottom = document.querySelector('.tabbar').getBoundingClientRect().top;
+        if (box.top - ring < top || box.bottom + ring > bottom) return 'focus ring behind navigation';
+        if (box.left - ring < 0 || box.right + ring > innerWidth) return 'focus ring outside viewport';
+        return null;
+      });
+      assert.equal(error, null, [os, width + 'x' + height, key || 'start', selector, error].join(' '));
+    }
+    try {
+      await go('phrases/saved');
+      await p.locator(controls[0]).focus();
+      await check(controls[0]);
+      for (const selector of controls.slice(1)) await check(selector, 'Tab');
+      for (const selector of controls.slice(0, -1).reverse()) await check(selector, 'Shift+Tab');
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }
+  console.log(os, 'Saved phrase keyboard focus clears both navigation bars in both directions.');
+}
+
 // The first visible card alone cannot tell us whether the footer hides
 // a later choice. Let Tab scroll naturally and tap the actual hit point.
 async function checkWelcomeNavigation(browser, os) {
@@ -1635,6 +1673,7 @@ async function checkWatch(browser) {
     await Promise.all(['ios', 'android'].map(os => checkDeferredRoutes(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkRouteRecovery(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkFirstRouteAndFocus(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkSavedPhraseFocus(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkIntroFade(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkIntroStatus(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkDelayedSearchFocus(browser, os)));
