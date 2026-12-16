@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- On Apple devices, if opening the page takes three seconds, Verbuzo keeps the loading message visible and skips the second entrance.
+- On Android, iPhone, iPad and Mac, switching setup steps now focuses the heading once. Using Tab immediately no longer sends you back to the heading after you reach the next button.
+
 - The opening animation now keeps taps and keyboard focus off hidden controls. A tap to skip can no longer accept the default language. The loading message stays visible in short windows and with reduced motion.
 - On Apple devices, a slow first opening can show **Opening Verbuzo…** between the system splash and the page. Direct links now skip the fade so you can type in Search or navigate Settings right away.
 

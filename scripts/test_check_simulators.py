@@ -1,4 +1,5 @@
 """Local inventory, process and cleanup tests. Never invoke Xcode."""
+import json
 import os
 import plistlib
 import shutil
@@ -6,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import check_simulators as ci
 
@@ -15,6 +16,9 @@ ATTEMPT = "12345678-1234-4321-ABCD-ABCD12345678"
 PREFIX = f"{ATTEMPT} 101 "
 MINI = ci.TYPE + "iPad-mini-A17-Pro"
 WATCH = ci.TYPE + "Apple-Watch-Series-9-41mm"
+IOS = "com.apple.CoreSimulator.SimRuntime.iOS-26-5"
+PHONE_ENV = dict(GITHUB_ACTIONS="true", GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="2", DEVICE=DEVICE, RUNTIME=IOS)
+PHONE = dict(udid=DEVICE, name="Verbuzo-CI-123-2", deviceTypeIdentifier=ci.TYPE + "iPhone-14-Pro-Max")
 
 
 def runtime(platform, version, *models):
@@ -238,8 +242,9 @@ class SimulatorTests(unittest.TestCase):
                     if after == command:
                         ci.check_launches(DEVICE, ci.BUNDLE, "App")
                     else:
-                        with self.assertRaisesRegex(RuntimeError, "Could not verify the same process at Welcome on launch"):
+                        with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
                             ci.check_launches(DEVICE, ci.BUNDLE, "App")
+                        printer.assert_any_call("::error::Could not verify the same process at Welcome on launch", flush=True)
                     self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "101", "102", "102"])
                     messages = [call.args[0] for call in printer.call_args_list]
                     self.assertEqual("Welcome ready 8000 ms after controller creation on launch" in messages,
@@ -260,8 +265,9 @@ class SimulatorTests(unittest.TestCase):
                 self.ps.assert_not_called()
 
     def test_invalid_first_receipt_cannot_be_rescued_by_a_successful_relaunch(self):
-        with self.assertRaisesRegex(RuntimeError, "^Invalid Verbuzo Welcome report on launch$"):
+        with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
             self.run_mock(iter(["101", "102"]), receipt="ready 1", relaunch_receipt="ready 15\nappeared 2")
+        self.printer.assert_any_call("::error::Invalid Verbuzo Welcome report on launch", flush=True)
         self.printer.assert_any_call("Welcome ready 15 ms after controller creation on relaunch", flush=True)
         self.sim.assert_called_with("delete", DEVICE, timeout=45)
 
@@ -304,8 +310,19 @@ class SimulatorTests(unittest.TestCase):
                 expected.append(f"Welcome waiting on {phase} at {name} ({ms} ms)")
             expected.append(f"Welcome ready 8000 ms after controller creation on {phase}")
         self.assertEqual(messages, expected)
-        with self.assertRaisesRegex(RuntimeError, "Welcome exceeded eight seconds"):
+        with self.assertRaisesRegex(RuntimeError, "^2 of 2 Welcome checks failed$"):
             self.run_mock(iter(["101", "102"]), receipt=receipt.replace("8000", "8001"))
+        self.assertEqual([c.args[0] for c in self.printer.call_args_list if c.args[0].startswith("::error::")],
+                         [f"::error::Welcome exceeded eight seconds on {phase}" for phase in ("launch", "relaunch")])
+
+    def test_late_launch_is_annotated_once_even_when_relaunch_passes(self):
+        with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
+            self.run_mock(iter(["101", "102"]), receipt="ready 23908\nappeared 2065",
+                          relaunch_receipt="ready 4864\nappeared 1379")
+        messages = [c.args[0] for c in self.printer.call_args_list]
+        self.assertEqual([msg for msg in messages if "exceeded" in msg],
+                         ["::error::Welcome exceeded eight seconds on launch"])
+        self.assertIn("Welcome ready 4864 ms after controller creation on relaunch", messages)
 
     def test_web_timings_can_precede_appearance_but_never_satisfy_welcome(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(ci.time, "sleep"), patch("builtins.print") as printer:
@@ -521,6 +538,39 @@ class SimulatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_mock(iter([]), device="booted")
         self.assertEqual(self.sim.call_count, 1)
+
+    def test_ci_release_requires_a_single_matching_iphone_from_this_attempt(self):
+        for change in ({"DEVICE": "booted"}, {"DEVICE": "all"}, {"GITHUB_ACTIONS": "false"},
+                       {"GITHUB_RUN_ID": ""}, {"GITHUB_RUN_ATTEMPT": ""}, {"RUNTIME": ""}):
+            with self.subTest(change=change), patch.dict(os.environ, {**PHONE_ENV, **change}, clear=True), \
+                    patch.object(ci, "sim") as sim, self.assertRaises(ValueError):
+                ci.release_iphone()
+            sim.assert_not_called()
+        for inventory in ({IOS: []}, {"other": [PHONE]}, {IOS: [PHONE, PHONE]},
+                          {IOS: [PHONE], "other": [dict(PHONE, udid=DEVICE.lower())]},
+                          {IOS: [dict(PHONE, udid=ATTEMPT)]}, {IOS: [dict(PHONE, name="Verbuzo-CI-123-1")]},
+                          {IOS: [dict(PHONE, deviceTypeIdentifier=MINI)]}):
+            with self.subTest(inventory=inventory), patch.dict(os.environ, PHONE_ENV, clear=True), \
+                    patch.object(ci, "sim", return_value=json.dumps({"devices": inventory})) as sim, self.assertRaises(ValueError):
+                ci.release_iphone()
+            sim.assert_called_once_with("list", "devices", "--json", timeout=60)
+
+    def test_ci_release_deletes_the_created_iphone_even_when_shutdown_times_out(self):
+        for state in ("Booted", "Booting", "Shutdown"):
+            inventory = json.dumps({"devices": {IOS: [dict(PHONE, state=state), dict(PHONE, udid=ATTEMPT)]}})
+            results = [inventory, subprocess.TimeoutExpired("shutdown", 30) if state == "Booting" else "", ""]
+            with self.subTest(state=state), patch.dict(os.environ, PHONE_ENV, clear=True), \
+                    patch("sys.argv", ["check_simulators.py", "release-iphone"]), \
+                    patch.object(ci, "sim", side_effect=results) as sim:
+                if state == "Booting":
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        ci.main()
+                else:
+                    ci.main()
+                expected = [call("list", "devices", "--json", timeout=60)]
+                if state != "Shutdown":
+                    expected.append(call("shutdown", DEVICE, timeout=30))
+                self.assertEqual(sim.call_args_list, expected + [call("delete", DEVICE, timeout=45)])
 
 
 if __name__ == "__main__":

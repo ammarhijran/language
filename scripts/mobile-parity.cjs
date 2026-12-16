@@ -898,7 +898,7 @@ function checkCourseRequests(files, selected) {
     'Only the selected course should load, without the reading texts');
 }
 
-async function checkEarlyRead(browser, os) {
+async function checkEarlyRead(browser, os, nativeDelay = false) {
   const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   const scripts = requestedScripts(p);
   // Hold one mandatory screen module until Preferences has started. A
@@ -912,6 +912,14 @@ async function checkEarlyRead(browser, os) {
     await route.fallback();
   });
   try {
+    if (nativeDelay) {
+      // The native window can have waited several seconds before the web
+      // clock starts. Keep the latter fast throughout the first render.
+      await p.addInitScript(() => {
+        window.__verbuzoWaited = true;
+        Object.defineProperty(performance, 'now', { configurable: true, value: () => 100 });
+      });
+    }
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await p.goto(site + '/', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.mock?.reads === 1, null, { timeout: 5000 });
@@ -919,12 +927,13 @@ async function checkEarlyRead(browser, os) {
     assert.equal(await p.locator('#view > *').count(), 0);
     assert.equal(await requestPractice(p), false);
     assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
-    // Simulate three seconds on the page without advancing the module or
-    // native read. Sample the first Welcome render before a timer can hide
-    // an extra beat or fade while Playwright waits for the card.
-    await p.evaluate(() => {
-      const now = performance.now.bind(performance);
-      Object.defineProperty(performance, 'now', { configurable: true, value: () => now() + 3000 });
+    // Sample the first Welcome render before a timer can hide a second
+    // entrance. Simulate time either before or after document creation.
+    await p.evaluate(nativeDelay => {
+      if (!nativeDelay) {
+        const now = performance.now.bind(performance);
+        Object.defineProperty(performance, 'now', { configurable: true, value: () => now() + 3000 });
+      }
       const observer = new MutationObserver(() => {
         if (!document.querySelector('.welcome .lang-card')) return;
         observer.disconnect();
@@ -932,11 +941,17 @@ async function checkEarlyRead(browser, os) {
         window.mock.entranceAtWelcome = document.querySelector('.welcome').classList.contains('enter');
       });
       observer.observe(document.body, { childList: true, subtree: true });
-    });
+    }, nativeDelay);
+    if (nativeDelay) {
+      assert.equal(await p.locator('#boot-text').isVisible(), true, 'Lost the native loading status');
+      assert.equal(await p.locator('.boot-mark').evaluate(el => getComputedStyle(el).animationName), 'none');
+    }
+
     release();
     await p.locator('.welcome .lang-card').first().waitFor();
     assert.equal(await p.evaluate(() => window.mock.coveredAtWelcome), false, 'A slow launch must uncover Welcome immediately');
     assert.equal(await p.evaluate(() => window.mock.entranceAtWelcome), false, 'A slow launch must not replay the entrance');
+    if (nativeDelay) await p.evaluate(() => { delete performance.now; });
     const japanese = p.locator('.welcome .lang-card').filter({ has: p.locator('[lang=ja]') });
     assert.equal(await japanese.getAttribute('aria-pressed'), 'false');
     await japanese.tap();
@@ -1348,8 +1363,23 @@ async function checkWelcomeNavigation(browser, os) {
         undefined, { timeout: 3000 });
         await center('.welcome-ready li:last-child', false);
         await tab('.welcome-top [aria-label="Back"]', true);
+        // Move focus as soon as Sound check mounts, before a zero-delay
+        // timer could take it back. Use real Tab on the summary above.
+        await p.evaluate(() => {
+          const observer = new MutationObserver(() => {
+            if (!document.querySelector('.welcome-sound')) return;
+            observer.disconnect();
+            window.soundStartedAtHeading = document.activeElement.matches('.welcome-body h1');
+            document.querySelector('.welcome-foot .step-next').focus();
+            setTimeout(() => { window.soundSettled = true; }, 0);
+          });
+          observer.observe(document.getElementById('view'), { childList: true });
+        });
         await p.keyboard.press('Enter');
         await p.locator('.welcome-sound').waitFor();
+        await p.waitForFunction(() => window.soundSettled);
+        await center(next);
+        assert.equal(await p.evaluate(() => window.soundStartedAtHeading), true);
         await p.locator('.welcome-top [aria-label="Back"]').click();
         await p.locator('.welcome-speaker').waitFor();
         await p.waitForFunction(() => document.activeElement.matches('.welcome-body h1'));
@@ -1401,6 +1431,7 @@ async function checkWelcomeProbe(browser) {
     await checkSyncRecovery(browser, os, true);
     await checkSyncRecovery(browser, os, false);
   }
+  await checkEarlyRead(browser, 'ios', true);
   await checkDelayedLaunch(browser, script);
   for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });

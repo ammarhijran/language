@@ -193,3 +193,50 @@ private func testAssetTiming() {
 }
 
 testAssetTiming()
+
+// A splash can close or a first page can load between two ordinary polls.
+// Near the deadline, try again before 8 s without guessing when it opened.
+private func testDeadlinePolls(_ marker: URL) {
+    let queue = PollQueue.main
+    for stage in ["loading", "blocked", "intro"] {
+        for reply: UInt64 in [7_910, 8_000, 8_001] {
+            let app = Controller()
+            app.start(marker)
+            app.elapsedMS = 7_850
+            app.view.isLoading = stage == "loading"
+            app.view.isUserInteractionEnabled = stage != "blocked"
+            queue.tick()
+            if stage == "intro" { app.view.reply(stage) }
+            precondition(app.view.callback == nil)
+            precondition(queue.delay == 0.04, "Next poll would miss the deadline from " + stage)
+            app.view.isLoading = false
+            app.view.isUserInteractionEnabled = true
+            app.elapsedMS = 7_890
+            queue.tick()
+            app.elapsedMS = reply
+            app.view.reply("ready")
+            let text = try! String(contentsOf: marker, encoding: .utf8)
+            precondition(text.hasPrefix("attempt 101 ready \(reply)\n"))
+            precondition(queue.scheduled == nil)
+        }
+    }
+    // No extra polling after the deadline. Retain the regular diagnostics.
+    let late = Controller()
+    late.elapsedMS = 7_600
+    late.view.isLoading = true
+    late.start(marker, remaining: 2)
+    for _ in 1...10 {
+        precondition(queue.delay == 0.04)
+        late.elapsedMS += 40
+        queue.tick()
+    }
+    for _ in 0..<2 {
+        precondition(queue.delay == 0.2)
+        late.elapsedMS += 200
+        queue.tick()
+    }
+    precondition(queue.scheduled == nil)
+    print("Verified near-deadline sampling and exact reply times across launch states.")
+}
+
+testDeadlinePolls(URL(fileURLWithPath: CommandLine.arguments[1]))

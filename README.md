@@ -8,7 +8,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 ## First launch on Android and Apple devices
 
-A tap during the intro skips it without choosing a course. If the page takes a moment, **Loading…** stays readable in landscape and with animations off. If **Try again** appears, you can wait or retry. A slow read of your profile keeps the course chooser closed until your saved progress is checked.
+A tap during the intro skips it without choosing a course. If the page takes a moment, **Loading…** stays readable in landscape and with animations off. If **Try again** appears, you can wait or retry. If the Apple launch screen has already been up for three seconds, the page skips the extra entrance. A slow read of your profile keeps the course chooser closed until your saved progress is checked.
 
 Choose a language on Welcome and tap **Continue** to open the course. During setup, **Back to languages** returns to the picker if a course is slow or unavailable. Returning learners still open their saved course. All four courses ship with the app for offline use.
 

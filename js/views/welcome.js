@@ -155,16 +155,6 @@ export default function welcome(ctx, stepArg) {
     ];
   }
 
-  // Moving between steps re-renders this screen: start each step at its heading.
-  if (stepArg) {
-    setTimeout(() => {
-      const title = document.querySelector('.welcome-body h1');
-      if (!title?.isConnected) return;
-      title.setAttribute('tabindex', '-1');
-      title.focus({ preventScroll: true });
-    }, 0);
-  }
-
   return h('div', { class: step === 0 ? 'view welcome welcome-picker' : 'view welcome' },
     top,
     h('div', { class: 'welcome-body' }, body),

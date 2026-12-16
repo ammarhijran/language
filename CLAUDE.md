@@ -46,6 +46,14 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Current review and next checks
 
+- At [`0f682bcd`](https://github.com/ammarhijran/language/actions/runs/49728421161)
+  both first document callbacks arrived after the deadline. Check the native
+  wait and the page clock separately. The wait hint only changes presentation.
+  Keep the eight-second gate on the actual reply, including at 8,001 ms.
+- On Welcome, a shared button name can cross steps. Let the router put focus
+  on the new heading once. The 320 by 568 test at extra large text caught a
+  delayed second focus taking the user off the lesson button.
+
 - In the [four-language baseline](https://github.com/ammarhijran/language/actions/runs/49720139986)
   at `0aa78b3e`, Welcome took 22.236 s on iPhone and 13.200 s on iPad. The first
   document callbacks already exceeded eight seconds. Relaunches passed. Compare

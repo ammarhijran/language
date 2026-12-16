@@ -1,5 +1,6 @@
 // The start screen (index.html + js/boot.js) and the settings panel's wiring.
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { introWait, isDeepLink, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
@@ -56,4 +57,22 @@ test('iPhone centres the same 288 point Verbuzo mark on violet in both appearanc
   assert.match(storyboard, /contentMode="center"[^>]*image="Splash"/);
   const rgb = storyboard.match(/key="backgroundColor" red="([^"]+)" green="([^"]+)" blue="([^"]+)"/);
   assert.deepEqual(rgb.slice(1).map(c => Math.round(Number(c) * 255)), [0x4c, 0x1d, 0x95]);
+});
+
+test('a delayed Apple document can skip only the local entrance after three seconds', () => {
+  const swift = read('ios/App/App/SceneDelegate.swift');
+  assert.match(swift, /let introDeadline = Int64\(Date\(\)\.timeIntervalSince1970 \* 1000\) \+ 3_000/);
+  assert.match(swift, /source: introHint, injectionTime: \.atDocumentStart, forMainFrameOnly: true/);
+  const body = swift.match(/let introHint = """([\s\S]*?)"""/)[1].replace('\\(introDeadline)', '4000');
+  const waited = (url, now) => {
+    const window = {};
+    runInNewContext(body, { window, location: new URL(url), Date: { now: () => now } });
+    return window.__verbuzoWaited;
+  };
+  assert.equal(waited('capacitor://localhost/', 3999), undefined);
+  assert.equal(waited('capacitor://localhost/', 4000), true);
+  assert.equal(waited('capacitor://localhost/index.html#/welcome', 19000), true);
+  for (const url of ['https://localhost/', 'capacitor://example.invalid/', 'capacitor://localhost/other']) {
+    assert.equal(waited(url, 19000), undefined);
+  }
 });

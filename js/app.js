@@ -466,7 +466,10 @@ function render() {
   const before = enter();
   // The same screen again (rerender(), a sub-tab, a menu that changes the
   // address): remember the focused control to put focus back on it.
-  const restoreKey = name === lastView ? controlKey(main, document.activeElement) : null;
+  // Consecutive Welcome steps share Back and Continue. Treat each new
+  // step as a new screen so its heading receives focus exactly once.
+  const newStep = name === 'welcome' && from?.path !== currentPath();
+  const restoreKey = name === lastView && !newStep ? controlKey(main, document.activeElement) : null;
   cleanups.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
   cleanups = [];
   speech.cancelSpeech();
@@ -526,8 +529,17 @@ function render() {
   if (lastView !== null && !keepFocus) focusView(main, { restoreKey, title: title || 'Verbuzo' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
+  const openingStep = lastView === null && name === 'welcome' && params[0];
   lastView = name;
   if (!waiting) finishStartup();
+  if (openingStep) {
+    // Selecting another course can reload directly into Goal. Wait for
+    // mountShell to release the intro lock, and respect any user focus.
+    const heading = el.querySelector('h1');
+    queueMicrotask(() => {
+      if (heading?.isConnected && document.activeElement === document.body) focusQuietly(heading);
+    });
+  }
 }
 
 // Android's back button / gesture: close an open dialog first, otherwise go

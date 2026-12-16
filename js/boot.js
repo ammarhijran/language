@@ -15,7 +15,8 @@ const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { tim
 // first usable view immediately. A deep link or a tap skips the wait.
 export const INTRO_MS = 700; // from the start of the page: the entrance plays out
 export const INTRO_BEAT_MS = 150; // brief pause on a normal start
-export const lateStart = (ms) => ms >= 3000;
+// The Apple window may have been waiting before the document clock started.
+export const lateStart = (ms) => ms >= 3000 || globalThis.__verbuzoWaited === true;
 
 /** How long to keep the start screen once the app is ready, `now` ms after the page started. */
 export function introWait(now, { deepLink = false, skipped = false } = {}) {

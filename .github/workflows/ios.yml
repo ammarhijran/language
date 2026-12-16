@@ -55,11 +55,10 @@ jobs:
 
       # This job runs on a disposable GitHub-hosted Mac. Create an empty
       # device and address it by UUID, even if the image has other simulators.
-      # Boot can consume most of a hosted runner's old ten-minute window.
-      # Keep time spent starting iOS separate from installing and testing the app.
-      - name: Boot a fresh iPhone 14 Pro Max simulator
+      # Save the new UUID before boot so cleanup can run after a boot timeout.
+      - name: Create the temporary iPhone
         id: phone
-        timeout-minutes: 12
+        timeout-minutes: 2
         shell: bash
         run: |
           set -euo pipefail
@@ -69,10 +68,15 @@ jobs:
                  if r.get("isAvailable") and r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
           print(max(ios, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')
           [[ "$runtime" =~ ^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9]+(-[0-9]+)*$ ]]
-          device=$(xcrun simctl create Verbuzo-CI com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
-          [[ "$device" =~ ^[0-9A-Fa-f-]{36}$ ]]
-          xcrun simctl bootstatus "$device" -b
+          device=$(xcrun simctl create "Verbuzo-CI-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
+          [[ "$device" =~ ^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$ ]]
           printf 'device=%s\nruntime=%s\n' "$device" "$runtime" >> "$GITHUB_OUTPUT"
+
+      - name: Boot a fresh iPhone 14 Pro Max simulator
+        timeout-minutes: 12
+        env:
+          DEVICE: ${{ steps.phone.outputs.device }}
+        run: xcrun simctl bootstatus "${DEVICE:?}" -b
 
       - name: Install Verbuzo in the new simulator
         timeout-minutes: 5
@@ -100,11 +104,8 @@ jobs:
         timeout-minutes: 3
         env:
           DEVICE: ${{ steps.phone.outputs.device }}
-        run: |
-          set -euo pipefail
-          [[ "$DEVICE" =~ ^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$ ]]
-          xcrun simctl shutdown "$DEVICE"
-          xcrun simctl delete "$DEVICE"
+          RUNTIME: ${{ steps.phone.outputs.runtime }}
+        run: python3 -B scripts/check_simulators.py release-iphone
 
       # A failed phone check still fails the job. Keep the unsigned build
       # available for diagnosis and check the other devices independently.

@@ -44,10 +44,22 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // Honour the full iPad list, including upside-down, in resizable windows.
 private final class VerbuzoViewController: CAPBridgeViewController {
     let opening = OpeningStatus()
+    private let introDeadline = Int64(Date().timeIntervalSince1970 * 1000) + 3_000
 
     override func capacitorDidLoad() {
         WristLink.prepare(webView)
         guard let page = webView else { return }
+        // WebKit's page clock can begin after the system splash has finished.
+        // Send only a cosmetic hint to the local entry page. A clock change
+        // can skip the animation but never decides readiness or storage access.
+        let introHint = """
+            if (location.protocol === 'capacitor:' && location.host === 'localhost' &&
+                ['', '/', '/index.html'].includes(location.pathname) && Date.now() >= \(introDeadline)) {
+                window.__verbuzoWaited = true;
+            }
+            """
+        page.configuration.userContentController.addUserScript(WKUserScript(
+            source: introHint, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         opening.start(on: page) { [weak page] in
             guard let page else { return nil }
             // Capacitor's launch background is violet. Keep the note out of
@@ -169,15 +181,19 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 return 'ready';
             })()
             """
-        // Sample the entrance more closely without exhausting regular checks
-        // on slow launches. Share one short burst across all transition states.
-        let quick = animationChecks > 0 && ["handoff", "heading", "language", "continue"].contains(stage)
+        // A first document or splash can go straight to ready, without an
+        // animation stage. In the final 400 ms, sample every 40 ms (at most
+        // ten extra checks). Only the actual reply time can meet the limit.
+        let nearDeadline = (7_600..<8_000).contains(ms)
+        let animation = !nearDeadline && animationChecks > 0 &&
+            ["handoff", "heading", "language", "continue"].contains(stage)
+        let quick = nearDeadline || animation
         DispatchQueue.main.asyncAfter(deadline: .now() + (quick ? 0.04 : 0.2)) { [weak self] in
             guard let self else { return }
             let next: (String) -> Void = { [weak self] state in
                 self?.checkWelcome(marker, identity: identity, stage: state,
                                    remaining: quick ? remaining : remaining - 1,
-                                   animationChecks: quick ? animationChecks - 1 : animationChecks)
+                                   animationChecks: animation ? animationChecks - 1 : animationChecks)
             }
             guard let page = self.webView else { return next("window") }
             // Capacitor disables interaction on the web view during the native splash.

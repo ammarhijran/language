@@ -70,13 +70,32 @@ test('a failed iPhone check keeps cleanup, the unsigned app and independent devi
   assert.match(build, /CODE_SIGNING_ALLOWED=NO/);
   assert.doesNotMatch(ios, /continue-on-error|simctl (?:shutdown|delete) (?:all|booted)|\|\| true|secrets\./);
   // The initial phone steps retain the default success() condition.
-  for (const token of ['simctl create', 'simctl install', 'scripts/check_simulators.py iphone']) {
-    assert.ok(steps.indexOf(step(token)) > steps.indexOf(build), token);
+  const create = step('simctl create');
+  assert.match(create, /id: phone\n/);
+  assert.ok(create.includes('simctl create "Verbuzo-CI-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime"'));
+  assert.ok(create.includes('[[ "$device" =~ ^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$ ]]'));
+  assert.ok(create.includes(`printf 'device=%s\\nruntime=%s\\n' "$device" "$runtime" >> "$GITHUB_OUTPUT"`));
+  const boot = step('simctl bootstatus');
+  assert.match(boot, /^name: Boot a fresh iPhone 14 Pro Max simulator\n +timeout-minutes: 12\n/);
+  assert.ok(boot.includes('simctl bootstatus "${DEVICE:?}" -b'));
+  let prior = build;
+  for (const token of ['simctl create', 'simctl bootstatus', 'simctl install', 'scripts/check_simulators.py iphone']) {
+    assert.ok(steps.indexOf(step(token)) > steps.indexOf(prior), token);
     assert.doesNotMatch(step(token), /^ +if:/m);
+    prior = step(token);
   }
-  after('simctl delete "$DEVICE"', 'phone');
-  assert.ok(ios.indexOf('simctl delete "$DEVICE"') > ios.indexOf('simctl shutdown "$DEVICE"'));
-  assert.ok(ios.indexOf('simctl delete "$DEVICE"') < ios.indexOf('scripts/check_simulators.py ipad'));
+  // Cleanup depends on creation alone. The tested helper verifies ownership
+  // and attempts deletion even when shutdown times out.
+  const cleanup = 'scripts/check_simulators.py release-iphone';
+  after(cleanup, 'phone');
+  assert.match(step(cleanup), /timeout-minutes: 3\n/);
+  assert.ok(step(cleanup).includes('RUNTIME: ${{ steps.phone.outputs.runtime }}'));
+  for (const token of ['simctl bootstatus', 'simctl install', 'scripts/check_simulators.py iphone', cleanup]) {
+    assert.ok(step(token).includes('DEVICE: ${{ steps.phone.outputs.device }}'), token);
+  }
+  assert.doesNotMatch(ios, /simctl (shutdown|delete)\b/);
+  assert.ok(steps.indexOf(step(cleanup)) > steps.indexOf(prior));
+  assert.ok(steps.indexOf(step(cleanup)) < steps.indexOf(step('scripts/check_simulators.py ipad')));
   after('zip -qr', 'simulator_build');
   assert.match(step('zip -qr'), /id: simulator_app\n/);
   after('actions/upload-artifact@', 'simulator_app');

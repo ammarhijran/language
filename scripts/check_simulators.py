@@ -250,7 +250,7 @@ def check_launches(device, bundle, exe):
             raise ValueError("Expected a simulator data container")
         marker = container / "Library/Caches/verbuzo-welcome-check.txt"
     previous = None
-    failures = []
+    failures = 0
     for phase in ("launch", "relaunch"):
         attempt = str(uuid.uuid4()).upper() if marker else None
         options = ["--terminate-running-process"] if previous else []
@@ -281,10 +281,38 @@ def check_launches(device, bundle, exe):
         if marker:
             failure = welcome_result(marker, attempt, previous, phase, expected_command=command)
             if failure:
-                failures.append(failure)
+                failures += 1
                 print(f"::error::{failure}", flush=True)
     if failures:
-        raise RuntimeError(" / ".join(failures))
+        # The phase-specific annotations above are the sole failure records.
+        raise RuntimeError(f"{failures} of 2 Welcome checks failed")
+
+
+def release_iphone():
+    """Only release the iPhone created by this particular Actions attempt."""
+    device = os.getenv("DEVICE", "")
+    runtime = os.getenv("RUNTIME", "")
+    owner = f"Verbuzo-CI-{os.getenv('GITHUB_RUN_ID')}-{os.getenv('GITHUB_RUN_ATTEMPT')}"
+    if (os.getenv("GITHUB_ACTIONS") != "true"
+            or not re.fullmatch(r"Verbuzo-CI-[0-9]+-[0-9]+", owner)
+            or not re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9]+(?:-[0-9]+)*", runtime)
+            or not re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", device)):
+        raise ValueError("Expected a temporary Actions iPhone")
+    inventory = json.loads(sim("list", "devices", "--json", timeout=60))["devices"]
+    # shutdown/delete use a UUID without a runtime qualifier. Reject any
+    # ambiguous inventory, even if just one match has this attempt's name.
+    matches = [(os_id, item) for os_id, phones in inventory.items() for item in phones
+               if item.get("udid", "").upper() == device.upper()]
+    if len(matches) != 1 or matches[0][0] != runtime:
+        raise ValueError("Expected a unique temporary iPhone on the selected runtime")
+    phone = matches[0][1]
+    if phone.get("name") != owner or phone.get("deviceTypeIdentifier") != TYPE + "iPhone-14-Pro-Max":
+        raise ValueError("Could not verify ownership of the temporary iPhone")
+    try:
+        if phone.get("state") != "Shutdown":
+            sim("shutdown", device, timeout=30)
+    finally:
+        sim("delete", device, timeout=45)
 
 
 def exercise(target, path, bundle, exe):
@@ -309,10 +337,13 @@ def exercise(target, path, bundle, exe):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=["iphone", "ipad", "watch", "probe-watch"])
+    parser.add_argument("check", choices=["iphone", "release-iphone", "ipad", "watch", "probe-watch"])
     parser.add_argument("app", type=Path, nargs="?",
                         help="Parent App.app from the simulator build (defaults to the local beta or Actions product)")
     args = parser.parse_args()
+    if args.check == "release-iphone":
+        release_iphone()
+        return
     if args.check == "iphone":
         if not args.app or not os.getenv("DEVICE"):
             raise SystemExit("Expected the temporary iPhone UUID and the installed app path.")

@@ -89,6 +89,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .boot.intro[data-waiting] .boot-text { animation: boot-later .3s ease backwards; }
     }
+    .boot.intro[data-late] .boot-mark, .boot.intro[data-late] .boot-brand,
+    .boot.intro[data-late] .boot-text { animation: none; }
     /* Keep the status inside the safe area on a short phone or Mac window.
        Reserve the space before the delay so the mark stays in place. */
     @media (max-height: 590px) {
@@ -166,6 +168,12 @@
     </div>
   </div>
   <script>
+    // Keep the status visible if opening the native window already took
+    // three seconds. The page still waits for a successful profile read.
+    if (window.__verbuzoWaited === true || performance.now() >= 3000) {
+      document.getElementById('boot').setAttribute('data-late', '');
+      document.getElementById('boot').setAttribute('data-waiting', '');
+    }
     // In the Android and iOS apps the system splash shows the same picture as
     // the start screen above: take it away as soon as the page has painted it,
     // so the hand-over can't be seen (capacitor.config.json lets it go by
