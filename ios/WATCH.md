@@ -10,6 +10,10 @@ Test large text, Arabic reading direction and VoiceOver on a small watch. Verify
 
 ## Live requests
 
+**Reconnect test.** On an active test iPhone, try a Practice request while changing the active watch or reinstalling its companion. Once connected, wait for the original request to expire. A rejected request must stay rejected. Check that the current lesson or word stays in place. A fresh request may open Practice when the screen is idle.
+
+The iPhone checks the watch session, pairing and installation at receipt and again before forwarding to the app. It remembers valid request IDs even when it declines delivery. A session or installation change also retires pending callbacks. A request that reached the screen before the interruption may already have taken effect. Check the phone before retrying.
+
 The two targets share [WristLink.swift](App/WristLink.swift). WatchConnectivity sends an explicit, short-lived message with an action, integer, identifier and timestamp. The phone checks pairing, installation, protected data availability and foreground status. It rejects stale or duplicate requests and hands validated fields to the local Capacitor page only. The page may decline. There is no background queue, personal data sync or new server. Use synthetic data for testing.
 
 A failed WatchConnectivity activation can retry when the iPhone returns to the foreground or the wearer requests the action again. The phone only accepts a fresh request while the local app is active and focused. The watch waits up to 12 seconds for a matching reply. A timeout does not undo a request the phone already handled.

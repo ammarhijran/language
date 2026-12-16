@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On iPhone, a Practice request declined while Apple Watch was unpaired can no longer open after the watch reconnects. Send a fresh request when ready.
+
 - Verbuzo now loads lessons, reading, search and other secondary screens when you open them. A slow lesson can no longer delay Welcome or replace a search you started in the meantime.
 - Reopening a saved phrase list keeps the start screen up until your phrases or recovery controls are ready. Broken links return to Welcome or Home.
 

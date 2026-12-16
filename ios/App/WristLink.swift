@@ -70,6 +70,13 @@ final class WristVisit {
         active = nil
     }
 
+    // A watch switch invalidates pending callbacks without opening a closed scene.
+    func interrupt() {
+        lock.lock()
+        defer { lock.unlock() }
+        if active != nil { active = UUID() }
+    }
+
     func capture() -> UUID? {
         lock.lock()
         defer { lock.unlock() }
@@ -217,8 +224,14 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
     let visit = WristVisit()
     private var inbox = WristInbox()
 
-    func sessionDidBecomeInactive(_ session: WCSession) {}
+    private static func paired(_ session: WCSession) -> Bool {
+        session.activationState == .activated && session.isPaired && session.isWatchAppInstalled
+    }
+
+    func sessionWatchStateDidChange(_ session: WCSession) { visit.interrupt() }
+    func sessionDidBecomeInactive(_ session: WCSession) { visit.interrupt() }
     func sessionDidDeactivate(_ session: WCSession) {
+        visit.interrupt()
         DispatchQueue.main.async { [weak self] in self?.connect() }
     }
 
@@ -226,11 +239,14 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
                  replyHandler: @escaping ([String: Any]) -> Void) {
         let received = Date().timeIntervalSince1970
         let ticket = visit.capture()
+        let pairedOnReceipt = Self.paired(session)
         DispatchQueue.main.async { [weak self] in
             let now = Date().timeIntervalSince1970
             let reply: (Bool) -> Void = { replyHandler(["accepted": $0]) }
-            guard let self, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-                  let action = self.inbox.receive(message, now: now), self.visit.includes(ticket),
+            // Consume the request ID even if pairing was lost. Reconnecting
+            // must not turn a rejected gesture into a new one.
+            guard let self, let action = self.inbox.receive(message, now: now),
+                  pairedOnReceipt, Self.paired(session), self.visit.includes(ticket),
                   UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable
             else { return reply(false) }
             self.handle(action, visit: ticket, received: received, reply: reply)
