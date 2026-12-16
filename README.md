@@ -195,7 +195,7 @@ On small screens, scroll the language list above **Continue**. With a keyboard, 
 ### Running on your phone yourself
 
 ```bash
-npm ci                    # Node 22.12+ and npm, including the speech plugin patch
+npm ci                    # Node 22.12+ and npm, including both iOS speech plugin patches
 npm run cap:sync          # copies the web app into android/ and ios/
 npm run android:open      # opens Android Studio → press Run with your phone plugged in
 npm run ios:open          # opens Xcode (Mac only) → pick your iPhone → Run

@@ -43,6 +43,8 @@ const ASSETS = [
   'icons/icon-maskable-512.png',
   'js/app.js',
   'js/boot.js',
+  'js/erase.js',
+  'js/study.js',
   'js/celebrate.js',
   'js/game.js',
   'js/handsfree.js',

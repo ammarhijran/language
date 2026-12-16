@@ -385,6 +385,17 @@ test('startup modules preload once before the theme script can block on CSS', ()
   assert.ok(read > 0 && read < html.indexOf('<script type="module" src="js/app.js"></script>'));
 });
 
+test('fresh Welcome omits study screens and keeps erase recovery in the startup modules', () => {
+  const html = readFileSync(join(out, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m => m[1]);
+  assert.ok(!files.includes('js/views/home.js'), 'Home was requested before the course choice');
+  assert.deepEqual(files.filter(file => file.startsWith('js/views/')), ['js/views/language.js', 'js/views/welcome.js']);
+  assert.ok(files.includes('js/erase.js'));
+  assert.ok(files.length <= 24);
+  const bytes = files.reduce((sum, file) => sum + readFileSync(join(out, file)).length, 0);
+  assert.ok(bytes < 400_000, 'Welcome startup JavaScript grew to ' + bytes + ' bytes');
+});
+
 test('the build stamps the service worker with its version and file hashes', () => {
   const version = builtSw.match(/const VERSION = '([^']+)';/)[1];
   assert.match(version, /^[0-9a-f]{12}$/);
@@ -452,7 +463,17 @@ test('all deferred screens are shipped offline and can load on their first visit
   const html = await (await sw.get('index.html')).text();
   const views = [...app.matchAll(/onDemand\(\(\) => import\('\.\/(views\/[a-z]+\.js)'\)\)/g)];
   assert.equal(views.length, 14);
-  assert.ok(html.includes('href="js/views/home.js"'));
+  // The generated list lives inside the saved, confirmed course branch.
+  const study = JSON.parse(html.match(/var study = (\[.*?\]);/)[1]);
+  assert.equal(new Set(study).size, study.length);
+  for (const file of ['study', 'session', 'views/home', 'views/settings', 'views/practice', 'views/review']) {
+    assert.ok(study.includes('js/' + file + '.js'), file);
+  }
+  for (const file of study) {
+    assert.match(file, /^js\/(?:[\w-]+\/)*[\w-]+\.js$/);
+    assert.ok(!html.includes('href="' + file + '"'), file + ' must wait for a confirmed course');
+    assert.equal(await (await sw.get(file)).text(), readFileSync(join(out, file), 'utf8'), file);
+  }
   for (const [, file] of views) {
     const url = 'js/' + file;
     assert.ok(!html.includes('href="' + url + '"'), url + ' should wait until requested');

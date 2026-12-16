@@ -66,11 +66,18 @@ await walk('js/app.js');
 const htmlPath = join(out, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
 const MARK = '<!-- modulepreload:app (filled in by scripts/build-web.js) -->';
-if (!html.includes(MARK)) throw new Error('index.html: modulepreload marker not found');
+const STUDY_MARK = '[/* modulepreload:study */]';
+if (!html.includes(STUDY_MARK) || !html.includes(MARK)) throw new Error('index.html: modulepreload marker not found');
 // Include the entry point. Match the module script's relative URL and default
 // same-origin credentials so both requests can use the same module map entry.
 const links = [...graph].sort().map((f) => `<link rel="modulepreload" href="${f}">`).join('\n  ');
-await writeFile(htmlPath, html.replace(MARK, links));
+// Reuse the same traversal for returning learners. Keep generated script
+// values limited to local module paths, including when imports change.
+const welcome = new Set(graph);
+await walk('js/study.js');
+const study = [...graph].filter(file => !welcome.has(file)).sort();
+if (study.some(file => !/^js\/(?:[\w-]+\/)*[\w-]+\.js$/.test(file))) throw new Error('Unexpected study module path');
+await writeFile(htmlPath, html.replace(MARK, links).replace(STUDY_MARK, JSON.stringify(study)));
 
 // Stamp the service worker with this build's version: a hash of every file it
 // caches. Each deploy that changes a file is then a new offline version, and
@@ -91,4 +98,4 @@ const stamped = sw
 if (!stamped.includes(`'${version}'`) || stamped.includes('const HASHES = null;')) throw new Error('sw.js: VERSION or HASHES line not found');
 await writeFile(swPath, stamped);
 
-console.log(`Web app copied to ${out} (offline version ${version}, ${graph.size} modules preloaded, data files ${Math.round(saved / 1024)} kB smaller)`);
+console.log(`Web app copied to ${out} (offline version ${version}, ${welcome.size} Welcome modules, ${study.length} more for a saved course, data files ${Math.round(saved / 1024)} kB smaller)`);

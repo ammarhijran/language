@@ -1031,11 +1031,11 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
   }, { times: 1 });
   // Hold one mandatory screen module until Preferences has started. A
   // sequential startup would wait forever, so bound this by a short timeout.
-  const home = Promise.withResolvers();
+  const welcome = Promise.withResolvers();
   let requested = false;
-  await ctx.route('**/js/views/home.js', async route => {
+  await ctx.route('**/js/views/welcome.js', async route => {
     requested = true;
-    await home.promise;
+    await welcome.promise;
     await route.fallback();
   });
   try {
@@ -1082,7 +1082,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
       assert.equal(await p.locator('.boot-mark').evaluate(el => getComputedStyle(el).animationName), 'none');
     }
 
-    home.resolve();
+    welcome.resolve();
     await p.locator('.welcome .lang-card').first().waitFor();
     assert.equal(await p.evaluate(() => window.mock.coveredAtWelcome), false, 'A slow launch must uncover Welcome immediately');
     assert.equal(await p.evaluate(() => window.mock.entranceAtWelcome), false, 'A slow launch must not replay the entrance');
@@ -1107,7 +1107,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
     await p.locator('.welcome-sound [lang=ja]').waitFor();
     assert.equal(await p.evaluate(() => mock.prompts), 0);
     assert.deepEqual(problems, []);
-  } finally { css.resolve(); home.resolve(); await ctx.close(); }
+  } finally { css.resolve(); welcome.resolve(); await ctx.close(); }
 }
 
 // Hold just the intro's exit animation and its fallback while real input
@@ -1343,6 +1343,8 @@ async function checkStoredCourse(browser, os) {
     await Promise.all([
       p.waitForRequest(pack + 'index.js', { timeout: 5000 }),
       p.waitForRequest(pack + 'phonetics.js', { timeout: 5000 }),
+      p.waitForRequest('**/js/views/home.js', { timeout: 5000 }),
+      p.waitForRequest('**/js/views/practice.js', { timeout: 5000 }),
       p.goto(site + '/', { waitUntil: 'commit' }),
     ]);
     gate.resolve();
@@ -1351,6 +1353,34 @@ async function checkStoredCourse(browser, os) {
     checkCourseRequests(scripts, 'tr');
     assert.deepEqual(problems, []);
   } finally { gate.resolve(); await ctx.close(); }
+}
+
+// A saved Settings link needs Home underneath it. A watch request during
+// the import or inside Settings must never replay when Home is uncovered.
+async function checkStoredSettings(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, phones[os]);
+  const held = await holdModule(ctx, os, 'js/views/practice.js');
+  try {
+    await p.goto(site + '/#/settings', { waitUntil: 'commit' });
+    await p.locator('#boot[data-phase="course"]').waitFor();
+    await p.evaluate(() => mock.cover());
+    assert.equal(await p.locator('#view, .panel').count(), 0);
+    assert.equal(await requestPractice(p), false);
+    await p.evaluate(() => mock.active(true));
+    await held.settle(p);
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    await p.locator('.panel-title:focus').waitFor();
+    assert.equal(await p.locator('.wotd').count(), 1, 'Settings must cover Home');
+    assert.equal(await requestPractice(p), false);
+    if (os === 'android') await p.evaluate(() => mock.emit('backButton', { canGoBack: true }));
+    else await p.evaluate(() => history.back());
+    await p.locator('.panel').waitFor({ state: 'detached' });
+    await p.locator('.wotd').waitFor();
+    assert.equal(await p.evaluate(() => location.hash), '#/');
+    assert.equal(await p.locator('.lang-pill [lang=tr]').count(), 1);
+    assert.equal(await requestPractice(p), os === 'ios', 'Only a fresh Apple Watch tap opens Practice');
+    assert.deepEqual(problems, []);
+  } finally { held.release(); await ctx.close(); }
 }
 
 // A readable local profile can outlive an interrupted erase. Do not expose
@@ -1611,10 +1641,10 @@ async function checkSavingChoice(browser, os) {
   } finally { await ctx.close(); }
 }
 
-async function checkCourseInterruption(browser, os) {
+async function checkCourseInterruption(browser, os, file) {
   const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
-  const course = site + '/js/languages/tr/index.js';
-  const held = await holdModule(ctx, os, 'js/languages/tr/index.js');
+  const course = site + '/' + file;
+  const held = await holdModule(ctx, os, file);
   try {
     await go('welcome');
     await Promise.all([p.waitForRequest(course), p.locator('.welcome-foot .step-next').tap()]);
@@ -1633,11 +1663,11 @@ async function checkCourseInterruption(browser, os) {
   } finally { held.release(); await ctx.close(); }
 }
 
-async function checkCourseRecovery(browser, os) {
+async function checkCourseRecovery(browser, os, file) {
   const { p, ctx, button, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   try {
     await go('welcome');
-    await ctx.route('**/js/languages/tr/index.js', route => route.abort(), { times: 1 });
+    await ctx.route('**/' + file, route => route.abort(), { times: 1 });
     await button('Continue').tap();
     await p.getByRole('alert').filter({ hasText: 'This screen couldn’t load' }).waitFor();
     await p.getByRole('link', { name: 'Back to languages' }).waitFor();
@@ -1911,12 +1941,15 @@ async function checkWelcomeProbe(browser) {
   for (const os of ['ios', 'android']) {
     await checkEarlyRead(browser, os);
     await checkStoredCourse(browser, os);
+    await checkStoredSettings(browser, os);
     await checkLockedErase(browser, os);
     await checkWelcomeInterruption(browser, os);
     await checkSavingChoice(browser, os);
     await checkSpeakerSave(browser, os);
-    await checkCourseInterruption(browser, os);
-    await checkCourseRecovery(browser, os);
+    for (const file of ['js/languages/tr/index.js', 'js/views/practice.js']) {
+      await checkCourseInterruption(browser, os, file);
+      await checkCourseRecovery(browser, os, file);
+    }
     await checkNewLanguageBack(browser, os);
     await checkWelcomeSync(browser, os);
     await checkSyncRecovery(browser, os, true);
@@ -1948,9 +1981,13 @@ async function checkWelcomeProbe(browser) {
           card.querySelector('[lang]').lang));
       assert.deepEqual(await selected(), ['ja'], 'one first tap selects Japanese');
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
-      assert.ok(scripts.size <= 40, 'Too many startup modules');
+      assert.ok(scripts.size <= 24, 'Too many startup modules');
+      for (const file of ['study', 'session', 'exercises', 'stats', 'handsfree']) {
+        assert.ok(!scripts.has('/js/' + file + '.js'), 'Welcome should defer ' + file);
+      }
       assert.equal(await p.locator('.welcome.enter').count(), 1, 'A normal launch keeps the Welcome entrance');
-      for (const view of ['learn', 'read', 'word', 'sync', 'search']) {
+      for (const view of ['learn', 'read', 'word', 'sync', 'search', 'home', 'practice',
+        'handsfree', 'review', 'journey', 'settings', 'me', 'progress']) {
         assert.ok(!scripts.has('/js/views/' + view + '.js'), 'Welcome should defer ' + view);
       }
       checkCourseRequests(scripts);

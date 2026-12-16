@@ -10,6 +10,9 @@ import { dirname, join } from 'node:path';
 
 const relative = 'node_modules/@capacitor-community/speech-recognition';
 const source = new URL('../' + relative + '/', import.meta.url);
+const ttsRelative = 'node_modules/@capacitor-community/text-to-speech';
+const ttsSource = new URL('../' + ttsRelative + '/', import.meta.url);
+const ttsFiles = 'ios/Sources/TextToSpeechPlugin';
 const helper = 'scripts/patch-ios-speech.mjs';
 
 // Web-only CI and Pages intentionally run npm test without installing Capacitor.
@@ -29,8 +32,14 @@ function fixture(t) {
   for (const name of ['ios/Plugin/Plugin.swift', 'package.json', 'LICENSE']) {
     copyFileSync(new URL(name, source), join(plugin, name));
   }
+  const tts = join(root, ttsRelative);
+  const synthesis = join(tts, ttsFiles, 'TextToSpeech.swift');
+  mkdirSync(dirname(synthesis), { recursive: true });
+  for (const name of [ttsFiles + '/TextToSpeech.swift', ttsFiles + '/TextToSpeechPlugin.swift', 'package.json', 'LICENSE']) {
+    copyFileSync(new URL(name, ttsSource), join(tts, name));
+  }
   const run = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
-  return { root, plugin, swift, run, metadata };
+  return { root, plugin, swift, run, metadata, tts, synthesis };
 }
 
 test('CocoaPods patches the pinned Swift source outside the regenerated capacitor_pods section', () => {
@@ -99,4 +108,78 @@ native('a linked plugin directory cannot redirect writes', t => {
   assert.equal(rejected.status, 1);
   assert.match(rejected.stderr, /Refusing a linked/);
   assert.deepEqual(readFileSync(swift), original);
+});
+
+native('synthesis stays dormant for Welcome and the plugin wrapper and license are preserved', t => {
+  const { tts, synthesis, run } = fixture(t);
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  const patched = readFileSync(synthesis, 'utf8');
+  assert.equal(createHash('sha256').update(patched).digest('hex'),
+    'a48b4675520e92e3bfbe73cd84937224f5590262ca05fcce1a1d121ee6191d80');
+  const [startup, playback] = patched.split('@objc public func speak(');
+  assert.doesNotMatch(startup, /AVSpeechSynthesizer\(\)/);
+  assert.match(playback, /synthesizer \?\? AVSpeechSynthesizer\(\)/);
+  assert.match(playback, /func stop\(\)[\s\S]+synthesizer\?\.stopSpeaking/);
+  assert.doesNotMatch(patched, /\.async\b/);
+  const inode = statSync(synthesis).ino;
+  assert.equal(run('--verify').status, 0);
+  assert.equal(run().status, 0);
+  assert.equal(statSync(synthesis).ino, inode);
+  for (const name of [ttsFiles + '/TextToSpeechPlugin.swift', 'LICENSE']) {
+    assert.deepEqual(readFileSync(join(tts, name)), readFileSync(new URL(name, ttsSource)));
+  }
+});
+
+native('rejects unknown synthesis versions and source before changing either plugin', t => {
+  const { swift, synthesis, tts, run } = fixture(t);
+  const metadata = join(tts, 'package.json');
+  const manifest = readFileSync(metadata);
+  const microphone = readFileSync(swift);
+  const original = readFileSync(synthesis);
+  writeFileSync(metadata, JSON.stringify({ ...JSON.parse(manifest), version: '8.0.3' }));
+  assert.match(run().stderr, /Unreviewed speech plugin version/);
+  assert.deepEqual(readFileSync(synthesis), original);
+  writeFileSync(metadata, manifest);
+  writeFileSync(synthesis, '// unrelated edit\n', { flag: 'a' });
+  const changed = readFileSync(synthesis);
+  assert.equal(run('--verify').status, 1);
+  assert.match(run().stderr, /Unreviewed speech plugin source/);
+  assert.deepEqual(readFileSync(synthesis), changed);
+  writeFileSync(synthesis, original);
+  writeFileSync(join(tts, ttsFiles, 'TextToSpeechPlugin.swift'), '// unrelated edit\n', { flag: 'a' });
+  assert.match(run().stderr, /Unreviewed speech plugin wrapper/);
+  assert.deepEqual(readFileSync(synthesis), original);
+  assert.deepEqual(readFileSync(swift), microphone);
+});
+
+native('a linked synthesis source is never overwritten', t => {
+  const { root, synthesis, run } = fixture(t);
+  const original = readFileSync(synthesis);
+  const elsewhere = join(root, 'elsewhere.swift');
+  renameSync(synthesis, elsewhere);
+  symlinkSync(elsewhere, synthesis);
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Refusing a linked/);
+  assert.deepEqual(readFileSync(elsewhere), original);
+});
+
+native('Swift replay checks synthesis startup, selection, cancellation and interruption', t => {
+  const { root, synthesis, run } = fixture(t);
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  // Compile the patched method bodies against local doubles on macOS and Linux.
+  const implementation = readFileSync(synthesis, 'utf8')
+    .replace(/^import .*$/gm, '').replaceAll('@objc ', '').replaceAll('public ', '');
+  const fixtureSource = readFileSync(new URL('../scripts/speech-tests/main.swift', import.meta.url), 'utf8');
+  const main = join(root, 'main.swift');
+  const exe = join(root, 'test');
+  writeFileSync(main, 'import Foundation\n' + implementation + '\n' + fixtureSource);
+  const build = spawnSync('swiftc', ['-swift-version', '5', main, '-o', exe], { encoding: 'utf8', timeout: 90000 });
+  if (process.platform !== 'darwin' && build.error?.code === 'ENOENT') return t.skip('Swift compiler unavailable');
+  assert.equal(build.status, 0, build.stderr || build.error?.message);
+  const result = spawnSync(exe, [], { encoding: 'utf8', timeout: 15000 });
+  assert.equal(result.status, 0, result.stderr || result.error?.message);
+  assert.equal(result.stdout.trim(), 'Synthesis replay passed');
 });

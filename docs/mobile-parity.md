@@ -38,7 +38,11 @@ The saved phrase test starts at Share and uses Tab and Shift+Tab without scrolli
 
 The Android and Apple packages use plain modules from the same `npm run build` output. Both builds now hint at the app entry and its static dependencies after the stylesheets and before any inline script can wait for CSS. This lets WebKit fetch startup code while stylesheets arrive. The theme, early progress read and app entry still execute in the same order, including on engines that ignore the hints.
 
-On a fresh profile the browser check allows at most 40 distinct JavaScript files through Welcome. The two browsers observed 39 in the simulated phone and iPad checks, down from 47. The package still contains all four courses for offline use. Home, onboarding, review, settings and the watch shortcut stay available at startup. Fourteen other routes import their screen code from fixed paths on first use. Both phone packages and the web offline cache include every screen.
+On a fresh profile, both mobile bundles requested 23 JavaScript files through Welcome in Chromium and WebKit. The initial module list shrank from 39 files and 596,343 bytes at `dd8b9f68` to 23 files and 377,081 bytes. These are uncompressed file sizes. The browser limit is 24 requests and the build test keeps startup JavaScript below 400,000 bytes. These checks measure the work after WebKit has a document. Check actual readiness separately.
+
+[Erase recovery](../js/erase.js) loads with the picker. Continue requests the selected course and [study screens](../js/study.js) together. Only a current visit can activate them. A confirmed returning profile gets parallel hints for both sets of modules. Hold the Practice request and repeat with a failed request. On both phones, check that Back preserves a new selection and Reload returns to Goal. With a saved profile and a Settings link, keep the loading screen up until Home can render under Settings. Ignore watch requests while either screen covers Home. After Back, only a fresh Apple Watch request can open Practice.
+
+The four course packs and every screen remain in the Android and Apple packages and in the web offline cache. Once a course is ready, Practice and Review can still open synchronously. Fourteen other routes import their screen code from fixed paths on first use.
 
 An earlier build requested 70 JavaScript files through Welcome. The shared browser test holds Learn during startup, interrupts it with a search and checks the draft and Back action. It also tries a direct link to a saved phrase list, a failed Search import, toolbar focus and a watch interruption. It rejects requests for another course or reading texts during startup. File counts alone do not establish readiness.
 
@@ -51,7 +55,7 @@ For a second rendering check, run `npx playwright install webkit` followed by `M
 - `npm test` checks course data, matching launch artwork, offline voice choices, failed and delayed voice lookups, exact previews, permission races, late recognition results, stop timeouts, transfer compatibility, storage failures, CSV handling, export cleanup and reminder actions.
 - [Reminder tests](../tests/reminder-update.test.js) simulate partial schedules, delayed or failed lookups, interrupted cancellation and repeated settings changes. Both apps check the scheduled reminders before replacing a working plan. A scheduling acknowledgement alone cannot confirm that a phone has registered every reminder.
 - [Recording tests](../tests/microphone-browser.test.js) simulate a microphone track ending, a recorder stopping on its own and delayed events after a new attempt. An interrupted capture must release its tracks and discard partial audio. [Practice tests](../tests/ui.test.js) use the Egyptian dialogue **Coffee for Two**. [Native tests](../tests/native.test.js) simulate Android and iOS input failures. They check that the app releases the mic, skips automatic dialect retry and accepts a new attempt.
-- After `npm ci`, run `node --test tests/patch-ios-speech.test.js` to check the Swift guard on disposable plugin copies. Web-only runs without installed dependencies skip those copies. Confirm [microphone recovery](PLATFORM-COVERAGE.md#microphone-recovery) on real devices.
+- After `npm ci`, run `node --test tests/patch-ios-speech.test.js` to check both Swift patches on disposable plugin copies. With a Swift compiler, the host replay checks engine creation, voice selection, app interruptions and cancellation. It uses stand-ins for audio and application state. Web-only runs without installed dependencies skip those copies. Confirm [microphone recovery](PLATFORM-COVERAGE.md#microphone-recovery) on real devices.
 - The [scoring tests](../tests/scoring.test.js) exercise all four courses with a simulated iOS 15 to 16.3 restriction on regular expressions. The [file tests](../tests/wordlist.test.js) cover erasing during a delayed export and restoring while a share sheet is open. Both use simulated failures and need device checks.
 - `npm run parity` builds the web app, syncs the Android project and copies the iOS bundle. It checks each built file against both copies and checks the plugin lists. The test uses different saved phrases in isolated browser contexts at 430 by 932 and 412 by 915 so a two-way merge must preserve both words. Capacitor and microphone calls are simulated.
 - Both browser engines also check the iOS bundle at iPad mini, standard and large portrait widths, 1366 by 1024 landscape, a 320-wide split and Mac-sized windows with a pointer and keyboard. They check tab hit targets, focus return, search drafts, a reader resize and refusal to use the microphone for an unsupported language. Simulated watch events exercise the menu shortcut and its rejection during sensitive tasks. Browser tests do not exercise UIKit rotation, native popovers, WatchConnectivity or Mac distribution. Use the [device list](PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks) as well.
@@ -191,6 +195,15 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49907104845](https://github.com/ammarhijran/language/actions/runs/49907104845) at `dd8b9f68` is the baseline before deferring the study screens and speech engine. Both first launches missed the eight-second target on iOS 26.5. Both relaunches and the independent watchOS 26.5 launch checks passed.
+
+| Simulator | First script | Interactive Welcome | Interactive on reopen |
+| --- | ---: | ---: | ---: |
+| iPhone 14 Pro Max | 8.576 s | 9.865 s | 3.815 s |
+| iPad mini A17 Pro | 13.225 s | 14.473 s | 4.149 s |
+
+The iPhone files matched the [previous simulator build](https://github.com/ammarhijran/language/actions/runs/49894860315), where the first launches took 19.804 s and 27.059 s. Only the watch debug library differed. Compare repeated launches on the same hardware before attributing a timing change to code. Keep the real four-card and Continue checks, including focus, visibility and the original eight-second limit.
 
 [Run 49875975203](https://github.com/ammarhijran/language/actions/runs/49875975203) at `52cf19bf` built the iOS app. Both first launches exceeded eight seconds. Both relaunches passed. These readings predate the response timing fields.
 

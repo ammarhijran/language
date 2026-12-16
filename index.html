@@ -133,6 +133,15 @@
       if (s.motion === 'off') r.dataset.motion = 'off';
       var l = s.lang;
       if (s.onboarded === true && typeof l === 'string' && /^(tr|uk|ja|ar)$/.test(l)) {
+        // The built app hints at study screens for a saved course only.
+        // These are fetch hints. Storage recovery still controls activation.
+        var study = [/* modulepreload:study */];
+        study.forEach(function (file) {
+          var link = document.createElement('link');
+          link.rel = 'modulepreload';
+          link.href = file;
+          document.head.appendChild(link);
+        });
         // Request the chosen pack's static imports together. Reading texts stay on demand.
         var extra = {
           tr: ['phonetics'],

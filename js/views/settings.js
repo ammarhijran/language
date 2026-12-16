@@ -4,52 +4,13 @@ import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards, switchSpeaker } from './language.js';
-import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
-import { cancelExports, saveTextFile } from '../native.js';
+import { remindersSupported, askPermission, parseTime, DEFAULT_TIME } from '../reminders.js';
+import { finishErasing } from '../erase.js';
+import { saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
 import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolveMode, accentKey, backgroundKey, backgroundName, hueOf, palette, presetOf } from '../themes.js';
-
-// The same recovery screen handles an interrupted erase at startup. A partial
-// wipe must not silently resume lessons with storage writes disabled.
-export async function finishErasing(store) {
-  // A pending file write can finish while the phone is cancelling reminders.
-  cancelExports({ erase: true });
-  const reminders = await syncReminders({ settings: { reminder: false } });
-  for (;;) {
-    try {
-      await store.deleteAllData();
-      break;
-    } catch {
-      window.__lisanBooted = true;
-      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, 'Retry erasing data');
-      const recovery = h('div', { class: 'boot failed', role: 'alertdialog', 'aria-labelledby': 'erase-title' },
-        h('b', { id: 'erase-title' }, 'Some data could not be erased'),
-        h('p', { class: 'boot-text' }, 'Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.'),
-        retry);
-      document.body.replaceChildren(recovery);
-      retry.focus();
-      await new Promise(resolve => retry.addEventListener('click', resolve, { once: true }));
-      retry.disabled = true;
-    }
-  }
-  if (reminders < 0) alert('Couldn’t cancel reminders. Check notifications in phone Settings.');
-  // reload() schedules a navigation. Keep the old document out of course
-  // loading and rendering, even when the WebView delays or refuses navigation.
-  window.__lisanBooted = true;
-  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, 'Reopen Verbuzo');
-  document.body.replaceChildren(h('div', { class: 'boot' },
-    h('b', { role: 'status' }, 'Data erased. Reopening Verbuzo…'), reopen));
-  for (;;) {
-    try { history.replaceState(null, '', '#/welcome'); }
-    catch {
-      try { location.replace('#/welcome'); } catch { /* Still try to reload below. */ }
-    }
-    try { location.reload(); } catch { /* The button can retry a blocked reload. */ }
-    await new Promise(resolve => reopen.addEventListener('click', resolve, { once: true }));
-  }
-}
 
 export default function settings(ctx, section = '') {
   const { lang, store } = ctx;

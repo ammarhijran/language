@@ -4,24 +4,16 @@ import * as speech from './speech.js';
 import { h, icon, toast, set, applyLooks, isComposingKey, topDialog } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
-import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars, hasPlugin, onAppPause, plugin } from './native.js';
 import { bootDone, lateStart, mountShell, retryStorage, trackWelcomePresses } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
-import { sessionBack } from './session.js';
+import { finishErasing } from './erase.js';
 import { applyTheme } from './themes.js';
-import home from './views/home.js';
-import review from './views/review.js';
-import practice from './views/practice.js';
-import progress from './views/progress.js';
-import settingsView, { finishErasing } from './views/settings.js';
 import welcome, { STEPS as WELCOME_STEPS } from './views/welcome.js';
-import journey from './views/journey.js';
 import * as game from './game.js';
 import { initCelebrations } from './celebrate.js';
 import language from './views/language.js';
-import me from './views/me.js';
 
 // Fixed stages let the simulator distinguish a slow start from a stuck intro.
 // Keep profile content and identifiers out of the loading screen.
@@ -87,7 +79,12 @@ if (history.state?.retryWelcomeSync === true) {
 let choosingCourse = syncFromWelcome ||
   (!store.getSettings().onboarded && ['#/welcome', '#/welcome/goal'].includes(location.hash));
 if (!choosingCourse) startupPhase('course');
-let lang = choosingCourse ? meta[code] : await loadLanguage(code);
+// A new learner needs the picker before any study screens. Start the course
+// and its screens in parallel, then activate both only for the current visit.
+const prepareCourse = code => Promise.all([loadLanguage(code), import('./study.js')]);
+let study;
+let lang = meta[code];
+if (!choosingCourse) [lang, study] = await prepareCourse(code);
 startupPhase('render');
 
 function refreshOwnWords() {
@@ -113,8 +110,10 @@ function applyDisplaySettings() {
 }
 applyDisplaySettings();
 
-// Keep boot, recovery, reminders and the watch shortcut synchronous. Other
-// screens import only their own fixed module, never a path from the URL.
+// Study screens are ready before any route outside Welcome can open.
+// Additional views import only a fixed module, never a path from the URL.
+const studyView = name => (...args) => study[name](...args);
+
 function onDemand(load) {
   let view;
   return (ctx, ...params) => {
@@ -166,27 +165,27 @@ function pendingView(request, activateCourse) {
 }
 
 const ROUTES = {
-  '': home,
+  '': studyView('home'),
   learn: onDemand(() => import('./views/learn.js')),
-  review,
-  practice,
+  review: studyView('review'),
+  practice: studyView('practice'),
   speak: onDemand(() => import('./views/pronounce.js')),
-  progress,
-  settings: settingsView,
+  progress: studyView('progress'),
+  settings: studyView('settings'),
   word: onDemand(() => import('./views/word.js')),
   welcome,
   known: onDemand(() => import('./views/known.js')),
   mywords: onDemand(() => import('./views/mywords.js')),
   help: onDemand(() => import('./views/help.js')),
   language,
-  journey,
+  journey: studyView('journey'),
   sync: onDemand(() => import('./views/sync.js')),
   grammar: onDemand(() => import('./views/grammar.js')),
   read: onDemand(() => import('./views/read.js')),
   topic: onDemand(() => import('./views/topic.js')),
   phrases: onDemand(() => import('./views/phrases.js')),
   search: onDemand(() => import('./views/search.js')),
-  me,
+  me: studyView('me'),
   numbers: onDemand(() => import('./views/numbers.js')),
   placement: onDemand(() => import('./views/placement.js')),
 };
@@ -462,7 +461,7 @@ function openSettings(params) {
   enter();
   const tab = document.querySelector('.tabbar a.active')?.dataset.tab ?? null;
   track('settings', params, 'Settings', tab);
-  showPanel({ title: 'Settings', build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
+  showPanel({ title: 'Settings', build: () => ROUTES.settings(ctx, params[0] || ''), onClose: leaveSettings });
   const settingsBtn = document.querySelector('.top-settings');
   if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
 }
@@ -482,8 +481,8 @@ function render() {
     planReminders();
   }
   if (choosingCourse && (name !== 'welcome' || WELCOME_STEPS.indexOf(params[0]) > 0)) {
-    const pending = pendingView(loadLanguage(lang.code), course => {
-      lang = course;
+    const pending = pendingView(prepareCourse(lang.code), course => {
+      [lang, study] = course;
       choosingCourse = false;
       refreshOwnWords();
       applyCourseSettings(store.getSettings());
@@ -568,7 +567,7 @@ function render() {
   const dot = document.querySelector('.tab-dot');
   if (dot) dot.hidden = !ctx.settings.gameOn || game.unseenCount() === 0;
   // Welcome hides the tab bar and its badge. Avoid scanning the course there.
-  const due = name === 'welcome' ? 0 : dueWords(ctx).length;
+  const due = name === 'welcome' ? 0 : study.dueWords(ctx).length;
   const badge = document.querySelector('.tab-badge');
   if (badge) {
     badge.hidden = due === 0;
@@ -611,7 +610,7 @@ function onBack({ canGoBack }) {
   const action = backAction({ dialogOpen: !!dialog, atRoot: name === '' || name === 'welcome', canGoBack });
   const leave = () => { if (action === 'back') history.back(); else location.hash = '#/'; };
   if (action === 'close-dialog') dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  else if ((action === 'back' || action === 'home') && sessionBack(leave)) { /* asked first */ }
+  else if ((action === 'back' || action === 'home') && study?.sessionBack(leave)) { /* asked first */ }
   else if (action === 'back') history.back();
   else if (action === 'home') location.hash = '#/';
   else { speech.cancelSpeech(); leaveApp(); }

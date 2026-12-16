@@ -16,7 +16,9 @@ Run `npm run check:mobile` and `MOBILE_BROWSER=webkit npm run check:mobile` with
 
 ### Verify microphone support before building
 
-A normal `npm ci` runs [Verbuzo’s Swift speech patch](../scripts/patch-ios-speech.mjs) during preparation. CocoaPods and `npm run ios:open` also apply it. The beta script runs `node scripts/patch-ios-speech.mjs --verify` after the iOS sync. This read-only check confirms the reviewed source for version 7.0.1 of the speech recognition plugin. It cannot verify microphone hardware.
+A normal `npm ci` runs [Verbuzo’s Swift speech patch](../scripts/patch-ios-speech.mjs) during preparation. CocoaPods and `npm run ios:open` also apply it. The beta script runs `node scripts/patch-ios-speech.mjs --verify` after the iOS sync. This read-only check confirms the reviewed microphone guard for speech recognition 7.0.1 and the deferred synthesizer for text-to-speech 8.0.2. A version or source mismatch requires review before building.
+
+On an iPhone and iPad, use Instruments to check the first launch and the first Listen tap separately. Opening Welcome, stopping silent playback and reading the voice list should create no synthesizer. Choose a voice and check the first word, then interrupt a second word and switch apps. On return, try a fresh tap. Check the selected voice, speed, sound route, cancellation and microphone independently. The host tests cannot verify audio output.
 
 If npm scripts were disabled, run `npx cap sync ios` with CocoaPods installed and repeat the verification before opening Xcode. Copying web assets alone skips CocoaPods. If the source check fails, restore the locked dependencies with `npm ci` or review the plugin update before building.
 
