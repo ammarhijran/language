@@ -81,6 +81,8 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   Test the iPad app on an actual Mac and check store availability separately.
 - The [Apple Watch companion](ios/WATCH.md) has seven offline Arabic cards and a shortcut
   to Practice on an idle, paired iPhone. The watch cannot start scoring or a recording.
+  Show “Request not sent” only before handing off to WatchConnectivity. An interrupted
+  or unconfirmed handoff needs a phone check before retrying. Keep the deck usable.
   Delay the phone queue through a second, declined request. Practice must stay closed.
   Repeat with an action already accepted by WebKit and check for one completed action.
   No Wear OS target, account service or Home Screen widget ships in this branch.

@@ -4,9 +4,17 @@ This review branch embeds a watchOS 10 or later companion in the iOS 15.0 or lat
 
 Practice seven Arabic essentials without a phone or network. **Reveal** shows the transliteration and English meaning. **Got it** removes the card for this round. **Repeat later** puts it at the back. Complete the round and start again. The watch keeps no recordings or lesson history.
 
-**Practice on iPhone** asks the paired phone to open practice setup. It does not transfer the card queue, grant microphone access, play a voice or begin scoring. Verify the request while audio, a dialog, a recording or an exercise is active. The current activity should keep control. VoiceOver should read the request status on the button. While a request is pending, leave the watch app and return. Check that a late reply cannot replace the new status or reset the current card. Check the phone before trying again because leaving the watch cannot retract a delivered action.
+**Practice on iPhone** asks the paired phone to open practice setup. It does not transfer the card queue, grant microphone access, play a voice or begin scoring. Verify the request while audio, a dialog, a recording or an exercise is active. The current activity should keep control.
 
-Test large text, Arabic reading direction and VoiceOver on a small watch. Verify all seven cards against the [Arabic course](../js/languages/ar/vocab.js). Disconnect from iPhone and confirm the local deck still works.
+Test large text, Arabic reading direction and VoiceOver on a small watch. Verify all seven cards against the [Arabic course](../js/languages/ar/vocab.js).
+
+## Phone request status
+
+Check the button with VoiceOver for each result. Keep using **Reveal**, **Got it** and **Repeat later** while waiting and offline.
+
+- **Request not sent.** Disconnect the iPhone before tapping. If the watch cannot reach it at send time, reconnect and open Verbuzo. Practice should stay closed until a fresh tap.
+- **Request unconfirmed.** Leave the watch app while a request is pending and return. Repeat with a phone decline or a reply delayed past 12 seconds. Check the iPhone before retrying because Practice may already be open. A late reply should leave the current card and status untouched.
+- **Choose practice on iPhone.** With the unlocked iPhone idle on Home, send a fresh request. Check that only the Practice menu opens. Leave the watch app and return. The old confirmation should clear.
 
 ## Interrupted presses
 
@@ -35,9 +43,7 @@ The two targets share [WristLink.swift](App/WristLink.swift). WatchConnectivity 
 
 **Phone input check.** Try **Practice on iPhone** during launch or as the iPhone changes windows. At delivery the page must be attached to the active key window. Both must be visible and accepting input. A rejected request cannot run when the window returns. Check the phone first, then try a new request on the idle phone. Expect the Practice menu just once.
 
-A failed WatchConnectivity activation can retry when the iPhone returns to the foreground or the wearer requests the action again. The phone only accepts a fresh request while the local app is active and focused. The watch waits up to 12 seconds for a matching reply. A timeout does not undo a request the phone already handled.
-
-Interrupt a request, return and send another from the same watch card. A late reply must leave the new status and study queue intact. Confirm the paired iPhone opens only Practice setup.
+A failed WatchConnectivity activation can retry when the iPhone returns to the foreground or the wearer requests the action again. After checking the phone, retry from the same watch card. A late reply to the first request must leave the new status and study queue intact.
 
 A request must stay in the same active phone session. Backgrounding or closing the window retires pending requests. A new page, focus change or visibility change invalidates queued WebKit calls. Only the bundled entry page and its fragment routes can receive an action. Keep the phone active during testing. Interrupt a request, then return promptly and check that the old request does not run. If the phone already acted before an interruption, check the result on the phone before retrying.
 

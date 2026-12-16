@@ -114,17 +114,34 @@ func verifyDelivery() {
     }
     let start = ContinuousClock.now
     var delivery = WristDelivery()
-    let cancelled = delivery.begin(at: start)!
-    precondition(delivery.state == .pending && delivery.begin() == nil)
-    delivery.clear()
-    delivery.finish(cancelled, accepted: true, at: start)
+    delivery.interrupt()
     precondition(delivery.state == .idle)
+    let disconnected = delivery.begin(at: start)!
+    delivery.notSent(UUID())
+    precondition(delivery.state == .pending)
+    delivery.notSent(disconnected)
+    delivery.finish(disconnected, accepted: true, at: start)
+    precondition(delivery.state == .unavailable)
+    delivery.interrupt()
+    precondition(delivery.state == .idle)
+    let interrupted = delivery.begin(at: start)!
+    precondition(delivery.state == .pending && delivery.begin() == nil)
+    delivery.interrupt()
+    precondition(delivery.state == .retry)
+    delivery.interrupt()
+    delivery.notSent(interrupted)
+    delivery.finish(interrupted, accepted: true, at: start)
+    precondition(delivery.state == .retry)
     let first = delivery.begin(at: start)!
-    delivery.finish(cancelled, accepted: false, at: start)
+    delivery.notSent(disconnected)
+    delivery.finish(interrupted, accepted: false, at: start)
     precondition(delivery.state == .pending)
     delivery.finish(first, accepted: true, at: start.advanced(by: .milliseconds(11999)))
     delivery.finish(first, accepted: false, at: start.advanced(by: .seconds(12)))
+    delivery.notSent(first)
     precondition(delivery.state == .accepted)
+    delivery.interrupt()
+    precondition(delivery.state == .idle)
     for seconds in [-1, 12, 60] {
         let late = delivery.begin(at: start)!
         delivery.finish(late, accepted: true, at: start.advanced(by: .seconds(seconds)))
@@ -136,7 +153,7 @@ func verifyDelivery() {
     precondition(delivery.state == .retry)
 }
 verifyDelivery()
-print("Verified watch response shape, deadlines, interruption, duplicate callbacks and retry.")
+print("Verified unsent and unconfirmed requests, watch response shape, deadlines, interruptions and late callbacks.")
 
 precondition(WristAction.name == "practice")
 func verifyRound() {
@@ -225,6 +242,11 @@ func verifyPracticeControls() {
     precondition(!canSend(first.phone))
     let request = shown.phone
     precondition(canSend(request))
+    let disconnected = delivery.begin(at: start)!
+    delivery.notSent(disconnected)
+    precondition(delivery.state == .unavailable && !canSend(request))
+    precondition(round.revealed && round.queue == Array(0...6))
+    precondition(canSend(shown.phone))
     let pending = delivery.begin(at: start)!
     let disabled = shown
     precondition(disabled.phone == nil && !canSend(request))
@@ -236,11 +258,16 @@ func verifyPracticeControls() {
     precondition(delivery.state == .retry && !canSend(stillDisabled))
     let retry = shown.phone
     round.interrupt()
-    delivery.clear()
+    delivery.interrupt()
+    precondition(delivery.state == .retry)
     precondition(!canSend(retry) && canSend(shown.phone))
     let old = delivery.begin(at: start)!
+    let waiting = shown
     round.interrupt()
-    delivery.clear()
+    delivery.interrupt()
+    precondition(delivery.state == .retry && !canSend(waiting.phone))
+    round.apply(.reveal, from: waiting.card, active: true)
+    precondition(!round.revealed)
     let fresh = shown.phone
     precondition(canSend(fresh))
     let current = delivery.begin(at: start)!
@@ -248,7 +275,10 @@ func verifyPracticeControls() {
     precondition(delivery.state == .pending)
     delivery.finish(current, accepted: true, at: start)
     precondition(delivery.state == .accepted && !canSend(fresh))
+    round.interrupt()
+    delivery.interrupt()
+    precondition(delivery.state == .idle)
     precondition(round.queue == Array(1...6) && !round.revealed)
 }
 verifyPracticeControls()
-print("Verified disabled and stale Practice requests cannot send after resume, timeout or a new card.")
+print("Verified only fresh Practice controls work after disconnection, resume, timeout or a new card.")

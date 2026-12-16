@@ -121,7 +121,7 @@ import CoreFoundation
 // The main queue can be suspended. Never infer freshness from which callback
 // runs first. Only a matching, live request can change the visible result.
 struct WristDelivery {
-    enum State { case idle, pending, accepted, retry }
+    enum State { case idle, pending, accepted, unavailable, retry }
     static let timeout = 12
     private(set) var state = State.idle
     private var pending: (id: UUID, start: ContinuousClock.Instant)?
@@ -134,9 +134,21 @@ struct WristDelivery {
         return id
     }
 
-    mutating func clear() {
+    // Only a failure before sendMessage guarantees that the phone did not act.
+    mutating func notSent(_ id: UUID) {
+        guard pending?.id == id else { return }
         pending = nil
-        state = .idle
+        state = .unavailable
+    }
+
+    mutating func interrupt() {
+        pending = nil
+        // Inactive, background and disappearance can all fire for one interruption.
+        // Retiring the callback cannot retract a request that reached the phone.
+        switch state {
+        case .pending, .retry: state = .retry
+        case .accepted, .unavailable, .idle: state = .idle
+        }
     }
 
     // WatchConnectivity bridges property-list booleans and integers to
@@ -193,7 +205,7 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
     @Published private var request = WristDelivery()
     var delivery: WristDelivery.State { request.state }
 
-    func clear() { request.clear() }
+    func interrupt() { request.interrupt() }
 
     func send(_ value: Int) {
         guard let ticket = request.begin() else { return }
@@ -201,7 +213,7 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,
               WCSession.default.isReachable,
               let message = WristAction.message(value: value, now: Date().timeIntervalSince1970) else {
-            request.finish(ticket, accepted: false)
+            request.notSent(ticket)
             return
         }
         func finish(_ accepted: Bool) {

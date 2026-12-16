@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apple Watch tells you when a Practice request could not be sent. If delivery is unconfirmed, check your iPhone before trying again. You can keep studying the cards offline.
+
 - On Android, a delayed Back gesture can no longer close a dialog or undo a setup step while another window has focus.
 
 - Releasing Continue after switching windows leaves Welcome in place. A fresh tap still works. If you go back while a speaker choice is saving, your next language selection stays put.

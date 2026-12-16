@@ -74,7 +74,7 @@ private struct PocketPractice: View {
 
     private func interrupt() {
         round.interrupt()
-        link.clear()
+        link.interrupt()
     }
 
     private var phoneStatus: String {
@@ -82,7 +82,8 @@ private struct PocketPractice: View {
         case .idle: return ""
         case .pending: return "Requesting practice on iPhone…"
         case .accepted: return "Choose practice on iPhone."
-        case .retry: return "Open Verbuzo on iPhone and finish your current activity."
+        case .unavailable: return "Request not sent. Connect your iPhone and open Verbuzo."
+        case .retry: return "Request unconfirmed. Check Verbuzo on iPhone before trying again."
         }
     }
 
