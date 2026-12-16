@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On iPhone, iPad and Mac, the opening message can stay visible while page styles load. If you switch windows, it follows the active Verbuzo window. A slow start can skip a second animation even when the delay happens midway through loading.
+
 - On small screens, tabbing through saved phrases keeps the current button and its focus ring visible above the navigation bar.
 - Android and Apple devices can start fetching Verbuzo’s code while the page styles load. Your lessons still work offline.
 - If you switch apps while Verbuzo opens on an Apple device, the loading message can return until the first page arrives. After a three-second wait, Verbuzo skips the second entrance.

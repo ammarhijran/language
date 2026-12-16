@@ -17,16 +17,30 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
-        (window?.rootViewController as? VerbuzoViewController)?.opening.cancel()
+        if let window {
+            NotificationCenter.default.removeObserver(self, name: nil, object: window)
+            (window.rootViewController as? VerbuzoViewController)?.opening.cancel()
+        }
         WristLink.shared.visit.leave()
+    }
+
+    @objc private func openingWindowChanged(_ notification: Notification) {
+        guard let changed = notification.object as? UIWindow, changed === window else { return }
+        (changed.rootViewController as? VerbuzoViewController)?.opening.keyChanged(in: changed)
     }
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = VerbuzoViewController()
-        window?.makeKeyAndVisible()
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
+        window.rootViewController = VerbuzoViewController()
+        // A foreground window can lose and regain key status without a scene transition.
+        for event in [UIWindow.didBecomeKeyNotification, UIWindow.didResignKeyNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(openingWindowChanged(_:)),
+                                                   name: event, object: window)
+        }
+        window.makeKeyAndVisible()
         WristLink.shared.connect()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
@@ -55,8 +69,14 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         // can skip the animation but never decides readiness or storage access.
         let introHint = """
             if (location.protocol === 'capacitor:' && location.host === 'localhost' &&
-                ['', '/', '/index.html'].includes(location.pathname) && Date.now() >= \(introDeadline)) {
-                window.__verbuzoWaited = true;
+                ['', '/', '/index.html'].includes(location.pathname)) {
+                // A stylesheet or Preferences can delay the handoff after document start.
+                // Recheck the same deadline at each entrance decision without a timer.
+                const skipAt = performance.now() + Math.max(0, \(introDeadline) - Date.now());
+                Object.defineProperty(window, '__verbuzoWaited', {
+                    configurable: true,
+                    get() { return performance.now() >= skipAt ? true : undefined; }
+                });
             }
             """
         page.configuration.userContentController.addUserScript(WKUserScript(
@@ -259,10 +279,11 @@ private final class OpeningStatus {
     private var waiting = true
     private var retries = 8
     private var paused = false
+    private var revealing = false
     var isVisible: Bool { note != nil }
 
     func start(on page: WKWebView, show: @escaping () -> UILabel?) {
-        // The entry page declares its title before any stylesheets or scripts.
+        // The entry page declares its title in the head after applying the initial theme.
         titleChange = page.observe(\.title, options: [.new]) { [weak self] _, change in
             guard let title = change.newValue ?? nil, !title.isEmpty else { return }
             DispatchQueue.main.async { [weak self] in self?.cancel() }
@@ -285,13 +306,22 @@ private final class OpeningStatus {
     }
 
     private func revealIfNeeded() {
-        guard !waiting, !paused, note == nil, let page, let show else { return }
+        guard !waiting, !paused, !revealing, note == nil, let page, let show else { return }
         guard page.isLoading, page.title?.isEmpty != false else { return cancel() }
         guard let window = page.window, window.isKeyWindow,
               window.windowScene?.activationState == .foregroundActive else { return }
         // Never draw over the native splash or enable interaction ourselves.
         if page.isUserInteractionEnabled {
-            note = show()
+            // Attaching a view can trigger another window or scene callback.
+            revealing = true
+            defer { revealing = false }
+            let label = show()
+            guard !paused, self.page === page, page.window === window, window.isKeyWindow,
+                  window.windowScene?.activationState == .foregroundActive else {
+                label?.removeFromSuperview()
+                return
+            }
+            note = label
         } else if retries > 0 {
             retries -= 1
             wait(0.25)
@@ -300,12 +330,22 @@ private final class OpeningStatus {
         }
     }
 
+    private func hide() {
+        let label = note
+        note = nil
+        label?.removeFromSuperview()
+    }
+
+    func keyChanged(in window: UIWindow) {
+        guard page?.window === window else { return }
+        if window.isKeyWindow { revealIfNeeded() } else { hide() }
+    }
+
     // Keep observing this first load across an interruption. A title or load
     // completion while inactive permanently retires the note.
     func pause() {
         paused = true
-        note?.removeFromSuperview()
-        note = nil
+        hide()
     }
 
     func resume() {

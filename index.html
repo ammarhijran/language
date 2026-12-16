@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Verbuzo</title>
   <meta name="description" content="Learn vocabulary and pronunciation in Turkish, Ukrainian, Japanese and Arabic with spaced repetition, native-voice audio, syllable and stress breakdowns, and speech-recognition feedback.">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#4c1d95">
@@ -150,6 +149,9 @@
       }
     } catch (e) { /* storage blocked: the app loads the pack itself */ }
   </script>
+  <!-- Apple hides its opening message on the first title. Keep the title
+       after the theme script so a pending stylesheet cannot leave a blank page. -->
+  <title>Verbuzo</title>
   <!-- Start the native read while the screen modules load. Only app.js can restore a profile. -->
   <script type="module">
     import * as phone from './js/native.js';

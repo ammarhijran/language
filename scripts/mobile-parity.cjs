@@ -901,14 +901,21 @@ function checkCourseRequests(files, selected) {
 async function checkEarlyRead(browser, os, nativeDelay = false) {
   const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   const scripts = requestedScripts(p);
+  const copies = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]);
+  // Apple retires its native loading message on the first nonempty title.
+  // Hold the blocking stylesheet until the parser reaches the theme script.
+  const css = Promise.withResolvers();
+  await ctx.route('**/css/styles.css', async route => {
+    await css.promise;
+    await route.fallback();
+  }, { times: 1 });
   // Hold one mandatory screen module until Preferences has started. A
   // sequential startup would wait forever, so bound this by a short timeout.
-  let release;
-  const held = new Promise(resolve => { release = resolve; });
+  const home = Promise.withResolvers();
   let requested = false;
   await ctx.route('**/js/views/home.js', async route => {
     requested = true;
-    await held;
+    await home.promise;
     await route.fallback();
   });
   try {
@@ -921,12 +928,20 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
       });
     }
     await p.emulateMedia({ reducedMotion: 'no-preference' });
-    await p.goto(site + '/', { waitUntil: 'commit' });
+    await Promise.all([
+      p.waitForRequest('**/css/styles.css', { timeout: 5000 }),
+      p.goto(site + '/', { waitUntil: 'commit' }),
+    ]);
+    await p.locator('head script:not([type])').first().waitFor({ state: 'attached', timeout: 5000 });
+    assert.equal(await p.title(), '', os + ' exposed the title before the loading screen could render');
+    assert.equal(await p.locator('#boot').count(), 0);
+    css.resolve();
     await p.waitForFunction(() => window.mock?.reads === 1, null, { timeout: 5000 });
     await p.locator('#boot').waitFor();
+    assert.equal(await p.title(), 'Verbuzo', os + ' did not hand over to the loading screen');
     assert.equal(await p.locator('#view > *').count(), 0);
     assert.equal(await requestPractice(p), false);
-    assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+    assert.deepEqual(await copies(), [null, null]);
     // Sample the first Welcome render before a timer can hide a second
     // entrance. Simulate time either before or after document creation.
     await p.evaluate(nativeDelay => {
@@ -947,7 +962,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
       assert.equal(await p.locator('.boot-mark').evaluate(el => getComputedStyle(el).animationName), 'none');
     }
 
-    release();
+    home.resolve();
     await p.locator('.welcome .lang-card').first().waitFor();
     assert.equal(await p.evaluate(() => window.mock.coveredAtWelcome), false, 'A slow launch must uncover Welcome immediately');
     assert.equal(await p.evaluate(() => window.mock.entranceAtWelcome), false, 'A slow launch must not replay the entrance');
@@ -959,7 +974,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
     assert.ok(requested, 'The fixture must hold a required module');
     assert.equal(await p.evaluate(() => window.mock.reads), 1);
     checkCourseRequests(scripts);
-    assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+    assert.deepEqual(await copies(), [null, null]);
     await p.locator('.welcome-foot .step-next').tap();
     await p.waitForURL('**/#/welcome/goal');
     await p.locator('.welcome .choice-grid').waitFor();
@@ -970,7 +985,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
     await p.locator('.welcome-sound [lang=ja]').waitFor();
     assert.equal(await p.evaluate(() => mock.prompts), 0);
     assert.deepEqual(problems, []);
-  } finally { release(); await ctx.close(); }
+  } finally { css.resolve(); home.resolve(); await ctx.close(); }
 }
 
 // Hold just the intro's exit animation and its fallback while real input

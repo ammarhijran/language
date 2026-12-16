@@ -32,6 +32,7 @@ private final class UILabel {
 }
 
 private typealias WKWebView = Page
+private typealias UIWindow = Window
 
 final class Page {
     var url = URL(string: "capacitor://localhost/#/welcome")

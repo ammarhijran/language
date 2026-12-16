@@ -187,6 +187,76 @@ private func testOpeningResume() {
 
 testOpeningResume()
 
+private func testOpeningWindowChanges() {
+    let queue = PollQueue.main
+    let page = Page()
+    let window = page.window!
+    let other = Window()
+    let status = OpeningStatus()
+    var notes: [UILabel] = []
+    page.isLoading = true
+    status.start(on: page) {
+        let label = UILabel()
+        notes.append(label)
+        // A nested notification while adding a label cannot add another one.
+        status.keyChanged(in: window)
+        if notes.count == 2 {
+            window.isKeyWindow = false
+            status.keyChanged(in: window)
+        }
+        return label
+    }
+    func focus(_ key: Bool) {
+        window.isKeyWindow = key
+        status.keyChanged(in: window)
+    }
+    focus(true)
+    precondition(notes.isEmpty && queue.delay == 3.5)
+    focus(false)
+    queue.tick()
+    precondition(notes.isEmpty && queue.scheduled == nil)
+    // Only this window gaining key status can reveal the delayed note.
+    window.isKeyWindow = true
+    status.keyChanged(in: other)
+    precondition(notes.isEmpty)
+    focus(true)
+    focus(true)
+    other.isKeyWindow = false
+    status.keyChanged(in: other)
+    precondition(status.isVisible && notes.count == 1 && !notes[0].removed)
+    focus(false)
+    precondition(!status.isVisible && notes[0].removed)
+    focus(true)
+    precondition(!status.isVisible && notes.count == 2 && notes[1].removed)
+    status.pause()
+    focus(true)
+    precondition(!status.isVisible && notes.count == 2)
+    status.resume()
+    precondition(status.isVisible && notes.count == 3)
+    focus(false)
+    page.title = "Verbuzo"
+    page.title = nil
+    focus(true)
+    precondition(!status.isVisible && notes.count == 3 && notes.allSatisfy { $0.removed })
+
+    // Changing key windows cannot shorten or multiply a splash retry.
+    let pending = OpeningStatus()
+    page.isUserInteractionEnabled = false
+    pending.start(on: page) { preconditionFailure("Disconnected window showed a note") }
+    queue.tick()
+    precondition(queue.delay == 0.25)
+    page.isUserInteractionEnabled = true
+    pending.keyChanged(in: window)
+    pending.cancel()
+    queue.tick()
+    pending.keyChanged(in: window)
+    pending.resume()
+    precondition(!pending.isVisible && queue.scheduled == nil)
+    print("Verified key window recovery, nested changes and cancellation during opening.")
+}
+
+testOpeningWindowChanges()
+
 private func testAnimationPolls(_ marker: URL) {
     let app = Controller()
     let queue = PollQueue.main

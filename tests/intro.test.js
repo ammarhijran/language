@@ -59,16 +59,33 @@ test('iPhone centres the same 288 point Verbuzo mark on violet in both appearanc
   assert.deepEqual(rgb.slice(1).map(c => Math.round(Number(c) * 255)), [0x4c, 0x1d, 0x95]);
 });
 
-test('a delayed Apple document can skip only the local entrance after three seconds', () => {
+function appleIntro(url, now) {
   const swift = read('ios/App/App/SceneDelegate.swift');
   assert.match(swift, /let introDeadline = Int64\(Date\(\)\.timeIntervalSince1970 \* 1000\) \+ 3_000/);
   assert.match(swift, /source: introHint, injectionTime: \.atDocumentStart, forMainFrameOnly: true/);
   const body = swift.match(/let introHint = """([\s\S]*?)"""/)[1].replace('\\(introDeadline)', '4000');
-  const waited = (url, now) => {
-    const window = {};
-    runInNewContext(body, { window, location: new URL(url), Date: { now: () => now } });
+  const window = {};
+  let elapsed = 0;
+  runInNewContext(body, {
+    window, location: new URL(url), Date: { now: () => now }, performance: { now: () => elapsed },
+  });
+  return (ms = 0) => {
+    elapsed = ms;
     return window.__verbuzoWaited;
   };
+}
+
+test('the Apple opening deadline can pass while styles or the saved profile are pending', () => {
+  const hint = appleIntro('capacitor://localhost/', 3200);
+  assert.equal(hint(), undefined);
+  assert.equal(hint(799), undefined);
+  assert.equal(hint(800), true);
+  assert.equal(hint(801), true);
+  assert.equal(appleIntro('https://localhost/', 3200)(800), undefined);
+});
+
+test('a delayed Apple document can skip only the local entrance after three seconds', () => {
+  const waited = (url, now) => appleIntro(url, now)();
   assert.equal(waited('capacitor://localhost/', 3999), undefined);
   assert.equal(waited('capacitor://localhost/', 4000), true);
   assert.equal(waited('capacitor://localhost/index.html#/welcome', 19000), true);
