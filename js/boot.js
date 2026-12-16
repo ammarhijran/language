@@ -51,6 +51,40 @@ export function mountShell(...parts) {
   document.body.prepend(...parts);
 }
 
+/** Only the latest press on each Welcome control can activate it. A new
+ * finger on another button cannot refresh an interrupted press. Keep one
+ * record per control, even when a release never reaches this view. */
+export function trackWelcomePresses(view, generation) {
+  const presses = new WeakMap();
+  const control = event => event.target.closest('button, a');
+  view.addEventListener('pointerdown', event => {
+    const target = control(event);
+    if (target) presses.set(target, {
+      id: event.pointerId, type: event.pointerType, generation: generation(), released: false,
+    });
+  }, true);
+  view.addEventListener('pointercancel', event => {
+    const target = control(event);
+    if (presses.get(target)?.id === event.pointerId) presses.delete(target);
+  }, true);
+  view.addEventListener('pointerup', event => {
+    const press = presses.get(control(event));
+    if (press && press.id === event.pointerId) press.released = true;
+  }, true);
+  return event => {
+    if (!event.detail) return true; // Keyboard or assistive activation.
+    const target = control(event);
+    if (!target) return true;
+    const press = presses.get(target);
+    if (!press?.released) return false;
+    // WebKit may follow a matching touch down/up with a mouse click.
+    const translated = press.type === 'touch' && event.pointerType === 'mouse';
+    if (event.pointerId != null && event.pointerId !== press.id && !translated) return false;
+    presses.delete(target);
+    return press.generation !== null && press.generation === generation();
+  };
+}
+
 /** Hand over: the start screen fades (and, with motion on, its mark lifts a little), then goes. */
 function leaveIntro(el) {
   if (!el?.isConnected || el.dataset.leaving) return;

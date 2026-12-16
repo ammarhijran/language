@@ -7,7 +7,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars, hasPlugin, onAppPause, plugin } from './native.js';
-import { bootDone, lateStart, mountShell, retryStorage } from './boot.js';
+import { bootDone, lateStart, mountShell, retryStorage, trackWelcomePresses } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -620,9 +620,8 @@ function protectWelcome(view) {
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  let pointer, space;
-  view.addEventListener('pointerdown', () => { pointer = visible() ? inputGeneration : -1; }, true);
-  view.addEventListener('pointercancel', () => { pointer = -1; }, true);
+  const validPress = trackWelcomePresses(view, () => visible() ? inputGeneration : null);
+  let space;
   view.addEventListener('keydown', event => {
     if (isComposingKey(event) || !['Enter', ' '].includes(event.key)) return;
     if (event.repeat || !active()) return block(event);
@@ -634,8 +633,7 @@ function protectWelcome(view) {
     space = undefined;
   }, true);
   view.addEventListener('click', event => {
-    // A keyboard or accessibility activation need not have a pointer press.
-    if (!active() || (event.detail > 0 && pointer !== undefined && pointer !== inputGeneration)) block(event);
+    if (!validPress(event) || !active()) block(event);
   }, true);
 }
 

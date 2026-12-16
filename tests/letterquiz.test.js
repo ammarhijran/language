@@ -85,22 +85,23 @@ test('a round: different letters, four distinct options with the right one among
       }
     }
   }
-  // both directions come up, and wrong answers are close to the right one where they can be
+  // Exercise every kana in each pass so a lucky draw cannot skip the target letter.
   const [hira] = letterSets(ja);
-  const many = Array.from({ length: 30 }, () => letterQuestions(hira, 10)).flat();
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const many = Array.from({ length: 10 }, () => letterQuestions(hira, hira.items.length, rnd)).flat();
   assert.ok(many.some((q) => q.dir === 'read') && many.some((q) => q.dir === 'find') && many.some((q) => q.dir === 'hear'));
   assert.ok(!many.some((q) => q.dir === 'hear' && 'ぬらるれろをん'.includes(q.item.glyph)), 'not for kana no example word begins with');
   // sets without example words (the voiced kana, the joined shapes keep theirs) are never asked by ear unless the word fits
   const voiced = letterSets(ja).find((x) => x.id === 'voiced');
   assert.ok(!Array.from({ length: 10 }, () => letterQuestions(voiced, 10)).flat().some((q) => q.dir === 'hear'));
   const ka = many.filter((q) => q.item.label === 'ka');
-  assert.ok(ka.length > 0);
+  assert.equal(ka.length, 10);
   assert.ok(ka.every((q) => q.options.filter((o) => o !== q.item && (o.label[0] === 'k' || o.label.endsWith('a'))).length >= 2), 'two of か’s wrong answers share its row or its vowel');
   // お and を are the same sound: never both among the options
   assert.ok(!many.some((q) => q.options.some((o) => o.glyph === 'お') && q.options.some((o) => o.glyph === 'を')));
   // a fixed random source gives a fixed round
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  seed = 7;
   const a = letterQuestions(hira, 5, rnd).map((q) => q.item.glyph + q.dir);
   seed = 7;
   assert.deepEqual(letterQuestions(hira, 5, rnd).map((q) => q.item.glyph + q.dir), a);

@@ -141,6 +141,8 @@ The Debug probe checks the Welcome heading, all four enabled language choices an
 
 The probe requires document focus. A delayed result must still belong to the same key window, scene and local page. The initial entry may acquire the Welcome fragment while a successful probe is pending. Other route changes require a fresh check. Both browser suites tap a language at the first successful sample, interrupt a held Continue and change courses during a delayed speaker save. Repeat these checks on a phone, including an assistive activation after returning.
 
+On Welcome, select Japanese and hold Continue. Interrupt the app and return. Start a second touch on Arabic before releasing the first finger. The old press must leave setup open without saving. If the system cancels the first touch, the fresh tap should still select Arabic. Repeat with a keyboard and VoiceOver. The browser checks simulate overlapping contacts and WebKit’s translated mouse click. Physical touch and assistive input still need device checks.
+
 The opt-in simulator build also records eight optional observations on that same monotonic clock. They cannot replace the Welcome check. The three document callbacks are restricted to the local main frame in an isolated WebKit content world. Times are when the controller receives each callback. Do not subtract them to estimate CPU time.
 
 | Observation | Meaning |
@@ -179,6 +181,8 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49862751634](https://github.com/ammarhijran/language/actions/runs/49862751634) at `09374b34` could not get a hosted Mac runner. It produced no launch results. The post-boot inventory retry passed the local timeout and identity tests. Recheck on a Mac with a fresh iPad simulator.
 
 [Run 49857144761](https://github.com/ammarhijran/language/actions/runs/49857144761) at `c86654df` loaded voices on demand. The iPhone 14 Pro Max first reached Welcome in **10.955 seconds**, missing the eight-second target. Relaunch passed at 3.468 seconds. The first document message arrived after 9.800 seconds, with 1.155 seconds left until Welcome. This run cannot establish how much time voice lookup saves. Measure the first successful tap and first playback separately on hardware.
 

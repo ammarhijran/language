@@ -3,9 +3,39 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { introWait, isDeepLink, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
+import { introWait, isDeepLink, INTRO_MS, INTRO_BEAT_MS, trackWelcomePresses } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('Welcome only consumes a completed press once, including touch clicks translated by WebKit', () => {
+  const handlers = {};
+  const view = { addEventListener(type, fn) { handlers[type] = fn; } };
+  let generation = 0;
+  const valid = trackWelcomePresses(view, () => generation);
+  const button = { closest: () => button };
+  const finger = pointerId => ({ pointerId, pointerType: 'touch', target: button, detail: 1 });
+  const click = { ...finger(1), pointerType: 'mouse', target: { closest: () => button } };
+  handlers.pointerdown(finger(7));
+  generation++;
+  handlers.pointerdown(finger(8));
+  handlers.pointerup(finger(7));
+  assert.equal(valid(click), false, 'the second press is still held');
+  handlers.pointercancel(finger(7));
+  handlers.pointerup(finger(8));
+  assert.equal(valid(finger(7)), false, 'a stale click cannot use the new release');
+  assert.equal(valid(click), true);
+  assert.equal(valid(click), false, 'a second click needs another release');
+  handlers.pointerdown(finger(9));
+  handlers.pointercancel(finger(9));
+  handlers.pointerup(finger(9));
+  assert.equal(valid(finger(9)), false);
+  assert.equal(valid({ ...click, detail: 0 }), true, 'assistive activation after cancellation');
+  generation = null;
+  handlers.pointerdown(finger(10));
+  generation = 1;
+  handlers.pointerup(finger(10));
+  assert.equal(valid({ target: button, detail: 1 }), false, 'a covered press stays blocked without a click ID');
+});
 
 test('the start screen: about a second, a short beat on ordinary starts, no extra wait after three seconds', () => {
   assert.ok(INTRO_MS <= 1000, 'about a second at most');

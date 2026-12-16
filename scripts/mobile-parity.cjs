@@ -1406,6 +1406,37 @@ async function checkWelcomeInterruption(browser, os) {
       assert.deepEqual(await state(), initial, 'pointer survived ' + loss);
     }
 
+    // A fresh finger must not authorize a held Continue. A delayed cancel
+    // from that first finger must also leave a new selection usable.
+    for (const cancel of [false, true]) {
+      const accepted = await next.evaluate((first, cancel) => {
+        const second = document.querySelector('.lang-card [lang=ar]');
+        const touch = (target, type, pointerId) => target.dispatchEvent(new PointerEvent(type, {
+          pointerId, pointerType: 'touch', bubbles: true, cancelable: true, detail: type === 'click' ? 1 : 0,
+        }));
+        touch(first, 'pointerdown', 71);
+        mock.cover();
+        mock.active(true);
+        touch(second, 'pointerdown', 72);
+        if (!cancel) {
+          touch(first, 'pointerup', 71);
+          return touch(first, 'click', 71);
+        }
+        touch(first, 'pointercancel', 71);
+        touch(second, 'pointerup', 72);
+        // WebKit can translate a touch release to a mouse click with another ID.
+        return second.dispatchEvent(new PointerEvent('click', {
+          pointerId: 1, pointerType: 'mouse', bubbles: true, cancelable: true, detail: 1,
+        }));
+      }, cancel);
+      assert.equal(accepted, cancel, cancel ? 'A late cancel blocked the new tap' : 'A second finger revived Continue');
+      if (cancel) {
+        assert.equal(await arabic.getAttribute('aria-pressed'), 'true');
+        await japanese.tap();
+      }
+      assert.deepEqual(await state(), initial, 'Overlapping touches committed a course');
+    }
+
     await p.evaluate(() => { document.hasFocus = () => false; });
     await arabic.evaluate(el => el.click());
     await p.evaluate(() => { delete document.hasFocus; });
