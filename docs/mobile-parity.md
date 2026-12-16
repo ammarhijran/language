@@ -110,13 +110,14 @@ The same job then checks that the app targets both iPhone and iPad and runs it t
 
 Each launch must return a new process ID with the expected executable still running after eight seconds. The updated check also requires the Welcome screen and an interactive **Continue** button on fresh iPhone and iPad simulators. This extra check runs only in iOS Simulator Debug builds. The readiness result must match both the unique launch attempt and its process ID. An earlier result cannot satisfy a relaunch. The standalone watch check covers process survival only.
 
-The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. A fully transparent control or parent during the entrance animation cannot count as ready. The simulator writes the attempt ID, process ID, current stage and elapsed milliseconds to its cache. The same atomic snapshot includes the first observation of each earlier stage, starting with `appeared`. A slow launch command can finish after Welcome. Its earlier observations still appear in the report. Each stage is reported once. These are sampled times since controller creation. A stage can finish between samples. Only the current `ready` result can pass. Readiness must occur within eight seconds of controller creation on the app’s monotonic clock. The host checks process survival eight seconds after the simulator answers. It can wait another 45 seconds for a matching result if the controller started later. This wait cannot turn a slow app into a pass. The probe reports fixed stages for navigation, loading, the intro and each visible control. It never includes page text or URLs. A readiness failure still allows an independent relaunch measurement after a successful process check. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
+The Debug probe checks the Welcome heading, a language choice and Continue in the web view after the intro closes. It checks which element would receive a tap at each center. A fully transparent control or parent during the entrance animation cannot count as ready. Before evaluating the page and on receiving the reply, the probe checks that the same web view remains attached, visible, interactive and on the loaded local document. Capacitor can disable native input while the splash covers an otherwise ready page. The simulator writes the attempt ID, process ID, current stage and elapsed milliseconds to its cache. The same atomic snapshot includes the first observation of each earlier stage. A valid report includes `appeared` exactly once. Timings cannot go backwards or rewrite a previous observation. A slow launch command can finish after Welcome. Its earlier observations still appear in the report. Each stage is reported once. These are sampled times since controller creation. A stage can finish between samples. Only the current `ready` result can pass. Readiness must occur within eight seconds of controller creation on the app’s monotonic clock. The host checks process survival eight seconds after the simulator answers. It can wait another 45 seconds for a matching result if the controller started later. This wait cannot turn a slow app into a pass. The probe reports fixed stages for navigation, loading, the intro and each visible control. It never includes page text or URLs. A readiness failure still allows an independent relaunch measurement after a successful process check. The combined launch command includes simulator work. Test an actual tap, native overlays and VoiceOver separately.
 
-The opt-in simulator build also records four optional observations on that same monotonic clock. They cannot replace the Welcome check. The two document callbacks are restricted to the local main frame in an isolated WebKit content world. Times are when the controller receives each callback. Do not subtract them to estimate CPU time.
+The opt-in simulator build also records five optional observations on that same monotonic clock. They cannot replace the Welcome check. The two document callbacks are restricted to the local main frame in an isolated WebKit content world. Times are when the controller receives each callback. Do not subtract them to estimate CPU time.
 
 | Observation | Meaning |
 | --- | --- |
 | `load-request` | The controller is about to call Capacitor’s loading method. |
+| `asset-request` | The controller received notice of the first local entry request through Capacitor’s router. Scheduling can delay this notice. The original router still resolves every path. |
 | `document-start` | WebKit ran the document-start script. |
 | `document-end` | WebKit ran the document-end script. Imported modules may still have work to do. |
 | `load-finished` | The first poll after appearance that saw the local WebView finish loading. |
@@ -125,6 +126,7 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 
 | Last phase | What was happening |
 | --- | --- |
+| `blocked` | The web view is hidden, transparent or has native interaction disabled. A visible DOM alone cannot establish readiness. |
 | `intro` | The loading page exists and there is no recognized app phase yet. The early native read may already be running. |
 | `storage` | The app is checking local progress and the native mirror. |
 | `erase` | A previously requested deletion must finish before lessons can open. |
@@ -141,6 +143,8 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49684774462](https://github.com/ammarhijran/language/actions/runs/49684774462) at `65d6b13c` failed the first iPhone 14 Pro Max launch on iOS 26.5. The app requested the page at 232 ms, received document start at 9,812 ms and reached Welcome at 10,761 ms. On iPad mini the corresponding times were 180, 7,067 and 7,702 ms. Both relaunches passed, as did both unpaired watch process checks. The first iPhone callback was already beyond eight seconds. That observation motivates measuring the earlier local page request. It cannot isolate the cost of WebKit from simulator scheduling.
 
 [Run 49672802338](https://github.com/ammarhijran/language/actions/runs/49672802338) at `51ee05d7` is the single-window baseline before deferring secondary views. On iOS 26.5, the iPhone 14 Pro Max reached Welcome at 10,248 ms on first launch and 4,655 ms on relaunch. The iPad mini took 12,939 ms and 5,996 ms. Both first launches failed. Both unpaired Apple Watch process checks passed.
 
@@ -188,7 +192,7 @@ Earlier runs below also checked process survival only.
 
 The helper uses installed runtimes and removes only simulators it creates. It does not pair devices or upload files. Check actual taps, watch communication, microphone access, speech quality and Mac availability separately.
 
-Run `python3 -B scripts/test_check_simulators.py` on any development machine to exercise simulated paths, inventories, launch results and cleanup. On a Mac with the iOS and watchOS platforms installed, use the same checkout for these commands.
+Run `python3 -B scripts/test_check_simulators.py` on any development machine to exercise simulated paths, inventories, launch results and cleanup. With Swift installed this includes [the host poll test](../scripts/test-welcome.sh). The test uses controlled platform callbacks and the app’s Swift poll and marker writer. On a Mac with the iOS and watchOS platforms installed, use the same checkout for these commands.
 
 ```sh
 bash scripts/ios-beta.sh simulator

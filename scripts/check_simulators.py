@@ -110,90 +110,118 @@ MAX_WELCOME_BYTES = 1024
 WELCOME_STAGES = {
     "appeared", "window", "navigation", "loading", "evaluation", "hidden", "boot-error",
     "intro", "storage", "erase", "course", "render", "handoff",
-    "route", "heading", "language", "continue",
+    "route", "heading", "language", "continue", "blocked",
 }
-WEB_TIMINGS = {"load-request", "document-start", "document-end", "load-finished"}
+WEB_TIMINGS = {"load-request", "asset-request", "document-start", "document-end", "load-finished"}
 HISTORY = WELCOME_STAGES | WEB_TIMINGS
 AFTER_APPEARANCE = (WELCOME_STAGES - {"appeared"}) | {"load-finished"}
+INVALID_REPORT = "Invalid Verbuzo Welcome report"
 
 
-def read_welcome(path, attempt, *, history=None):
-    """Validate one atomic snapshot. Older apps wrote just the current line."""
+def valid_pid(pid):
+    return (isinstance(pid, str) and re.fullmatch(r"[1-9][0-9]{0,9}", pid) is not None
+            and int(pid) <= 2**31 - 1)
+
+
+def observation(row):
+    match = re.fullmatch(r"([a-z-]+) (0|[1-9][0-9]{0,13})", row)
+    if not match:
+        raise ValueError(INVALID_REPORT)
+    return match[1], int(match[2])
+
+
+def read_welcome(path, attempt, *, expected_pid=None, history=None):
+    """Ignore missing or foreign receipts. Never retry a malformed matching snapshot."""
+    if (not isinstance(attempt, str)
+            or not re.fullmatch(r"[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}", attempt)):
+        raise ValueError(INVALID_REPORT)
     # Read and bound the same file even if the app replaces the marker.
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
             info = os.fstat(fd)
             if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_WELCOME_BYTES:
-                return None
+                raise ValueError(INVALID_REPORT)
             data = os.read(fd, MAX_WELCOME_BYTES + 1)
         finally:
             os.close(fd)
+    except FileNotFoundError:
+        return None
     except OSError:
-        return None
+        raise ValueError(INVALID_REPORT) from None
     if len(data) != info.st_size or not data.isascii():
-        return None
+        raise ValueError(INVALID_REPORT)
     # The simulator cache can survive relaunch. Only this attempt may pass.
-    header, *rows = data.decode("ascii").split("\n")
-    match = re.fullmatch(re.escape(attempt) + r" ([1-9][0-9]{0,9}) ([a-z-]+) ([0-9]{1,14})", header)
-    if not match or len(rows) > len(HISTORY):
+    receipt, _, report = data.decode("ascii").partition(" ")
+    if receipt != attempt:
         return None
-    pid, stage, ms = match[1], match[2], int(match[3])
-    if stage != "ready" and stage not in WELCOME_STAGES:
+    pid, _, report = report.partition(" ")
+    if expected_pid is not None and pid != expected_pid:
         return None
+    if not valid_pid(pid):
+        raise ValueError(INVALID_REPORT)
+    header, *rows = report.split("\n")
+    stage, ms = observation(header)
+    if (stage != "ready" and stage not in WELCOME_STAGES) or len(rows) > len(HISTORY):
+        raise ValueError(INVALID_REPORT)
     first = {}
     prior = 0
     for row in rows:
-        item = re.fullmatch(r"([a-z-]+) ([0-9]{1,14})", row)
-        if not item:
-            return None
-        name, elapsed = item[1], int(item[2])
+        name, elapsed = observation(row)
         if name not in HISTORY or name in first or not prior <= elapsed <= ms:
-            return None
-        # Only document callbacks can follow the load request before viewDidAppear.
-        # They are diagnostics, never a current stage or a readiness signal.
+            raise ValueError(INVALID_REPORT)
+        # Asset and document callbacks can follow the load request before
+        # viewDidAppear. They are diagnostics and cannot signal readiness.
         if name == "load-request" and first:
-            return None
+            raise ValueError(INVALID_REPORT)
         if name in WEB_TIMINGS and name != "load-request" and "load-request" not in first:
-            return None
+            raise ValueError(INVALID_REPORT)
         if name in AFTER_APPEARANCE and "appeared" not in first:
-            return None
+            raise ValueError(INVALID_REPORT)
         first[name] = prior = elapsed
-    # A history-bearing snapshot must include appearance exactly once.
-    if rows and (stage == "appeared") == ("appeared" in first):
-        return None
+    # A lone ready line from a legacy build cannot prove this view appeared.
+    if (stage == "appeared") == ("appeared" in first):
+        raise ValueError(INVALID_REPORT)
     if history is not None:
         history.update(first)
+        history.setdefault(stage, ms)
     return pid, stage, ms
 
 
 def welcome_result(marker, attempt, pid, phase):
     # The host can return from launch before UIKit creates a controller. Give the
     # simulator time to report, but enforce eight seconds on the app's own clock.
+    if not valid_pid(pid):
+        return f"{INVALID_REPORT} on {phase}"
     last = None
-    reported = set()
+    previous = 0
+    reported = {}
     for tick in range(46):
         if tick:
             time.sleep(1)
         observations = {}
-        sample = read_welcome(marker, attempt, history=observations)
-        if not sample or sample[0] != pid:
+        try:
+            sample = read_welcome(marker, attempt, expected_pid=pid, history=observations)
+        except ValueError:
+            return f"{INVALID_REPORT} on {phase}"
+        if not sample:
             continue
         _, stage, ms = sample
-        # simctl can return after the app is already ready. Replay earlier
-        # observations once, retaining first entry even on a repeated stage.
-        if stage != "ready":
-            observations.setdefault(stage, ms)
+        # Within one launch, first observations may only be appended. Even a
+        # repeated stage advances the earliest possible time for new entries.
+        if (ms < previous
+                or list(observations.items())[:len(reported)] != list(reported.items())
+                or any(elapsed < previous for name, elapsed in observations.items() if name not in reported)):
+            return f"{INVALID_REPORT} on {phase}"
         for name, elapsed in observations.items():
-            if name not in reported:
+            if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
-                reported.add(name)
         if stage == "ready":
             print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
             if ms > 8000:
                 return f"Welcome exceeded eight seconds on {phase}"
             return None
-        last = stage
+        last, previous, reported = stage, ms, observations
     if last is None:
         return f"No matching simulator view appeared on {phase}"
     return f"Welcome controls did not become ready on {phase} (last stage {last})"
@@ -216,17 +244,18 @@ def check_launches(device, bundle, exe):
             output = sim("launch", *options, device, bundle, timeout=240 if marker else 120, attempt=attempt)
         except subprocess.TimeoutExpired:
             if marker:
-                sample = read_welcome(marker, attempt)
-                state = "no matching app marker"
-                if sample:
-                    state = f"Welcome stage {sample[1]} at {sample[2]} ms"
+                try:
+                    sample = read_welcome(marker, attempt)
+                    state = f"Welcome stage {sample[1]} at {sample[2]} ms" if sample else "no matching app marker"
+                except ValueError:
+                    state = "invalid app marker"
                 print(f"{phase} command timed out with {state}", flush=True)
             raise
         elapsed = time.monotonic() - started
         warning = "::warning::" if elapsed > 8 else ""
         print(f"{warning}{exe} {phase} command took {elapsed:.1f}s", flush=True)
-        match = re.fullmatch(re.escape(bundle) + r": ([1-9][0-9]*)", output)
-        if not match or match[1] == previous:
+        match = re.fullmatch(re.escape(bundle) + r": ([0-9]{1,10})", output)
+        if not match or not valid_pid(match[1]) or match[1] == previous:
             raise RuntimeError(f"Expected a fresh process for {phase}")
         previous = match[1]
         time.sleep(8)

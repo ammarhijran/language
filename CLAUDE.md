@@ -54,6 +54,10 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
+- In the [deferred screen run](https://github.com/ammarhijran/language/actions/runs/49684774462)
+  at `65d6b13c`, document start arrived at 9.812 s on iPhone. Measure the first
+  local asset request separately. Never infer native tap readiness from DOM hit tests
+  alone. The splash can disable the web view after the page has rendered.
 - Compare with the [single-window run](https://github.com/ammarhijran/language/actions/runs/49672802338)
   at `51ee05d7`. The first Welcome took 10.248 s on iPhone and 12.939 s on iPad.
   Both relaunches passed. Keep the eight-second target and check the first document
@@ -214,6 +218,7 @@ cases to repeat when changing the corresponding feature.
 | Apple window or bridge changes | Keep window creation in `SceneDelegate` with `VerbuzoViewController`. Inspect the built simulator app for a stale Main storyboard and a missing LaunchScreen. Exercise a study reminder tap, iPad rotation and paired Practice after an upgrade. The URL forwarding methods alone do not register an external route. |
 | Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py` before Xcode. Report helper failures separately from launch failures. The Mac beta script and GitHub Actions use different DerivedData directories. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. |
 | Course startup | Keep the hints in `index.html` aligned with the selected course’s static imports. `node --test tests/themes.test.js` covers all four. Check in WebKit and Chromium that a slow course entry file does not delay its phonetics request and that no reading texts or unrelated course start loading on a fresh profile. |
+| Native splash still blocks interaction | Run `sh scripts/test-welcome.sh` with Swift. Disable input while a page reply is pending, detach the window, then re-enable input. Keep checking the original deadline. |
 | Apple launch and relaunch | Verify each new process survives eight seconds. For fresh iOS Simulator Debug builds also require Welcome and an interactive Continue button. Reject a readiness result from another launch attempt or process ID. Test a delayed host read, repeated stages, corrupt history, and the 8,000 and 8,001 ms boundary. Keep the check out of device and release builds. |
 | Japanese text composition | Pick 日本語 with Enter in Search and the Phrasebook. The first Enter accepts the candidate and keeps focus. The second submits. Keep incomplete input out of recent searches. Repeat on hardware and software keyboards. |
 | Audio or speech changes | Compare course playback with the installed voices in Settings. Run `node scripts/voice-smoke.cjs` for the separate fixed samples. The eight human excerpts and two synthetic Egyptian samples stay outside the lesson bundle. Judge [naturalness](docs/voices.md) by listening. |

@@ -61,6 +61,19 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         (DispatchTime.now().uptimeNanoseconds - created.uptimeNanoseconds) / 1_000_000
     }
 
+    override func router() -> Router {
+        let original = super.router()
+        guard welcomeAttempt != nil else { return original }
+        return WelcomeAssetRouter(original) { [weak self] in
+            // Keep all timeline observations on the controller's queue. This
+            // measures receipt of the request, including any scheduling delay.
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.timeline.observe(stage: "asset-request", ms: self.elapsedMS)
+            }
+        }
+    }
+
     override func viewDidLoad() {
         // Capacitor creates the WebView in loadView and starts loading in
         // super.viewDidLoad(). Leave its navigation delegate in place.
@@ -128,12 +141,24 @@ private final class VerbuzoViewController: CAPBridgeViewController {
             let next: (String) -> Void = { [weak self] state in
                 self?.checkWelcome(marker, identity: identity, stage: state, remaining: remaining - 1)
             }
-            guard let page = self.webView, self.view.window != nil else { return next("window") }
-            guard isWatchPage(page.url) else { return next("navigation") }
-            guard !page.isLoading else { return next("loading") }
-            // First idle poll on the local page, independent of the JS result.
-            self.timeline.observe(stage: "load-finished", ms: self.elapsedMS)
+            guard let page = self.webView else { return next("window") }
+            // Capacitor disables interaction on the web view during the native splash.
+            // The DOM can already be visible and pass its own hit tests at this point.
+            let unavailable: () -> String? = { [weak self, weak page] in
+                guard let self, let page, page === self.webView, page.window != nil else { return "window" }
+                guard isWatchPage(page.url) else { return "navigation" }
+                guard !page.isLoading else { return "loading" }
+                guard page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01 else { return "blocked" }
+                return nil
+            }
+            let pending = unavailable()
+            if pending == nil || pending == "blocked" {
+                self.timeline.observe(stage: "load-finished", ms: self.elapsedMS)
+            }
+            if let pending { return next(pending) }
             page.evaluateJavaScript(script) { result, _ in
+                // Navigation or a native interruption can race the JavaScript reply.
+                if let pending = unavailable() { return next(pending) }
                 // Fixed codes only. Never persist an arbitrary JS value, URL or exception.
                 let allowed = ["hidden", "boot-error", "intro", "storage", "erase", "course",
                                "render", "handoff", "route", "heading", "language", "continue", "ready"]
@@ -146,6 +171,28 @@ private final class VerbuzoViewController: CAPBridgeViewController {
 }
 
 #if DEBUG && targetEnvironment(simulator)
+// Observe only the local entry request in opted-in simulator tests. Preserve
+// Capacitor's router, including its base path updates, for every resource.
+private struct WelcomeAssetRouter: Router {
+    private var original: Router
+    private let requested: () -> Void
+
+    init(_ original: Router, requested: @escaping () -> Void) {
+        self.original = original
+        self.requested = requested
+    }
+
+    var basePath: String {
+        get { original.basePath }
+        set { original.basePath = newValue }
+    }
+
+    func route(for path: String) -> String {
+        if path.isEmpty || path == "/" || path == "/index.html" { requested() }
+        return original.route(for: path)
+    }
+}
+
 // The observer lives in a WebKit content world isolated from page scripts.
 // Timestamp receipt on the main actor, using the controller's monotonic clock.
 @MainActor
