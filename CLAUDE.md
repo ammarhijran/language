@@ -53,6 +53,8 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 - The first language could be usable while the footer covered later choices. Require
   all four on standard simulator profiles. On narrow windows use Tab and Shift+Tab
   without scrolling the test target into view. Check a touch after scrolling as well.
+  Keep later setup steps in the page scroll. A nested summary can hide non-interactive
+  text from a keyboard even when every button passes the focus test.
 
 - The review branch uses the same web app on Android, iPhone and iPad. A wide, tall window
   moves the tabs to the side. The iOS target opts into Designed for iPad on Apple silicon.

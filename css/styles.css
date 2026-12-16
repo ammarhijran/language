@@ -1395,10 +1395,11 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome-ready li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); }
 .welcome-ready li > span:first-child { font-size: var(--fs-xl); }
 /* Keep the actions outside the scrolling region so a focused card cannot
-   disappear behind them. Short landscape windows scroll as one page. */
+   disappear behind them. Short windows and later steps scroll as a single page so keyboard
+   users can reach the sound instructions and summary without a nested scroll area. */
 @media (min-height: 491px) {
-  .welcome:not([data-loading-view]) { height: 100vh; height: 100dvh; }
-  .welcome-body {
+  .welcome-picker { height: 100vh; height: 100dvh; }
+  .welcome-picker .welcome-body {
     min-height: 0; overflow-y: auto; scroll-padding-block: 6px;
     /* Leave room on each side for the keyboard focus outline. */
     margin-inline: -6px; padding-inline: 6px;

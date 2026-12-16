@@ -1217,6 +1217,28 @@ async function checkWelcomeNavigation(browser, os) {
       checkCourseRequests(scripts, 'ar');
       await p.waitForFunction(() => document.activeElement.matches('.welcome-body h1'));
       await tab('.welcome-skip', true);
+      if (width === 320 && textSize === 'xl') {
+        // The summary contains no buttons. Keyboard users must still be
+        // able to read the last item before choosing their first activity.
+        await p.keyboard.press('Enter');
+        await p.locator('.welcome-ready').waitFor();
+        await p.waitForFunction(() => document.activeElement.matches('.welcome-ready h1'));
+        await tab(next);
+        await p.keyboard.press('PageUp');
+        await p.waitForFunction(() => window.scrollY === 0, undefined, { timeout: 3000 });
+        await p.keyboard.press('PageDown');
+        await p.waitForFunction(() => window.scrollY > 0 &&
+          window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1,
+        undefined, { timeout: 3000 });
+        await center('.welcome-ready li:last-child', false);
+        await tab('.welcome-top [aria-label="Back"]', true);
+        await p.keyboard.press('Enter');
+        await p.locator('.welcome-sound').waitFor();
+        await p.locator('.welcome-top [aria-label="Back"]').click();
+        await p.locator('.welcome-speaker').waitFor();
+        await p.waitForFunction(() => document.activeElement.matches('.welcome-body h1'));
+        await tab('.welcome-skip', true);
+      }
       await tab('.welcome-top [aria-label="Back"]', true);
       await p.keyboard.press('Enter');
       await p.locator('#welcome-lang').waitFor();

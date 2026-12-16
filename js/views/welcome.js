@@ -165,7 +165,7 @@ export default function welcome(ctx, stepArg) {
     }, 0);
   }
 
-  return h('div', { class: 'view welcome' },
+  return h('div', { class: step === 0 ? 'view welcome welcome-picker' : 'view welcome' },
     top,
     h('div', { class: 'welcome-body' }, body),
     h('div', { class: 'welcome-foot' }, foot));
