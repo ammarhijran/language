@@ -196,6 +196,8 @@ These limits bound a stalled runner. A launch command taking more than eight sec
 
 #### Recorded runs
 
+[Run 49914550241, attempt 2](https://github.com/ammarhijran/language/actions/runs/49914550241/attempts/2) at `5849b6c9` built the iOS and watchOS simulator products. Welcome exceeded eight seconds on both first launches. The iPhone 14 Pro Max took 16.271 seconds and the iPad mini A17 Pro took 14.147 seconds. Their first script messages arrived at 14.641 and 13.173 seconds. The iPad reopened in 3.057 seconds. Both standalone Apple Watch launches passed. The iPhone device list timed out before relaunch, so there is no iPhone reopen measurement. The helper now retries that read once, rechecks identity and keeps any earlier failure. The original attempt had no Mac runner.
+
 [Run 49907104845](https://github.com/ammarhijran/language/actions/runs/49907104845) at `dd8b9f68` is the baseline before deferring the study screens and speech engine. Both first launches missed the eight-second target on iOS 26.5. Both relaunches and the independent watchOS 26.5 launch checks passed.
 
 | Simulator | First script | Interactive Welcome | Interactive on reopen |
@@ -220,7 +222,7 @@ The controller waited 7.476 s on iPhone and 6.817 s on iPad between the asset re
 
 [Run 49857144761](https://github.com/ammarhijran/language/actions/runs/49857144761) at `c86654df` loaded voices on demand. The iPhone 14 Pro Max first reached Welcome in **10.955 seconds**, missing the eight-second target. Relaunch passed at 3.468 seconds. The first document message arrived after 9.800 seconds, with 1.155 seconds left until Welcome. This run cannot establish how much time voice lookup saves. Measure the first successful tap and first playback separately on hardware.
 
-The iPad mini A17 Pro booted, then the 60-second device list query timed out before installation. Both launch times are unverified. The updated helper retries only that read once and rechecks the temporary device before proceeding. A standalone 40 mm Apple Watch Series 6 simulator kept Verbuzo running for eight seconds on both starts. Delivery to a paired phone remains unverified.
+The iPad mini A17 Pro booted, then the 60-second device list query timed out before installation. Both launch times are unverified. The helper at that stage retried the post-boot read once and rechecks the temporary device before proceeding. A standalone 40 mm Apple Watch Series 6 simulator kept Verbuzo running for eight seconds on both starts. Delivery to a paired phone remains unverified.
 
 The following two measurements precede the change to load the Apple voice list on demand. The eight-second limit applies to each launch independently. Both Apple Watch Series 6 simulators kept the process open eight seconds after each launch.
 

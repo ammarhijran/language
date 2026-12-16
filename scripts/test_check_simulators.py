@@ -254,6 +254,49 @@ class SimulatorTests(unittest.TestCase):
                 self.assertEqual([c.args[0] for c in self.sim.call_args_list if c.args[0] != "list"],
                                  ["create", "bootstatus"])
 
+    def test_relaunch_rechecks_once_after_a_read_timeout_and_keeps_a_late_first_launch(self):
+        attempts = 0
+
+        def delayed(devices, actions):
+            nonlocal attempts
+            if actions[-1:] == ["launch"] and actions.count("launch") == 1:
+                attempts += 1
+                if attempts == 1:
+                    raise subprocess.TimeoutExpired("list", 60)
+            return devices
+
+        with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
+            self.run_mock(iter(["101", "102"]), receipt="ready 16271\nappeared 1502",
+                          relaunch_receipt="ready 3000\nappeared 700", inventory=delayed)
+        self.assertEqual(attempts, 2)
+        commands = [c.args[0] for c in self.sim.call_args_list]
+        start = commands.index("launch")
+        self.assertEqual(commands[start:start + 4], ["launch", "list", "list", "launch"])
+        self.assertEqual(commands.count("launch"), 2)
+        self.printer.assert_any_call("::error::Welcome exceeded eight seconds on launch", flush=True)
+        self.printer.assert_any_call("Welcome ready 3000 ms after controller creation on relaunch", flush=True)
+
+    def test_relaunch_requires_verified_identity_even_after_a_timeout(self):
+        for changed in (False, True):
+            attempts = 0
+
+            def unsafe(devices, actions):
+                nonlocal attempts
+                if actions[-1:] == ["launch"]:
+                    attempts += 1
+                    if attempts == 1 or not changed:
+                        raise subprocess.TimeoutExpired("list", 60)
+                    return {"runtime": [dict(devices["runtime"][0], name="foreign")]}
+                return devices
+
+            with self.subTest(changed=changed):
+                with self.assertRaises(ValueError if changed else subprocess.TimeoutExpired):
+                    self.run_mock(iter(["101", "102"]), inventory=unsafe)
+                # Two reads before relaunch and a separate ownership check for cleanup.
+                self.assertEqual(attempts, 3)
+                self.assertEqual([c.args[0] for c in self.sim.call_args_list if c.args[0] != "list"],
+                                 ["create", "bootstatus", "install", "get_app_container", "launch"])
+
     def test_slow_launch_is_reported_separately_from_the_liveness_check(self):
         with patch.object(ci.time, "monotonic", side_effect=[0, 46, 60, 62]):
             self.run_mock(iter(["101", "102"]))

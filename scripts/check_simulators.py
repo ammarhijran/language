@@ -322,6 +322,15 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
     return f"Welcome controls did not become ready on {phase} (last stage {last})"
 
 
+def verify_after_transition(verify, phase):
+    """Only the read-only simulator inventory can be retried, never an action."""
+    try:
+        verify()
+    except subprocess.TimeoutExpired:
+        print(f"::warning::{phase} inventory timed out. Checking simulator identity once more.", flush=True)
+        verify()
+
+
 def check_launches(device, bundle, exe, verify=None):
     if verify:
         verify()
@@ -337,7 +346,7 @@ def check_launches(device, bundle, exe, verify=None):
         # Reopening terminates the current app. Keep the ownership check
         # outside the timed launch command and the app's own Welcome clock.
         if previous and verify:
-            verify()
+            verify_after_transition(verify, "Pre-relaunch")
         attempt = str(uuid.uuid4()).upper() if marker else None
         options = ["--terminate-running-process"] if previous else []
         started = time.monotonic()
@@ -446,13 +455,7 @@ def exercise(target, path, bundle, exe):
     completed = False
     try:
         sim("bootstatus", device, "-b", timeout=600)
-        try:
-            temporary.verify()
-        except subprocess.TimeoutExpired:
-            # CoreSimulator can stall on the first inventory query after boot.
-            # Retry only that read. A changed or ambiguous identity still fails.
-            print("::warning::Post-boot inventory timed out. Checking simulator identity once more.", flush=True)
-            temporary.verify()
+        verify_after_transition(temporary.verify, "Post-boot")
         print("Simulator ready for install", flush=True)
         sim("install", device, str(path), timeout=120)
         print("Installed simulator product", flush=True)
