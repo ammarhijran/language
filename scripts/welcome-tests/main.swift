@@ -82,6 +82,41 @@ private func testInput(_ marker: URL) {
 
 testInput(URL(fileURLWithPath: CommandLine.arguments[1]))
 
+// An otherwise usable window or local route can replace the one that
+// requested the DOM check before WebKit sends its reply.
+private func testReplyContext(_ marker: URL) {
+    let entry = "capacitor://localhost/index.html"
+    var failures: [String] = []
+    func check(_ name: String, expected: String, from url: String = "capacitor://localhost/#/welcome",
+               reply: String = "ready", change: (Controller) -> Void) {
+        let app = Controller()
+        app.view.url = URL(string: url)
+        app.start(marker, remaining: 1)
+        PollQueue.main.tick()
+        change(app)
+        app.elapsedMS = 7_995
+        app.view.reply(reply)
+        let text = try! String(contentsOf: marker, encoding: .utf8)
+        if !text.hasPrefix("attempt 101 \(expected) 7995\n") { failures.append(name) }
+        precondition(PollQueue.main.scheduled == nil)
+    }
+    check("new key window", expected: "window") { app in
+        let replacement = Window()
+        replacement.rootViewController = app
+        replacement.windowScene = app.view.window?.windowScene
+        app.view.window = replacement
+    }
+    check("new scene", expected: "window") { $0.view.window?.windowScene = Scene() }
+    check("different route", expected: "navigation") { $0.view.url = URL(string: "capacitor://localhost/#/welcome/goal") }
+    check("different local entry", expected: "navigation") { $0.view.url = URL(string: entry + "#/welcome") }
+    check("resolved first route", expected: "ready", from: entry) { $0.view.url = URL(string: entry + "#/welcome") }
+    check("document lost focus", expected: "blocked", reply: "blocked") { _ in }
+    precondition(failures.isEmpty, "Unexpected Welcome reply for \(failures)")
+    print("Verified Welcome replies stay with the same window, scene and local route.")
+}
+
+testReplyContext(URL(fileURLWithPath: CommandLine.arguments[1]))
+
 private func testOpeningStatus() {
     func delayed(_ change: (Page, OpeningStatus) -> Void) -> (Page, OpeningStatus, UILabel) {
         let page = OpeningWebView()
@@ -349,11 +384,59 @@ private func testAssetTiming() {
 
 testAssetTiming()
 
+private func testWebClock() {
+    let page = Page()
+    let other = Page()
+    let message = WKScriptMessage(webView: page, frameInfo: .init(webView: page), body: ["early-document", 12])
+    func rejected(_ change: (inout WKScriptMessage) -> Void) {
+        var copy = message
+        change(&copy)
+        precondition(WelcomeDocumentObserver.sample(copy, from: page) == nil)
+    }
+    rejected { $0.webView = other }
+    rejected { $0.frameInfo.webView = other }
+    rejected { $0.frameInfo.isMainFrame = false }
+    rejected { $0.frameInfo.request.url = URL(string: "https://example.invalid/") }
+    rejected { $0.body = ["document-start", 12] }
+    rejected { $0.body = ["early-document", 12, 13] }
+    rejected { $0.body = "web-clock 12" }
+    precondition(WelcomeDocumentObserver.sample(message, from: nil) == nil)
+
+    func receipt(_ first: Any, expected: String = "") {
+        var timeline = WelcomeTimeline()
+        timeline.observe(stage: "load-request", ms: 1)
+        var sample = message
+        sample.body = first
+        let (stage, clock) = WelcomeDocumentObserver.sample(sample, from: page)!
+        timeline.observe(stage: stage, ms: 12, webClock: clock)
+        let history = "\nload-request 1\nearly-document 12"
+        let interim = timeline.record(identity: "attempt 101", stage: "appeared", ms: 14)
+        precondition(interim == "attempt 101 appeared 14" + history)
+        // A later clock must never replace the first one or fill in a missing value.
+        timeline.observe(stage: "early-document", ms: 15, webClock: 99)
+        let ready = timeline.record(identity: "attempt 101", stage: "ready", ms: 8_001)
+        precondition(ready == "attempt 101 ready 8001" + history + "\nappeared 14" + expected)
+    }
+    receipt("early-document")
+    for raw in [0, 1, 12, 60_000] {
+        receipt(["early-document", Double(raw)] as [Any], expected: "\nweb-clock \(raw)")
+    }
+    let invalid: [Any] = [false, true, NSNull(), "3", -1, 1.5, 60_001, Double.infinity, Double.nan]
+    for raw in invalid { receipt(["early-document", raw] as [Any]) }
+    var absent = WelcomeTimeline()
+    absent.observe(stage: "load-request", ms: 1, webClock: 3)
+    let ready = absent.record(identity: "attempt 101", stage: "ready", ms: 20)
+    precondition(ready == "attempt 101 ready 20\nload-request 1")
+    print("Verified isolated renderer samples, bounded numeric values and final-only clock reporting.")
+}
+
+testWebClock()
+
 // A splash can close or a first page can load between two ordinary polls.
 // Near the deadline, try again before 8 s without guessing when it opened.
 private func testDeadlinePolls(_ marker: URL) {
     let queue = PollQueue.main
-    for stage in ["loading", "blocked", "intro"] {
+    for stage in ["loading", "blocked", "intro", "navigation"] {
         for reply: UInt64 in [7_910, 8_000, 8_001] {
             let app = Controller()
             app.start(marker)
@@ -362,6 +445,13 @@ private func testDeadlinePolls(_ marker: URL) {
             app.view.isUserInteractionEnabled = stage != "blocked"
             queue.tick()
             if stage == "intro" { app.view.reply(stage) }
+            if stage == "navigation" {
+                // A discarded reply before the deadline cannot backdate the retry.
+                let welcome = app.view.url
+                app.view.url = URL(string: "capacitor://localhost/#/welcome/goal")
+                app.view.reply("ready")
+                app.view.url = welcome
+            }
             precondition(app.view.callback == nil)
             precondition(queue.delay == 0.04, "Next poll would miss the deadline from " + stage)
             app.view.isLoading = false

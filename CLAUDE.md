@@ -50,6 +50,12 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   both first document callbacks arrived after the deadline. Check the native
   wait and the page clock separately. The wait hint only changes presentation.
   Keep the eight-second gate on the actual reply, including at 8,001 ms.
+- On Welcome, a tap can restore focus after pointerdown. Check focus at click
+  and invalidate held presses when input is interrupted. Run the intro fade,
+  interrupted input and delayed speaker save cases in both browser engines.
+  A save from a dismissed Goal screen must leave the new selection alone.
+  Keep the optional WebKit page clock separate from native launch times.
+
 - On Welcome, a shared button name can cross steps. Let the router put focus
   on the new heading once. The 320 by 568 test at extra large text caught a
   delayed second focus taking the user off the lesson button.

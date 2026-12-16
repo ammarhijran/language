@@ -7,8 +7,8 @@
 import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, recognitionHint } from '../components.js';
-import { meta } from '../languages/index.js';
-import { saveChoice, switchSpeaker } from './language.js';
+import { loaded, meta } from '../languages/index.js';
+import { saveChoice } from './language.js';
 
 export const GOALS = [
   { value: 10, name: 'Casual', time: '~3 min a day' },
@@ -19,11 +19,15 @@ export const GOALS = [
 
 export const STEPS = ['language', 'goal', 'sound', 'start'];
 
+// Back stays available while native storage verifies a speaker change.
+let savingSpeaker;
+
 export default function welcome(ctx, stepArg) {
   const { lang, store } = ctx;
   const step = Math.max(0, STEPS.indexOf(stepArg));
   let goal = ctx.settings.dailyGoal;
   let chosen = lang.code;
+  const speakerChoice = () => store.getSettings().speakAs === 'f' ? 'f' : 'm';
 
   function finish(path) {
     store.updateSettings({ dailyGoal: goal, onboarded: true });
@@ -50,15 +54,26 @@ export default function welcome(ctx, stepArg) {
     // selection and the Sync shortcut together until the write settles.
     const hint = 'Switch anytime. Your progress is saved for each language.';
     const status = h('p', { class: 'hint', role: 'status' }, hint);
+    function leavePicker(sync = false) {
+      // Back may have interrupted a speaker change. Only refresh a stale
+      // pack when the learner explicitly chooses to use it again.
+      const pack = loaded(sync ? lang.code : chosen);
+      if (pack?.feminine && pack.speaker !== speakerChoice()) {
+        if (sync) history.pushState({ retryWelcomeSync: true }, '', '#/sync');
+        else history.replaceState(history.state, '', '#/welcome/goal');
+        return location.reload();
+      }
+      return sync ? ctx.go('/sync') : goTo(1);
+    }
     async function proceed() {
-      if (chosen === lang.code) return goTo(1);
+      if (chosen === lang.code) return leavePicker();
       const path = location.hash;
       const buttons = [...cards, ...foot];
       for (const button of buttons) button.disabled = true;
       status.textContent = `Saving ${meta[chosen].name}…`;
       const saved = await saveChoice(ctx, 'lang', chosen);
       if (!status.isConnected || store.erasurePending()) return;
-      if (saved && location.hash === path) return goTo(1);
+      if (saved && location.hash === path) return leavePicker();
       for (const button of buttons) button.disabled = false;
       status.textContent = hint;
       if (location.hash === path) foot[0].focus();
@@ -89,8 +104,17 @@ export default function welcome(ctx, stepArg) {
         type: 'button', class: 'btn primary wide step-next',
         onclick: proceed,
       }, 'Continue', icon('arrow', 18)),
-      h('button', { type: 'button', class: 'btn ghost wide', onclick: () => ctx.go('/sync') }, 'I already use Verbuzo on another device'),
+      h('button', { type: 'button', class: 'btn ghost wide', onclick: () => leavePicker(true) }, 'I already use Verbuzo on another device'),
     ];
+    if (savingSpeaker) {
+      for (const button of foot) button.disabled = true;
+      status.textContent = 'Saving speaker…';
+      savingSpeaker.then(() => {
+        if (!status.isConnected || store.erasurePending()) return;
+        for (const button of foot) button.disabled = false;
+        status.textContent = hint;
+      });
+    }
   } else if (step === 1) {
     const goalButtons = GOALS.map((g) => h('button', {
       type: 'button',
@@ -103,14 +127,31 @@ export default function welcome(ctx, stepArg) {
       },
     }, h('b', null, g.name), h('small', null, `${g.value} exercises`), h('small', null, g.time)));
     // Ukrainian and Arabic change some “I …” phrases with the speaker: ask once, here.
-    const speakAs = store.getSettings().speakAs === 'f' ? 'f' : 'm';
+    const speakAs = speakerChoice();
+    async function chooseSpeaker(value, target) {
+      if (value === speakAs || savingSpeaker || !target.isConnected) return;
+      const path = location.hash;
+      const buttons = [...goalButtons, ...speaker.querySelectorAll('button'), top.querySelector('.welcome-skip'), ...foot];
+      for (const button of buttons) button.disabled = true;
+      const status = speaker.querySelector('.hint');
+      const hint = status.textContent;
+      status.textContent = 'Saving speaker…';
+      savingSpeaker = saveChoice(ctx, 'speakAs', value);
+      const saved = await savingSpeaker;
+      savingSpeaker = null;
+      if (!target.isConnected || location.hash !== path || store.erasurePending()) return;
+      // Speaker-specific phrases and their indexes are built once per pack.
+      if (saved) return location.reload();
+      for (const button of buttons) button.disabled = false;
+      status.textContent = hint;
+      if (document.activeElement === document.body) target.focus();
+    }
     const speaker = lang.feminine ? h('section', { class: 'welcome-speaker' },
       h('h2', { class: 'section-title' }, 'How do you speak?'),
-      h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). You can change this in Settings.`),
+      h('p', { class: 'hint', role: 'status' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). You can change this in Settings.`),
       h('div', { class: 'pill-row', role: 'group', 'aria-label': 'I speak as' }, [['m', 'As a man'], ['f', 'As a woman']].map(([value, label]) => h('button', {
         type: 'button', class: `pill${speakAs === value ? ' selected' : ''}`, 'aria-pressed': String(speakAs === value),
-        // The choice changes the language pack, so the app reloads (and comes back to this step).
-        onclick: () => { if (value !== speakAs) return switchSpeaker(ctx, value); },
+        onclick: (e) => chooseSpeaker(value, e.currentTarget),
       }, label)))) : null;
     body = [
       h('h1', { class: 'welcome-step-title' }, 'Set a daily goal'),

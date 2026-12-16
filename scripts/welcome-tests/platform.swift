@@ -1,6 +1,7 @@
 // Test only. Drive the simulator poll one callback at a time, including a pause
 // between evaluating the document and receiving its result.
 import Foundation
+import CoreFoundation
 
 final class Scene {
     enum State { case foregroundActive, foregroundInactive, background }
@@ -73,6 +74,18 @@ class Page {
 
 private enum WelcomeDocumentObserver {
     static func remove(from page: Page?) {}
+}
+
+private struct WKScriptMessage {
+    struct Request { var url: URL? }
+    struct Frame {
+        var webView: Page?
+        var isMainFrame = true
+        var request = Request(url: URL(string: "capacitor://localhost/"))
+    }
+    var webView: Page?
+    var frameInfo: Frame
+    var body: Any
 }
 
 private class PollQueue {

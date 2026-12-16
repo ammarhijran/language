@@ -346,6 +346,42 @@ class SimulatorTests(unittest.TestCase):
                          ["::error::Welcome exceeded eight seconds on launch"])
         self.assertIn("Welcome ready 4864 ms after controller creation on relaunch", messages)
 
+    def test_page_clock_is_optional_and_never_controls_readiness(self):
+        history = "\nload-request 1\nappeared 10\nearly-document 75"
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            for native, web in ((8000, 60000), (8001, 0), (13000, 5234), (7999, None)):
+                with self.subTest(native=native, web=web):
+                    printer.reset_mock()
+                    suffix = "" if web is None else f"\nweb-clock {web}"
+                    marker.write_text(PREFIX + f"ready {native}" + history + suffix)
+                    result = ci.welcome_result(marker, ATTEMPT, "101", "launch")
+                    self.assertEqual(result, None if native <= 8000 else "Welcome exceeded eight seconds on launch")
+                    clocks = [c.args[0] for c in printer.call_args_list if "page clock" in c.args[0]]
+                    self.assertEqual(clocks, [] if web is None else [f"Welcome page clock {web} ms at early-document on launch"])
+                    self.assertFalse(any("web-clock" in c.args[0] for c in printer.call_args_list))
+            printer.reset_mock()
+            marker.write_text(PREFIX + "ready 100" + history + "\nweb-clock 47")
+            with patch.object(ci, "process_command", return_value="other"):
+                result = ci.welcome_result(marker, ATTEMPT, "101", "launch", expected_command="/App")
+            self.assertIn("same process", result)
+            printer.assert_not_called()
+
+    def test_page_clock_requires_a_final_local_measurement_and_strict_integer(self):
+        history = "ready 101\nload-request 1\nappeared 10\nearly-document 75"
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "receipt"
+            for sample in [
+                    "ready 100\nappeared 40\nweb-clock 1", "web-clock 1\nappeared 0",
+                    history.replace("ready", "loading") + "\nweb-clock 5",
+                    history + "\nweb-clock 1\nweb-clock 1", history + "\nweb-clock 1\nloading 88",
+                    *[history + "\nweb-clock " + v for v in
+                      ("", "-1", " 1", "+2", "01", "60001", "1 ", "1\n", "2.5", "1e3", "URL")]]:
+                with self.subTest(sample=sample):
+                    marker.write_text(PREFIX + sample)
+                    with self.assertRaisesRegex(ValueError, "^Invalid Verbuzo Welcome report$"):
+                        ci.read_welcome(marker, ATTEMPT)
+
     def test_web_timings_can_precede_appearance_but_never_satisfy_welcome(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(ci.time, "sleep"), patch("builtins.print") as printer:
             marker = Path(tmp) / "receipt"

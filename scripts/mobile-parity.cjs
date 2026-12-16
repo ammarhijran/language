@@ -1329,6 +1329,132 @@ async function checkLockedErase(browser, os) {
 
 // Exercise the Preferences-only save before any course is activated. The
 // learner must never see a second selection disappear under a late save.
+// A press that started on Welcome must not carry through a system overlay.
+// Keep a fresh touch, keyboard press and an assistive click usable on return.
+async function checkWelcomeInterruption(browser, os) {
+  const { p, ctx, go, button, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  try {
+    await go('welcome');
+    const japanese = p.locator('.lang-card:has([lang=ja])');
+    const arabic = p.locator('.lang-card:has([lang=ar])');
+    await japanese.tap();
+    const next = button('Continue');
+    const state = () => p.evaluate(() => [
+      location.hash,
+      document.querySelector('.lang-card[aria-pressed=true] [lang]')?.lang,
+      localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror'),
+    ]);
+    const initial = await state();
+    await next.focus();
+    await p.keyboard.down('Space');
+    await p.evaluate(() => mock.cover());
+    await p.keyboard.up('Space');
+    assert.deepEqual(await state(), initial, 'Space released while covered committed a course');
+    await p.evaluate(() => mock.active(true));
+
+    for (const loss of ['native', 'blur', 'hidden', 'pagehide']) {
+      await next.focus();
+      await p.keyboard.down('Space');
+      const interrupt = () => p.evaluate(loss => {
+        if (loss === 'native') { mock.cover(); mock.active(true); }
+        if (loss === 'blur') window.dispatchEvent(new Event('blur'));
+        if (loss === 'pagehide') window.dispatchEvent(new Event('pagehide'));
+        if (loss === 'hidden') {
+          Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }
+      }, loss);
+      await interrupt();
+      await p.keyboard.up('Space');
+      assert.deepEqual(await state(), initial, 'Space survived ' + loss);
+
+      const rect = await next.boundingBox();
+      await p.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      await p.mouse.down();
+      await interrupt();
+      await p.mouse.up();
+      assert.deepEqual(await state(), initial, 'pointer survived ' + loss);
+    }
+
+    await p.evaluate(() => { document.hasFocus = () => false; });
+    await arabic.evaluate(el => el.click());
+    await p.evaluate(() => { delete document.hasFocus; });
+    assert.deepEqual(await state(), initial, 'an unfocused click changed the course');
+    await arabic.evaluate(el => el.click());
+    assert.equal(await arabic.getAttribute('aria-pressed'), 'true');
+    await japanese.tap();
+    await next.press('Space');
+    await p.locator('.welcome .choice-grid').waitFor();
+    assert.equal(await p.locator('.lang-pill [lang=ja]').count(), 1);
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
+async function holdChoiceVerification(p) {
+  await p.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage && key === 'lisan:v1') throw new DOMException('Full', 'QuotaExceededError');
+      return set.call(this, key, value);
+    };
+    window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
+  });
+}
+
+// A delayed speaker save must survive Back without resetting the next course.
+async function checkSpeakerSave(browser, os) {
+  const { p, ctx, go, button, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const card = code => p.locator('.lang-card:has([lang=' + code + '])');
+  const settings = () => p.evaluate(() => JSON.parse(sessionStorage.getItem('mirror')).settings);
+  const speaker = () => p.evaluate(async () => (await import('/js/languages/index.js')).loaded('ar').speaker);
+  try {
+    await go('welcome');
+    await card('ar').tap();
+    await button('Continue').tap();
+    await p.locator('.welcome-speaker').waitFor();
+    await holdChoiceVerification(p);
+    await button('As a woman').tap();
+    await p.waitForFunction(() => mock.reads === 2);
+    assert.equal(await p.locator('.welcome button:enabled').count(), 1);
+    if (os === 'android') await p.evaluate(() => mock.emit('backButton', { canGoBack: false }));
+    else await button('Back').tap();
+    await card('ja').tap();
+    assert.equal(await p.locator('.welcome-foot button:enabled').count(), 0);
+    await p.evaluate(() => window.finishRead());
+    await p.locator('.welcome-picker .step-next:enabled').waitFor();
+    assert.equal(await card('ja').getAttribute('aria-pressed'), 'true');
+    assert.equal((await settings()).speakAs, 'f');
+    await button('Continue').tap();
+    await p.locator('.choice-grid').waitFor();
+    assert.equal(await p.evaluate(() => mock.reads), 3, 'Switching courses reloaded the document');
+    await button('Continue').tap();
+    await p.locator('.welcome-sound [lang=ja]').waitFor();
+    assert.equal((await settings()).lang, 'ja');
+    assert.equal((await settings()).speakAs, 'f');
+
+    // Previously loaded packs must also honor the confirmed choice.
+    await button('Back').tap();
+    await button('Back').tap();
+    await card('ar').tap();
+    await button('Continue').tap();
+    await p.locator('.welcome-speaker .selected').filter({ hasText: 'As a woman' }).waitFor();
+    assert.equal(await speaker(), 'f');
+    assert.equal((await settings()).lang, 'ar');
+    assert.equal((await settings()).speakAs, 'f');
+    await button('As a man').tap();
+    await p.locator('.welcome-speaker .selected').filter({ hasText: 'As a man' }).waitFor();
+    assert.equal(await speaker(), 'm');
+    assert.equal((await settings()).speakAs, 'm');
+    await button('Continue').tap();
+    await p.locator('.welcome-sound [lang=ar]').waitFor();
+    assert.equal(await p.evaluate(() => mock.prompts), 0);
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
+
 async function checkSavingChoice(browser, os) {
   const { p, ctx, go, button, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   const scripts = requestedScripts(p);
@@ -1336,14 +1462,7 @@ async function checkSavingChoice(browser, os) {
   try {
     await go('welcome');
     await card('ja').tap();
-    await p.evaluate(() => {
-      const set = Storage.prototype.setItem;
-      Storage.prototype.setItem = function (key, value) {
-        if (this === localStorage && key === 'lisan:v1') throw new DOMException('Full', 'QuotaExceededError');
-        return set.call(this, key, value);
-      };
-      window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
-    });
+    await holdChoiceVerification(p);
     await button('Continue').tap();
     await p.waitForFunction(() => mock.reads === 2);
     // Tap the screen directly so Playwright cannot wait out a disabled control.
@@ -1428,6 +1547,29 @@ async function checkCourseRecovery(browser, os) {
   } finally { await ctx.close(); }
 }
 
+async function releaseWhileCovered(p, control, path) {
+  await control.waitFor();
+  const rect = await control.boundingBox();
+  await p.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await p.mouse.down();
+  await control.evaluate(el => {
+    mock.cover();
+    // Catch an escaped click at its target before a reload can discard the evidence.
+    el.addEventListener('click', event => {
+      if (!mock.covered) return;
+      mock.escapedClick = true;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true, once: true });
+    mock.covered = true;
+  });
+  await p.mouse.up();
+  assert.equal(await p.evaluate(() => !!mock.escapedClick), false, 'A covered press reached the control');
+  assert.equal(await p.evaluate(() => location.hash), path, 'A covered press changed the route');
+  await p.evaluate(() => { mock.covered = false; mock.active(true); });
+  assert.ok(await control.isVisible(), 'The covered press dismissed its screen');
+}
+
 async function checkNewLanguageBack(browser, os) {
   const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   const held = await holdModule(ctx, os, 'js/languages/ja/index.js');
@@ -1435,7 +1577,9 @@ async function checkNewLanguageBack(browser, os) {
     await go('welcome');
     await p.locator('.lang-card').filter({ has: p.locator('[lang=ja]') }).tap();
     await Promise.all([p.waitForRequest(site + '/js/languages/ja/index.js'), p.locator('.welcome-foot .step-next').tap()]);
-    await p.getByRole('link', { name: 'Back to languages' }).tap({ timeout: 5000 });
+    const back = p.getByRole('link', { name: 'Back to languages' });
+    await releaseWhileCovered(p, back, '#/welcome/goal');
+    await back.tap({ timeout: 5000 });
     await p.locator('#welcome-lang').waitFor();
     await held.settle(p);
     assert.equal(await p.locator('.lang-card[aria-pressed=true] [lang=ja]').count(), 1);
@@ -1481,6 +1625,7 @@ async function checkSyncRecovery(browser, os, fromWelcome) {
     const retry = button('Reload screen');
     await retry.waitFor();
     assert.equal(await onboardingComplete(p), false, 'A failed Sync import cannot finish setup');
+    if (fromWelcome) await releaseWhileCovered(p, retry, '#/sync');
     await retry.tap();
     await button('Check code').waitFor();
     assert.equal(await p.evaluate(() => history.state?.retryWelcomeSync), undefined, 'Retry must be consumed');
@@ -1664,7 +1809,9 @@ async function checkWelcomeProbe(browser) {
     await checkEarlyRead(browser, os);
     await checkStoredCourse(browser, os);
     await checkLockedErase(browser, os);
+    await checkWelcomeInterruption(browser, os);
     await checkSavingChoice(browser, os);
+    await checkSpeakerSave(browser, os);
     await checkCourseInterruption(browser, os);
     await checkCourseRecovery(browser, os);
     await checkNewLanguageBack(browser, os);
@@ -1674,13 +1821,29 @@ async function checkWelcomeProbe(browser) {
   }
   await checkEarlyRead(browser, 'ios', true);
   await checkDelayedLaunch(browser, script);
-  for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
+  for (const [os, width, height] of [
+    ['ios', 390, 844], ['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915],
+  ]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
     try {
       const scripts = requestedScripts(p);
       await p.emulateMedia({ reducedMotion: 'no-preference' });
-      await p.goto(site + '/');
-      await p.waitForFunction(ready);
+      await p.goto(site + '/', { waitUntil: 'commit' });
+      // Sample a center in the first ready frame. Locator.tap() would wait
+      // for motion to settle and could scroll the card before the first tap.
+      const point = await p.waitForFunction(`(() => {
+        if (!(${ready})) return false;
+        const card = document.querySelector('.welcome .lang-card [lang="ja"]').closest('button');
+        const rect = card.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      })()`);
+      const { x, y } = await point.jsonValue();
+      await p.touchscreen.tap(x, y);
+      await point.dispose();
+      const selected = () => p.evaluate(() =>
+        [...document.querySelectorAll('.welcome .lang-card[aria-pressed="true"]')].map(card =>
+          card.querySelector('[lang]').lang));
+      assert.deepEqual(await selected(), ['ja'], 'one first tap selects Japanese');
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
       assert.ok(scripts.size <= 40, 'Too many startup modules');
       assert.equal(await p.locator('.welcome.enter').count(), 1, 'A normal launch keeps the Welcome entrance');
@@ -1690,6 +1853,11 @@ async function checkWelcomeProbe(browser) {
       checkCourseRequests(scripts);
       await p.reload();
       await p.waitForFunction(ready);
+      assert.deepEqual(await selected(), ['tr'], 'an unconfirmed first tap must not change the saved course');
+      await p.evaluate(() => { document.hasFocus = () => false; });
+      assert.equal(await p.evaluate(script), 'blocked', 'a visible but unfocused page is not ready');
+      await p.evaluate(() => { delete document.hasFocus; });
+      assert.equal(await p.evaluate(script), 'ready');
       checkCourseRequests(scripts);
       await p.evaluate(() => {
         const overlay = document.createElement('div');
@@ -1742,7 +1910,7 @@ async function checkWelcomeProbe(browser) {
       assert.deepEqual(problems, []);
     } finally { await ctx.close(); }
   }
-  console.log('Welcome launch, reload, disabled controls and Continue checked at phone and tablet sizes.');
+  console.log('Welcome first tap, focus, reload, disabled controls and Continue checked at phone and tablet sizes.');
 }
 
 // Exercise a watch request in a separate paired iPhone profile so a test

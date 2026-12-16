@@ -6,7 +6,7 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars } from './native.js';
+import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars, hasPlugin, onAppPause, plugin } from './native.js';
 import { bootDone, lateStart, mountShell, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -27,6 +27,23 @@ import me from './views/me.js';
 // Keep profile content and identifiers out of the loading screen.
 function startupPhase(name) {
   document.getElementById('boot')?.setAttribute('data-phase', name);
+}
+
+// The app can remain visible during an interruption. Returning must not turn
+// the release of a held press into a new course, goal or completed setup.
+let inputGeneration = 0;
+let paused = false;
+function interruptInput() { inputGeneration++; }
+function pauseInput() { paused = true; interruptInput(); }
+window.addEventListener('blur', interruptInput);
+window.addEventListener('pagehide', interruptInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) interruptInput(); });
+onAppPause(pauseInput);
+if (hasPlugin('App')) {
+  plugin('App').addListener('appStateChange', state => {
+    if (state?.isActive === false) pauseInput();
+    else if (state?.isActive === true) paused = false;
+  }).catch(() => {});
 }
 
 // In the apps, progress (and with it the chosen language) may first have to be
@@ -113,6 +130,7 @@ function pendingView(request, activateCourse) {
   const pending = h('div', {
     class: fromWelcome ? 'view welcome' : 'view', dataset: { loadingView: '' },
   }, fromWelcome ? h('div', { class: 'summary' }, loading, back()) : loading);
+  if (fromWelcome) protectWelcome(pending);
   // Coming back to the same address after navigation is a different visit.
   const active = () => pending.isConnected && currentPath() === path &&
     !panelOpen() && !store.erasurePending();
@@ -502,6 +520,7 @@ function render() {
   const waiting = el?.hasAttribute?.('data-loading-view');
   const arriving = name !== lastView || main.firstElementChild?.hasAttribute('data-loading-view');
   if (arriving && !waiting && (started || !lateStart(performance.now()))) el?.classList?.add('enter');
+  if (name === 'welcome' && el?.classList?.contains('welcome')) protectWelcome(el);
   set(main, el);
   // Choosing sync can still be cancelled during either import. Only
   // complete onboarding once the actual sync form is available.
@@ -571,6 +590,35 @@ function onBack({ canGoBack }) {
   else if (action === 'back') history.back();
   else if (action === 'home') location.hash = '#/';
   else { speech.cancelSpeech(); leaveApp(); }
+}
+
+function protectWelcome(view) {
+  const path = currentPath();
+  // A fresh tap can restore window focus between pointerdown and click.
+  const visible = () => view.isConnected && path === currentPath() && !paused &&
+    !document.hidden && !document.getElementById('boot');
+  const active = () => visible() && document.hasFocus();
+  const block = event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  let pointer, space;
+  view.addEventListener('pointerdown', () => { pointer = visible() ? inputGeneration : -1; }, true);
+  view.addEventListener('pointercancel', () => { pointer = -1; }, true);
+  view.addEventListener('keydown', event => {
+    if (isComposingKey(event) || !['Enter', ' '].includes(event.key)) return;
+    if (event.repeat || !active()) return block(event);
+    if (event.key === ' ') space = inputGeneration;
+  }, true);
+  view.addEventListener('keyup', event => {
+    if (event.key !== ' ' || isComposingKey(event)) return;
+    if (space !== inputGeneration || !active()) block(event);
+    space = undefined;
+  }, true);
+  view.addEventListener('click', event => {
+    // A keyboard or accessibility activation need not have a pointer press.
+    if (!active() || (event.detail > 0 && pointer !== undefined && pointer !== inputGeneration)) block(event);
+  }, true);
 }
 
 // A paired watch can ask to show one menu. The native bridge validates its

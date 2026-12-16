@@ -157,9 +157,9 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         // Capacitor creates the WebView in loadView and starts loading in
         // super.viewDidLoad(). Leave its navigation delegate in place.
         if welcomeAttempt != nil, let page = webView {
-            let observer = WelcomeDocumentObserver { [weak self] stage in
+            let observer = WelcomeDocumentObserver { [weak self] stage, webClock in
                 guard let self else { return }
-                self.timeline.observe(stage: stage, ms: self.elapsedMS)
+                self.timeline.observe(stage: stage, ms: self.elapsedMS, webClock: webClock)
             }
             observer.install(on: page)
             timeline.observe(stage: "load-request", ms: elapsedMS)
@@ -191,6 +191,7 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         let script = """
             (() => {
                 if (document.hidden) return 'hidden';
+                if (!document.hasFocus()) return 'blocked';
                 if (document.querySelector('#boot.failed')) return 'boot-error';
                 const boot = document.querySelector('#boot');
                 if (boot) {
@@ -235,13 +236,15 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                                    remaining: quick ? remaining : remaining - 1,
                                    animationChecks: animation ? animationChecks - 1 : animationChecks)
             }
-            guard let page = self.webView else { return next("window") }
+            guard let page = self.webView, let window = page.window,
+                  let scene = window.windowScene else { return next("window") }
             // Capacitor disables interaction on the web view during the native splash.
             // The DOM can already be visible and pass its own hit tests at this point.
-            let unavailable: () -> String? = { [weak self, weak page] in
-                guard let self, let page, page === self.webView, let window = page.window,
+            let unavailable: () -> String? = { [weak self, weak page, weak window, weak scene] in
+                guard let self, let page, let window, let scene, page === self.webView,
+                      page.window === window, window.windowScene === scene,
                       window.rootViewController === self, window.isKeyWindow,
-                      window.windowScene?.activationState == .foregroundActive else { return "window" }
+                      scene.activationState == .foregroundActive else { return "window" }
                 guard isWatchPage(page.url) else { return "navigation" }
                 guard !page.isLoading else { return "loading" }
                 guard !self.opening.isVisible, self.presentedViewController == nil,
@@ -254,13 +257,21 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 self.timeline.observe(stage: "load-finished", ms: self.elapsedMS)
             }
             if let pending { return next(pending) }
-            page.evaluateJavaScript(script) { result, _ in
+            guard let requestedURL = page.url else { return next("navigation") }
+            page.evaluateJavaScript(script) { [weak page] result, _ in
                 // Navigation or a native interruption can race the JavaScript reply.
                 if let pending = unavailable() { return next(pending) }
                 // Fixed codes only. Never persist an arbitrary JS value, URL or exception.
-                let allowed = ["hidden", "boot-error", "intro", "storage", "erase", "course",
+                let allowed = ["hidden", "blocked", "boot-error", "intro", "storage", "erase", "course",
                                "render", "handoff", "route", "heading", "language", "continue", "ready"]
                 guard let state = result as? String, allowed.contains(state) else { return next("evaluation") }
+                // The first poll may see the entry URL just before Welcome sets
+                // its fragment. Every other route change needs a fresh sample.
+                if page?.url != requestedURL {
+                    guard state == "ready", requestedURL.fragment == nil,
+                          page?.url?.absoluteString == requestedURL.absoluteString + "#/welcome"
+                    else { return next("navigation") }
+                }
                 next(state)
             }
         }
@@ -370,6 +381,8 @@ private final class OpeningStatus {
 }
 
 #if DEBUG && targetEnvironment(simulator)
+import CoreFoundation
+
 // Observe only the local entry request in opted-in simulator tests. Preserve
 // Capacitor's router, including its base path updates, for every resource.
 private struct WelcomeAssetRouter: Router {
@@ -397,10 +410,10 @@ private struct WelcomeAssetRouter: Router {
 @MainActor
 private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
     private static let channel = "verbuzoWelcome"
-    private let observe: (String) -> Void
+    private let observe: (String, NSNumber?) -> Void
     private weak var page: WKWebView?
 
-    init(observe: @escaping (String) -> Void) {
+    init(observe: @escaping (String, NSNumber?) -> Void) {
         self.observe = observe
     }
 
@@ -416,9 +429,25 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
         Self.addProbe("document-end", at: .atDocumentEnd, to: content)
     }
 
+    // This interval uses the renderer's own clock. The native receipt time
+    // still includes dispatch to the main actor and governs readiness.
+    private static let earlyDocumentScript = """
+        (() => {
+            let sample = 'early-document';
+            try {
+                const raw = performance.now();
+                if (Number.isFinite(raw) && raw >= 0 && raw <= 60000) {
+                    sample = ['early-document', Math.floor(raw)];
+                }
+            } catch {}
+            window.webkit?.messageHandlers?.verbuzoWelcome?.postMessage(sample);
+        })()
+        """
+
     static func addProbe(_ stage: String, at time: WKUserScriptInjectionTime, to content: WKUserContentController) {
         // On later navigations the handler may already have been removed.
-        let source = "window.webkit?.messageHandlers?.\(channel)?.postMessage('\(stage)')"
+        let source = stage == "early-document" ? earlyDocumentScript :
+            "window.webkit?.messageHandlers?.\(channel)?.postMessage('\(stage)')"
         content.addUserScript(WKUserScript(source: source, injectionTime: time,
                                            forMainFrameOnly: true, in: .defaultClient))
     }
@@ -428,7 +457,7 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
               let frame = action.targetFrame, frame.isMainFrame, frame.webView === page,
               isWatchPage(action.request.url) else { return }
         NotificationCenter.default.removeObserver(self, name: .capacitorDecidePolicyForNavigationAction, object: nil)
-        observe("navigation-policy")
+        observe("navigation-policy", nil)
     }
 
     static func remove(from page: WKWebView?) {
@@ -436,10 +465,20 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
             forName: channel, contentWorld: .defaultClient)
     }
 
+    static func sample(_ message: WKScriptMessage, from page: WKWebView?) -> (String, NSNumber?)? {
+        guard let page, message.webView === page, message.frameInfo.webView === page,
+              message.frameInfo.isMainFrame, isWatchPage(message.frameInfo.request.url) else { return nil }
+        if let stage = message.body as? String, ["early-document", "document-start", "document-end"].contains(stage) {
+            return (stage, nil)
+        }
+        guard let pair = message.body as? [Any], pair.count == 2,
+              pair[0] as? String == "early-document" else { return nil }
+        return ("early-document", pair[1] as? NSNumber)
+    }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, isWatchPage(message.frameInfo.request.url),
-              let stage = message.body as? String, ["early-document", "document-start", "document-end"].contains(stage) else { return }
-        observe(stage)
+        guard let (stage, webClock) = Self.sample(message, from: page) else { return }
+        observe(stage, webClock)
     }
 }
 
@@ -450,10 +489,16 @@ private struct WelcomeTimeline {
     private var lastStage = ""
     private var first: [(stage: String, ms: UInt64)] = []
     private var changed = false
+    private var webClockMS: Int?
 
-    mutating func observe(stage: String, ms: UInt64) {
+    mutating func observe(stage: String, ms: UInt64, webClock: NSNumber? = nil) {
         guard !first.contains(where: { $0.stage == stage }) else { return }
         first.append((stage, ms))
+        if stage == "early-document", let webClock,
+           CFGetTypeID(webClock) == CFNumberGetTypeID(),
+           let elapsed = Int(exactly: webClock), (0...60_000).contains(elapsed) {
+            webClockMS = elapsed
+        }
         changed = true
     }
 
@@ -464,6 +509,7 @@ private struct WelcomeTimeline {
         for item in first {
             sample += "\n\(item.stage) \(item.ms)"
         }
+        if stage == "ready", let webClockMS { sample += "\nweb-clock \(webClockMS)" }
         if stage != "ready" { observe(stage: stage, ms: ms) }
         changed = false
         return sample

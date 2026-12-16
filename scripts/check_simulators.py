@@ -134,7 +134,7 @@ def observation(row):
     return match[1], int(match[2])
 
 
-def read_welcome(path, attempt, *, expected_pid=None, history=None):
+def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=None):
     """Ignore missing or foreign receipts. Never retry a malformed matching snapshot."""
     if (not isinstance(attempt, str)
             or not re.fullmatch(r"[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}", attempt)):
@@ -166,6 +166,13 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None):
         raise ValueError(INVALID_REPORT)
     header, *rows = report.split("\n")
     stage, ms = observation(header)
+    # An optional page-relative duration on a final receipt. Never put a
+    # renderer clock value into the controller's monotonic history.
+    web_clock = None
+    if rows and rows[-1].startswith("web-clock "):
+        _, web_clock = observation(rows.pop())
+        if stage != "ready" or web_clock > 60_000:
+            raise ValueError(INVALID_REPORT)
     if (stage != "ready" and stage not in WELCOME_STAGES) or len(rows) > len(HISTORY):
         raise ValueError(INVALID_REPORT)
     first = {}
@@ -186,6 +193,10 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None):
     # A lone ready line from a legacy build cannot prove this view appeared.
     if (stage == "appeared") == ("appeared" in first):
         raise ValueError(INVALID_REPORT)
+    if web_clock is not None and "early-document" not in first:
+        raise ValueError(INVALID_REPORT)
+    if diagnostics is not None:
+        diagnostics["web_clock"] = web_clock
     if history is not None:
         history.update(first)
         history.setdefault(stage, ms)
@@ -209,8 +220,9 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
         if tick:
             time.sleep(1)
         observations = {}
+        diagnostics = {}
         try:
-            sample = read_welcome(marker, attempt, expected_pid=pid, history=observations)
+            sample = read_welcome(marker, attempt, expected_pid=pid, history=observations, diagnostics=diagnostics)
         except ValueError:
             return f"{INVALID_REPORT} on {phase}"
         if not sample:
@@ -235,6 +247,9 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
             if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
         if stage == "ready":
+            clock = diagnostics.get("web_clock")
+            if clock is not None:
+                print(f"Welcome page clock {clock} ms at early-document on {phase}", flush=True)
             print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
             if ms > 8000:
                 return f"Welcome exceeded eight seconds on {phase}"
