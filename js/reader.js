@@ -695,6 +695,7 @@ export async function recordClip({ maxMs = 90000, onTick, signal } = {}) {
 
 /** Play a recording. Resolves when it ends or fails; stop() ends it early. */
 export function playClip(url) {
+  if (!url || !speech.canPlayRecording()) return { done: Promise.resolve(false), stop() {} };
   const audio = new Audio(url);
   let finish;
   const done = new Promise((resolve) => { finish = resolve; });

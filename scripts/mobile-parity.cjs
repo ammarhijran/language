@@ -226,6 +226,49 @@ async function checkEntryVoice(p, go) {
   assert.equal(await p.locator('#voice-eg').inputValue(), 'eg2');
 }
 
+// An already completed recording stays local and replayable on the current
+// card. Queued taps must not start private playback while the phone is covered.
+async function checkPrivateReplay(browser, os, route) {
+  const { ctx, p, go, button, problems } = await openApp(browser, os, phones[os]);
+  try {
+    await go(route);
+    await p.evaluate(() => {
+      mock.plays = 0;
+      window.Audio = class {
+        async play() { mock.plays++; }
+        pause() {}
+      };
+    });
+    await button('Record myself').click();
+    await p.locator('.recording').click();
+    await p.waitForFunction(() => mock.plays === 1);
+    const mine = button('Mine');
+    const plays = () => p.evaluate(() => mock.plays);
+    await p.evaluate(() => mock.cover());
+    await mine.click();
+    assert.equal(await plays(), 1, os + ' ' + route + ' covered');
+    await p.evaluate(() => mock.active(true));
+    await mine.click();
+    assert.equal(await plays(), 2, 'a fresh tap works after returning');
+    await p.evaluate(() => mock.background());
+    await mine.click();
+    assert.equal(await plays(), 2, os + ' ' + route + ' background');
+    await p.evaluate(() => { mock.active(true); mock.holdRecording = true; });
+    await button(route === 'speak/drill' ? 'Record myself' : 'Record again').click();
+    await p.waitForFunction(() => !!mock.grantRecording);
+    await mine.click();
+    assert.equal(await plays(), 2, 'do not play the old take over a microphone request');
+    await p.evaluate(() => { mock.cover(); mock.background(); mock.grantRecording(); });
+    await p.waitForFunction(() => mock.released === 2);
+    await p.evaluate(() => mock.active(true));
+    await mine.click();
+    assert.equal(await plays(), 3, 'an interrupted retry preserves the completed clip');
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function check(browser, os) {
   verifyBundle(os);
   const { width, height } = phones[os];
@@ -1824,6 +1867,9 @@ async function checkWatch(browser) {
     await checkWatch(browser);
     await Promise.all(['ios', 'android'].map(os => checkReminderLaunch(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkHandsFreeInterrupt(browser, os)));
+    for (const route of ['speak/drill', 'read/first-day-introduction/practice/repeat']) {
+      await Promise.all(['ios', 'android'].map(os => checkPrivateReplay(browser, os, route)));
+    }
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

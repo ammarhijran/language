@@ -911,7 +911,8 @@ function recorderWidget(ctx, { maxMs, playModel, stopModel, onRecorded, big = fa
   });
 
   const mine = () => { clip = playClip(url); return clip.done; };
-  async function compare() {
+  async function compare(event) {
+    if (event?.currentTarget?.isConnected === false || disposed || busy || !speech.canPlayRecording()) return;
     interrupt();
     const my = gen;
     status.textContent = 'The model first…';
@@ -928,7 +929,12 @@ function recorderWidget(ctx, { maxMs, playModel, stopModel, onRecorded, big = fa
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: `btn ${big ? '' : 'small'}`, onclick: start }, icon('record', 14), url ? 'Record again' : label),
         url ? h('button', { type: 'button', class: `btn ${big ? 'primary' : 'small'}`, onclick: compare }, icon('play', 14), 'Model, then mine') : null,
-        url ? h('button', { type: 'button', class: 'btn small', onclick: () => { interrupt(); speech.cancelSpeech(); mine(); } }, icon('play', 14), 'Mine') : null),
+        url ? h('button', { type: 'button', class: 'btn small', onclick: event => {
+          if (!event.currentTarget.isConnected || disposed || busy || !speech.canPlayRecording()) return;
+          interrupt();
+          speech.cancelSpeech();
+          mine();
+        } }, icon('play', 14), 'Mine') : null),
       status);
   }
 

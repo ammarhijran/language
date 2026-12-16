@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A delayed tap on Mine stays silent while the app is covered or the microphone is busy. You can replay a finished recording after returning.
+
 - Welcome opens the selected course without restarting Verbuzo. The picker waits for a confirmed save and lets you retry if storage is full.
 - If either phone storage check fails, Verbuzo asks you to retry before showing lessons. A pending erase in either copy takes priority.
 - On iPhone and iPad, opening feedback returns even after a long splash. Practice requests from Apple Watch wait for a fresh tap if the phone could not accept input.

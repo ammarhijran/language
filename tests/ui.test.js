@@ -15,6 +15,7 @@ class FakeEl extends FakeNode {
   constructor(tag) {
     super();
     this.tagName = tag.toUpperCase();
+    this.isConnected = true; // Mounted test controls unless the test retires one.
     this.children = [];
     this.attrs = {};
     this.listeners = {};
@@ -419,6 +420,25 @@ test('recorder: leaving during the microphone prompt prevents recording even aft
   assert.equal(releases, 1, 'release the late stream without starting the recorder');
   assert.equal(urls.made, 0);
   assert.deepEqual(ctx.toasts, []);
+});
+
+test('recorder: hidden and retired controls cannot play a private clip', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => { delete document.visibilityState; ctx.leave(); });
+  ctx.say = async () => false;
+  const el = recorder(ctx, 'merhaba');
+  await recordAttempt(el);
+  const mine = byText(el, 'Mine');
+  document.visibilityState = 'hidden';
+  mine.click();
+  document.visibilityState = 'visible';
+  mine.isConnected = false;
+  mine.click();
+  assert.deepEqual(log, ['record', 'stop']);
+  mine.isConnected = true;
+  mine.click();
+  assert.equal(log.at(-1), 'play', 'a deliberate retry still works');
 });
 
 test('recorder: leaving during playback stops “Mine”', async () => {

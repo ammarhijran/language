@@ -131,6 +131,10 @@ test('iOS interrupts a pending comparison on focus loss and ignores a late succe
   assert.equal(await playing, false);
   assert.equal(failed, 0);
   play = null;
+  assert.equal(speech.canPlayRecording(), false);
+  assert.equal(await compare(), false, 'a pause alone must also block queued playback');
+  setActive(true);
+  assert.equal(speech.canPlayRecording(), true);
   assert.equal(await compare(), true);
 });
 

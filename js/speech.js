@@ -522,6 +522,12 @@ let nativeListener;
 // request through temporary inactivity, never live input or a comparison.
 let inactive = false;
 let permissionPrompt;
+
+// A queued Mine tap can arrive after the OS has covered the app or while
+// another exercise owns the microphone. Neither may play a private recording.
+export const canPlayRecording = () => !inactive && !microphone && !permissionPrompt &&
+  globalThis.document?.visibilityState !== 'hidden';
+
 // Count pending voice lookups and permission prompts as well as live audio.
 export const nativeAudioBusy = () => !!(inactive || microphone || permissionPrompt || interruptNativeSpeech);
 function finishPrompt(owner) {
@@ -569,10 +575,11 @@ if (NATIVE && hasPlugin('App')) {
   // remains visible. Only onStop sends isActive:false. iOS reverses these
   // roles. Both send isActive:true when the app becomes active again.
   const android = nativePlatform() === 'android';
-  onAppPause(android ? () => {
+  onAppPause(() => {
+    // A pause can be delivered before the accompanying state change.
     inactive = true;
-    interruptCapture('inactive');
-  } : interruptCapture);
+    interruptCapture(android ? 'inactive' : 'background');
+  });
   plugin('App').addListener('appStateChange', (state) => {
     if (state?.isActive === false) {
       inactive = true;

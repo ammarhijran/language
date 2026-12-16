@@ -2,7 +2,7 @@
 import { h, icon, platform, set, ipaText, isComposingKey } from './ui.js';
 import * as speech from './speech.js';
 import { scoreWord } from './compare.js';
-import { autoGlossary, markGlossary } from './reader.js';
+import { autoGlossary, markGlossary, playClip } from './reader.js';
 
 // Audio takes what is being spoken, not just its text: an entry ({ tr, kana?,
 // tl?, dialect?, say? }), an example or pair object, a string, or a resolved
@@ -352,7 +352,7 @@ export function recorder(ctx, target) {
   let comparison = 0;
   ctx.onCleanup(speech.onComparisonInterrupt(reason => {
     if (reason !== 'voice') comparison++;
-    audio?.pause();
+    audio?.stop();
     audio = null;
   }));
   // When the card or screen goes away: stop recording and playback, free the
@@ -360,29 +360,32 @@ export function recorder(ctx, target) {
   ctx.onCleanup(() => {
     disposed = true;
     lifetime.abort();
-    audio?.pause();
+    audio?.stop();
     if (url) URL.revokeObjectURL(url);
     url = null;
   });
 
   function playMine() {
-    audio?.pause();
-    audio = new Audio(url);
-    audio.play().catch(() => {});
+    audio?.stop();
+    audio = playClip(url);
   }
 
   function idle() {
     set(wrap, 
       h('button', { type: 'button', class: 'btn small', onclick: start }, icon('record', 14), 'Record myself'),
-      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.pause(); ctx.say(target); } }, icon('volume', 14), 'Native') : null,
-      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { speech.cancelSpeech(); playMine(); } }, icon('play', 14), 'Mine') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.stop(); ctx.say(target); } }, icon('volume', 14), 'Native') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: event => {
+        if (!event.currentTarget.isConnected || disposed || busy || !speech.canPlayRecording()) return;
+        speech.cancelSpeech();
+        playMine();
+      } }, icon('play', 14), 'Mine') : null,
     );
   }
 
   async function start(buttonEvent) {
     if (disposed || busy) return;
     busy = true;
-    audio?.pause();
+    audio?.stop();
     const button = buttonEvent.currentTarget;
     button.disabled = true;
     let r;
