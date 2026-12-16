@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The opening animation now keeps taps and keyboard focus off hidden controls. A tap to skip can no longer accept the default language. The loading message stays visible in short windows and with reduced motion.
+- On Apple devices, a slow first opening can show **Opening Verbuzo…** between the system splash and the page. Direct links now skip the fade so you can type in Search or navigate Settings right away.
+
 - On compact screens and with larger text, the language picker now scrolls clear of Continue. Keyboard users can see the focused language and switch between all four choices.
 
 - New learners can choose a language before Verbuzo loads any lessons. If loading takes too long, choose **Back to languages**. Cancelling a first sync before its form opens keeps setup unfinished. If the form fails to load, **Reload screen** resumes the same setup.

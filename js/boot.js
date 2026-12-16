@@ -26,15 +26,36 @@ export function introWait(now, { deepLink = false, skipped = false } = {}) {
 /** An address that asks for a particular screen, not the app's own start. */
 export const isDeepLink = (hash) => !!hash && !/^#?\/?(welcome)?$/.test(hash);
 
+// Settings temporarily renders Home underneath the panel on a direct launch.
+const startedWithLink = typeof location !== 'undefined' && isDeepLink(location.hash);
 let skipped = false;
 const bootEl = typeof document !== 'undefined' ? document.getElementById('boot') : null;
 bootEl?.addEventListener('click', (e) => { if (!e.target.closest?.('button')) { skipped = true; if (window.__lisanBooted) leaveIntro(bootEl); } });
+
+/** Keep the page behind the intro out of the tab order and accessibility tree.
+ * An import can stall after the toolbar mounts. Only Retry should be reachable
+ * then. The legacy startup watchdog can also remove the intro. */
+export function mountShell(...parts) {
+  if (bootEl?.isConnected) {
+    // Older WebViews without inert can't safely fade over active controls.
+    const lock = 'inert' in bootEl ? 'inert' : 'hidden';
+    for (const part of parts) part[lock] = true;
+    const observer = new MutationObserver(() => {
+      if (bootEl.isConnected) return;
+      observer.disconnect();
+      for (const part of parts) part[lock] = false;
+    });
+    observer.observe(document.body, { childList: true });
+  }
+  document.body.prepend(...parts);
+}
 
 /** Hand over: the start screen fades (and, with motion on, its mark lifts a little), then goes. */
 function leaveIntro(el) {
   if (!el?.isConnected || el.dataset.leaving) return;
   el.dataset.leaving = '1';
-  el.style.pointerEvents = 'none';
+  // Keep the intro as the touch target until the last frame. A tap to skip
+  // must never press Continue on a language the learner hasn't seen yet.
   const still = document.documentElement.dataset.motion === 'off' || matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const gone = () => el.remove();
   if (!el.animate) { gone(); return; }
@@ -62,9 +83,9 @@ export function bootDone(ctx) {
   const el = document.getElementById('boot');
   if (el && el.classList.contains('intro')) {
     const now = performance.now();
-    const wait = introWait(now, { deepLink: isDeepLink(location.hash), skipped });
-    if (lateStart(now)) el.remove();
-    else setTimeout(() => leaveIntro(el), wait);
+    // A direct link can focus an input on the next turn. Uncover it first.
+    if (lateStart(now) || startedWithLink || isDeepLink(location.hash) || !('inert' in el)) el.remove();
+    else setTimeout(() => leaveIntro(el), introWait(now, { skipped }));
   } else el?.remove();
   watchStorage(ctx);
   if (isNative()) return;

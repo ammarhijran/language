@@ -43,6 +43,14 @@ During pronunciation scoring, Android’s `Audio recording error` and the iOS pl
 
 On Android, iPhone, iPad and an Apple silicon Mac, try **Practice > Speak** with a headset. Disconnect it as you tap the mic. If the system switches to a working built-in microphone, repeat with an unavailable input where possible. On capture failure, check that the app stays open, the mic indicator clears and no score or automatic retry follows. Try a typed exercise. Restore the input, return to Speak and tap the mic again. Confirm the next attempt can score without restarting the app. Test permission denial separately.
 
+## Opening and recovery
+
+On both phones and in an iPad or Mac window, try a fresh test profile. Tap where Continue will appear during the intro fade. Try Tab and Enter on another launch. Welcome should stay on language selection without starting a course. Once the intro is gone, select Japanese and continue.
+
+In a test build, hold a progress read. After 1.6 seconds of page time, **Loading…** should be visible with Reduce Motion or Animations off. Try a short landscape window. Release the read and check the original saved course. Delay a direct Search link for 15 seconds and press Tab. Expect **Try again** before any toolbar item. Let Search open and type. A direct Settings link should focus the panel only after the intro has gone.
+
+On Apple devices a separate, temporary **Opening Verbuzo…** label can appear if the first document has no title yet and the native splash has closed. Verify normal and delayed launches, changing apps and returning. Leave timing and hardware checks open when you cannot reproduce a delay.
+
 ## Private comparison playback
 
 In Read, test Listen and repeat, Role-play and Record the speech with a disposable take. Ask for scoring while the model speaks, pause between lines or lock the phone. A failed, interrupted or unconfirmed model must leave the recording silent. Mine should remain available for deliberate playback. Check that a new voice stops a clip already playing and an uninterrupted comparison still plays the model followed by the recording. These checks concern playback order. Check voice quality by listening on each phone.

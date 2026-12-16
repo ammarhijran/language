@@ -46,10 +46,16 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Current review and next checks
 
-- The [pre-change run](https://github.com/ammarhijran/language/actions/runs/49709323428)
-  missed eight seconds before the first document callback on both simulators.
-  Check the new navigation observation before attributing a delay to course loading.
-  A relaunch pass cannot clear a first-launch failure.
+- In the [four-language baseline](https://github.com/ammarhijran/language/actions/runs/49720139986)
+  at `0aa78b3e`, Welcome took 22.236 s on iPhone and 13.200 s on iPad. The first
+  document callbacks already exceeded eight seconds. Relaunches passed. Compare
+  the first launch and relaunch separately. The native opening label only gives
+  feedback and cannot satisfy the readiness check.
+- The intro must own input until it is removed, including on the last frame.
+  Check a tap over Continue, a direct Settings launch and Tab during a stalled
+  Search import. Retry must remain reachable before the toolbar. Verify Loading…
+  with animations disabled and in short windows. Run the host Swift cases with
+  `sh scripts/test-welcome.sh` and verify real splash dismissal on Apple hardware.
 - The first language could be usable while the footer covered later choices. Require
   all four on standard simulator profiles. On narrow windows use Tab and Shift+Tab
   without scrolling the test target into view. Check a touch after scrolling as well.

@@ -187,7 +187,7 @@ function bootPage() {
   const els = {};
   const page = { view: false, listeners: {}, logged: [], reloads: 0 };
   for (const id of ['boot', 'boot-text', 'boot-actions', 'boot-retry', 'boot-repair']) {
-    els[id] = { id, hidden: false, className: 'boot', innerHTML: '', text: '', focus() {}, appendChild(c) { this.text += c.textContent ?? c.text ?? ''; }, parentNode: { removeChild: (c) => { delete els[c.id]; } } };
+    els[id] = { id, hidden: false, className: 'boot', setAttribute(name, value) { this[name] = value; }, innerHTML: '', text: '', focus() {}, appendChild(c) { this.text += c.textContent ?? c.text ?? ''; }, parentNode: { removeChild: (c) => { delete els[c.id]; } } };
   }
   els.boot.className = 'boot intro';
   els['boot-actions'].hidden = true;
@@ -211,6 +211,22 @@ function bootPage() {
   });
   return { page, window, els };
 }
+
+test('the loading message waits past the normal intro and needs no animation to appear', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { els } = bootPage();
+  const ready = bootPage();
+  ready.window.__lisanBooted = true;
+  const failed = bootPage();
+  failed.els.boot.className = 'boot failed';
+  t.mock.timers.tick(1599);
+  assert.equal(els.boot['data-waiting'], undefined);
+  t.mock.timers.tick(1);
+  assert.equal(els.boot['data-waiting'], '');
+  assert.equal(els['boot-actions'].hidden, true);
+  assert.equal(ready.els.boot['data-waiting'], undefined);
+  assert.equal(failed.els.boot['data-waiting'], undefined);
+});
 
 test('a slow startup leaves the intro after 15 seconds and offers a working retry without a load error', t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });

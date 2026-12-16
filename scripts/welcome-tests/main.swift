@@ -82,6 +82,54 @@ private func testInput(_ marker: URL) {
 
 testInput(URL(fileURLWithPath: CommandLine.arguments[1]))
 
+private func testOpeningStatus() {
+    func delayed(_ change: (Page, OpeningStatus) -> Void) -> (Page, OpeningStatus, UILabel) {
+        let page = Page()
+        page.isLoading = true
+        let status = OpeningStatus()
+        let note = UILabel()
+        status.start(on: page) { note }
+        precondition(!status.isVisible && PollQueue.main.delay == 3.5)
+        change(page, status)
+        PollQueue.main.tick()
+        return (page, status, note)
+    }
+    func suppressed(_ change: (Page, OpeningStatus) -> Void) {
+        let (_, status, _) = delayed(change)
+        precondition(!status.isVisible)
+    }
+    suppressed { page, _ in page.title = "Verbuzo" }
+    suppressed { page, _ in page.isLoading = false; page.isLoading = true }
+    suppressed { page, _ in page.window = nil }
+    suppressed { page, _ in page.window?.isKeyWindow = false }
+    suppressed { page, _ in page.window?.windowScene?.activationState = .background }
+    let (splash, pending, first) = delayed { page, _ in page.isUserInteractionEnabled = false }
+    precondition(!pending.isVisible && PollQueue.main.delay == 0.25)
+    splash.isUserInteractionEnabled = true
+    PollQueue.main.tick()
+    precondition(pending.isVisible)
+    pending.cancel()
+    precondition(first.removed)
+    let (stuck, limited, _) = delayed { page, _ in page.isUserInteractionEnabled = false }
+    for _ in 0..<8 { PollQueue.main.tick() }
+    precondition(!limited.isVisible && !stuck.isUserInteractionEnabled && PollQueue.main.scheduled == nil)
+    suppressed { _, status in status.cancel() }
+
+    let (page, status, note) = delayed { _, _ in }
+    precondition(status.isVisible && !note.removed && page.isUserInteractionEnabled)
+    page.title = "Verbuzo"
+    precondition(!status.isVisible && note.removed)
+    let (failed, loading, second) = delayed { _, _ in }
+    failed.isLoading = false
+    precondition(!loading.isVisible && second.removed)
+    let (_, interrupted, third) = delayed { _, _ in }
+    interrupted.cancel()
+    precondition(!interrupted.isVisible && third.removed)
+    print("Verified slow opening, first title, interruption and early cancellation.")
+}
+
+testOpeningStatus()
+
 private func testAnimationPolls(_ marker: URL) {
     let app = Controller()
     let queue = PollQueue.main

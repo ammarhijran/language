@@ -16,10 +16,43 @@ final class Window {
     weak var rootViewController: Controller?
 }
 
+// Observe the same two WKWebView transitions as the native opening note.
+// The page must not keep the subscriptions alive once they are cancelled.
+private final class NSKeyValueObservation {
+    let changed: (Page) -> Void
+    init(_ changed: @escaping (Page) -> Void) { self.changed = changed }
+}
+
+private enum Option { case new }
+private struct Change<Value> { let newValue: Value? }
+
+private final class UILabel {
+    var removed = false
+    func removeFromSuperview() { removed = true }
+}
+
+private typealias WKWebView = Page
+
 final class Page {
     var url = URL(string: "capacitor://localhost/#/welcome")
     var window: Window? = Window()
-    var isLoading = false
+    private weak var titleChange: NSKeyValueObservation?
+    private weak var loadingChange: NSKeyValueObservation?
+    var title: String? { didSet { titleChange?.changed(self) } }
+    var isLoading = false { didSet { loadingChange?.changed(self) } }
+
+    fileprivate func observe<Value>(_ key: KeyPath<Page, Value>, options: [Option],
+                                    changeHandler: @escaping (Page, Change<Value>) -> Void) -> NSKeyValueObservation {
+        precondition(options == [.new])
+        let token = NSKeyValueObservation { page in
+            changeHandler(page, Change(newValue: page[keyPath: key]))
+        }
+        if key == \Page.title { titleChange = token }
+        else if key == \Page.isLoading { loadingChange = token }
+        else { preconditionFailure() }
+        return token
+    }
+
     var isUserInteractionEnabled = true
     var isHidden = false
     var alpha = 1.0
@@ -57,6 +90,7 @@ private class PollQueue {
         delay = deadline.delay
         scheduled = execute
     }
+    func async(execute: () -> Void) { execute() }
     func tick() {
         let fn = scheduled
         scheduled = nil
@@ -69,6 +103,7 @@ final class Controller {
     var webView: Page? { view }
     var presentedViewController: Controller?
     var elapsedMS: UInt64 = 10
+    fileprivate let opening = OpeningStatus()
     fileprivate var timeline = WelcomeTimeline()
 
     init() { view.window?.rootViewController = self }

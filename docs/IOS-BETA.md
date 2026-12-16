@@ -32,6 +32,9 @@ Use the same iOS target for iPad and Apple silicon. Verify all four iPad orienta
 
 ## Test this build
 
+- On a slow cold launch, check the gap between splash dismissal and the first web view. If **Opening Verbuzo…** appears, check that it clears when the page arrives, including after a rotation. Switch away during a delay. The note must be gone after interruption. Time the first working language selection separately. Neither the label nor the logo counts as a usable screen.
+- Tap over Continue while the intro still covers the language chooser, then check the chosen language before continuing. Repeat with a keyboard. Use Reduce Motion and a short landscape window for the [delayed input and recovery checks](PLATFORM-COVERAGE.md#opening-and-recovery).
+
 - Test Japanese input with a software keyboard and a hardware keyboard. Enter should confirm the conversion first and submit the search only on a second press. Check that recent searches contain the completed text only.
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Play a long device voice sample. Choose a second voice before it finishes and try the microphone while it speaks. Stop a comparison just after review playback starts. Listen for only the requested audio. The interrupted comparison should never replay a private recording on its own. Confirm a fresh sample works.

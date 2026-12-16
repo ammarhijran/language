@@ -7,7 +7,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars } from './native.js';
-import { bootDone, lateStart, retryStorage } from './boot.js';
+import { bootDone, lateStart, mountShell, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -237,7 +237,7 @@ function shell() {
       t.badge ? h('i', { class: 'tab-badge', hidden: true }) : null,
       t.dot ? h('i', { class: 'tab-dot', hidden: true, title: 'New badges' }) : null)));
 
-  document.body.prepend(
+  mountShell(
     h('a', {
       href: '#/', class: 'skip-link',
       onclick: (e) => { e.preventDefault(); document.getElementById('view').focus(); },

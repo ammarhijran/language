@@ -958,6 +958,126 @@ async function checkEarlyRead(browser, os) {
   } finally { release(); await ctx.close(); }
 }
 
+// Hold just the intro's exit animation and its fallback while real input
+// reaches the page. A locator tap would wait for the overlay to disappear.
+async function checkIntroFade(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const scripts = requestedScripts(p);
+  try {
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.addInitScript(() => {
+      // A busy runner should still exercise the fade, not the three-second bypass.
+      const now = performance.now.bind(performance);
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => Math.min(now(), 2500) });
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        const animation = animate.apply(this, args);
+        if (this.id === 'boot' && this.dataset.leaving) {
+          animation.pause();
+          animation.currentTime = 40;
+          window.finishFade = () => { delete performance.now; animation.finish(); };
+        }
+        return animation;
+      };
+      const later = window.setTimeout;
+      window.setTimeout = (fn, ms, ...args) => later(fn, ms === 600 && window.finishFade ? 30000 : ms, ...args);
+    });
+    await p.goto(site + '/');
+    await p.waitForFunction(() => !!window.finishFade);
+    const button = p.locator('.welcome-foot .step-next');
+    const { x, y } = await button.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await p.touchscreen.tap(x, y);
+    assert.equal(await p.evaluate(() => location.hash), '#/welcome', 'A tap during the fade selected the default course');
+    // Enough steps to pass Skip, each language and Continue on an uncovered screen.
+    for (let i = 0; i < 7; i++) {
+      await p.keyboard.press('Tab');
+      assert.equal(await button.evaluate(el => el === document.activeElement), false, 'Continue took focus during the intro');
+    }
+    assert.ok(await p.locator('#boot[data-leaving]').evaluate(el => Number(getComputedStyle(el).opacity) > 0));
+    checkCourseRequests(scripts);
+    await p.evaluate(() => window.finishFade());
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    await p.touchscreen.tap(x, y);
+    await p.locator('.welcome .choice-grid').waitFor();
+    checkCourseRequests(scripts, 'tr');
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
+async function checkIntroStatus(browser, os) {
+  await Promise.all([[320, 760, 'reduce'], [844, 320, 'no-preference']].map(async ([width, height, reducedMotion]) => {
+    const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
+    try {
+      await p.emulateMedia({ reducedMotion });
+      await p.addInitScript(() => {
+        window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
+      });
+      await p.goto(site + '/', { waitUntil: 'commit' });
+      await p.locator('#boot[data-phase="storage"]').waitFor();
+      // Allow the real 1.6 s delay and 0.3 s CSS reveal to run before the watchdog.
+      await p.waitForTimeout(2100);
+      const status = await p.locator('#boot-text').evaluate(el => {
+        if (window.mock.reads !== 1 || !el.closest('.intro[data-phase="storage"]')) return 'storage was not held';
+        if (!el.textContent.trim()) return 'empty message';
+        for (let node = el; node; node = node.parentElement) {
+          if (Number(getComputedStyle(node).opacity) < 0.9) return 'transparent message';
+        }
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) {
+          return 'clipped message';
+        }
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) ? null : 'covered message';
+      });
+      assert.equal(status, null, os + ' ' + width + 'x' + height + ' ' + reducedMotion + ': ' + status);
+      await p.evaluate(() => window.finishRead());
+      await p.locator('#boot').waitFor({ state: 'detached' });
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }));
+}
+
+function captureBootWatchdog() {
+  const later = window.setTimeout;
+  window.setTimeout = (fn, ms, ...args) => {
+    if (ms === 15000 && !window.showDelay) window.showDelay = fn;
+    return later(fn, ms, ...args);
+  };
+}
+
+async function checkDelayedSearchFocus(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, phones[os]);
+  const held = await holdModule(ctx, os, 'js/views/search.js');
+  try {
+    await p.addInitScript(captureBootWatchdog);
+    await p.goto(site + '/#/search', { waitUntil: 'commit' });
+    await p.locator('#view [data-loading-view]').waitFor({ state: 'attached' });
+    await p.evaluate(() => window.showDelay());
+    await p.locator('#boot-retry').waitFor();
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'boot-retry', 'A covered control took focus');
+    await held.settle(p);
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    const input = p.locator('.search-view input').first();
+    await p.locator('.search-view input:focus').waitFor();
+    await p.keyboard.type('merhaba');
+    assert.equal(await input.inputValue(), 'merhaba', 'Search must accept keyboard input after recovery');
+    // Settings briefly renders Home, then mounts a panel outside the main view.
+    await p.addInitScript(() => {
+      document.addEventListener('focusin', e => {
+        if (e.target.matches('.panel-title')) window.panelCovered = !!document.getElementById('boot');
+      });
+    });
+    await p.evaluate(() => history.replaceState(null, '', '#/settings'));
+    await p.reload();
+    await p.locator('.panel-title:focus').waitFor();
+    assert.equal(await p.evaluate(() => window.panelCovered), false, 'Settings took focus behind the intro');
+    assert.deepEqual(problems, []);
+  } finally { held.release(); await ctx.close(); }
+}
+
 async function checkDelayedLaunch(browser, script) {
   const saved = JSON.stringify({
     settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false },
@@ -978,6 +1098,7 @@ async function checkDelayedLaunch(browser, script) {
       const copies = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]);
       // Stall a single native read. Advance just the watchdog, leaving the
       // real navigation, button events and native recovery path intact.
+      await p.addInitScript(captureBootWatchdog);
       await p.addInitScript(({ local, mirror, blockHistory }) => {
         if (blockHistory && sessionStorage.getItem('alreadyWaited') && sessionStorage.getItem('mirror') === mirror) {
           history.replaceState = () => {
@@ -990,11 +1111,6 @@ async function checkDelayedLaunch(browser, script) {
         if (local) localStorage.setItem('lisan:v1', local);
         if (mirror) sessionStorage.setItem('mirror', mirror);
         window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
-        const later = window.setTimeout;
-        window.setTimeout = (fn, ms, ...args) => {
-          if (ms === 15000 && !window.showDelay) window.showDelay = fn;
-          return later(fn, ms, ...args);
-        };
       }, { local, mirror, blockHistory: mirror === erasing && os === 'android' });
       await p.goto(site + (mirror ? '/#/phrases/saved' : '/'), { waitUntil: 'commit' });
       await p.locator('#boot[data-phase="storage"]').waitFor();
@@ -1488,6 +1604,9 @@ async function checkWatch(browser) {
     await Promise.all(['ios', 'android'].map(os => checkDeferredRoutes(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkRouteRecovery(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkFirstRouteAndFocus(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkIntroFade(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkIntroStatus(browser, os)));
+    await Promise.all(['ios', 'android'].map(os => checkDelayedSearchFocus(browser, os)));
     const [appleChoices, androidChoices] = await Promise.all(
       ['ios', 'android'].map(os => checkWelcomeNavigation(browser, os)));
     for (const name of ['welcome-320-focus', 'welcome-360-xl']) {

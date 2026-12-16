@@ -83,11 +83,27 @@
     }
     @keyframes mark-settle { from { opacity:.5; transform: translateY(8px) scale(.94); } 72% { transform: translateY(-2px) scale(1.02); } to { opacity:1; transform:none; } }
     .boot.intro .boot-icon { display: none; }
-    .boot.intro .boot-spinner, .boot.intro .boot-text { position: absolute; top: calc(50% + 176px); opacity: 0; animation: boot-later .3s ease 1.6s forwards; }
+    .boot.intro .boot-spinner, .boot.intro .boot-text { position: absolute; top: calc(50% + 176px); visibility: hidden; }
     .boot.intro .boot-text { top: calc(50% + 214px); left: 16px; right: 16px; margin: 0 auto; }
-    .boot.intro .boot-spinner { animation: boot-spin .9s linear infinite, boot-later .3s ease 1.6s forwards; }
+    .boot.intro[data-waiting] .boot-spinner, .boot.intro[data-waiting] .boot-text { visibility: visible; }
+    @media (prefers-reduced-motion: no-preference) {
+      .boot.intro[data-waiting] .boot-text { animation: boot-later .3s ease backwards; }
+    }
+    /* Keep the status inside the safe area on a short phone or Mac window.
+       Reserve the space before the delay so the mark stays in place. */
+    @media (max-height: 590px) {
+      .boot.intro {
+        gap: 8px; overflow: auto; justify-content: flex-start;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+                 max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+      .boot.intro .boot-mark { position: static; width: min(168px, 40vh); height: auto; margin: auto 0 0; }
+      .boot.intro .boot-brand { position: static; font-size: 1.55rem; }
+      .boot.intro .boot-spinner { display: none; }
+      .boot.intro .boot-text { position: static; margin: 0 auto auto; }
+    }
     @keyframes boot-rise { from { opacity: 0; transform: translateY(14px); } }
-    @keyframes boot-later { to { opacity: 1; } }
+    @keyframes boot-later { from { opacity: 0; } }
   </style>
   <style id="boot-dark" media="(prefers-color-scheme: dark)">
     .boot {
@@ -242,6 +258,12 @@
         $('boot-actions').hidden = true;
         return;
       }
+      // The text must appear even with animations disabled. Don't flash it
+      // during a normal handover or replace an existing recovery message.
+      setTimeout(function () {
+        var el = $('boot');
+        if (!window.__lisanBooted && el && el.className === 'boot intro') el.setAttribute('data-waiting', '');
+      }, 1600);
       setTimeout(function () {
         if (!failed) show('Still loading…', 'You can keep waiting or try opening Verbuzo again.', true);
       }, 15000);

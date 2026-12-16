@@ -11,10 +11,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
+        (window?.rootViewController as? VerbuzoViewController)?.opening.cancel()
         WristLink.shared.visit.leave()
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
+        (window?.rootViewController as? VerbuzoViewController)?.opening.cancel()
         WristLink.shared.visit.leave()
     }
 
@@ -41,8 +43,33 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // Capacitor 8 reads the phone orientation list from the base plist key.
 // Honour the full iPad list, including upside-down, in resizable windows.
 private final class VerbuzoViewController: CAPBridgeViewController {
+    let opening = OpeningStatus()
+
     override func capacitorDidLoad() {
         WristLink.prepare(webView)
+        guard let page = webView else { return }
+        opening.start(on: page) { [weak page] in
+            guard let page else { return nil }
+            // Capacitor's launch background is violet. Keep the note out of
+            // hit testing and inside the safe area as the window resizes.
+            let label = UILabel()
+            label.text = "Opening Verbuzo…"
+            label.textColor = .white
+            label.font = .preferredFont(forTextStyle: .headline)
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            label.isUserInteractionEnabled = false
+            label.translatesAutoresizingMaskIntoConstraints = false
+            page.addSubview(label)
+            let safe = page.safeAreaLayoutGuide
+            NSLayoutConstraint.activate([
+                label.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
+                label.centerYAnchor.constraint(equalTo: safe.centerYAnchor),
+                label.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -24)
+            ])
+            return label
+        }
     }
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
@@ -161,7 +188,7 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                       window.windowScene?.activationState == .foregroundActive else { return "window" }
                 guard isWatchPage(page.url) else { return "navigation" }
                 guard !page.isLoading else { return "loading" }
-                guard self.presentedViewController == nil,
+                guard !self.opening.isVisible, self.presentedViewController == nil,
                       window.isUserInteractionEnabled, !window.isHidden, window.alpha > 0.01,
                       page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01 else { return "blocked" }
                 return nil
@@ -183,6 +210,54 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         }
     }
     #endif
+}
+
+// The system splash expires after three seconds. On a slow first launch
+// WebKit may still have no document to display the shared loading message.
+// Observe only the initial load. Never reload, disable input or extend the splash.
+@MainActor
+private final class OpeningStatus {
+    private var titleChange: NSKeyValueObservation?
+    private var loadingChange: NSKeyValueObservation?
+    private var note: UILabel?
+    var isVisible: Bool { note != nil }
+
+    func start(on page: WKWebView, show: @escaping () -> UILabel?) {
+        // The entry page declares its title before any stylesheets or scripts.
+        titleChange = page.observe(\.title, options: [.new]) { [weak self] _, change in
+            guard let title = change.newValue ?? nil, !title.isEmpty else { return }
+            DispatchQueue.main.async { [weak self] in self?.cancel() }
+        }
+        loadingChange = page.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+            guard change.newValue == false else { return }
+            DispatchQueue.main.async { [weak self] in self?.cancel() }
+        }
+        wait(for: page, delay: 3.5, retries: 8, show: show)
+    }
+
+    private func wait(for page: WKWebView, delay: Double, retries: Int, show: @escaping () -> UILabel?) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak page] in
+            guard let self, self.titleChange != nil, let page else { return }
+            guard page.isLoading, page.title?.isEmpty != false,
+                  let window = page.window, window.isKeyWindow,
+                  window.windowScene?.activationState == .foregroundActive else {
+                self.cancel()
+                return
+            }
+            // Splash removal runs on a separate timer. Allow a brief delay
+            // without ever enabling the page or drawing over the splash.
+            if page.isUserInteractionEnabled { self.note = show() }
+            else if retries > 0 { self.wait(for: page, delay: 0.25, retries: retries - 1, show: show) }
+            else { self.cancel() }
+        }
+    }
+
+    func cancel() {
+        titleChange = nil
+        loadingChange = nil
+        note?.removeFromSuperview()
+        note = nil
+    }
 }
 
 #if DEBUG && targetEnvironment(simulator)
