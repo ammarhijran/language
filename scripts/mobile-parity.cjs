@@ -1112,10 +1112,12 @@ async function checkNewLanguageBack(browser, os) {
   } finally { held.release(); await ctx.close(); }
 }
 
+const onboardingComplete = p => p.evaluate(() =>
+  !!JSON.parse(localStorage.getItem('lisan:v1') || '{}').settings?.onboarded);
+
 async function checkWelcomeSync(browser, os) {
   const { p, ctx, button, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
   const held = await holdModule(ctx, os, 'js/languages/tr/index.js');
-  const complete = () => p.evaluate(() => !!JSON.parse(localStorage.getItem('lisan:v1') || '{}').settings?.onboarded);
   try {
     await go('welcome');
     const start = button('I already use Verbuzo on another device');
@@ -1124,14 +1126,35 @@ async function checkWelcomeSync(browser, os) {
     await p.getByRole('link', { name: 'Back to languages' }).tap();
     await p.locator('#welcome-lang').waitFor();
     await held.settle(p);
-    assert.equal(await complete(), false, 'Cancelling a blocked sync must leave Welcome unfinished');
+    assert.equal(await onboardingComplete(p), false, 'Cancelling a blocked sync must leave Welcome unfinished');
     await start.tap();
     await button('Check code').waitFor();
-    assert.equal(await complete(), true, 'Sync only completes onboarding when it opens');
+    assert.equal(await onboardingComplete(p), true, 'Sync only completes onboarding when it opens');
     assert.equal(await requestPractice(p), false);
     assert.equal(await p.evaluate(() => mock.prompts), 0);
     assert.deepEqual(problems, []);
   } finally { held.release(); await ctx.close(); }
+}
+
+async function checkSyncRecovery(browser, os, fromWelcome) {
+  const { p, ctx, button, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  try {
+    await ctx.route('**/js/views/sync.js', route => route.abort(), { times: 1 });
+    if (fromWelcome) {
+      await go('welcome');
+      await button('I already use Verbuzo on another device').tap();
+    } else {
+      await p.goto(site + '/#/sync');
+    }
+    const retry = button('Reload screen');
+    await retry.waitFor();
+    assert.equal(await onboardingComplete(p), false, 'A failed Sync import cannot finish setup');
+    await retry.tap();
+    await button('Check code').waitFor();
+    assert.equal(await p.evaluate(() => history.state?.retryWelcomeSync), undefined, 'Retry must be consumed');
+    assert.equal(await onboardingComplete(p), fromWelcome, 'Only a retry from Welcome should finish setup');
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
 }
 
 // Exercise the simulator's readiness predicate without using an Apple SDK.
@@ -1146,6 +1169,8 @@ async function checkWelcomeProbe(browser) {
     await checkCourseRecovery(browser, os);
     await checkNewLanguageBack(browser, os);
     await checkWelcomeSync(browser, os);
+    await checkSyncRecovery(browser, os, true);
+    await checkSyncRecovery(browser, os, false);
   }
   await checkDelayedLaunch(browser, script);
   for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {

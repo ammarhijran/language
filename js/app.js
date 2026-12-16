@@ -50,9 +50,19 @@ if (!store.getSettings().onboarded) {
 // learners and later onboarding steps still start with a complete course.
 const savedCode = store.getSettings().lang;
 const code = Object.hasOwn(meta, savedCode) ? savedCode : defaultLanguage;
+// A failed module needs a full reload. Consume the retry on this entry
+// only, so opening a Sync link later cannot finish an unrelated setup.
+let syncFromWelcome = false;
+if (history.state?.retryWelcomeSync === true) {
+  syncFromWelcome = location.hash === '#/sync' && !store.getSettings().onboarded;
+  const state = { ...history.state };
+  delete state.retryWelcomeSync;
+  try { history.replaceState(state, ''); } catch { /* history unavailable */ }
+}
 // A change of language reloads at the Goal step. Show a cancellable
 // loading state there too, even if the selected module never arrives.
-let choosingCourse = !store.getSettings().onboarded && ['#/welcome', '#/welcome/goal'].includes(location.hash);
+let choosingCourse = syncFromWelcome ||
+  (!store.getSettings().onboarded && ['#/welcome', '#/welcome/goal'].includes(location.hash));
 if (!choosingCourse) startupPhase('course');
 let lang = choosingCourse ? meta[code] : await loadLanguage(code);
 startupPhase('render');
@@ -93,6 +103,7 @@ function onDemand(load) {
 
 function pendingView(request, activateCourse) {
   const path = currentPath();
+  const fromWelcome = !!activateCourse || syncFromWelcome;
   // On iPhone the first step has no browser Back button. Keep a way out
   // while the course is loading, even if the request never completes.
   const back = () => h('a', {
@@ -101,11 +112,19 @@ function pendingView(request, activateCourse) {
   }, 'Back to languages');
   const loading = h('p', { role: 'status', class: 'muted' }, 'Loading…');
   const pending = h('div', {
-    class: activateCourse ? 'view welcome' : 'view', dataset: { loadingView: '' },
-  }, activateCourse ? h('div', { class: 'summary' }, loading, back()) : loading);
+    class: fromWelcome ? 'view welcome' : 'view', dataset: { loadingView: '' },
+  }, fromWelcome ? h('div', { class: 'summary' }, loading, back()) : loading);
   // Coming back to the same address after navigation is a different visit.
   const active = () => pending.isConnected && currentPath() === path &&
     !panelOpen() && !store.erasurePending();
+  const retry = () => {
+    if (!active()) return;
+    if (syncFromWelcome && path === 'sync') {
+      try { history.replaceState({ ...history.state, retryWelcomeSync: true }, ''); }
+      catch { /* Reload safely even when the browser cannot remember the shortcut. */ }
+    }
+    location.reload();
+  };
   request.then(result => {
     if (!active()) return;
     activateCourse?.(result);
@@ -115,8 +134,8 @@ function pendingView(request, activateCourse) {
     // Browsers can cache a failed module import for the document's lifetime.
     set(pending, h('div', { class: 'summary' },
       h('h2', { role: 'alert' }, 'This screen couldn’t load'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => location.reload() }, 'Reload screen'),
-      activateCourse ? back() : h('a', { href: '#/' }, 'Back home')));
+      h('button', { type: 'button', class: 'btn primary', onclick: retry }, 'Reload screen'),
+      fromWelcome ? back() : h('a', { href: '#/' }, 'Back home')));
     finishStartup();
   });
   return pending;
@@ -168,7 +187,6 @@ const TAB_OF = {
 // they were opened from (a word from the phrasebook, Already learned from Me…).
 const INHERIT_TAB = new Set(['word', 'known', 'search', 'sync', 'language']);
 
-let syncFromWelcome = false;
 let cleanups = [];
 let lastView = null; // the route name rendered last; null before the first render
 

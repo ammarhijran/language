@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New learners can choose a language before Verbuzo loads any lessons. If loading takes too long, choose **Back to languages**. Cancelling a first sync before its form opens keeps setup unfinished.
+- New learners can choose a language before Verbuzo loads any lessons. If loading takes too long, choose **Back to languages**. Cancelling a first sync before its form opens keeps setup unfinished. If the form fails to load, **Reload screen** resumes the same setup.
 - When the page has already taken three seconds to open, the first screen skips its entrance animation. Later screens keep their usual transitions.
 
 - On iPhone, a Practice request declined while Apple Watch was unpaired can no longer open after the watch reconnects. Send a fresh request when ready.
