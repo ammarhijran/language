@@ -588,8 +588,14 @@ async function check(browser, os) {
     await p.locator('.phrase-row .show-btn').first().click();
     await p.locator('.show-mode').waitFor();
     await shot('show-phrase', true);
-    await p.keyboard.press('Escape');
-    await p.locator('.show-mode').waitFor({ state: 'detached' });
+    await checkDialogKeys(p, '.show-mode');
+    if (os === 'android') {
+      await p.locator('.phrase-row .show-btn').first().click();
+      await p.locator('.show-mode').waitFor();
+      await p.evaluate(() => mock.emit('backButton', { canGoBack: true }));
+      await p.locator('.show-mode').waitFor({ state: 'detached' });
+      assert.ok(p.url().endsWith('#/phrases/saved'));
+    }
     await go('settings/display');
     await shot('appearance', true);
     await go('settings/audio');
@@ -686,6 +692,35 @@ async function check(browser, os) {
   return { screens, paired, encrypted, receive };
 }
 
+async function checkDialogKeys(p, selector) {
+  const dialog = p.locator(selector);
+  const before = p.url();
+  const accepted = await p.evaluate(() => {
+    const escape = flags => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...flags });
+      if (flags.keyCode) Object.defineProperty(event, 'keyCode', { value: flags.keyCode });
+      return document.activeElement.dispatchEvent(event);
+    };
+    const ime = [escape({ isComposing: true }), escape({ keyCode: 229 })];
+    document.hasFocus = () => false;
+    const blurred = escape({});
+    delete document.hasFocus;
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    const hidden = escape({});
+    delete document.hidden;
+    mock.cover();
+    const covered = escape({});
+    mock.emit('backButton', { canGoBack: true });
+    mock.active(true);
+    return { ime, blurred, hidden, covered, held: escape({ repeat: true }) };
+  });
+  assert.deepEqual(accepted, { ime: [true, true], blurred: false, hidden: false, covered: false, held: false });
+  assert.ok(await dialog.isVisible());
+  assert.equal(p.url(), before);
+  await p.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+}
+
 // Simulate the two orders of candidate confirmation, including WebKit's
 // unflagged Enter after compositionend. Only a second, ordinary Enter submits.
 async function checkJapaneseInput(p, go) {
@@ -767,12 +802,7 @@ async function checkWindows(browser, desktop) {
     assert.equal(await requestPractice(p), false, 'settings owns the window');
     await p.keyboard.press('Tab');
     assert.ok(await p.evaluate(() => !!document.activeElement.closest('.panel')));
-    assert.ok(await p.evaluate(() => document.activeElement.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, cancelable: true, bubbles: true }),
-    )), 'a composition cancellation belongs to the keyboard');
-    assert.ok(await p.locator('.panel').isVisible());
-    await p.keyboard.press('Escape');
-    await p.locator('.panel').waitFor({ state: 'detached' });
+    await checkDialogKeys(p, '.panel');
     await p.waitForFunction(() => document.activeElement.matches('.top-settings'));
 
     await p.locator('.top-search').click();

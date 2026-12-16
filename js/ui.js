@@ -146,6 +146,25 @@ export function isComposingKey(event) {
   return event.isComposing || event.keyCode === 229;
 }
 
+// Overlays are appended above the current view. Android Back and keyboard
+// navigation must agree about which one still accepts input during dismissal.
+export function topDialog() {
+  const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.leaving)');
+  return dialogs[dialogs.length - 1];
+}
+
+// All dialogs capture keys on document. stopPropagation alone still delivers
+// the same event to other listeners there, even after the first dialog closes.
+export function dialogKey(event, container) {
+  if (isComposingKey(event) || !container.contains(topDialog())) return false;
+  if (event.defaultPrevented || (event.repeat && (event.key === 'Escape' || event.key === 'Enter'))) {
+    event.preventDefault();
+    event.stopPropagation();
+    return false;
+  }
+  return true;
+}
+
 /** Only committed text may change a search route, results or recent searches. */
 export function searchEvents(change, submit) {
   let composing = false;

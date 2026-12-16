@@ -109,6 +109,8 @@ Set different Standard Arabic and Egyptian voices and try **فرن** (oven) with
 
 Type a phrase in Search and immediately open Settings with the toolbar button. Wait for the results timer. Settings should still be open. Use Back and check the query and results. Repeat in Phrasebook. On a second run reload while in Settings and check focus on the panel heading. Verify the same flow with a Japanese keyboard after composition ends.
 
+With a hardware keyboard, cancel a Japanese candidate using Escape. The dialog should stay open. Hold Escape across an interruption, then return to the app. A fresh press should close only the front dialog and restore focus. Check Android Back separately. Browser checks simulate composition, key code 229, repeats, lost focus, a hidden document and a system interruption in Show mode on both phones and Settings at iPad and Mac sizes. The Node tests cover stacked sheets and leaving a session with unsaved answers. Test physical keyboards and system prompts on the devices too.
+
 Open Practice after a fresh launch without visiting Sound check. Start Listening with a delayed list that lacks the course language. The written word should appear in the same question when playback fails. Answer once and verify the next control. Leave during the lookup and check that a late result cannot overwrite the next card.
 
 Repeat with Hands-free while an English check is still pending. Start the round. The learner should hear the course words without a silent English step. With no English voice installed, both English controls stay unavailable. Change the pause, then install an English voice and return. Check that the original meaning and recall preferences are available again.

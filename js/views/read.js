@@ -6,7 +6,7 @@
 //   #/read/<id>/roleplay/<n>       dialogues: play one of the speakers
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
-import { h, icon, set, bindKeys, meter, motionOff, isComposingKey } from '../ui.js';
+import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
 import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
@@ -373,7 +373,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
   }
   // Modal: keys don't reach the reader's shortcuts; Tab stays inside the sheet.
   function onKey(e) {
-    if (!el || isComposingKey(e)) return;
+    if (!el || !dialogKey(e, el)) return;
     e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'Tab') {

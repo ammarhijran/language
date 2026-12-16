@@ -1,7 +1,7 @@
 import { defaultLanguage, loadLanguage, meta } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks, isComposingKey } from './ui.js';
+import { h, icon, toast, set, applyLooks, isComposingKey, topDialog } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
@@ -38,6 +38,13 @@ function pauseInput() { paused = true; interruptInput(); }
 window.addEventListener('blur', interruptInput);
 window.addEventListener('pagehide', interruptInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) interruptInput(); });
+// A system overlay can cover a still-visible WebView. Ignore hardware
+// shortcuts until focus and the app have both returned.
+window.addEventListener('keydown', event => {
+  if (isComposingKey(event) || (!paused && !document.hidden && document.hasFocus())) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
 onAppPause(pauseInput);
 if (hasPlugin('App')) {
   plugin('App').addListener('appStateChange', state => {
@@ -594,8 +601,8 @@ function render() {
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
-  if (store.erasurePending()) return;
-  const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not(.leaving)');
+  if (paused || document.hidden || store.erasurePending()) return;
+  const dialog = topDialog();
   const { name, params } = parse();
   if (choosingCourse && name !== 'welcome' && !dialog) { ctx.replace('/welcome'); return; }
   // Welcome steps 2-4: back means the previous step, not leaving the app.

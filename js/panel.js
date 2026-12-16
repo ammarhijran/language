@@ -10,7 +10,7 @@
 // side of the page (the right in English), so a right-to-left page gets it
 // from the left. Movement follows the app's Animations setting and the
 // device's reduce-motion setting (css/styles.css).
-import { h, icon, isComposingKey } from './ui.js';
+import { h, icon, dialogKey } from './ui.js';
 
 let current = null; // { wrap, panel, body, opener, onKey }
 
@@ -41,7 +41,7 @@ export function showPanel({ title, build, onClose }) {
     body);
   const wrap = h('div', { class: 'panel-wrap' }, h('div', { class: 'panel-backdrop', onclick: () => onClose() }), panel);
   const onKey = (e) => {
-    if (isComposingKey(e)) return;
+    if (!dialogKey(e, panel)) return;
     if (!panel.contains(e.target) && e.target !== document.body) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
     if (e.key === 'Tab') {

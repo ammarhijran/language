@@ -1,7 +1,7 @@
 // Shows game rewards: small "+XP" toasts, and celebration overlays for level-ups,
 // achievements, challenges and goals. Overlays wait while a session is running
 // so they never interrupt an exercise; they appear on the summary screen.
-import { h, icon, isComposingKey } from './ui.js';
+import { h, icon, dialogKey } from './ui.js';
 import { feedbackTap } from './native.js';
 import * as game from './game.js';
 import { sfx } from './sfx.js';
@@ -107,7 +107,7 @@ function show(batch, done) {
   // Enter or Space on a focused button activates that button as usual; Enter
   // anywhere else means “Continue”.
   const onKey = (e) => {
-    if (isComposingKey(e)) return;
+    if (!dialogKey(e, overlay)) return;
     e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'Tab') { e.preventDefault(); moveFocus(e.shiftKey ? -1 : 1); return; }
