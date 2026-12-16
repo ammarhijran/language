@@ -364,7 +364,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
   in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; the next is
-  build 3. Codex's later 9e764b50 is not merged. PR 4 left `play/release-notes.txt` on 316's
+  build 3. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
+  practice recovered, search kept under Settings); both are unreviewed here. Check the remote
+  branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
   text to paste, and the file now holds it. A merge made outside this session still needs new
   release notes when it changes the app: check the file after every merged PR. Bundle 330
