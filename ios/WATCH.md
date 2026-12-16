@@ -54,4 +54,10 @@ With three learned words, tap **Reveal meaning** and **Next word** on Home. Requ
 
 Hardware, Apple provisioning and store eligibility remain unverified for this candidate.
 
+### Two watch taps during an interruption
+
+The phone records each valid tap when it arrives. A newer tap can supersede an earlier one waiting for the main thread even if the phone declines the newer tap. Once the phone hands an action to WebKit, the action can still complete. Check the phone before retrying.
+
+With a test pair, delay phone delivery before it reaches WebKit. Interrupt the watch and retry while the phone is unavailable. After a decline, release the delay. The earlier request should never open Practice. Reconnect with the phone idle and verify one fresh request works. Repeat after the phone has already accepted the first action and check for a single result. Use `sh scripts/test-watch.sh` to check expiry, ties and a full inbox separately.
+
 The phone remembers up to 12 live request IDs. If the list fills, a declined request stays declined even after an earlier ID expires. Wait until the phone is ready and make a fresh request.

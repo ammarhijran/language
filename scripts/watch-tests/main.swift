@@ -23,26 +23,35 @@ for value in [minimum, maximum] {
 print("Verified live \(WristAction.name) message format, bounds, lifetime and malformed requests.")
 
 func verifyInbox() {
-    var inbox = WristInbox()
+    let inbox = WristInbox()
     let action = WristAction.message(value: minimum, now: now)!
-    precondition(inbox.receive(action, now: now) != nil)
+    let waiting = inbox.receive(action, now: now)!
+    precondition(inbox.isCurrent(waiting, now: now))
+    precondition(!inbox.isCurrent(waiting, now: now + 10))
+    precondition(!inbox.isCurrent(waiting, now: now - 2.01))
     precondition(inbox.receive(action, now: now) == nil)
     precondition(inbox.receive(action, now: now + 10) == nil)
-    var reordered = WristInbox()
+    let reordered = WristInbox()
     let earlier = WristAction.message(value: minimum, now: now - 1)!
     precondition(reordered.receive(action, now: now) != nil)
     precondition(reordered.receive(earlier, now: now) == nil)
     let fresh = WristAction.message(value: minimum, now: now + 1)!
     precondition(reordered.receive(fresh, now: now + 1) != nil)
-    var busy = WristInbox()
-    for _ in 0..<12 {
+    let latest = inbox.receive(fresh, now: now + 1)!
+    precondition(!inbox.isCurrent(waiting, now: now + 1))
+    precondition(inbox.isCurrent(latest, now: now + 1))
+    let busy = WristInbox()
+    let first = busy.receive(WristAction.message(value: minimum, now: now)!, now: now)!
+    for _ in 1..<12 {
         let live = WristAction.message(value: minimum, now: now)!
         precondition(busy.receive(live, now: now) != nil)
     }
+    precondition(busy.isCurrent(first, now: now))
     precondition(busy.receive(action, now: now) == nil)
     // A later tap declined at capacity is still live when the first twelve expire.
     let overflow = WristAction.message(value: minimum, now: now + 3)!
     precondition(busy.receive(overflow, now: now + 3) == nil)
+    precondition(!busy.isCurrent(first, now: now + 3))
     precondition(busy.receive(overflow, now: now + 10) == nil)
     let after = WristAction.message(value: minimum, now: now + 10)!
     precondition(busy.receive(after, now: now + 10) != nil)

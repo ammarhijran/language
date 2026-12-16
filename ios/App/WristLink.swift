@@ -30,12 +30,17 @@ struct WristAction {
 
 // The foreground phone remembers only a bounded set of live identifiers.
 // A declined request cannot run later when a screen becomes available.
-struct WristInbox {
+final class WristInbox {
+    // WatchConnectivity receives on a private queue. Record each valid tap
+    // there, then recheck ordering on the UI queue before handing it off.
+    private let lock = NSLock()
     private var declinedThrough = -Double.infinity
     private var received: [UUID: Double] = [:]
 
-    mutating func receive(_ fields: [String: Any], now: Double) -> WristAction? {
+    func receive(_ fields: [String: Any], now: Double) -> WristAction? {
         guard let action = WristAction(fields, now: now) else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
         received = received.filter { $0.value > now }
         guard received[action.id] == nil, action.expires > declinedThrough else { return nil }
         // A request refused at capacity can outlive the stored IDs. Keep one
@@ -48,6 +53,14 @@ struct WristInbox {
         guard !received.values.contains(where: { $0 > action.expires }) else { return nil }
         received[action.id] = action.expires
         return action
+    }
+
+    func isCurrent(_ action: WristAction, now: Double) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return now.isFinite && now >= action.expires - 12 && now < action.expires &&
+            received[action.id] == action.expires && action.expires >= declinedThrough &&
+            !received.values.contains { $0 > action.expires }
     }
 }
 
@@ -222,7 +235,7 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
     }
 
     let visit = WristVisit()
-    private var inbox = WristInbox()
+    private let inbox = WristInbox()
 
     private static func paired(_ session: WCSession) -> Bool {
         session.activationState == .activated && session.isPaired && session.isWatchAppInstalled
@@ -240,12 +253,11 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
         let received = Date().timeIntervalSince1970
         let ticket = visit.capture()
         let pairedOnReceipt = Self.paired(session)
+        // Even an unpaired or otherwise declined tap consumes its ID.
+        let action = inbox.receive(message, now: received)
         DispatchQueue.main.async { [weak self] in
-            let now = Date().timeIntervalSince1970
             let reply: (Bool) -> Void = { replyHandler(["accepted": $0]) }
-            // Consume the request ID even if pairing was lost. Reconnecting
-            // must not turn a rejected gesture into a new one.
-            guard let self, let action = self.inbox.receive(message, now: now),
+            guard let self, let action,
                   pairedOnReceipt, Self.paired(session), self.visit.includes(ticket),
                   UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable
             else { return reply(false) }
@@ -263,7 +275,8 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
               let root = window.rootViewController as? CAPBridgeViewController,
               root.presentedViewController == nil, let page = root.webView,
               page.window === window, page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01,
-              !page.isLoading, isWatchPage(page.url) else {
+              !page.isLoading, isWatchPage(page.url),
+              inbox.isCurrent(action, now: Date().timeIntervalSince1970) else {
             return reply(false)
         }
         // A fixed, local event with typed arguments. No watch-provided script, URL or HTML.

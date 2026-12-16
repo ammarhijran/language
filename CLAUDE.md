@@ -81,6 +81,8 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
   Test the iPad app on an actual Mac and check store availability separately.
 - The [Apple Watch companion](ios/WATCH.md) has seven offline Arabic cards and a shortcut
   to Practice on an idle, paired iPhone. The watch cannot start scoring or a recording.
+  Delay the phone queue through a second, declined request. Practice must stay closed.
+  Repeat with an action already accepted by WebKit and check for one completed action.
   No Wear OS target, account service or Home Screen widget ships in this branch.
 - Internal TestFlight builds 1 and 2 predate these changes. See the [beta guide](docs/IOS-BETA.md)
   for the source revisions and the list of checks for a new build.
