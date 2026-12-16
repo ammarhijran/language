@@ -69,6 +69,10 @@ The iOS target declares one resizable scene to avoid competing microphone sessio
 - Deny speech and microphone permissions independently. Try a missing recognition language. Listening, typed answers and navigation should stay usable. Try a disconnected microphone and headphones. Check that switching away stops any private recording and that returning requires a new tap. OS speech availability, recording support and haptic hardware vary.
 - Use the [watch companion](../ios/WATCH.md) with an iPhone. Check the offline cards with the phone unavailable. Open Practice with the phone unlocked, foregrounded and idle on Home. It should display the menu only. Confirm a request leaves an active lesson, playback, microphone use, a modal dialog, locked phone or unfinished setup untouched. No later action should fire on returning to the app.
 
+Use the [interrupted watch presses](../ios/WATCH.md#interrupted-presses) on a small and a
+large Apple Watch. Keep the phone request result separate from the offline deck result.
+A host test of the card order cannot establish which taps watchOS delivers.
+
 ## Physical checks before release
 
 Use an iPhone 14 and a 14 Pro Max or newer iPhone with a Dynamic Island. Compare with Android using synthetic data. Record the build, OS, course and first failing step.

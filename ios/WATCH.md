@@ -8,6 +8,23 @@ Practice seven Arabic essentials without a phone or network. **Reveal** shows th
 
 Test large text, Arabic reading direction and VoiceOver on a small watch. Verify all seven cards against the [Arabic course](../js/languages/ar/vocab.js). Disconnect from iPhone and confirm the local deck still works.
 
+## Interrupted presses
+
+The watch keeps the current round while you switch away. The actions on a card belong
+to that particular view of the card. Pressing a control before a reveal, card change,
+restart or interruption cannot change the next card. Practice on iPhone remains
+unavailable during a pending request. The offline deck still works.
+
+On both watch sizes, hold **Got it** while leaving the app. Release after returning.
+The card should still be revealed. Repeat with **Repeat later**, then use a fresh press
+and check the card returns once. Finish the round and interrupt **Practice again**.
+Only a fresh press should restart it. Hold the phone action during an interruption and
+try it while disabled. After timeout, verify that the phone did not receive an extra
+request. Check the phone before a fresh retry.
+
+Run `sh scripts/test-watch.sh` to exercise the action handlers with simulated callbacks.
+The watchOS build and physical presses remain separate checks.
+
 ## Live requests
 
 **Reconnect test.** On an active test iPhone, try a Practice request while changing the active watch or reinstalling its companion. Once connected, wait for the original request to expire. A rejected request must stay rejected. Check that the current lesson or word stays in place. A fresh request may open Practice when the screen is idle.

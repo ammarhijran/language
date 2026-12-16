@@ -130,19 +130,116 @@ verifyDelivery()
 print("Verified watch response shape, deadlines, interruption, duplicate callbacks and retry.")
 
 precondition(WristAction.name == "practice")
-var round = PhraseRound()
-precondition(round.queue.count == 7)
-let original = round.next!.0
-round.advance(review: false)
-precondition(round.next!.0 == original)
-round.reveal()
-round.advance(review: true)
-precondition(round.next!.0 != original)
-for _ in 1...6 { round.reveal(); round.advance(review: false) }
-precondition(round.next!.0 == original)
-round.reveal()
-round.advance(review: false)
-precondition(round.next == nil)
-round.reveal()
-precondition(!round.revealed)
+func verifyRound() {
+    var round = PhraseRound()
+    func tap(_ action: PhraseRound.Action) {
+        let shown = round.displayedIDs(active: true, delivery: .idle)
+        round.apply(action, from: shown.card, active: true)
+    }
+    precondition(round.queue.count == 7)
+    let original = round.next!.0
+    tap(.gotIt)
+    precondition(round.next!.0 == original)
+    tap(.reveal)
+    tap(.repeatLater)
+    precondition(round.next!.0 != original)
+    for _ in 1...6 { tap(.reveal); tap(.gotIt) }
+    precondition(round.next!.0 == original)
+    tap(.reveal)
+    tap(.gotIt)
+    precondition(round.next == nil)
+    tap(.reveal)
+    precondition(!round.revealed)
+}
+verifyRound()
 print("Verified reveal, repeat queue, completion and empty state.")
+
+func verifyCardControls() {
+    var round = PhraseRound()
+    var card: UUID? { round.displayedIDs(active: true, delivery: .idle).card }
+    let first = card
+    let disabled = round.displayedIDs(active: false, delivery: .idle)
+    round.apply(.reveal, from: first, active: false)
+    round.apply(.reveal, from: disabled.card, active: true)
+    precondition(!round.revealed)
+    round.apply(.reveal, from: first, active: true)
+    let held = card
+    round.interrupt()
+    round.apply(.gotIt, from: held, active: true)
+    round.apply(.repeatLater, from: held, active: true)
+    precondition(round.revealed && round.queue == Array(0...6))
+
+    let previous = card
+    round.apply(.gotIt, from: previous, active: true)
+    round.apply(.reveal, from: first, active: true)
+    precondition(!round.revealed)
+    round.apply(.reveal, from: card, active: true)
+    round.apply(.gotIt, from: previous, active: true)
+    round.apply(.repeatLater, from: previous, active: true)
+    round.apply(.restart, from: card, active: true)
+    precondition(round.revealed && round.queue == Array(1...6))
+    round.apply(.gotIt, from: card, active: true)
+    for _ in 2...5 {
+        round.apply(.reveal, from: card, active: true)
+        round.apply(.gotIt, from: card, active: true)
+    }
+    round.apply(.reveal, from: card, active: true)
+    let last = card
+    round.apply(.repeatLater, from: last, active: true)
+    round.apply(.reveal, from: card, active: true)
+    round.apply(.gotIt, from: last, active: true)
+    precondition(round.revealed && round.queue == [6])
+    round.apply(.gotIt, from: card, active: true)
+    let restart = card
+    round.interrupt()
+    round.apply(.restart, from: restart, active: true)
+    precondition(round.next == nil)
+    round.apply(.restart, from: card, active: true)
+    round.apply(.reveal, from: first, active: true)
+    precondition(!round.revealed && round.queue == Array(0...6))
+}
+verifyCardControls()
+print("Verified interrupted and previous card controls stay inactive across reveals, repeats and round restarts.")
+
+func verifyPracticeControls() {
+    var round = PhraseRound()
+    var delivery = WristDelivery()
+    let start = ContinuousClock.now
+    var shown: (card: UUID?, phone: UUID?) { round.displayedIDs(active: true, delivery: delivery.state) }
+    func canSend(_ id: UUID?, active: Bool = true) -> Bool {
+        round.requestPractice(from: id, active: active, delivery: delivery.state)
+    }
+    let first = shown
+    let inactive = round.displayedIDs(active: false, delivery: .idle)
+    precondition(!canSend(first.phone, active: false) && !canSend(inactive.phone))
+    round.apply(.reveal, from: first.card, active: true)
+    precondition(!canSend(first.phone))
+    let request = shown.phone
+    precondition(canSend(request))
+    let pending = delivery.begin(at: start)!
+    let disabled = shown
+    precondition(disabled.phone == nil && !canSend(request))
+    // A phone timeout must neither revive the disabled control nor block the next offline card.
+    round.apply(.gotIt, from: disabled.card, active: true)
+    precondition(round.queue.first == 1 && !round.revealed)
+    let stillDisabled = shown.phone
+    delivery.finish(pending, accepted: true, at: start.advanced(by: .seconds(12)))
+    precondition(delivery.state == .retry && !canSend(stillDisabled))
+    let retry = shown.phone
+    round.interrupt()
+    delivery.clear()
+    precondition(!canSend(retry) && canSend(shown.phone))
+    let old = delivery.begin(at: start)!
+    round.interrupt()
+    delivery.clear()
+    let fresh = shown.phone
+    precondition(canSend(fresh))
+    let current = delivery.begin(at: start)!
+    delivery.finish(old, accepted: true, at: start)
+    precondition(delivery.state == .pending)
+    delivery.finish(current, accepted: true, at: start)
+    precondition(delivery.state == .accepted && !canSend(fresh))
+    precondition(round.queue == Array(1...6) && !round.revealed)
+}
+verifyPracticeControls()
+print("Verified disabled and stale Practice requests cannot send after resume, timeout or a new card.")

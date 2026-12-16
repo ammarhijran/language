@@ -14,17 +14,48 @@ struct PhraseRound {
     private(set) var queue = Array(cards.indices)
     private(set) var revealed = false
     var next: (String, String, String)? { queue.first.map { Self.cards[$0] } }
-    mutating func reveal() { revealed = !queue.isEmpty }
-    mutating func advance(review: Bool) {
-        guard revealed, !queue.isEmpty else { return }
-        let index = queue.removeFirst()
-        if review { queue.append(index) }
-        revealed = false
+
+    enum Action { case reveal, gotIt, repeatLater, restart }
+    // Even the same word can be shown again on the last repeat or in a new round.
+    private var controls = UUID()
+
+    mutating func interrupt() { controls = UUID() }
+
+    // Keep offline practice available during delivery. A phone button shown
+    // while disabled has no usable ID, even if its callback runs after timeout.
+    func displayedIDs(active: Bool, delivery: WristDelivery.State) -> (card: UUID?, phone: UUID?) {
+        guard active else { return (nil, nil) }
+        return (controls, delivery == .pending ? nil : controls)
+    }
+
+    mutating func apply(_ action: Action, from shown: UUID?, active: Bool) {
+        guard active, shown == controls else { return }
+        switch action {
+        case .reveal:
+            guard !revealed, !queue.isEmpty else { return }
+            revealed = true
+        case .gotIt, .repeatLater:
+            guard revealed, !queue.isEmpty else { return }
+            let index = queue.removeFirst()
+            if action == .repeatLater { queue.append(index) }
+            revealed = false
+        case .restart:
+            guard queue.isEmpty else { return }
+            queue = Array(Self.cards.indices)
+        }
+        controls = UUID()
+    }
+
+    mutating func requestPractice(from shown: UUID?, active: Bool, delivery: WristDelivery.State) -> Bool {
+        guard active, shown == controls, delivery != .pending else { return false }
+        controls = UUID()
+        return true
     }
 }
 
 #if os(watchOS)
 import SwiftUI
+import WatchKit
 
 @main
 struct VerbuzoWatch: App {
@@ -37,6 +68,15 @@ private struct PocketPractice: View {
     @State private var round = PhraseRound()
     private let lilac = Color(red: 0.75, green: 0.68, blue: 1.0)
 
+    private var active: Bool {
+        scene == .active && WKApplication.shared().applicationState == .active
+    }
+
+    private func interrupt() {
+        round.interrupt()
+        link.clear()
+    }
+
     private var phoneStatus: String {
         switch link.delivery {
         case .idle: return ""
@@ -47,6 +87,7 @@ private struct PocketPractice: View {
     }
 
     var body: some View {
+        let shown = round.displayedIDs(active: scene == .active, delivery: link.delivery)
         ScrollView {
             VStack(spacing: 8) {
                 Label("Arabic essentials", systemImage: "rectangle.stack").font(.headline).foregroundStyle(lilac)
@@ -59,34 +100,43 @@ private struct PocketPractice: View {
                     if round.revealed {
                         Text(card.1).foregroundStyle(lilac)
                         Text(card.2).font(.headline)
-                        Button("Got it") { round.advance(review: false) }
+                        Button("Got it") { round.apply(.gotIt, from: shown.card, active: active) }
                             .buttonStyle(.borderedProminent).tint(lilac).foregroundStyle(.black)
-                        Button("Repeat later") { round.advance(review: true) }
+                        Button("Repeat later") { round.apply(.repeatLater, from: shown.card, active: active) }
                     } else {
-                        Button("Reveal") { round.reveal() }
+                        Button("Reveal") { round.apply(.reveal, from: shown.card, active: active) }
                             .buttonStyle(.borderedProminent).tint(lilac).foregroundStyle(.black)
                     }
                     Text("\(round.queue.count) left on watch").font(.footnote).foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "checkmark.circle.fill").font(.title).foregroundStyle(lilac)
                     Text("Round complete")
-                    Button("Practice again") { round = PhraseRound() }
+                    Button("Practice again") { round.apply(.restart, from: shown.card, active: active) }
                 }
                 Divider()
-                Button("Practice on iPhone") { link.send(0) }
-                    .disabled(scene != .active || link.delivery == .pending)
-                    .accessibilityValue(Text(phoneStatus))
+                Button("Practice on iPhone") {
+                    if round.requestPractice(from: shown.phone, active: active, delivery: link.delivery) {
+                        link.send(0)
+                    }
+                }
+                .id(shown.phone)
+                .disabled(shown.phone == nil)
+                .accessibilityValue(Text(phoneStatus))
                 if !phoneStatus.isEmpty {
                     Text(phoneStatus).font(.footnote).accessibilityHidden(true)
                 }
                 Text("Cards stay on this watch.").font(.footnote).foregroundStyle(.secondary)
-            }.multilineTextAlignment(.center)
+            }
+            .id(shown.card)
+            .multilineTextAlignment(.center)
         }
+        .disabled(shown.card == nil)
         .onAppear { link.connect() }
         .onChange(of: scene) { _, phase in
             // Keep the local deck. A late phone reply belongs to the previous visit.
-            if phase != .active { link.clear() }
+            if phase != .active { interrupt() }
         }
+        .onDisappear { interrupt() }
     }
 }
 #endif

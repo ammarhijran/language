@@ -254,6 +254,7 @@ cases to repeat when changing the corresponding feature.
 | Japanese text composition | Pick 日本語 with Enter in Search and the Phrasebook. The first Enter accepts the candidate and keeps focus. The second submits. Keep incomplete input out of recent searches. Repeat on hardware and software keyboards. |
 | Audio or speech changes | Compare course playback with the installed voices in Settings. Run `node scripts/voice-smoke.cjs` for the separate fixed samples. The eight human excerpts and two synthetic Egyptian samples stay outside the lesson bundle. Judge [naturalness](docs/voices.md) by listening. |
 | Lost microphone or app focus | Interrupt both scoring and private comparison playback. Check that no late score or private clip starts and a new mic tap works. Check both Arabic varieties. A capture failure must never start a dialect retry. |
+| Watch card interrupted | Capture Got it on a revealed card. Leave, resume and release. Repeat after advancing to another revealed card. Test a disabled phone button across timeout and a fresh retry. See [interrupted presses](ios/WATCH.md#interrupted-presses). |
 | New watch shortcut or navigation | Run `sh scripts/test-watch.sh` and the phone checks. Test held buttons, an open lesson and a pending permission prompt. Reconnect, send a fresh request and check that a late reply cannot alter the new status or the card queue. |
 
 ## Name, icon and identity

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Apple Watch keeps the current card when you leave during a press. Releasing an old
+  button cannot advance the next card, repeat it or send a phone request after timeout.
+
 - Opening a word, replaying it, practicing it and playing it from Already learned now use that entry’s pronunciation. This fixes Standard Arabic words that could autoplay with the Egyptian voice and keeps personal readings for words with the same spelling.
 - On Android, a screen that pauses Verbuzo stops speech scoring, recording and private playback even if you can still see the lesson. A microphone grant waits for the app to become active.
 - The offline comparison page offers three playback speeds. Holding Enter no longer toggles the player repeatedly. Switching windows stops the pair and cancels a held Space press.
