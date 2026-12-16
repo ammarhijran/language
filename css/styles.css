@@ -1350,6 +1350,19 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome-hero img { border-radius: var(--r-md); margin-bottom: var(--sp-2); }
 .welcome-hero h1 { font-size: var(--fs-2xl); margin-bottom: var(--sp-2); }
 .welcome-hero p { color: var(--muted); }
+/* On short screens give the first language choices room below the introduction. */
+@media (max-height: 760px) {
+  .welcome-hero {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-3); row-gap: var(--sp-2); align-items: center;
+    text-align: start; padding: 0;
+  }
+  .welcome-hero img { width: 44px; height: 44px; margin: 0; }
+  .welcome-hero h1 { font-size: var(--fs-xl); margin: 0; }
+  .welcome-hero p { grid-column: 1 / -1; }
+  .welcome-hero + section { margin-top: var(--sp-3); }
+  #welcome-lang { margin-top: 0; }
+}
 .welcome-step-title { margin: 0; font-size: var(--fs-2xl); }
 .welcome-step-title + .hint { margin: var(--sp-2) 0 0; }
 .welcome .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1359,7 +1372,13 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome .lang-card { grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-3); }
 .welcome .lang-card small { grid-column: 1 / -1; }
 .welcome .lang-card .icon { display: none; }
-/* Under 360px a name like "Ukrainian" doesn't fit beside the flag: the flag goes on top. */
+/* Stack the flag when the name needs the whole card, including larger type. */
+@media (max-width: 439px) {
+  html:is([data-text-size="l"], [data-text-size="xl"]) .welcome .lang-card {
+    grid-template-columns: minmax(0, 1fr); gap: var(--sp-1);
+  }
+  html:is([data-text-size="l"], [data-text-size="xl"]) .welcome .lang-flag { grid-row: auto; line-height: 1.1; }
+}
 @media (max-width: 359px) {
   .welcome .lang-card { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
   .welcome .lang-flag { grid-row: auto; line-height: 1.1; }
@@ -1367,6 +1386,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome-sound p { margin: 0; }
 .welcome-sound p b { font-size: var(--fs-xl); }
 .welcome .lang-card { min-height: 64px; }
+.welcome .lang-grid + .hint { margin-top: var(--sp-3); }
 .welcome-skip { padding: 0 var(--sp-2); text-decoration: none; font-weight: 600; }
 .welcome-sound { display: grid; gap: var(--sp-3); justify-items: center; text-align: center; padding: var(--sp-4) 0; }
 .welcome-sound .big-play { width: 88px; height: 88px; }
@@ -1374,8 +1394,18 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome-ready ul { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: var(--sp-2); text-align: left; }
 .welcome-ready li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); }
 .welcome-ready li > span:first-child { font-size: var(--fs-xl); }
+/* Keep the actions outside the scrolling region so a focused card cannot
+   disappear behind them. Short landscape windows scroll as one page. */
+@media (min-height: 491px) {
+  .welcome:not([data-loading-view]) { height: 100vh; height: 100dvh; }
+  .welcome-body {
+    min-height: 0; overflow-y: auto; scroll-padding-block: 6px;
+    /* Leave room on each side for the keyboard focus outline. */
+    margin-inline: -6px; padding-inline: 6px;
+  }
+}
 .welcome-foot {
-  position: sticky; bottom: 0; z-index: 5; display: grid; gap: var(--sp-1);
+  display: grid; gap: var(--sp-1);
   margin: 0 -16px; padding: var(--sp-3) 16px calc(var(--sp-3) + env(safe-area-inset-bottom));
   background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 22%);
 }

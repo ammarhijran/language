@@ -181,6 +181,8 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 | Keeping the screen on while audio plays | Screen Wake Lock API | `@capacitor-community/keep-awake` |
 | Saving a backup or word list | download | share sheet (`@capacitor/filesystem` + `@capacitor/share`) |
 
+On small screens, scroll the language list above **Continue**. With a keyboard, use Tab and Shift+Tab to move through the four choices and both actions.
+
 [Compare the two app bundles and run the device checks](docs/mobile-parity.md).
 
 ### Getting a build

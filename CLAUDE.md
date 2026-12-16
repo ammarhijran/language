@@ -46,6 +46,14 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Current review and next checks
 
+- The [pre-change run](https://github.com/ammarhijran/language/actions/runs/49709323428)
+  missed eight seconds before the first document callback on both simulators.
+  Check the new navigation observation before attributing a delay to course loading.
+  A relaunch pass cannot clear a first-launch failure.
+- The first language could be usable while the footer covered later choices. Require
+  all four on standard simulator profiles. On narrow windows use Tab and Shift+Tab
+  without scrolling the test target into view. Check a touch after scrolling as well.
+
 - The review branch uses the same web app on Android, iPhone and iPad. A wide, tall window
   moves the tabs to the side. The iOS target opts into Designed for iPad on Apple silicon.
   Test the iPad app on an actual Mac and check store availability separately.
@@ -223,7 +231,7 @@ cases to repeat when changing the corresponding feature.
 | Simulator helper changes | Run `python3 -B scripts/test_check_simulators.py` before Xcode. Report helper failures separately from launch failures. The Mac beta script and GitHub Actions use different DerivedData directories. On macOS `/tmp` is a symlink, so use controlled fixtures for parent traversal. An explicit path selects the parent app even for a watch check. |
 | Course startup | Keep fresh Welcome free of course requests. For returning learners keep `index.html` hints aligned with the saved course. In both browsers hold the selected course, go back and change cards. A late result must leave the new choice intact. Observe module completion on the original request. A second test import can issue another WebKit fetch. `node --test tests/themes.test.js` covers all four. Check in WebKit and Chromium that a slow course entry file does not delay its phonetics request and that no reading texts or unrelated course start loading on a fresh profile. |
 | Native splash still blocks interaction | Run `sh scripts/test-welcome.sh` with Swift. Disable input while a page reply is pending, detach the window, then re-enable input. Keep checking the original deadline. |
-| Apple launch and relaunch | Verify each new process survives eight seconds. For fresh iOS Simulator Debug builds also require Welcome and an interactive Continue button. Reject a readiness result from another launch attempt or process ID. Test a delayed host read, repeated stages, corrupt history, and the 8,000 and 8,001 ms boundary. Keep the check out of device and release builds. |
+| Apple launch and relaunch | Verify each new process survives eight seconds. For fresh iOS Simulator Debug builds also require the Welcome heading, four interactive language choices and an interactive Continue button. Reject a readiness result from another launch attempt or process ID. Test a delayed host read, repeated stages, corrupt history, and the 8,000 and 8,001 ms boundary. Keep the check out of device and release builds. |
 | Japanese text composition | Pick 日本語 with Enter in Search and the Phrasebook. The first Enter accepts the candidate and keeps focus. The second submits. Keep incomplete input out of recent searches. Repeat on hardware and software keyboards. |
 | Audio or speech changes | Compare course playback with the installed voices in Settings. Run `node scripts/voice-smoke.cjs` for the separate fixed samples. The eight human excerpts and two synthetic Egyptian samples stay outside the lesson bundle. Judge [naturalness](docs/voices.md) by listening. |
 | Lost microphone or app focus | Interrupt both scoring and private comparison playback. Check that no late score or private clip starts and a new mic tap works. Check both Arabic varieties. A capture failure must never start a dialect retry. |

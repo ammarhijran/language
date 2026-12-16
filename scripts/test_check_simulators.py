@@ -325,15 +325,36 @@ class SimulatorTests(unittest.TestCase):
                     stage, ms = row.split()
                     printer.assert_any_call(f"Welcome waiting on launch at {stage} ({ms} ms)", flush=True)
 
+    def test_optional_navigation_policy_cannot_supply_readiness_or_launch_identity(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci.time, "sleep"), patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            early = "\nload-request 5\nnavigation-policy 8\nasset-request 12"
+            marker.write_text(PREFIX + "appeared 20" + early)
+            self.assertIn("last stage appeared", ci.welcome_result(marker, ATTEMPT, "101", "launch"))
+            printer.assert_any_call("Welcome waiting on launch at navigation-policy (8 ms)", flush=True)
+            ready = "ready 8000" + early + "\nappeared 20"
+            marker.write_text(f"{ATTEMPT} 102 " + ready)
+            self.assertIn("No matching", ci.welcome_result(marker, ATTEMPT, "101", "launch"))
+            for report in (ready, "ready 8000\nload-request 5\nappeared 7\nnavigation-policy 8",
+                           "ready 8000\nload-request 5\nasset-request 12\nappeared 20"):
+                marker.write_text(PREFIX + report)
+                self.assertIsNone(ci.welcome_result(marker, ATTEMPT, "101", "launch"))
+            marker.write_text(PREFIX + ready.replace("8000", "8001"))
+            self.assertIn("eight seconds", ci.welcome_result(marker, ATTEMPT, "101", "launch"))
+
     def test_web_timings_are_bounded_history_only_and_cannot_replace_appearance(self):
         with tempfile.TemporaryDirectory() as tmp:
             marker = Path(tmp) / "receipt"
             marker.write_text(PREFIX + "appeared 15\nload-request 5\nappeared 10")
             self.assertRaises(ValueError, ci.read_welcome, marker, ATTEMPT)
-            for stage in ("load-request", "asset-request", "document-start", "document-end", "load-finished"):
+            for stage in ("load-request", "navigation-policy", "asset-request",
+                          "document-start", "document-end", "load-finished"):
                 marker.write_text(PREFIX + f"{stage} 15\nappeared 10")
                 self.assertRaises(ValueError, ci.read_welcome, marker, ATTEMPT)
             for invalid in ("load-request 1", "load-request 1\nloading 2\nappeared 3",
+                            "appeared 1\nnavigation-policy 2", "load-request 1\nnavigation-policy 2",
+                            "load-request 1\nnavigation-policy 2\nappeared 3\nnavigation-policy 4",
+                            "load-request 1\nnavigation-policy 3\nappeared 2",
                             "appeared 1\nasset-request 2", "load-request 1\nblocked 2\nappeared 3",
                             "appeared 1\nload-request 2", "appeared 1\ndocument-start 2",
                             "load-request 1\nload-finished 2\nappeared 3",

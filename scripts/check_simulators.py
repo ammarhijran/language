@@ -112,7 +112,7 @@ WELCOME_STAGES = {
     "intro", "storage", "erase", "course", "render", "handoff",
     "route", "heading", "language", "continue", "blocked",
 }
-WEB_TIMINGS = {"load-request", "asset-request", "document-start", "document-end", "load-finished"}
+WEB_TIMINGS = {"load-request", "navigation-policy", "asset-request", "document-start", "document-end", "load-finished"}
 HISTORY = WELCOME_STAGES | WEB_TIMINGS
 AFTER_APPEARANCE = (WELCOME_STAGES - {"appeared"}) | {"load-finished"}
 INVALID_REPORT = "Invalid Verbuzo Welcome report"
@@ -170,7 +170,7 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None):
         name, elapsed = observation(row)
         if name not in HISTORY or name in first or not prior <= elapsed <= ms:
             raise ValueError(INVALID_REPORT)
-        # Asset and document callbacks can follow the load request before
+        # Policy, asset and document callbacks can follow the load request before
         # viewDidAppear. They are diagnostics and cannot signal readiness.
         if name == "load-request" and first:
             raise ValueError(INVALID_REPORT)

@@ -63,11 +63,11 @@ export default function welcome(ctx, stepArg) {
       h('section', { class: 'welcome-hero' },
         h('img', { src: 'icons/icon.svg', alt: '', width: 64, height: 64 }),
         h('h1', null, 'Welcome to Verbuzo'),
-        h('p', null, 'Everyday words and phrases, and how to say them properly. Short lessons, spaced reviews and instant pronunciation feedback.')),
+        h('p', null, 'Learn everyday phrases with short lessons, spaced reviews and pronunciation feedback.')),
       h('section', { 'aria-labelledby': 'welcome-lang' },
-        h('h2', { class: 'section-title', id: 'welcome-lang' }, 'What would you like to learn?'),
+        h('h2', { class: 'section-title', id: 'welcome-lang' }, 'Choose a language'),
         h('div', { class: 'lang-grid' }, cards),
-        h('p', { class: 'hint' }, 'You can switch at any time - progress is kept for each language.')),
+        h('p', { class: 'hint' }, 'Switch anytime. Your progress is saved for each language.')),
     ];
     foot = [
       h('button', {

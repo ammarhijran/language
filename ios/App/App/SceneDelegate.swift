@@ -132,7 +132,12 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 };
                 const title = document.querySelector('.welcome-hero h1');
                 if (title?.textContent !== 'Welcome to Verbuzo' || !visible(title)) return 'heading';
-                if (!visible(document.querySelector('.welcome .lang-card'))) return 'language';
+                // The standard simulator profiles have room for the full chooser.
+                // A later row can be covered while the first still accepts a tap.
+                const cards = Array.from(document.querySelectorAll('.welcome button.lang-card'));
+                if (!['tr', 'uk', 'ja', 'ar'].every(code =>
+                    cards.some(card => card.querySelector('[lang="' + code + '"]') && visible(card))
+                )) return 'language';
                 if (!visible(document.querySelector('.welcome-foot .step-next'))) return 'continue';
                 return 'ready';
             })()
@@ -209,12 +214,18 @@ private struct WelcomeAssetRouter: Router {
 private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
     private static let channel = "verbuzoWelcome"
     private let observe: (String) -> Void
+    private weak var page: WKWebView?
 
     init(observe: @escaping (String) -> Void) {
         self.observe = observe
     }
 
     func install(on page: WKWebView) {
+        self.page = page
+        // Capacitor posts this on the main thread before routing navigation.
+        // Observe the decision without replacing its delegate or changing policy.
+        NotificationCenter.default.addObserver(self, selector: #selector(navigationPolicy(_:)),
+            name: .capacitorDecidePolicyForNavigationAction, object: nil)
         let content = page.configuration.userContentController
         content.add(self, contentWorld: .defaultClient, name: Self.channel)
         for time in [WKUserScriptInjectionTime.atDocumentStart, .atDocumentEnd] {
@@ -224,6 +235,14 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
             content.addUserScript(WKUserScript(source: source, injectionTime: time,
                                                forMainFrameOnly: true, in: .defaultClient))
         }
+    }
+
+    @objc private func navigationPolicy(_ notification: Notification) {
+        guard let page, let action = notification.object as? WKNavigationAction,
+              let frame = action.targetFrame, frame.isMainFrame, frame.webView === page,
+              isWatchPage(action.request.url) else { return }
+        NotificationCenter.default.removeObserver(self, name: .capacitorDecidePolicyForNavigationAction, object: nil)
+        observe("navigation-policy")
     }
 
     static func remove(from page: WKWebView?) {

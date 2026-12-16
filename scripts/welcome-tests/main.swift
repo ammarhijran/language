@@ -123,6 +123,8 @@ private func testAssetTiming() {
     var count = 0
     var timeline = WelcomeTimeline()
     timeline.observe(stage: "load-request", ms: 1)
+    timeline.observe(stage: "navigation-policy", ms: 4)
+    timeline.observe(stage: "navigation-policy", ms: 8)
     var router = WelcomeAssetRouter(FixtureRouter()) {
         count += 1
         timeline.observe(stage: "asset-request", ms: 10)
@@ -138,7 +140,7 @@ private func testAssetTiming() {
     }
     precondition(count == 3)
     let record = timeline.record(identity: "attempt 101", stage: "appeared", ms: 20)
-    precondition(record == "attempt 101 appeared 20\nload-request 1\nasset-request 10")
+    precondition(record == "attempt 101 appeared 20\nload-request 1\nnavigation-policy 4\nasset-request 10")
     print("Verified that the router forwards all requests and records only the first entry timing.")
 }
 

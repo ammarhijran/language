@@ -1157,6 +1157,97 @@ async function checkSyncRecovery(browser, os, fromWelcome) {
   } finally { await ctx.close(); }
 }
 
+// The first visible card alone cannot tell us whether the footer hides
+// a later choice. Let Tab scroll naturally and tap the actual hit point.
+async function checkWelcomeNavigation(browser, os) {
+  const shots = new Map();
+  const cards = ['tr', 'uk', 'ja', 'ar'].map(code => '.welcome .lang-card:has([lang=' + code + '])');
+  const next = '.welcome-foot .step-next';
+  for (const [width, height, textSize] of [[320, 568, 'm'], [320, 568, 'xl'], [360, 760, 'xl']]) {
+    const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
+    const scripts = requestedScripts(p);
+    const label = os + ' ' + width + 'x' + height + ' ' + textSize;
+    async function center(selector, focused = true) {
+      const result = await p.locator(selector).evaluate(async (el, focused) => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (focused && el !== document.activeElement) return 'focus on ' + document.activeElement.className;
+        const body = document.querySelector('.welcome-body');
+        if (document.documentElement.scrollWidth > innerWidth + 1 || body.scrollWidth > body.clientWidth + 1) {
+          return 'horizontal overflow';
+        }
+        const box = el.getBoundingClientRect();
+        const x = box.left + box.width / 2, y = box.top + box.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !el.contains(hit)) return 'center at ' + y + ' covered by ' + (hit?.className || 'viewport edge');
+        return { x, y };
+      }, focused);
+      assert.equal(typeof result, 'object', label + ' ' + selector + ' ' + result);
+      return result;
+    }
+    async function tab(selector, reverse = false) {
+      await p.keyboard.press(reverse ? 'Shift+Tab' : 'Tab');
+      await center(selector);
+    }
+    try {
+      if (textSize === 'xl') await p.addInitScript(() => {
+        if (!localStorage.getItem('lisan:v1')) {
+          localStorage.setItem('lisan:v1', JSON.stringify({ settings: { textSize: 'xl' }, progress: {} }));
+        }
+      });
+      await go('');
+      assert.equal(await p.locator('html').getAttribute('data-text-size'), textSize);
+      await p.locator('#view').focus();
+      for (const card of cards) await tab(card);
+      if (textSize === 'm' || width === 360) {
+        const name = width === 320 ? 'welcome-320-focus' : 'welcome-360-xl';
+        const filename = output && path.join(output, os + '-' + name + '.png');
+        shots.set(name, await p.screenshot({ path: filename, animations: 'disabled', caret: 'hide' }));
+      }
+      await p.keyboard.press('Enter');
+      assert.equal(await p.locator(cards[3]).getAttribute('aria-pressed'), 'true');
+      await tab(next);
+      await tab('.welcome-foot .ghost');
+      for (const control of [next, ...cards.slice().reverse()]) await tab(control, true);
+      for (const control of [...cards.slice(1), next]) await tab(control);
+      checkCourseRequests(scripts);
+      await p.keyboard.press('Enter');
+      await p.waitForURL('**/#/welcome/goal');
+      await p.locator('.welcome-speaker').waitFor();
+      await p.locator('#boot').waitFor({ state: 'detached' });
+      checkCourseRequests(scripts, 'ar');
+      await p.waitForFunction(() => document.activeElement.matches('.welcome-body h1'));
+      await tab('.welcome-skip', true);
+      await tab('.welcome-top [aria-label="Back"]', true);
+      await p.keyboard.press('Enter');
+      await p.locator('#welcome-lang').waitFor();
+      assert.equal(await p.locator(cards[3]).getAttribute('aria-pressed'), 'true');
+      if (width === 320) {
+        // Chromium exposes a real touch drag. Mobile WebKit supports taps only.
+        const body = p.locator('.welcome-body');
+        assert.equal(await body.evaluate(el => el.scrollTop), 0);
+        if (engine === 'chromium') {
+          const input = await ctx.newCDPSession(p);
+          const touch = (type, y) => input.send('Input.dispatchTouchEvent', {
+            type, touchPoints: y ? [{ x: width / 2, y }] : [],
+          });
+          const from = await body.evaluate(el => el.getBoundingClientRect().bottom - 20);
+          await touch('touchStart', from);
+          for (let y = from - 40; y > 0; y -= 40) await touch('touchMove', y);
+          await touch('touchEnd');
+          await input.detach();
+        } else await body.evaluate(el => el.scrollTo(0, el.scrollHeight));
+        await p.waitForFunction(() => document.querySelector('.welcome-body').scrollTop > 0);
+        const { x, y } = await center(cards[2], false);
+        await p.touchscreen.tap(x, y);
+        assert.equal(await p.locator(cards[2]).getAttribute('aria-pressed'), 'true');
+      }
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }
+  console.log(os, 'Welcome keyboard traversal, footer, Arabic course and scrolled touch checked');
+  return shots;
+}
+
 // Exercise the simulator's readiness predicate without using an Apple SDK.
 async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
@@ -1209,6 +1300,18 @@ async function checkWelcomeProbe(browser) {
         assert.equal(await p.evaluate(script), stage);
         await item.evaluate(el => el.style.removeProperty('visibility'));
       }
+      // Check each choice, including the second row. A missing card must
+      // fail even when all remaining cards are visible and enabled.
+      const cards = p.locator('.welcome .lang-card');
+      assert.equal(await cards.count(), 4);
+      for (const card of await cards.all()) {
+        await card.evaluate(el => { el.disabled = true; });
+        assert.equal(await p.evaluate(script), 'language');
+        await card.evaluate(el => { el.disabled = false; });
+      }
+      await cards.last().evaluate(el => { el.classList.replace('lang-card', 'missing-card'); });
+      assert.equal(await p.evaluate(script), 'language');
+      await p.locator('.missing-card').evaluate(el => { el.classList.replace('missing-card', 'lang-card'); });
       // An opacity-zero control can still win a hit test during the entrance.
       for (const [selector, stage] of [['.welcome-body', 'heading'], ['.welcome .lang-card', 'language'], ['.welcome-foot', 'continue']]) {
         const item = p.locator(selector).first();
@@ -1363,6 +1466,12 @@ async function checkWatch(browser) {
     await Promise.all(['ios', 'android'].map(os => checkDeferredRoutes(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkRouteRecovery(browser, os)));
     await Promise.all(['ios', 'android'].map(os => checkFirstRouteAndFocus(browser, os)));
+    const [appleChoices, androidChoices] = await Promise.all(
+      ['ios', 'android'].map(os => checkWelcomeNavigation(browser, os)));
+    for (const name of ['welcome-320-focus', 'welcome-360-xl']) {
+      assert.ok(appleChoices.get(name).equals(androidChoices.get(name)), 'Different keyboard focus in ' + name);
+    }
+    console.log('Two identical compact Welcome pairs with Arabic focused.');
     await checkWelcomeProbe(browser);
     await checkWindows(browser, false);
     await checkWindows(browser, true);
