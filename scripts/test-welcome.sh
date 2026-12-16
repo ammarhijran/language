@@ -13,6 +13,7 @@ scene=ios/App/App/SceneDelegate.swift
     echo "extension Controller {"
     sed -n '/^    private func checkWelcome(/,/^    }$/p' "$scene" | sed 's/DispatchQueue.main.asyncAfter/PollQueue.main.asyncAfter/'
     echo '}'
+    sed -n '/^private struct WelcomePageTiming {/,/^}$/p' "$scene"
     echo "extension WelcomeDocumentObserver {"
     sed -n '/^    static func sample(_ message: WKScriptMessage,/,/^    }$/p' "$scene"
     echo '}'

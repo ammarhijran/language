@@ -402,18 +402,23 @@ private func testWebClock() {
     rejected { $0.body = "web-clock 12" }
     precondition(WelcomeDocumentObserver.sample(message, from: nil) == nil)
 
-    func receipt(_ first: Any, expected: String = "") {
+    func receipt(_ first: Any, followUp: [[Any]] = [], expected: String = "") {
         var timeline = WelcomeTimeline()
         timeline.observe(stage: "load-request", ms: 1)
         var sample = message
         sample.body = first
-        let (stage, clock) = WelcomeDocumentObserver.sample(sample, from: page)!
-        timeline.observe(stage: stage, ms: 12, webClock: clock)
+        let (stage, timing) = WelcomeDocumentObserver.sample(sample, from: page)!
+        timeline.observe(stage: stage, ms: 12, timing: timing)
+        for body in followUp {
+            sample.body = body
+            let (later, response) = WelcomeDocumentObserver.sample(sample, from: page)!
+            timeline.observe(stage: later, ms: 13, timing: response)
+        }
         let history = "\nload-request 1\nearly-document 12"
         let interim = timeline.record(identity: "attempt 101", stage: "appeared", ms: 14)
         precondition(interim == "attempt 101 appeared 14" + history)
         // A later clock must never replace the first one or fill in a missing value.
-        timeline.observe(stage: "early-document", ms: 15, webClock: 99)
+        timeline.observe(stage: "early-document", ms: 15, timing: WelcomePageTiming(["early-document", 99]))
         let ready = timeline.record(identity: "attempt 101", stage: "ready", ms: 8_001)
         precondition(ready == "attempt 101 ready 8001" + history + "\nappeared 14" + expected)
     }
@@ -423,8 +428,35 @@ private func testWebClock() {
     }
     let invalid: [Any] = [false, true, NSNull(), "3", -1, 1.5, 60_001, Double.infinity, Double.nan]
     for raw in invalid { receipt(["early-document", raw] as [Any]) }
+    rejected { $0.body = ["early-document", 12, 3, 4, 5] }
+    rejected { $0.body = ["web-response", 12, 3, 4] }
+    rejected { $0.body = ["web-response", 12, 3, 4, 20]; $0.frameInfo.isMainFrame = false }
+    rejected { $0.body = ["web-response", 12, 3, 4, 20]; $0.frameInfo.webView = other }
+    let early: [Any] = ["early-document", 12]
+    let full: [Any] = ["web-response", 12, 2, 16, 20]
+    let partial: [Any] = ["web-response", 12, 0, 19, 21]
+    receipt(early, followUp: [full, partial],
+            expected: "\nweb-response-start 2\nweb-response-end 16\nweb-response-clock 20\nweb-clock 12")
+    receipt(early, followUp: [partial], expected: "\nweb-response-end 19\nweb-response-clock 21\nweb-clock 12")
+    receipt(early, followUp: [["web-response", 12, 1, 0, 12]],
+            expected: "\nweb-response-start 1\nweb-response-clock 12\nweb-clock 12")
+    receipt("early-document", followUp: [full])
+    receipt(early, followUp: [early, full], expected: "\nweb-clock 12")
+    receipt(early, followUp: [["web-response", 13, 1, 2, 14]], expected: "\nweb-clock 12")
+    receipt(["early-document", 60000] as [Any], followUp: [["web-response", 60000, 60000, 60000, 60000]],
+            expected: "\nweb-response-start 60000\nweb-response-end 60000\nweb-response-clock 60000\nweb-clock 60000")
+    for raw in invalid {
+        for index in 1...4 {
+            var values = full
+            values[index] = raw
+            rejected { $0.body = values }
+        }
+    }
+    for (start, end, sampled) in [(0, 0, 12), (3, 2, 12), (13, 0, 12), (4, 13, 12), (1, 2, 11)] {
+        rejected { $0.body = ["web-response", 12, start, end, sampled] }
+    }
     var absent = WelcomeTimeline()
-    absent.observe(stage: "load-request", ms: 1, webClock: 3)
+    absent.observe(stage: "load-request", ms: 1, timing: WelcomePageTiming(["early-document", 3]))
     let ready = absent.record(identity: "attempt 101", stage: "ready", ms: 20)
     precondition(ready == "attempt 101 ready 20\nload-request 1")
     print("Verified isolated renderer samples, bounded numeric values and final-only clock reporting.")

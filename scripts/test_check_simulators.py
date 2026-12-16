@@ -409,6 +409,66 @@ class SimulatorTests(unittest.TestCase):
             self.assertIn("same process", result)
             printer.assert_not_called()
 
+    def test_page_response_is_optional_and_printed_only_after_process_verification(self):
+        history = "\nload-request 1\nappeared 10\nearly-document 75"
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            for native, start, end, response, clock in [
+                    (8000, 1, None, 1, 0), (8001, 11, 22, 33, 15),
+                    (7999, None, 4, 8, 1), (7998, 60000, 60000, 60000, 60000)]:
+                with self.subTest(native=native):
+                    printer.reset_mock()
+                    suffix = ""
+                    expected = []
+                    for event, value in (("start", start), ("end", end), ("clock", response)):
+                        if value is not None:
+                            suffix += f"\nweb-response-{event} {value}"
+                            expected.append(f"Welcome page response {event} {value} ms on relaunch")
+                    expected.append(f"Welcome page clock {clock} ms at early-document on relaunch")
+                    marker.write_text(PREFIX + f"ready {native}" + history + suffix + f"\nweb-clock {clock}")
+                    with patch.object(ci, "process_command", return_value="/App"):
+                        result = ci.welcome_result(marker, ATTEMPT, "101", "relaunch", expected_command="/App")
+                    self.assertEqual(result, None if native <= 8000 else "Welcome exceeded eight seconds on relaunch")
+                    messages = [c.args[0] for c in printer.call_args_list]
+                    self.assertEqual([msg for msg in messages if msg.startswith("Welcome page ")], expected)
+                    self.assertFalse(any("web-response" in msg for msg in messages))
+            printer.reset_mock()
+            with patch.object(ci, "process_command", return_value="other"):
+                result = ci.welcome_result(marker, ATTEMPT, "101", "launch", expected_command="/App")
+            self.assertIn("same process", result)
+            printer.assert_not_called()
+
+    def test_page_response_rejects_invalid_or_misplaced_values_without_printing(self):
+        ready = "ready 101\nload-request 1\nappeared 10\nearly-document 75"
+        start, end = "\nweb-response-start 2", "\nweb-response-end 4"
+        response, clock = "\nweb-response-clock 6", "\nweb-clock 5"
+        suffix = response + clock
+        invalid = [
+            ready + start, ready + start + end, ready + start + response, ready + suffix,
+            ready + end + clock, ready + start + clock, ready + start + end + clock,
+            ready + end + start + suffix, ready + start + start + suffix,
+            ready + start + end + end + suffix, ready + end + response + suffix,
+            ready + response + end + clock, ready + start + clock + response,
+            ready + start + "\nloading 80" + suffix, ready + start + response + "\nweb-clock 7",
+            ready + start + "\nweb-response-end 1" + suffix,
+            ready + "\nweb-response-start 7" + suffix, ready + "\nweb-response-end 7" + suffix,
+            ready + start + end + response + "\nweb-clock 60001",
+            ready.replace("ready", "loading") + start + end + suffix,
+            ready.replace("early-document", "document-start") + start + end + suffix,
+        ]
+        for value in ("", "0", "02", " 2", "+2", "-1", "2 ", "2.0", "2e0", "60001", "٢", "2 private"):
+            invalid.append(ready + "\nweb-response-start " + value + suffix)
+            invalid.append(ready + "\nweb-response-end " + value + suffix)
+            invalid.append(ready + start + "\nweb-response-clock " + value + "\nweb-clock 1")
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            for report in invalid:
+                with self.subTest(report=report):
+                    marker.write_bytes((PREFIX + report).encode("utf-8"))
+                    self.assertEqual(ci.welcome_result(marker, ATTEMPT, "101", "launch"),
+                                     "Invalid Verbuzo Welcome report on launch")
+            printer.assert_not_called()
+
     def test_page_clock_requires_a_final_local_measurement_and_strict_integer(self):
         history = "ready 101\nload-request 1\nappeared 10\nearly-document 75"
         with tempfile.TemporaryDirectory() as tmp:

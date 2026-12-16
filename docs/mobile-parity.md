@@ -160,6 +160,10 @@ The opt-in simulator build also records eight optional observations on that same
 
 A final ready report can also carry `web-clock N` with the first `early-document` sample. The isolated script reads the page's own `performance.now()` before posting that message. The reader accepts whole milliseconds from 0 through 60,000 and requires the matching native observation. This clock starts at the page time origin. The native series starts at controller creation and includes delivery to the main actor. Record the two separately. Neither the optional value nor its absence changes the eight-second limit. An invalid marker fails validation.
 
+The first document script registers a one-time listener for `DOMContentLoaded` in the isolated WebKit world. On some WebKit builds the navigation entry only becomes available after the first script. The same document can then report `web-response-start` or `web-response-end`, or both in that order, followed by `web-response-clock` and the original `web-clock`. A zero or submillisecond response time is omitted. A custom scheme may omit either or both values. The two clock readings and the response times share the page time origin. They are whole milliseconds bounded to 60 seconds. A second navigation cannot complete an earlier sample. No URL, headers or resource metadata are sent.
+
+When both response times are available, subtract start from end. Rounded values can coincide. When only the end is available, compare it with the initial page clock. The response can finish after the first script starts. Use the second clock to check when WebKit was sampled. Keep missing values blank. The first control still has to pass the same visibility, foreground, process and eight-second checks.
+
 Capacitor currently serves the entry file synchronously. For a main-thread request, the time from `asset-route` to `asset-request` includes that work and any wait for the queue. It provides an upper bound, rounded to milliseconds. The gap to `early-document` includes WebKit startup and message delivery. The two document-start callbacks can arrive together even if their scripts ran at different times. Keep the observed order and omit missing or reversed intervals. None of these diagnostics can make a late launch pass.
 
 When the loading page is still present, use the fixed phase codes to narrow the search. The code records where the app was observed, without logging settings, course names, progress, URLs or errors. Slow-load recovery does not change the eight-second readiness limit.
@@ -183,6 +187,17 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49875975203](https://github.com/ammarhijran/language/actions/runs/49875975203) at `52cf19bf` built the iOS app. Both first launches exceeded eight seconds. Both relaunches passed. These readings predate the response timing fields.
+
+| iOS 26.5 simulator | Asset request callback | Earliest document callback | WebKit page clock at that script | Welcome | Relaunch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iPhone 14 Pro Max | 5.114 s | 12.590 s | 7.419 s | 14.260 s | 4.793 s |
+| iPad mini A17 Pro | 5.161 s | 11.978 s | 6.791 s | 13.820 s | 5.043 s |
+
+The controller waited 7.476 s on iPhone and 6.817 s on iPad between the asset request callback and the first document callback. The second document-start callback followed 8 ms and 3 ms later. These intervals do not isolate script execution or delivery time. Both first runs had already missed the target before the earliest callback. The standalone Apple Watch Series 6 simulator stayed open through both eight-second samples. All 122 web assets and the Capacitor configuration matched Android build 403.
+
+[Both attempts](https://github.com/ammarhijran/language/actions/runs/49866436535) for `2b97d1f2` ended before a Mac runner became available. Neither attempt supplied an app timing.
 
 [Run 49862751634](https://github.com/ammarhijran/language/actions/runs/49862751634) at `09374b34` could not get a hosted Mac runner. It produced no launch results. The post-boot inventory retry passed the local timeout and identity tests. Recheck on a Mac with a fresh iPad simulator.
 

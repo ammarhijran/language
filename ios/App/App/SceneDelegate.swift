@@ -157,9 +157,9 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         // Capacitor creates the WebView in loadView and starts loading in
         // super.viewDidLoad(). Leave its navigation delegate in place.
         if welcomeAttempt != nil, let page = webView {
-            let observer = WelcomeDocumentObserver { [weak self] stage, webClock in
+            let observer = WelcomeDocumentObserver { [weak self] stage, timing in
                 guard let self else { return }
-                self.timeline.observe(stage: stage, ms: self.elapsedMS, webClock: webClock)
+                self.timeline.observe(stage: stage, ms: self.elapsedMS, timing: timing)
             }
             observer.install(on: page)
             timeline.observe(stage: "load-request", ms: elapsedMS)
@@ -405,15 +405,47 @@ private struct WelcomeAssetRouter: Router {
     }
 }
 
+// Keep the renderer's time origin separate from controller uptime. Missing or
+// unsupported navigation timing must never invalidate the first document sample.
+private struct WelcomePageTiming {
+    let clock: Int
+    let responseStart: Int?
+    let responseEnd: Int?
+    let responseClock: Int?
+
+    init?(_ values: [Any]) {
+        func milliseconds(_ value: Any) -> Int? {
+            guard let number = value as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(),
+                  let ms = Int(exactly: number), (0...60_000).contains(ms) else { return nil }
+            return ms
+        }
+        guard values.count == 2 || values.count == 5, let clock = milliseconds(values[1]) else { return nil }
+        self.clock = clock
+        if values.count == 5 {
+            guard let start = milliseconds(values[2]), let end = milliseconds(values[3]),
+                  let sampled = milliseconds(values[4]), clock <= sampled,
+                  start > 0 || end > 0, start <= sampled, end <= sampled,
+                  end == 0 || start <= end else { return nil }
+            responseStart = start == 0 ? nil : start
+            responseEnd = end == 0 ? nil : end
+            responseClock = sampled
+        } else {
+            responseStart = nil
+            responseEnd = nil
+            responseClock = nil
+        }
+    }
+}
+
 // The observer lives in a WebKit content world isolated from page scripts.
 // Timestamp receipt on the main actor, using the controller's monotonic clock.
 @MainActor
 private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
     private static let channel = "verbuzoWelcome"
-    private let observe: (String, NSNumber?) -> Void
+    private let observe: (String, WelcomePageTiming?) -> Void
     private weak var page: WKWebView?
 
-    init(observe: @escaping (String, NSNumber?) -> Void) {
+    init(observe: @escaping (String, WelcomePageTiming?) -> Void) {
         self.observe = observe
     }
 
@@ -433,14 +465,31 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
     // still includes dispatch to the main actor and governs readiness.
     private static let earlyDocumentScript = """
         (() => {
-            let sample = 'early-document';
+            const send = value => window.webkit?.messageHandlers?.verbuzoWelcome?.postMessage(value);
+            let early;
             try {
                 const raw = performance.now();
-                if (Number.isFinite(raw) && raw >= 0 && raw <= 60000) {
-                    sample = ['early-document', Math.floor(raw)];
-                }
+                if (Number.isFinite(raw) && raw >= 0 && raw <= 60000) early = Math.floor(raw);
             } catch {}
-            window.webkit?.messageHandlers?.verbuzoWelcome?.postMessage(sample);
+            if (early === undefined) return send('early-document');
+            send(['early-document', early]);
+            // WebKit may publish no navigation entry until after the first script.
+            // Keep this callback on the same document, outside the page world.
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    const entry = performance.getEntriesByType?.('navigation')?.[0];
+                    if (!entry) return;
+                    const start = entry.responseStart;
+                    const end = entry.responseEnd;
+                    const now = performance.now();
+                    if (!Number.isFinite(now) || now < early || now > 60000) return;
+                    const valid = t => t === undefined || (Number.isFinite(t) && t >= 0 && t <= now);
+                    if (!valid(start) || !valid(end) || (end > 0 && start > end)) return;
+                    // A zero tick means unavailable. Never send URLs or resource metadata.
+                    const first = Math.floor(start || 0), last = Math.floor(end || 0);
+                    if (first || last) send(['web-response', early, first, last, Math.floor(now)]);
+                } catch {}
+            }, { once: true });
         })()
         """
 
@@ -465,20 +514,21 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
             forName: channel, contentWorld: .defaultClient)
     }
 
-    static func sample(_ message: WKScriptMessage, from page: WKWebView?) -> (String, NSNumber?)? {
+    static func sample(_ message: WKScriptMessage, from page: WKWebView?) -> (String, WelcomePageTiming?)? {
         guard let page, message.webView === page, message.frameInfo.webView === page,
               message.frameInfo.isMainFrame, isWatchPage(message.frameInfo.request.url) else { return nil }
         if let stage = message.body as? String, ["early-document", "document-start", "document-end"].contains(stage) {
             return (stage, nil)
         }
-        guard let pair = message.body as? [Any], pair.count == 2,
-              pair[0] as? String == "early-document" else { return nil }
-        return ("early-document", pair[1] as? NSNumber)
+        guard let values = message.body as? [Any], let stage = values.first as? String else { return nil }
+        if stage == "early-document", values.count == 2 { return (stage, WelcomePageTiming(values)) }
+        guard stage == "web-response", values.count == 5, let timing = WelcomePageTiming(values) else { return nil }
+        return (stage, timing)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let (stage, webClock) = Self.sample(message, from: page) else { return }
-        observe(stage, webClock)
+        guard let (stage, timing) = Self.sample(message, from: page) else { return }
+        observe(stage, timing)
     }
 }
 
@@ -489,15 +539,27 @@ private struct WelcomeTimeline {
     private var lastStage = ""
     private var first: [(stage: String, ms: UInt64)] = []
     private var changed = false
-    private var webClockMS: Int?
+    private var pageTiming: WelcomePageTiming?
+    private var awaitingResponse = false
 
-    mutating func observe(stage: String, ms: UInt64, webClock: NSNumber? = nil) {
-        guard !first.contains(where: { $0.stage == stage }) else { return }
+    mutating func observe(stage: String, ms: UInt64, timing: WelcomePageTiming? = nil) {
+        // A second navigation must not complete the first document's sample,
+        // even if both page clocks rounded to the same millisecond.
+        if stage == "web-response" {
+            if awaitingResponse, let timing, timing.responseClock != nil, timing.clock == pageTiming?.clock {
+                pageTiming = timing
+                awaitingResponse = false
+            }
+            return
+        }
+        if first.contains(where: { $0.stage == stage }) {
+            if stage == "early-document" { awaitingResponse = false }
+            return
+        }
         first.append((stage, ms))
-        if stage == "early-document", let webClock,
-           CFGetTypeID(webClock) == CFNumberGetTypeID(),
-           let elapsed = Int(exactly: webClock), (0...60_000).contains(elapsed) {
-            webClockMS = elapsed
+        if stage == "early-document" {
+            pageTiming = timing
+            awaitingResponse = timing != nil
         }
         changed = true
     }
@@ -509,7 +571,12 @@ private struct WelcomeTimeline {
         for item in first {
             sample += "\n\(item.stage) \(item.ms)"
         }
-        if stage == "ready", let webClockMS { sample += "\nweb-clock \(webClockMS)" }
+        if stage == "ready", let timing = pageTiming {
+            if let start = timing.responseStart { sample += "\nweb-response-start \(start)" }
+            if let end = timing.responseEnd { sample += "\nweb-response-end \(end)" }
+            if let collected = timing.responseClock { sample += "\nweb-response-clock \(collected)" }
+            sample += "\nweb-clock \(timing.clock)"
+        }
         if stage != "ready" { observe(stage: stage, ms: ms) }
         changed = false
         return sample

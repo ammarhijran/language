@@ -244,6 +244,8 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Continuous learning
 
+On a slow simulator launch, compare the first local response and the early document sample before changing lesson scripts, voice discovery or the intro. Use one time origin per interval. The [recorded iPhone and iPad runs](docs/mobile-parity.md#recorded-runs) both missed eight seconds before the earliest document callback. Keep the original readiness limit and recheck physical taps separately.
+
 Type a Search or Phrasebook query and open Settings in the same event loop turn. A delayed results update could rewrite the Settings address and break reload. Keep address updates bound to their view. Save the pending query before the Settings link opens so Back can restore it. Test reload and Back separately.
 
 For iOS startup, check native calls before and after the first audio action. Opening a course used to request all installed voices even when no sound was needed. The iOS plugin enumerates voices on the bridge queue. Keep Welcome and Goal free of that request. Test both a first tap on Play and a first visit to Sound check. Both paths should share a pending lookup and refresh on return from Settings. Android still warms its speech service on launch. Measure time to the first document and first usable control separately.

@@ -134,6 +134,36 @@ def observation(row):
     return match[1], int(match[2])
 
 
+def _page_timings(rows, stage):
+    """Consume only the ordered, optional renderer footer. Its clock has a separate origin."""
+    def take(name):
+        if not rows or not rows[-1].startswith(name + " "):
+            return None
+        value = rows.pop()[len(name) + 1:]
+        if not re.fullmatch(r"0|[1-9][0-9]{0,4}", value):
+            raise ValueError(INVALID_REPORT)
+        return int(value)
+
+    clock = take("web-clock")
+    response_clock = take("web-response-clock")
+    end = take("web-response-end")
+    start = take("web-response-start")
+    if clock is not None and (stage != "ready" or clock > 60_000):
+        raise ValueError(INVALID_REPORT)
+    # The navigation entry may appear after the early document clock sample.
+    # WebKit can omit either endpoint. Bound each by the later sample.
+    if (response_clock is not None) != (start is not None or end is not None):
+        raise ValueError(INVALID_REPORT)
+    if response_clock is not None:
+        if clock is None or not clock <= response_clock <= 60_000:
+            raise ValueError(INVALID_REPORT)
+        if any(ms is not None and not 1 <= ms <= response_clock for ms in (start, end)):
+            raise ValueError(INVALID_REPORT)
+        if start is not None and end is not None and start > end:
+            raise ValueError(INVALID_REPORT)
+    return clock, start, end, response_clock
+
+
 def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=None):
     """Ignore missing or foreign receipts. Never retry a malformed matching snapshot."""
     if (not isinstance(attempt, str)
@@ -166,13 +196,7 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=
         raise ValueError(INVALID_REPORT)
     header, *rows = report.split("\n")
     stage, ms = observation(header)
-    # An optional page-relative duration on a final receipt. Never put a
-    # renderer clock value into the controller's monotonic history.
-    web_clock = None
-    if rows and rows[-1].startswith("web-clock "):
-        _, web_clock = observation(rows.pop())
-        if stage != "ready" or web_clock > 60_000:
-            raise ValueError(INVALID_REPORT)
+    web_clock, response_start, response_end, response_clock = _page_timings(rows, stage)
     if (stage != "ready" and stage not in WELCOME_STAGES) or len(rows) > len(HISTORY):
         raise ValueError(INVALID_REPORT)
     first = {}
@@ -197,6 +221,9 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None, diagnostics=
         raise ValueError(INVALID_REPORT)
     if diagnostics is not None:
         diagnostics["web_clock"] = web_clock
+        diagnostics["web_response_start"] = response_start
+        diagnostics["web_response_end"] = response_end
+        diagnostics["web_response_clock"] = response_clock
     if history is not None:
         history.update(first)
         history.setdefault(stage, ms)
@@ -247,6 +274,10 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
             if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
         if stage == "ready":
+            for event in ("start", "end", "clock"):
+                value = diagnostics.get(f"web_response_{event}")
+                if value is not None:
+                    print(f"Welcome page response {event} {value} ms on {phase}", flush=True)
             clock = diagnostics.get("web_clock")
             if clock is not None:
                 print(f"Welcome page clock {clock} ms at early-document on {phase}", flush=True)
