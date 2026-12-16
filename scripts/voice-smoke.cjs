@@ -1,7 +1,7 @@
-// Optional. Run node scripts/voice-smoke.cjs with Playwright and Chromium installed.
+// Optional. Run node scripts/voice-smoke.cjs with Playwright and Chromium or WebKit installed.
 // Render offline in memory so even a previous Azure trial can't change this check.
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 
 async function check(page) {
   const { reviewPage } = await import('./voice-trial.mjs');
@@ -22,11 +22,46 @@ async function check(page) {
   const audio = page.locator('audio');
   assert.equal(await tabs.count(), 5);
 
+  // Holding Enter must not keep toggling playback. Releasing Space after
+  // leaving the window must not start a sample in an inactive tab.
+  await pair.focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  assert.equal(await pair.innerText(), 'Stop');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await pair.innerText(), 'Play both');
+  await page.keyboard.down('Space');
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  await page.keyboard.up('Space');
+  assert.equal(await pair.innerText(), 'Play both');
+  await page.keyboard.press('Space');
+  assert.equal(await pair.innerText(), 'Stop');
+  await pair.tap();
+
+  async function checkSpeed(speed) {
+    assert.equal(await page.locator('#speed [aria-pressed=true]').getAttribute('value'), String(speed));
+    assert.deepEqual(await audio.evaluateAll(players => players.map(a => [a.playbackRate, a.preservesPitch])),
+      [[speed, true], [speed, true]]);
+  }
+  await checkSpeed(1);
+  await page.locator('#speed button[value="0.85"]').tap();
+  await checkSpeed(0.85);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+
   // Keep a reference to the original player. A language change replaces its DOM node.
   const oldPlayer = await audio.first().elementHandle();
   await pair.tap();
   await page.waitForFunction(() => document.querySelector('audio').currentTime > 0);
   await tabs.nth(1).tap();
+  await checkSpeed(0.85);
+  await page.locator('#speed button[value="1.15"]').tap();
+  await checkSpeed(1.15);
+  await page.locator('#speed button[value="1"]').tap();
+  await checkSpeed(1);
   assert.ok(await oldPlayer.evaluate(player => player.paused));
   assert.equal(await pair.textContent(), 'Play both');
   await pair.tap();
@@ -55,11 +90,12 @@ async function check(page) {
   await clips.last().tap();
 
   // A system pause or a hidden document must retire the whole sequence.
-  for (const reason of ['pause', 'hide']) {
+  for (const reason of ['pause', 'hide', 'blur']) {
     await pair.tap();
     await page.waitForFunction(() => document.querySelector('audio').currentTime > 0);
     await page.evaluate(reason => {
       if (reason === 'pause') document.querySelector('audio').pause();
+      else if (reason === 'blur') window.dispatchEvent(new Event('blur'));
       else {
         Object.defineProperty(document, 'hidden', { configurable: true, value: true });
         document.dispatchEvent(new Event('visibilitychange'));
@@ -101,7 +137,11 @@ async function check(page) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
+  const engine = process.env.MOBILE_BROWSER || 'chromium';
+  assert.ok(['chromium', 'webkit'].includes(engine));
+  const browser = engine === 'webkit'
+    ? await webkit.launch({ executablePath: process.env.SMOKE_WEBKIT })
+    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
   try {
     const page = await browser.newPage({
       offline: true, isMobile: true, hasTouch: true, viewport: { width: 320, height: 812 },

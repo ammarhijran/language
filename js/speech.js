@@ -518,23 +518,23 @@ function nativeError(err) {
 let microphone;
 let captureRevision = 0;
 let nativeListener;
-// On iPhone the system permission alert itself makes the app inactive. Keep
-// only that request, never an active recorder or an earlier comparison.
+// A system permission sheet can interrupt either phone. Keep only that
+// request through temporary inactivity, never live input or a comparison.
 let inactive = false;
-let iosPrompt;
+let permissionPrompt;
 // Count pending voice lookups and permission prompts as well as live audio.
-export const nativeAudioBusy = () => !!(inactive || microphone || iosPrompt || interruptNativeSpeech);
+export const nativeAudioBusy = () => !!(inactive || microphone || permissionPrompt || interruptNativeSpeech);
 function finishPrompt(owner) {
-  if (iosPrompt?.owner !== owner) return;
-  iosPrompt.resume?.();
-  iosPrompt = null;
+  if (permissionPrompt?.owner !== owner) return;
+  permissionPrompt.resume?.();
+  permissionPrompt = null;
 }
 function waitForActivation(owner) {
   // The user can take as long as needed to grant permission. Bound only
   // the interval between a grant and the app regaining focus.
   return new Promise(resolve => {
     const timer = setTimeout(() => owner.abort(), 2000);
-    iosPrompt.resume = () => { clearTimeout(timer); resolve(); };
+    permissionPrompt.resume = () => { clearTimeout(timer); resolve(); };
   });
 }
 if (NATIVE && hasPlugin('SpeechRecognition')) {
@@ -546,7 +546,7 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
   }).catch(() => {});
 }
 function interruptCapture(reason) {
-  if (reason !== 'inactive' || !microphone || iosPrompt?.owner !== microphone) {
+  if (reason !== 'inactive' || !microphone || permissionPrompt?.owner !== microphone) {
     captureRevision++; // also invalidate any pending language retry between recognisers
     microphone?.abort();
   }
@@ -564,29 +564,25 @@ function endCapture(owner) {
   finishPrompt(owner);
   if (microphone === owner) microphone = null;
 }
-if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
+if (NATIVE && hasPlugin('App')) {
+  // Capacitor on Android emits pause at onPause, even while the activity
+  // remains visible. Only onStop sends isActive:false. iOS reverses these
+  // roles. Both send isActive:true when the app becomes active again.
+  const android = nativePlatform() === 'android';
+  onAppPause(android ? () => {
+    inactive = true;
+    interruptCapture('inactive');
+  } : interruptCapture);
   plugin('App').addListener('appStateChange', (state) => {
     if (state?.isActive === false) {
       inactive = true;
-      interruptCapture();
+      interruptCapture(android ? 'background' : 'inactive');
     } else if (state?.isActive === true) {
       inactive = false;
-      checkRecognition();
+      if (permissionPrompt?.resume) finishPrompt(permissionPrompt.owner);
+      if (android) checkRecognition();
     }
   }).catch(() => {});
-} else if (NATIVE) {
-  onAppPause(interruptCapture);
-  if (nativePlatform() === 'ios' && hasPlugin('App')) {
-    plugin('App').addListener('appStateChange', state => {
-      if (state?.isActive === false) {
-        inactive = true;
-        interruptCapture('inactive');
-      } else if (state?.isActive === true) {
-        inactive = false;
-        if (iosPrompt?.resume) finishPrompt(iosPrompt.owner);
-      }
-    }).catch(() => {});
-  }
 } else if (typeof document !== 'undefined') {
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) interruptCapture(); });
 }
@@ -595,6 +591,7 @@ if (typeof window !== 'undefined') window.addEventListener?.('pagehide', interru
 function listenNative({ lang, maxAlternatives, timeout, long }) {
   const ios = nativePlatform() === 'ios';
   const aborted = { ok: false, error: 'aborted' };
+  if (inactive) return { result: Promise.resolve(aborted), stop() {} };
   const owner = beginCapture();
   let stopped = false;
   let started = false;
@@ -618,7 +615,6 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
   owner.signal.addEventListener('abort', () => { stop(); finish(aborted); });
   const attempt = (async () => {
     try {
-      if (inactive) return aborted;
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
         // Report an unsupported locale separately from a failed lookup.
@@ -640,8 +636,10 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       // the microphone permission too before starting the recording timer.
       let perm = ios ? null : await STT.checkPermissions();
       if (stopped) return aborted;
-      if (ios) iosPrompt = { owner };
-      if (perm?.speechRecognition !== 'granted') perm = await STT.requestPermissions();
+      if (perm?.speechRecognition !== 'granted') {
+        permissionPrompt = { owner };
+        perm = await STT.requestPermissions();
+      }
       if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
       if (inactive) await waitForActivation(owner);
@@ -857,7 +855,7 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   try {
     // getUserMedia cannot be cancelled. Free the UI immediately on abort,
     // and release any late grant without letting it start a new recorder.
-    if (NATIVE && nativePlatform() === 'ios') iosPrompt = { owner };
+    if (NATIVE) permissionPrompt = { owner };
     const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
       stream = granted;
       if (settled) release();

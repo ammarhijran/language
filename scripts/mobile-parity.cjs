@@ -58,6 +58,9 @@ function bridge({ os, locales, simulateOffline, fresh }) {
       this.service = available;
       this.active(true);
     },
+    // Android onPause can occur before or without onStop. A permission
+    // sheet can cause a temporary interruption on either platform.
+    cover() { if (os === 'android') this.emit('pause'); else this.active(false); },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
   };
   // WebKit can ignore assignments to the native getUserMedia method.
@@ -199,6 +202,30 @@ const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.eval
   return accepted;
 }, detail);
 
+// The same spelling also appears in an Egyptian example. A word card
+// must retain its own variety and pronunciation across every playback path.
+async function checkEntryVoice(p, go) {
+  const expectVoice = async (action, label) => {
+    const before = await p.evaluate(() => mock.spoken);
+    await action();
+    await p.waitForFunction(n => mock.spoken > n, before);
+    assert.equal(await p.evaluate(() => mock.voice), 'ar-SA', label);
+  };
+  await expectVoice(() => p.locator('#voice').selectOption('ar-SA'), 'explicit Standard Arabic');
+  const autoplay = p.getByLabel('Play words automatically');
+  await autoplay.check();
+  for (const route of ['word/فرن', 'speak/drill/words/فرن']) {
+    await expectVoice(() => go(route), 'autoplay ' + route);
+    await expectVoice(() => p.locator('.audio-controls .primary').first().click(), 'replay ' + route);
+  }
+  await go('known/kitchen');
+  await expectVoice(() => p.locator('.known-list .play[aria-label*="فُرْن"]').click(), 'known word');
+  await go('settings/audio');
+  await autoplay.uncheck();
+  await expectVoice(() => p.locator('#voice').selectOption(''), 'restore Standard Arabic automatic');
+  assert.equal(await p.locator('#voice-eg').inputValue(), 'eg2');
+}
+
 async function check(browser, os) {
   verifyBundle(os);
   const { width, height } = phones[os];
@@ -294,15 +321,12 @@ async function check(browser, os) {
   await p.waitForFunction(() => !!mock.allow);
   await button('Next').click();
   await p.evaluate(() => { mock.allow(); mock.mic = 'granted'; });
-  if (os === 'ios') await p.evaluate(() => { delete mock.allow; mock.mic = 'pending'; });
+  await p.evaluate(() => { delete mock.allow; mock.mic = 'pending'; });
   await mic.click();
-  if (os === 'ios') {
-    // The permission sheet makes the app inactive without backgrounding it.
-    await p.waitForFunction(() => !!mock.allow);
-    await p.evaluate(() => { mock.active(false); mock.allow(); mock.mic = 'granted'; });
-    assert.equal(await p.evaluate(() => mock.starts), 0);
-    await p.evaluate(() => mock.active(true));
-  }
+  await p.waitForFunction(() => !!mock.allow);
+  await p.evaluate(() => { mock.cover(); mock.allow(); mock.mic = 'granted'; });
+  assert.equal(await p.evaluate(() => mock.starts), 0, 'permission must wait for activation');
+  await p.evaluate(() => mock.active(true));
   await p.waitForFunction(() => mock.starts === 1);
   assert.equal(await requestPractice(p), false, 'watch cannot interrupt scoring');
   if (os === 'android') {
@@ -310,7 +334,7 @@ async function check(browser, os) {
     assert.equal(await button('Stop listening').isEnabled(), true);
     assert.equal(await p.evaluate(() => mock.stops), 0);
   }
-  await p.evaluate(() => { mock.active(false); mock.respond(); });
+  await p.evaluate(() => { mock.cover(); mock.respond(); });
   await mic.waitFor();
   if (os === 'android') assert.equal(await mic.isDisabled(), true);
   assert.equal(await p.evaluate(() => mock.stops), 1);
@@ -332,20 +356,18 @@ async function check(browser, os) {
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
   await p.evaluate(() => mock.active(true));
-  if (os === 'ios') {
-    await p.evaluate(() => { mock.holdRecording = true; });
-    await button('Record myself').click();
-    await p.waitForFunction(() => !!mock.grantRecording);
-    await p.evaluate(() => { mock.active(false); mock.grantRecording(); mock.holdRecording = false; });
-    assert.equal(await p.evaluate(() => mock.clips), 1, 'a grant must wait for activation');
-    await p.evaluate(() => mock.active(true));
-    await p.locator('.recording').waitFor();
-    await p.evaluate(() => mock.active(false));
-    await button('Record myself').waitFor();
-    assert.equal(await p.evaluate(() => mock.released), 2);
-    assert.equal(await button('Mine').count(), 0);
-    await p.evaluate(() => mock.active(true));
-  }
+  await p.evaluate(() => { mock.holdRecording = true; });
+  await button('Record myself').click();
+  await p.waitForFunction(() => !!mock.grantRecording);
+  await p.evaluate(() => { mock.cover(); mock.grantRecording(); mock.holdRecording = false; });
+  assert.equal(await p.evaluate(() => mock.clips), 1, 'a grant must wait for activation');
+  await p.evaluate(() => mock.active(true));
+  await p.locator('.recording').waitFor();
+  await p.evaluate(() => mock.cover());
+  await button('Record myself').waitFor();
+  assert.equal(await p.evaluate(() => mock.released), 2);
+  assert.equal(await button('Mine').count(), 0);
+  await p.evaluate(() => mock.active(true));
 
   // A late model response after a lock must not play the learner's voice.
   await go('read/first-day-introduction/practice/repeat');
@@ -368,14 +390,12 @@ async function check(browser, os) {
   await p.evaluate(() => mock.active(true));
   await button('Model, then mine').click();
   await p.waitForFunction(() => mock.plays === 1);
-  if (os === 'ios') {
-    await p.evaluate(() => mock.active(false));
-    await p.waitForFunction(() => mock.pauses === 1);
-    await p.evaluate(() => mock.active(true));
-    assert.equal(await p.evaluate(() => mock.plays), 1, 'resume must not replay a private clip');
-    await button('Mine').click();
-    await p.waitForFunction(() => mock.plays === 2);
-  }
+  await p.evaluate(() => mock.cover());
+  await p.waitForFunction(() => mock.pauses === 1);
+  await p.evaluate(() => mock.active(true));
+  assert.equal(await p.evaluate(() => mock.plays), 1, 'resume must not replay a private clip');
+  await button('Mine').click();
+  await p.waitForFunction(() => mock.plays === 2);
   await button('Listen').click();
   await p.waitForFunction(() => mock.pauses === mock.plays);
   await p.evaluate(() => mock.restoreAudio());
@@ -433,6 +453,7 @@ async function check(browser, os) {
       await p.locator('#voice-test').click();
       await p.waitForFunction(() => mock.voice === 'ar-SA');
       await shot('arabic-audio');
+      await checkEntryVoice(p, go);
     }
   }
 

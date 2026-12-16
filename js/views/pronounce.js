@@ -329,7 +329,7 @@ function drill(ctx, scope, ...ids) {
         h('button', { type: 'button', class: 'btn', disabled: i === 0, onclick: () => { i--; show(); } }, icon('back', 18), 'Previous'),
         h('button', { type: 'button', class: 'btn primary', onclick: () => { i = (i + 1) % words.length; show(); } }, 'Next', icon('arrow', 18))),
     ));
-    if (ctx.settings.autoplay) sayLater(c, w.tr);
+    if (ctx.settings.autoplay) sayLater(c, w);
   }
 
   show();

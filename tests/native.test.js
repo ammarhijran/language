@@ -648,6 +648,113 @@ test('leaving an iOS exercise during the permission dialog cannot start recordin
   assert.equal(countCalls('SpeechRecognition', 'stop'), stops);
 });
 
+// Android can pause under a translucent activity without ever sending
+// appStateChange(false). The permission sheet also pauses the activity.
+const pauseAndroid = () => listeners['App.pause']();
+const stopAndroid = () => listeners['App.appStateChange']({ isActive: false });
+const resumeAndroid = () => listeners['App.appStateChange']({ isActive: true });
+
+test('Android pause alone stops scoring and discards late speech and comparison playback', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; delete handlers.TextToSpeech.speak; resumeAndroid(); });
+  let score, finish;
+  handlers.SpeechRecognition = {
+    checkPermissions: () => ({ speechRecognition: 'granted' }),
+    start: () => new Promise(resolve => { score = resolve; }),
+  };
+  const stops = countCalls('SpeechRecognition', 'stop');
+  const session = speech.listen({ lang: 'tr-TR' });
+  await flush();
+  pauseAndroid();
+  score({ matches: ['late'] });
+  assert.deepEqual(await session.result, { ok: false, error: 'aborted' });
+  assert.equal(countCalls('SpeechRecognition', 'stop'), stops + 1);
+  assert.equal(await speech.speak('Merhaba', { lang: 'tr-TR' }), false);
+  resumeAndroid();
+  handlers.TextToSpeech.speak = () => new Promise(resolve => { finish = resolve; });
+  const preview = speech.previewVoice('Merhaba', TR, 1);
+  await flush();
+  const interrupt = t.mock.fn();
+  t.after(speech.onComparisonInterrupt(interrupt));
+  pauseAndroid();
+  resumeAndroid();
+  finish({});
+  assert.equal(await preview, false);
+  assert.equal(interrupt.mock.callCount(), 1);
+  assert.equal(speech.nativeAudioBusy(), false);
+});
+
+test('Android holds only an explicit speech permission request until resume', async t => {
+  const previous = handlers.SpeechRecognition;
+  t.after(() => { handlers.SpeechRecognition = previous; resumeAndroid(); });
+  let grant;
+  const pending = () => new Promise(resolve => { grant = () => resolve({ speechRecognition: 'granted' }); });
+  handlers.SpeechRecognition = { requestPermissions: pending, start: () => ({ matches: ['merhaba'] }) };
+  for (const reason of ['checking', 'background', 'timeout', 'resume']) {
+    handlers.SpeechRecognition.checkPermissions = reason === 'checking' ? pending : () => ({ speechRecognition: 'prompt' });
+    const starts = countCalls('SpeechRecognition', 'start');
+    const session = speech.listen({ lang: 'tr-TR' });
+    await flush();
+    pauseAndroid();
+    grant();
+    await flush();
+    assert.equal(countCalls('SpeechRecognition', 'start'), starts);
+    assert.equal((await speech.listen({ lang: 'tr-TR' }).result).error, 'aborted');
+    if (reason === 'background') stopAndroid();
+    if (reason === 'timeout') mock.timers.tick(2000);
+    resumeAndroid();
+    assert.equal((await session.result).ok, reason === 'resume', reason);
+    assert.equal(countCalls('SpeechRecognition', 'start'), starts + Number(reason === 'resume'));
+  }
+});
+
+test('Android pauses a recording grant, releases live tracks and discards a late background grant', async t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => {
+    Object.defineProperty(globalThis, 'navigator', original);
+    delete globalThis.MediaRecorder;
+    resumeAndroid();
+  });
+  let starts = 0;
+  let grant;
+  const getUserMedia = () => new Promise(resolve => { grant = track => resolve({ getTracks: () => [track] }); });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia } } });
+  globalThis.MediaRecorder = class {
+    start() { starts++; this.state = 'recording'; }
+    stop() {
+      this.state = 'inactive';
+      this.ondataavailable({ data: new Blob(['partial']) });
+      this.onstop();
+    }
+  };
+  const track = { enabled: true, stop: t.mock.fn() };
+  const pending = speech.startRecording();
+  pauseAndroid();
+  grant(track);
+  await flush();
+  assert.equal(starts, 0);
+  assert.equal(track.enabled, false);
+  resumeAndroid();
+  const clip = await pending;
+  assert.equal(track.enabled, true);
+  pauseAndroid();
+  assert.equal(track.stop.mock.callCount(), 1);
+  assert.equal(await clip.stopped, null);
+  assert.equal(await speech.startRecording(), null);
+  resumeAndroid();
+
+  const delayed = speech.startRecording();
+  pauseAndroid();
+  stopAndroid();
+  resumeAndroid();
+  const late = { enabled: true, stop: t.mock.fn() };
+  grant(late);
+  assert.equal(await delayed, null);
+  await flush();
+  assert.equal(late.stop.mock.callCount(), 1);
+  assert.equal(starts, 1);
+});
+
 test('a background interruption aborts a native session even if the recogniser never replies', async t => {
   const previous = handlers.SpeechRecognition;
   t.after(() => { handlers.SpeechRecognition = previous; });

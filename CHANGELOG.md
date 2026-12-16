@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Opening a word, replaying it, practicing it and playing it from Already learned now use that entry’s pronunciation. This fixes Standard Arabic words that could autoplay with the Egyptian voice and keeps personal readings for words with the same spelling.
+- On Android, a screen that pauses Verbuzo stops speech scoring, recording and private playback even if you can still see the lesson. A microphone grant waits for the app to become active.
+- The offline comparison page offers three playback speeds. Holding Enter no longer toggles the player repeatedly. Switching windows stops the pair and cancels a held Space press.
+
 - On iPhone, iPad and Mac, the opening message can stay visible while page styles load. If you switch windows, it follows the active Verbuzo window. A slow start can skip a second animation even when the delay happens midway through loading.
 
 - On small screens, tabbing through saved phrases keeps the current button and its focus ring visible above the navigation bar.

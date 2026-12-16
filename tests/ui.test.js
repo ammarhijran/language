@@ -28,6 +28,7 @@ class FakeEl extends FakeNode {
       add: (c) => { if (!list().includes(c)) this.className = [...list(), c].join(' '); },
       remove: (c) => { this.className = list().filter((x) => x !== c).join(' '); },
       contains: (c) => list().includes(c),
+      toggle(c, on = !this.contains(c)) { if (on) this.add(c); else this.remove(c); return on; },
     };
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
@@ -500,6 +501,45 @@ test('play buttons hand ctx.say the entry (its example, its pair), labelled with
   const word = ar.words.find((x) => x.pair?.dialect === 'Egyptian');
   for (const btn of buttons(registerBlock(arCtx, word))) btn.click();
   assert.ok(arCtx.said.some((x) => x.dialect === 'Egyptian' && x.tr === word.pair.tr), 'the Egyptian side plays as Egyptian');
+});
+
+test('word and drill autoplay, Listen and Already learned keep the entry’s dialect and spelling', async t => {
+  const { default: word } = await import('../js/views/word.js');
+  const { default: pronounce } = await import('../js/views/pronounce.js');
+  const { default: known } = await import('../js/views/known.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  function readings(lang, id) {
+    const entry = lang.byId(id);
+    const ctx = ctxFor(lang);
+    ctx.settings = { autoplay: true };
+    ctx.speech = { cancelSpeech() {} };
+    ctx.store = { getCard: () => null, getCards: () => ({}), getNote: () => '', isFav: () => false };
+    try {
+      for (const render of [() => word(ctx, id), () => pronounce(ctx, 'drill', 'words', id)]) {
+        const view = render();
+        t.mock.timers.tick(300);
+        byText(view, 'Listen').click();
+        ctx.leave();
+      }
+      known(ctx, entry.cat).find(e => e.getAttribute('aria-label') === `Listen: ${entry.tr}`).click();
+      assert.equal(ctx.said.length, 5);
+      return ctx.said.map(target => lang.speech(target));
+    } finally { ctx.leave(); }
+  }
+
+  // The Egyptian pair for bakery has the exact same text as Standard Arabic oven.
+  const egyptian = ar.byId('مخبز').pair;
+  assert.equal(egyptian.tr, ar.byId('فرن').tr);
+  assert.equal(ar.speech(egyptian).lang, 'ar-EG');
+  for (const reading of readings(ar, 'فرن')) assert.equal(reading.lang, 'ar-SA');
+  // An earlier example of this phrase keeps case endings the phrasebook drops.
+  const phrase = ar.byId('الجوحارجدااليوم');
+  for (const reading of readings(ar, phrase.id)) assert.equal(reading.text, ar.speech(phrase).text);
+
+  // The course includes both the number 100 and a face, written yüz.
+  tr.setOwnSay({ yüz: 'yüz sayısı', 'yüz-face': 'bir yüz' });
+  t.after(() => tr.setOwnSay({}));
+  for (const reading of readings(tr, 'yüz-face')) assert.equal(reading.text, 'bir yüz');
 });
 
 test('syllable chips say what they sound like; Arabic chips say their word', () => {

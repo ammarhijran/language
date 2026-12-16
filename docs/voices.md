@@ -10,6 +10,8 @@ On both phones, choosing a second sample or taking over the microphone ends the 
 
 **Automatic** on Android and iPhone prefers an installed voice for the course locale. Standard Arabic looks for installed Saudi or World Arabic voices, including for number practice. If neither is installed, the phone tries a general Arabic download labelled `ar` or `ar-XA` before switching to a network voice or another dialect. A generic label cannot establish the actual accent.
 
+A word card passes its own course entry to the voice engine. Autoplay, the replay button, the speaking drill and Already learned should use the same pronunciation, even when an example uses the same spelling in another dialect. To check, choose different voices for Standard and Egyptian Arabic, enable automatic playback and try **فرن** (oven). Listen again in the speaking drill and in Already learned. A Standard Arabic word should keep the Standard voice there.
+
 A saved voice wins when available. Choosing an Egyptian speaker for Standard Arabic leaves the Egyptian selector independent. Its Automatic setting still uses the suggested Egyptian voice. The opening sound check uses the same choice and excludes unavailable online voices while offline.
 
 If a saved download disappears, its preference remains in the selector. Choose **Automatic** to clear it, even when no voices are installed. Otherwise, reinstalling the same voice lets Verbuzo use it again.
@@ -32,7 +34,7 @@ Each course keeps its own speed. Read & Listen uses the same setting. The two Ar
 
 ## Compare recordings offline
 
-Run `npm run voices` with Node 22 or newer. Open `dist/voice-trial/review.html` in a browser. Choose a language and tap A or B, or use **Play both** to hear the same line twice in sequence. Tapping the active control stops playback. The page embeds ten MP3s and works offline. Source links and additional provider demos open online. Those demos use different sentences.
+Run `npm run voices` with Node 22 or newer. Open `dist/voice-trial/review.html` in a browser. Choose a language and tap A or B, or use **Play both** to hear the same line twice in sequence. Tapping the active control stops playback. The **Speed** buttons apply to both clips and stay selected across languages until the page closes. Choose **1×** for the original pace, **0.85×** to slow it down or **1.15×** to hear a faster reading. The player asks the browser to preserve pitch. Switching windows stops playback. The comparison speed never changes lesson preferences. The page embeds ten MP3s and works offline. Source links and additional provider demos open online. Those demos use different sentences.
 
 The Turkish, Ukrainian, Japanese and Standard Arabic pairs are recordings of people reading aloud. Each pair uses the same wording. The Standard Arabic sentence was read in Egypt. The app's `ar-SA` course key does not identify the recording's accent. These are fixed listening references. They cannot speak other course text.
 
@@ -51,11 +53,11 @@ The recordings and original transcripts come from [Google FLEURS](https://huggin
 
 Only the Egyptian Arabic pair uses AI. Both clips retain the original F5 and M1 presets of [Supertone Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) under the [BigScience Open RAIL-M license](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE). They use the model's general `ar` setting. A fluent listener should review accent and delivery. Transcription alone cannot establish naturalness.
 
-### Check playback in Chromium
+### Check playback in Chromium and WebKit
 
-With [Playwright and Chromium installed](../README.md#running-it), run `node scripts/voice-smoke.cjs`. It renders the offline page in memory, disables browser speech, blocks requests and uses a 320 px touch viewport. It checks interruption, language changes, expanded credits and A then B playback in all five groups. It uses the bundled MP3s even if you previously ran the Azure trial. No server, API key or generated file is needed.
+With [Playwright and Chromium installed](../README.md#running-it), run `node scripts/voice-smoke.cjs`. With WebKit installed, repeat with `MOBILE_BROWSER=webkit node scripts/voice-smoke.cjs`. The test renders the offline page in memory, disables browser speech, blocks requests and uses a 320 px touch viewport. It checks held keys, focus loss, speed changes, language changes, expanded credits and A then B playback in all five groups. It uses the bundled MP3s even if you previously ran the Azure trial. No server, API key or generated file is needed.
 
-The check establishes that Chromium plays the clips in sequence. Listen separately for accent, clarity and naturalness. Check Settings > Audio on a real device for the voices used in lessons.
+The check establishes that the selected browser plays the clips in sequence. Listen separately for accent, clarity and naturalness. Check Settings > Audio on a real device for the voices used in lessons.
 
 ### Maintaining the samples
 

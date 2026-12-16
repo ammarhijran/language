@@ -99,11 +99,15 @@ Starting an erase cancels pending file exports immediately. If writing an export
 
 ### Speech interruption checks
 
+On Android, exercise both a temporary pause and a full background transition. A permission sheet can pause the visible app. A grant under the sheet must wait until resume. Full backgrounding cancels the pending grant. Interrupt a live take and check that the track is released, no partial clip survives and the next attempt needs a fresh tap.
+
+Set different Standard Arabic and Egyptian voices and try **فرن** (oven) with autoplay on. The word page, manual playback, speaking drill and Already learned should all request the Standard voice. Verify personal pronunciation overrides with two entries that share a spelling.
+
 Start a voice comparison, then leave the app before the voice list returns. Returning must not restart the sample. Repeat with a microphone tap and deny access. A late speech callback must neither play over recording nor trigger a false missing-voice warning. The iOS system permission prompt can temporarily cover the app. An actual background transition cancels the recording.
 
 In Hands-free, interrupt playback during a spoken word and between words. The round should pause, release the screen wake request and wait for Continue. The paired browser tests simulate both native bridges. Physical phones still need a lock, call and microphone check.
 
-The separate offline voice comparison page uses two human recording excerpts per language outside Egyptian Arabic. Run `node scripts/voice-smoke.cjs` with Playwright and Chromium to check all five pairs, switching during load and interruptions. The test checks playback only. It cannot judge naturalness or change the voices installed on a phone.
+The separate offline voice comparison page uses two human recording excerpts per language outside Egyptian Arabic. Run `node scripts/voice-smoke.cjs` with Playwright and Chromium, then `MOBILE_BROWSER=webkit node scripts/voice-smoke.cjs` with WebKit to check all five pairs, switching during load and interruptions. The test checks playback only. It cannot judge naturalness or change the voices installed on a phone.
 
 ### Opening a study reminder
 
