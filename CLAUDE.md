@@ -236,6 +236,8 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Continuous learning
 
+For the web smoke test, provide the whole speech object before loading lessons. Patching methods on WebKit’s native object let the host voice list replace the seven test voices between screens. Keep the course, speed and Egyptian voice assertions in both engines.
+
 In both recorder views, test playback that was already in progress and a delayed Mine tap after the app has paused. The second case exposed an unwanted replay even when stopping the first worked. Include the pending microphone prompt, a detached button and a fresh tap after activation. Keep both paths on the shared [recording player](js/reader.js). Repeat with window blur alone and page hiding alone. A native pause in every test can mask an interruption that happens without one.
 
 When a regression appears, isolate the failing step on a disposable profile, add a test
