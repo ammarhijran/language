@@ -159,18 +159,33 @@ class SimulatorTests(unittest.TestCase):
             self.assertEqual(ci.product(path, True)[0], watch)
 
     def run_mock(self, pids, command="/tmp/App.app/App", device=DEVICE, receipt="ready 750\nappeared 5",
-                 watch=False, relaunch_receipt=None):
+                 watch=False, relaunch_receipt=None, inventory=None):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         marker = Path(directory.name) / "Library/Caches/verbuzo-welcome-check.txt"
         marker.parent.mkdir(parents=True)
         bundle = ci.BUNDLE + ".watchkitapp" if watch else ci.BUNDLE
         exe = "VerbuzoWatch" if watch else "App"
+        created = {}
+        actions = []
+
         def fake(action, *args, **kwargs):
+            if action == "list":
+                self.assertEqual(args, ("devices", "--json"))
+                devices = {"runtime": [created]} if created else {}
+                if inventory:
+                    devices = inventory(devices, actions)
+                return json.dumps({"devices": devices})
+            actions.append(action)
             if action == "create":
+                created.update(udid=device.lower(), name=args[0], deviceTypeIdentifier=args[1], state="Shutdown")
                 return device
             self.assertIn(DEVICE, args)
             self.assertNotIn("booted", args)
+            if action == "bootstatus":
+                created["state"] = "Booted"
+            if action == "shutdown":
+                created["state"] = "Shutdown"
             if action == "get_app_container":
                 self.assertFalse(watch)
                 return directory.name
@@ -584,7 +599,69 @@ class SimulatorTests(unittest.TestCase):
     def test_invalid_creation_cannot_target_an_existing_device(self):
         with self.assertRaises(ValueError):
             self.run_mock(iter([]), device="booted")
-        self.assertEqual(self.sim.call_count, 1)
+        self.assertEqual([c.args[0] for c in self.sim.call_args_list], ["list", "create"])
+
+    def test_creation_cannot_reuse_a_preexisting_id_even_if_the_name_matches_later(self):
+        def reused(devices, actions):
+            return devices if actions else {"elsewhere": [dict(PHONE, udid=DEVICE.lower())]}
+
+        with self.assertRaises(ValueError):
+            self.run_mock(iter(["101", "102"]), inventory=reused)
+        self.assertEqual([c.args[0] for c in self.sim.call_args_list], ["list", "create"])
+
+    def test_created_simulator_must_have_one_matching_identity_before_any_use(self):
+        for watch, change in product((False, True), ("missing", "runtime", "duplicate", "type", "name", "uuid")):
+            def changed(devices, actions):
+                if not actions:
+                    return devices
+                device, = devices["runtime"]
+                return {
+                    "missing": {},
+                    "runtime": {"elsewhere": [device]},
+                    "duplicate": {**devices, "elsewhere": [dict(device, udid=DEVICE)]},
+                    "type": {"runtime": [dict(device, deviceTypeIdentifier=PHONE["deviceTypeIdentifier"])]},
+                    "name": {"runtime": [dict(device, name="Other")]},
+                    "uuid": {"runtime": [dict(device, udid=ATTEMPT)]},
+                }[change]
+
+            with self.subTest(watch=watch, change=change):
+                with self.assertRaises(ValueError):
+                    self.run_mock(iter(["101", "102"]), watch=watch, inventory=changed,
+                                  command="VerbuzoWatch" if watch else "App")
+                self.assertEqual([c.args[0] for c in self.sim.call_args_list if c.args[0] != "list"], ["create"])
+
+    def test_lost_identity_stops_install_launch_relaunch_shutdown_and_delete(self):
+        expected = ["create", "bootstatus", "install", "launch", "launch", "shutdown"]
+        for limit in range(2, len(expected) + 1):
+            def changed(devices, actions):
+                return {} if len(actions) >= limit else devices
+
+            with self.subTest(after=expected[:limit]):
+                with self.assertRaises(ValueError):
+                    self.run_mock(iter(["101", "102"]), command="VerbuzoWatch", watch=True, inventory=changed)
+                self.assertEqual([c.args[0] for c in self.sim.call_args_list if c.args[0] != "list"], expected[:limit])
+
+    def test_cleanup_failure_preserves_launch_diagnostic_and_leaves_unknown_device_untouched(self):
+        for invalid in ({}, None, {"runtime": [{"udid": "booted"}]}):
+            def changed(devices, actions):
+                return invalid if actions.count("launch") == 2 else devices
+
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
+                    self.run_mock(iter(["101", "102"]), receipt="ready 8001\nappeared 1",
+                                  relaunch_receipt="ready 300\nappeared 1", inventory=changed)
+                self.printer.assert_any_call("::error::Welcome exceeded eight seconds on launch", flush=True)
+                self.printer.assert_any_call("::warning::Temporary simulator cleanup could not be confirmed", flush=True)
+                self.assertFalse(any(c.args[0] in ("shutdown", "delete") for c in self.sim.call_args_list))
+
+    def test_actions_iphone_launch_requires_the_same_identity_as_release(self):
+        inventory = json.dumps({"devices": {IOS: [dict(PHONE, name="Verbuzo-CI-123-1")]}})
+        with patch.dict(os.environ, PHONE_ENV, clear=True), patch("sys.argv",
+                ["check_simulators.py", "iphone", "App.app"]), patch.object(ci, "product",
+                return_value=(None, ci.BUNDLE, "App", None)), patch.object(ci, "sim", return_value=inventory) as sim:
+            with self.assertRaises(ValueError):
+                ci.main()
+        sim.assert_called_once_with("list", "devices", "--json", timeout=60)
 
     def test_ci_release_requires_a_single_matching_iphone_from_this_attempt(self):
         for change in ({"DEVICE": "booted"}, {"DEVICE": "all"}, {"GITHUB_ACTIONS": "false"},
@@ -605,7 +682,10 @@ class SimulatorTests(unittest.TestCase):
     def test_ci_release_deletes_the_created_iphone_even_when_shutdown_times_out(self):
         for state in ("Booted", "Booting", "Shutdown"):
             inventory = json.dumps({"devices": {IOS: [dict(PHONE, state=state), dict(PHONE, udid=ATTEMPT)]}})
-            results = [inventory, subprocess.TimeoutExpired("shutdown", 30) if state == "Booting" else "", ""]
+            results = [inventory]
+            if state != "Shutdown":
+                results.extend([subprocess.TimeoutExpired("shutdown", 30) if state == "Booting" else "", inventory])
+            results.append("")
             with self.subTest(state=state), patch.dict(os.environ, PHONE_ENV, clear=True), \
                     patch("sys.argv", ["check_simulators.py", "release-iphone"]), \
                     patch.object(ci, "sim", side_effect=results) as sim:
@@ -617,6 +697,7 @@ class SimulatorTests(unittest.TestCase):
                 expected = [call("list", "devices", "--json", timeout=60)]
                 if state != "Shutdown":
                     expected.append(call("shutdown", DEVICE, timeout=30))
+                    expected.append(call("list", "devices", "--json", timeout=30))
                 self.assertEqual(sim.call_args_list, expected + [call("delete", DEVICE, timeout=45)])
 
 

@@ -8,6 +8,7 @@ import stat
 import subprocess
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 BUNDLE = "com.ammarmahdi.lisan"
@@ -244,7 +245,9 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
     return f"Welcome controls did not become ready on {phase} (last stage {last})"
 
 
-def check_launches(device, bundle, exe):
+def check_launches(device, bundle, exe, verify=None):
+    if verify:
+        verify()
     marker = None
     if bundle == BUNDLE:
         container = Path(sim("get_app_container", device, bundle, "data"))
@@ -254,6 +257,10 @@ def check_launches(device, bundle, exe):
     previous = None
     failures = 0
     for phase in ("launch", "relaunch"):
+        # Reopening terminates the current app. Keep the ownership check
+        # outside the timed launch command and the app's own Welcome clock.
+        if previous and verify:
+            verify()
         attempt = str(uuid.uuid4()).upper() if marker else None
         options = ["--terminate-running-process"] if previous else []
         started = time.monotonic()
@@ -291,8 +298,49 @@ def check_launches(device, bundle, exe):
         raise RuntimeError(f"{failures} of 2 Welcome checks failed")
 
 
-def release_iphone():
-    """Only release the iPhone created by this particular Actions attempt."""
+def simulator_devices(timeout=60):
+    output = sim("list", "devices", "--json", timeout=timeout)
+    try:
+        inventory = json.loads(output)["devices"]
+        return [(runtime, item, str(uuid.UUID(item["udid"])).upper())
+                for runtime, group in inventory.items() for item in group]
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise ValueError("Invalid simulator inventory") from error
+
+
+@dataclass(frozen=True)
+class TemporarySimulator:
+    device: str
+    name: str
+    kind: str
+    runtime: str
+
+    def verify(self, timeout=60):
+        # simctl addresses a UUID without a runtime qualifier. Even a second
+        # match on an unrelated runtime makes that target ambiguous.
+        matches = [(runtime, item) for runtime, item, udid in simulator_devices(timeout)
+                   if udid == self.device.upper()]
+        if len(matches) != 1 or matches[0][0] != self.runtime:
+            raise ValueError("Expected a unique temporary simulator on the selected runtime")
+        item = matches[0][1]
+        if item.get("name") != self.name or item.get("deviceTypeIdentifier") != self.kind:
+            raise ValueError("Could not verify ownership of the temporary simulator")
+        return item
+
+    def release(self):
+        if self.verify().get("state") == "Shutdown":
+            sim("delete", self.device, timeout=45)
+            return
+        try:
+            sim("shutdown", self.device, timeout=30)
+        finally:
+            # Shutdown can time out. Recheck before removal even on failure.
+            self.verify(timeout=30)
+            sim("delete", self.device, timeout=45)
+
+
+def actions_iphone():
+    """Only use the iPhone created by this particular Actions attempt."""
     device = os.getenv("DEVICE", "")
     runtime = os.getenv("RUNTIME", "")
     owner = f"Verbuzo-CI-{os.getenv('GITHUB_RUN_ID')}-{os.getenv('GITHUB_RUN_ATTEMPT')}"
@@ -301,41 +349,40 @@ def release_iphone():
             or not re.fullmatch(r"com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9]+(?:-[0-9]+)*", runtime)
             or not re.fullmatch(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", device)):
         raise ValueError("Expected a temporary Actions iPhone")
-    inventory = json.loads(sim("list", "devices", "--json", timeout=60))["devices"]
-    # shutdown/delete use a UUID without a runtime qualifier. Reject any
-    # ambiguous inventory, even if just one match has this attempt's name.
-    matches = [(os_id, item) for os_id, phones in inventory.items() for item in phones
-               if item.get("udid", "").upper() == device.upper()]
-    if len(matches) != 1 or matches[0][0] != runtime:
-        raise ValueError("Expected a unique temporary iPhone on the selected runtime")
-    phone = matches[0][1]
-    if phone.get("name") != owner or phone.get("deviceTypeIdentifier") != TYPE + "iPhone-14-Pro-Max":
-        raise ValueError("Could not verify ownership of the temporary iPhone")
-    try:
-        if phone.get("state") != "Shutdown":
-            sim("shutdown", device, timeout=30)
-    finally:
-        sim("delete", device, timeout=45)
+    return TemporarySimulator(device, owner, TYPE + "iPhone-14-Pro-Max", runtime)
+
+
+def release_iphone():
+    actions_iphone().release()
 
 
 def exercise(target, path, bundle, exe):
     kind, runtime = target
     print(f"Testing {kind} on {runtime}", flush=True)
-    device = str(uuid.UUID(sim("create", "Verbuzo-" + str(uuid.uuid4()), kind, runtime))).upper()
-    booted = False
+    existing = {udid for _, _, udid in simulator_devices()}
+    name = "Verbuzo-" + str(uuid.uuid4())
+    device = str(uuid.UUID(sim("create", name, kind, runtime))).upper()
+    if device in existing:
+        raise ValueError("Refusing to use a pre-existing simulator")
+    temporary = TemporarySimulator(device, name, kind, runtime)
+    temporary.verify()
+    completed = False
     try:
         sim("bootstatus", device, "-b", timeout=600)
-        booted = True
+        temporary.verify()
         print("Simulator ready for install", flush=True)
         sim("install", device, str(path), timeout=120)
         print("Installed simulator product", flush=True)
-        check_launches(device, bundle, exe)
+        check_launches(device, bundle, exe, verify=temporary.verify)
+        completed = True
     finally:
         try:
-            if booted:
-                sim("shutdown", device, timeout=30)
-        finally:
-            sim("delete", device, timeout=45)
+            temporary.release()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            if completed:
+                raise
+            # Keep the original boot, install or launch diagnostic visible.
+            print("::warning::Temporary simulator cleanup could not be confirmed", flush=True)
 
 
 def main():
@@ -351,7 +398,9 @@ def main():
         if not args.app or not os.getenv("DEVICE"):
             raise SystemExit("Expected the temporary iPhone UUID and the installed app path.")
         _, bundle, exe, _ = product(args.app, False)
-        check_launches(str(uuid.UUID(os.environ["DEVICE"])).upper(), bundle, exe)
+        device = str(uuid.UUID(os.environ["DEVICE"])).upper()
+        verify = actions_iphone().verify if os.getenv("GITHUB_ACTIONS") == "true" else None
+        check_launches(device, bundle, exe, verify=verify)
         return
     watch = args.check != "ipad"
     path, bundle, exe, minimum = product(args.app or default_app(), watch)
