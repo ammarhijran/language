@@ -366,15 +366,38 @@ class SimulatorTests(unittest.TestCase):
             marker.write_text(PREFIX + ready.replace("8000", "8001"))
             self.assertIn("eight seconds", ci.welcome_result(marker, ATTEMPT, "101", "launch"))
 
+    def test_router_entry_and_early_document_are_independent_observations(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as printer:
+            marker = Path(tmp) / "receipt"
+            # Callback delivery can interleave with queued observations. Older
+            # builds and interrupted launches may omit either or both additions.
+            for history in ("asset-request 12\ndocument-start 15\nappeared 20",
+                            "asset-route 8\nappeared 20", "early-document 10\nappeared 20",
+                            "asset-route 8\nasset-request 12\nearly-document 14\ndocument-start 15\nappeared 20",
+                            "appeared 6\nasset-route 8\nearly-document 9\nasset-request 10\ndocument-start 10"):
+                with self.subTest(history=history):
+                    printer.reset_mock()
+                    marker.write_text(PREFIX + "ready 8000\nload-request 5\n" + history)
+                    self.assertIsNone(ci.welcome_result(marker, ATTEMPT, "101", "launch"))
+                    for row in history.splitlines():
+                        stage, ms = row.split()
+                        printer.assert_any_call(f"Welcome waiting on launch at {stage} ({ms} ms)", flush=True)
+
     def test_web_timings_are_bounded_history_only_and_cannot_replace_appearance(self):
         with tempfile.TemporaryDirectory() as tmp:
             marker = Path(tmp) / "receipt"
             marker.write_text(PREFIX + "appeared 15\nload-request 5\nappeared 10")
             self.assertRaises(ValueError, ci.read_welcome, marker, ATTEMPT)
-            for stage in ("load-request", "navigation-policy", "asset-request",
-                          "document-start", "document-end", "load-finished"):
+            for stage in ("load-request", "navigation-policy", "asset-route", "asset-request",
+                          "early-document", "document-start", "document-end", "load-finished"):
                 marker.write_text(PREFIX + f"{stage} 15\nappeared 10")
                 self.assertRaises(ValueError, ci.read_welcome, marker, ATTEMPT)
+            for stage in ("asset-route", "early-document"):
+                for bad in (f"appeared 1\n{stage} 2", f"load-request 1\n{stage} 2",
+                            f"load-request 1\n{stage} 2\nappeared 3\n{stage} 4"):
+                    with self.subTest(invalid=bad):
+                        marker.write_text(PREFIX + "ready 100\n" + bad)
+                        self.assertRaises(ValueError, ci.read_welcome, marker, ATTEMPT)
             for invalid in ("load-request 1", "load-request 1\nloading 2\nappeared 3",
                             "appeared 1\nnavigation-policy 2", "load-request 1\nnavigation-policy 2",
                             "load-request 1\nnavigation-policy 2\nappeared 3\nnavigation-policy 4",

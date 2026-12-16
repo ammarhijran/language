@@ -21,6 +21,9 @@
        says otherwise: the script below (and js/themes.js) then sets this
        media to "all" or "not all". Keep it after the other stylesheets. -->
   <link rel="stylesheet" href="css/dark.css" id="dark-css" media="(prefers-color-scheme: dark)">
+  <!-- Let WebKit discover the modules before the theme script waits for CSS.
+       The scripts below still control when anything runs. -->
+  <!-- modulepreload:app (filled in by scripts/build-web.js) -->
   <!-- Loading screen: painted as soon as the page arrives, before the app's
        modules. Its colours are the light/dark tokens of css/styles.css and
        css/dark.css (tests/perf.test.js keeps them in step); they are inline
@@ -152,7 +155,6 @@
     import * as phone from './js/native.js';
     phone.prepareProgressRead?.();
   </script>
-  <!-- modulepreload:app (filled in by scripts/build-web.js) -->
   <script type="module" src="js/app.js"></script>
   <noscript><style>#boot { display: none; }</style></noscript>
 </head>

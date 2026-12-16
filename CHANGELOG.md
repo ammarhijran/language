@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- On Apple devices, if opening the page takes three seconds, Verbuzo keeps the loading message visible and skips the second entrance.
+- Android and Apple devices can start fetching Verbuzo’s code while the page styles load. Your lessons still work offline.
+- If you switch apps while Verbuzo opens on an Apple device, the loading message can return until the first page arrives. After a three-second wait, Verbuzo skips the second entrance.
 - On Android, iPhone, iPad and Mac, switching setup steps now focuses the heading once. Using Tab immediately no longer sends you back to the heading after you reach the next button.
 
 - The opening animation now keeps taps and keyboard focus off hidden controls. A tap to skip can no longer accept the default language. The loading message stays visible in short windows and with reduced motion.

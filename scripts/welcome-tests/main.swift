@@ -130,6 +130,63 @@ private func testOpeningStatus() {
 
 testOpeningStatus()
 
+private func testOpeningResume() {
+    let queue = PollQueue.main
+    for finish in ["title", "stop", "disconnect", "none"] {
+        let page = Page()
+        page.isLoading = true
+        let status = OpeningStatus()
+        var notes: [UILabel] = []
+        status.start(on: page) {
+            let label = UILabel()
+            notes.append(label)
+            return label
+        }
+        status.pause()
+        status.resume()
+        precondition(notes.isEmpty, "Resumed before the opening delay")
+        status.pause()
+        queue.tick()
+        precondition(notes.isEmpty, "Drew while inactive")
+        status.resume()
+        status.resume()
+        precondition(notes.count == 1 && status.isVisible)
+        status.pause()
+        precondition(notes[0].removed && !status.isVisible)
+        switch finish {
+        case "title": page.title = "Verbuzo"
+        case "stop": page.isLoading = false
+        case "disconnect": status.cancel()
+        default: break
+        }
+        // Later navigation must not revive an earlier note.
+        page.isLoading = true
+        page.title = nil
+        status.resume()
+        precondition(notes.count == (finish == "none" ? 2 : 1))
+        page.title = "Verbuzo"
+        precondition(notes.allSatisfy { $0.removed } && !status.isVisible)
+    }
+    let page = Page()
+    page.isLoading = true
+    page.isUserInteractionEnabled = false
+    let status = OpeningStatus()
+    status.start(on: page) { UILabel() }
+    queue.tick()
+    status.pause()
+    status.resume()
+    precondition(!status.isVisible && queue.delay == 0.25)
+    status.pause()
+    queue.tick()
+    page.isUserInteractionEnabled = true
+    status.resume()
+    precondition(status.isVisible && queue.scheduled == nil)
+    status.cancel()
+    print("Verified foreground recovery across slow openings, splash waits, completion and disconnect.")
+}
+
+testOpeningResume()
+
 private func testAnimationPolls(_ marker: URL) {
     let app = Controller()
     let queue = PollQueue.main

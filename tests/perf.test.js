@@ -366,6 +366,25 @@ const fromBuild = (overrides = {}) => (path) => {
   try { return readFileSync(join(out, path)); } catch { return null; }
 };
 
+test('startup modules preload once before the theme script can block on CSS', () => {
+  const html = readFileSync(join(out, 'index.html'), 'utf8');
+  const links = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)];
+  const files = links.map(m => m[1]);
+  const offline = new Set(assetsOf(builtSw));
+  assert.equal(new Set(files).size, files.length);
+  assert.ok(files.includes('js/app.js') && files.includes('js/native.js'));
+  assert.ok(html.lastIndexOf('<link rel="stylesheet"') < links[0].index);
+  assert.ok(links.at(-1).index < html.indexOf('<script>'));
+  for (const file of files) {
+    assert.match(file, /^js\/(?:[\w-]+\/)*[\w-]+\.js$/);
+    assert.doesNotMatch(file, /^js\/languages\/[^/]+\//, 'course choice is still pending');
+    assert.ok(offline.has(file), file);
+  }
+  // Engines without modulepreload must still run both modules in order.
+  const read = html.indexOf('phone.prepareProgressRead?.()');
+  assert.ok(read > 0 && read < html.indexOf('<script type="module" src="js/app.js"></script>'));
+});
+
 test('the build stamps the service worker with its version and file hashes', () => {
   const version = builtSw.match(/const VERSION = '([^']+)';/)[1];
   assert.match(version, /^[0-9a-f]{12}$/);

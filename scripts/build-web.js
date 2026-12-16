@@ -1,7 +1,7 @@
 // Copies the static web app into www/ - the folder the native apps (Capacitor)
 // and the GitHub Pages deploy are built from. No bundling: the app is plain
-// ES modules. The only change to the files is that the language packs' data
-// files are written compactly (see below).
+// ES modules. Compact the course data, preload the startup modules and stamp
+// the offline cache with this build's content hashes.
 import { cp, rm, mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
@@ -67,7 +67,9 @@ const htmlPath = join(out, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
 const MARK = '<!-- modulepreload:app (filled in by scripts/build-web.js) -->';
 if (!html.includes(MARK)) throw new Error('index.html: modulepreload marker not found');
-const links = [...graph].filter((f) => f !== 'js/app.js').sort().map((f) => `<link rel="modulepreload" href="${f}">`).join('\n  ');
+// Include the entry point. Match the module script's relative URL and default
+// same-origin credentials so both requests can use the same module map entry.
+const links = [...graph].sort().map((f) => `<link rel="modulepreload" href="${f}">`).join('\n  ');
 await writeFile(htmlPath, html.replace(MARK, links));
 
 // Stamp the service worker with this build's version: a hash of every file it
@@ -89,4 +91,4 @@ const stamped = sw
 if (!stamped.includes(`'${version}'`) || stamped.includes('const HASHES = null;')) throw new Error('sw.js: VERSION or HASHES line not found');
 await writeFile(swPath, stamped);
 
-console.log(`Web app copied to ${out} (offline version ${version}, ${graph.size - 1} modules preloaded, data files ${Math.round(saved / 1024)} kB smaller)`);
+console.log(`Web app copied to ${out} (offline version ${version}, ${graph.size} modules preloaded, data files ${Math.round(saved / 1024)} kB smaller)`);

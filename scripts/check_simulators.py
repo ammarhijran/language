@@ -112,7 +112,10 @@ WELCOME_STAGES = {
     "intro", "storage", "erase", "course", "render", "handoff",
     "route", "heading", "language", "continue", "blocked",
 }
-WEB_TIMINGS = {"load-request", "navigation-policy", "asset-request", "document-start", "document-end", "load-finished"}
+WEB_TIMINGS = {
+    "load-request", "navigation-policy", "asset-route", "asset-request",
+    "early-document", "document-start", "document-end", "load-finished",
+}
 HISTORY = WELCOME_STAGES | WEB_TIMINGS
 AFTER_APPEARANCE = (WELCOME_STAGES - {"appeared"}) | {"load-finished"}
 INVALID_REPORT = "Invalid Verbuzo Welcome report"

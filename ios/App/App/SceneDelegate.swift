@@ -6,12 +6,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func sceneDidBecomeActive(_ scene: UIScene) {
+        (window?.rootViewController as? VerbuzoViewController)?.opening.resume()
         WristLink.shared.visit.enter()
         WristLink.shared.connect()
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
-        (window?.rootViewController as? VerbuzoViewController)?.opening.cancel()
+        (window?.rootViewController as? VerbuzoViewController)?.opening.pause()
         WristLink.shared.visit.leave()
     }
 
@@ -104,13 +105,30 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         let original = super.router()
         guard welcomeAttempt != nil else { return original }
         return WelcomeAssetRouter(original) { [weak self] in
-            // Keep all timeline observations on the controller's queue. This
-            // measures receipt of the request, including any scheduling delay.
+            // The current Capacitor handler serves the entry page synchronously.
+            // On main, the next queued callback bounds that work from above.
+            // Never backdate a measurement from a different queue.
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.timeline.observe(stage: "asset-route", ms: self.elapsedMS)
+                }
+            }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.timeline.observe(stage: "asset-request", ms: self.elapsedMS)
             }
         }
+    }
+
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        // Register before Capacitor exports its document-start bridge scripts.
+        // The handler itself is installed before navigation, in viewDidLoad.
+        if welcomeAttempt != nil {
+            WelcomeDocumentObserver.addProbe("early-document", at: .atDocumentStart,
+                                             to: configuration.userContentController)
+        }
+        return super.webView(with: frame, configuration: configuration)
     }
 
     override func viewDidLoad() {
@@ -236,6 +254,11 @@ private final class OpeningStatus {
     private var titleChange: NSKeyValueObservation?
     private var loadingChange: NSKeyValueObservation?
     private var note: UILabel?
+    private weak var page: WKWebView?
+    private var show: (() -> UILabel?)?
+    private var waiting = true
+    private var retries = 8
+    private var paused = false
     var isVisible: Bool { note != nil }
 
     func start(on page: WKWebView, show: @escaping () -> UILabel?) {
@@ -248,31 +271,54 @@ private final class OpeningStatus {
             guard change.newValue == false else { return }
             DispatchQueue.main.async { [weak self] in self?.cancel() }
         }
-        wait(for: page, delay: 3.5, retries: 8, show: show)
+        self.page = page
+        self.show = show
+        wait(3.5)
     }
 
-    private func wait(for page: WKWebView, delay: Double, retries: Int, show: @escaping () -> UILabel?) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak page] in
-            guard let self, self.titleChange != nil, let page else { return }
-            guard page.isLoading, page.title?.isEmpty != false,
-                  let window = page.window, window.isKeyWindow,
-                  window.windowScene?.activationState == .foregroundActive else {
-                self.cancel()
-                return
-            }
-            // Splash removal runs on a separate timer. Allow a brief delay
-            // without ever enabling the page or drawing over the splash.
-            if page.isUserInteractionEnabled { self.note = show() }
-            else if retries > 0 { self.wait(for: page, delay: 0.25, retries: retries - 1, show: show) }
-            else { self.cancel() }
+    private func wait(_ delay: Double) {
+        waiting = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.waiting = false
+            self?.revealIfNeeded()
         }
+    }
+
+    private func revealIfNeeded() {
+        guard !waiting, !paused, note == nil, let page, let show else { return }
+        guard page.isLoading, page.title?.isEmpty != false else { return cancel() }
+        guard let window = page.window, window.isKeyWindow,
+              window.windowScene?.activationState == .foregroundActive else { return }
+        // Never draw over the native splash or enable interaction ourselves.
+        if page.isUserInteractionEnabled {
+            note = show()
+        } else if retries > 0 {
+            retries -= 1
+            wait(0.25)
+        } else {
+            cancel()
+        }
+    }
+
+    // Keep observing this first load across an interruption. A title or load
+    // completion while inactive permanently retires the note.
+    func pause() {
+        paused = true
+        note?.removeFromSuperview()
+        note = nil
+    }
+
+    func resume() {
+        paused = false
+        revealIfNeeded()
     }
 
     func cancel() {
         titleChange = nil
         loadingChange = nil
-        note?.removeFromSuperview()
-        note = nil
+        show = nil
+        page = nil
+        pause()
     }
 }
 
@@ -319,13 +365,15 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
             name: .capacitorDecidePolicyForNavigationAction, object: nil)
         let content = page.configuration.userContentController
         content.add(self, contentWorld: .defaultClient, name: Self.channel)
-        for time in [WKUserScriptInjectionTime.atDocumentStart, .atDocumentEnd] {
-            let stage = time == .atDocumentStart ? "document-start" : "document-end"
-            // On later navigations the handler may already have been removed.
-            let source = "window.webkit?.messageHandlers?.\(Self.channel)?.postMessage('\(stage)')"
-            content.addUserScript(WKUserScript(source: source, injectionTime: time,
-                                               forMainFrameOnly: true, in: .defaultClient))
-        }
+        Self.addProbe("document-start", at: .atDocumentStart, to: content)
+        Self.addProbe("document-end", at: .atDocumentEnd, to: content)
+    }
+
+    static func addProbe(_ stage: String, at time: WKUserScriptInjectionTime, to content: WKUserContentController) {
+        // On later navigations the handler may already have been removed.
+        let source = "window.webkit?.messageHandlers?.\(channel)?.postMessage('\(stage)')"
+        content.addUserScript(WKUserScript(source: source, injectionTime: time,
+                                           forMainFrameOnly: true, in: .defaultClient))
     }
 
     @objc private func navigationPolicy(_ notification: Notification) {
@@ -343,7 +391,7 @@ private final class WelcomeDocumentObserver: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, isWatchPage(message.frameInfo.request.url),
-              let stage = message.body as? String, stage == "document-start" || stage == "document-end" else { return }
+              let stage = message.body as? String, ["early-document", "document-start", "document-end"].contains(stage) else { return }
         observe(stage)
     }
 }
