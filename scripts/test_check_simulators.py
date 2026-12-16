@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest.mock import call, patch
 
@@ -204,11 +205,12 @@ class SimulatorTests(unittest.TestCase):
         self.printer.assert_any_call("::warning::App launch command took 46.0s", flush=True)
         self.printer.assert_any_call("App relaunch command took 2.0s", flush=True)
 
-    def test_delayed_ready_rechecks_the_same_process_before_reporting_a_pass(self):
+    def test_delayed_ready_rechecks_the_same_process_before_reporting_any_timings(self):
         command = "/tmp/App.app/App"
-        for after in (command, "/other/App.app/App", "Other", subprocess.CalledProcessError(1, "ps"),
-                      subprocess.TimeoutExpired("ps", 10)):
-            with self.subTest(after=after), tempfile.TemporaryDirectory() as tmp:
+        results = (command, "/other/App.app/App", "Other", "", OSError(), subprocess.CalledProcessError(1, "ps"),
+                   subprocess.TimeoutExpired("ps", 10))
+        for elapsed, after in product((8000, 8001), results):
+            with self.subTest(elapsed=elapsed, after=after), tempfile.TemporaryDirectory() as tmp:
                 marker = Path(tmp) / "Library/Caches/verbuzo-welcome-check.txt"
                 marker.parent.mkdir(parents=True)
                 attempts = []
@@ -227,7 +229,7 @@ class SimulatorTests(unittest.TestCase):
                     if seconds == 1:
                         # The first app wrote its receipt after the eight-second
                         # survival check. It could already be gone at the next poll.
-                        marker.write_text(f"{attempts[0]} 101 ready 8000\nappeared 1")
+                        marker.write_text(f"{attempts[0]} 101 ready {elapsed}\nappeared 1\ncourse 250")
 
                 def process(args, **kwargs):
                     if args[3] == "101" and marker.exists():
@@ -239,16 +241,21 @@ class SimulatorTests(unittest.TestCase):
                 with patch.object(ci, "sim", side_effect=simulate), patch.object(ci.time, "sleep", side_effect=wait), \
                      patch.object(ci.subprocess, "check_output", side_effect=process) as ps, \
                      patch("builtins.print") as printer:
-                    if after == command:
+                    if after == command and elapsed == 8000:
                         ci.check_launches(DEVICE, ci.BUNDLE, "App")
                     else:
                         with self.assertRaisesRegex(RuntimeError, "^1 of 2 Welcome checks failed$"):
                             ci.check_launches(DEVICE, ci.BUNDLE, "App")
-                        printer.assert_any_call("::error::Could not verify the same process at Welcome on launch", flush=True)
                     self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "101", "102", "102"])
                     messages = [call.args[0] for call in printer.call_args_list]
-                    self.assertEqual("Welcome ready 8000 ms after controller creation on launch" in messages,
-                                     after == command)
+                    if after == command:
+                        self.assertIn("Welcome waiting on launch at course (250 ms)", messages)
+                        self.assertIn(f"Welcome ready {elapsed} ms after controller creation on launch", messages)
+                        self.assertEqual("::error::Welcome exceeded eight seconds on launch" in messages,
+                                         elapsed > 8000)
+                    else:
+                        self.assertEqual([msg for msg in messages if "Welcome" in msg and "on launch" in msg],
+                                         ["::error::Could not verify the same process at Welcome on launch"])
                     self.assertIn("Welcome ready 80 ms after controller creation on relaunch", messages)
 
     def test_unexpected_process_or_pid_fails_and_cleans_up(self):
@@ -519,6 +526,23 @@ class SimulatorTests(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             self.run_mock(iter(["timeout"]))
         self.sim.assert_called_with("delete", DEVICE, timeout=45)
+
+    def test_launch_timeout_cannot_attribute_a_ready_marker_without_a_confirmed_pid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "Library/Caches/verbuzo-welcome-check.txt"
+            marker.parent.mkdir(parents=True)
+
+            def simulate(action, *args, **kwargs):
+                if action == "get_app_container":
+                    return tmp
+                self.assertEqual(action, "launch")
+                marker.write_text(f"{kwargs['attempt']} 101 ready 8001\nappeared 1")
+                raise subprocess.TimeoutExpired("launch", kwargs["timeout"])
+
+            with patch.object(ci, "sim", side_effect=simulate), patch("builtins.print") as printer, \
+                 self.assertRaises(subprocess.TimeoutExpired):
+                ci.check_launches(DEVICE, ci.BUNDLE, "App")
+            printer.assert_called_once_with("launch command timed out with an unverified app marker", flush=True)
 
     def test_watch_still_uses_process_checks_without_web_content(self):
         self.run_mock(iter(["101", "102"]), command="/tmp/VerbuzoWatch.app/VerbuzoWatch", watch=True)

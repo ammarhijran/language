@@ -113,7 +113,7 @@ The helper reads the compiled app manifest and resources. It requires one progra
 
 The same job then checks that the app targets both iPhone and iPad and runs it twice on a fresh iPad mini or standard iPad. An iPad failure fails the job but still allows the standalone watch check to run. If the runner lacks a compatible watchOS runtime or model, it warns and skips the watch check. The earlier artifact alone cannot confirm either result.
 
-Each launch must return a new process ID with the expected executable still running after eight seconds. The updated check also requires the Welcome screen and an interactive **Continue** button on fresh iPhone and iPad simulators. This extra check runs only in iOS Simulator Debug builds. The readiness result must match both the unique launch attempt and its process ID. An earlier result cannot satisfy a relaunch. The standalone watch check covers process survival only.
+Each launch must return a new process ID with the expected executable still running after eight seconds. The updated check also requires the Welcome screen and an interactive **Continue** button on fresh iPhone and iPad simulators. This extra check runs only in iOS Simulator Debug builds. The readiness result must match both the unique launch attempt and its process ID. A final process check must still find the same executable path before reporting the Welcome time, even if the reading exceeds eight seconds. If the process disappeared or changed, record the attempt as unverified. If the simulator launch command times out without a confirmed process ID, the helper can report an unverified marker but cannot attribute its time to the launch. An earlier result cannot satisfy a relaunch. The standalone watch check covers process survival only.
 
 On iOS, the three-second splash timer can expire before WebKit has a document. After 3.5 seconds, a foreground window still waiting for the first page title can show **Opening Verbuzo…**. The app allows up to eight quarter-second retries if the splash still disables input. The label ignores touches. It clears on the first title, load completion or interruption. This adds feedback without reloading, extending the splash or changing the eight-second requirement. The shared page normally shows the loading message after 1.6 seconds. If the Apple window has already waited three seconds at document start, a local main-frame script marks the delay. The page shows the message immediately and skips the second animation. This cosmetic hint uses the device clock. A clock change can affect the animation. It cannot complete setup, bypass a profile read or mark a launch as ready. The 15-second recovery timer still starts in the page.
 
@@ -153,6 +153,17 @@ When the loading page is still present, use the fixed phase codes to narrow the 
 These limits bound a stalled runner. A launch command taking more than eight seconds still warrants investigation. Record simulator overhead separately and time the first usable screen on hardware.
 
 #### Recorded runs
+
+[Run 49732948784](https://github.com/ammarhijran/language/actions/runs/49732948784) at `918a4363` missed the eight-second target on both first launches. Both relaunches passed. The controller observed a gap of 6,922 ms on iPhone and 6,477 ms on iPad between the first local asset request and the first document callback. These values include scheduling delays. The probe cannot separate file handling from WebKit work. Earlier runs checked the final process identity only for on-time readings.
+
+| Device | Attempt | First asset request | First document callback | Welcome |
+| --- | --- | ---: | ---: | ---: |
+| iPhone 14 Pro Max | First | 4,730 ms | 11,652 ms | 13,127 ms |
+| iPhone 14 Pro Max | Relaunch | 1,295 ms | 3,265 ms | 4,046 ms |
+| iPad mini A17 Pro | First | 4,719 ms | 11,196 ms | 12,359 ms |
+| iPad mini A17 Pro | Relaunch | 1,361 ms | 3,528 ms | 3,874 ms |
+
+All times in the table start at controller creation. The independent watch process survived both probes. Paired watch actions and the first successful tap on physical hardware still need testing.
 
 [Run 49728421161](https://github.com/ammarhijran/language/actions/runs/49728421161) at `0f682bcd` missed eight seconds on both first launches. The iPhone 14 Pro Max and iPad mini controllers received the first document callbacks at 22.177 and 16.380 seconds. Welcome passed the control checks at 23.908 and 17.640 seconds. Both relaunches met the deadline at 4.864 and 7.809 seconds. The standalone watch process stayed open twice. These measurements predate the native wait hint and the extra samples near eight seconds. Neither change addresses the delay before WebKit receives the first page.
 

@@ -218,22 +218,21 @@ def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
                 or list(observations.items())[:len(reported)] != list(reported.items())
                 or any(elapsed < previous for name, elapsed in observations.items() if name not in reported)):
             return f"{INVALID_REPORT} on {phase}"
+        # A receipt can outlive its writer. Verify the PID and full command
+        # before reporting anything from a final sample, even a late one.
+        if stage == "ready" and expected_command is not None:
+            try:
+                same_process = process_command(pid) == expected_command
+            except (OSError, subprocess.SubprocessError):
+                same_process = False
+            if not same_process:
+                return f"Could not verify the same process at Welcome on {phase}"
         for name, elapsed in observations.items():
             if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
         if stage == "ready":
-            # An atomic receipt can outlive the process that wrote it. Recheck
-            # the same PID and full command before accepting an on-time result.
-            on_time = ms <= 8000
-            if on_time and expected_command is not None:
-                try:
-                    same_process = process_command(pid) == expected_command
-                except (OSError, subprocess.SubprocessError):
-                    same_process = False
-                if not same_process:
-                    return f"Could not verify the same process at Welcome on {phase}"
             print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
-            if not on_time:
+            if ms > 8000:
                 return f"Welcome exceeded eight seconds on {phase}"
             return None
         last, previous, reported = stage, ms, observations
@@ -260,8 +259,9 @@ def check_launches(device, bundle, exe):
         except subprocess.TimeoutExpired:
             if marker:
                 try:
+                    # simctl never confirmed a PID, so no timing can be attributed.
                     sample = read_welcome(marker, attempt)
-                    state = f"Welcome stage {sample[1]} at {sample[2]} ms" if sample else "no matching app marker"
+                    state = "an unverified app marker" if sample else "no matching app marker"
                 except ValueError:
                     state = "invalid app marker"
                 print(f"{phase} command timed out with {state}", flush=True)
