@@ -6,6 +6,10 @@ A language-learning app focused on **vocabulary** and **pronunciation** in four 
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
 
+## First launch on Android and Apple devices
+
+Choose a language on Welcome and tap **Continue** to open the course. During setup, **Back to languages** returns to the picker if a course is slow or unavailable. Returning learners still open their saved course. All four courses ship with the app for offline use.
+
 ## Apple devices on the review branch
 
 Verbuzo includes iPhone and iPad layouts. Wide windows put the five tabs beside the lesson and compact windows keep them below it. The iOS target opts into Designed for iPad on Macs with Apple silicon. Store availability and native testing are still required. The [Apple Watch companion](ios/WATCH.md) offers seven offline Arabic cards with transliteration and English meanings. It can ask an idle paired iPhone to open Practice setup. See [device checks](docs/PLATFORM-COVERAGE.md#ipad-mac-and-watch-checks).

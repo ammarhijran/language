@@ -74,7 +74,7 @@ export default function welcome(ctx, stepArg) {
         type: 'button', class: 'btn primary wide step-next',
         onclick: () => { if (chosen !== lang.code) switchLanguage(ctx, chosen, `/welcome/${STEPS[1]}`); else goTo(1); },
       }, 'Continue', icon('arrow', 18)),
-      h('button', { type: 'button', class: 'btn ghost wide', onclick: () => finish('/sync') }, 'I already use Verbuzo on another device'),
+      h('button', { type: 'button', class: 'btn ghost wide', onclick: () => ctx.go('/sync') }, 'I already use Verbuzo on another device'),
     ];
   } else if (step === 1) {
     const goalButtons = GOALS.map((g) => h('button', {

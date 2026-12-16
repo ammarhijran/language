@@ -1,6 +1,7 @@
 private func testInput(_ marker: URL) {
     let app = Controller()
     let page = app.view
+    let window = page.window!
     func expect(_ header: String) throws {
         let text = try String(contentsOf: marker, encoding: .utf8)
         precondition(text.components(separatedBy: "\n").first == "attempt 101 " + header, "Expected " + header)
@@ -34,7 +35,7 @@ private func testInput(_ marker: URL) {
     page.reply("ready")
     try! expect("window 620")
 
-    page.window = 1
+    page.window = window
     PollQueue.main.tick()
     page.isLoading = true
     page.reply("ready")
@@ -47,6 +48,30 @@ private func testInput(_ marker: URL) {
     try! expect("navigation 620")
 
     page.url = URL(string: "capacitor://localhost/index.html")
+    // An attached WKWebView may still be behind an alert or in another scene.
+    func interrupt(_ expected: String, _ change: (Bool) -> Void) {
+        change(true)
+        PollQueue.main.tick()
+        precondition(page.callback == nil, "Evaluated a covered or inactive page")
+        try! expect(expected + " 620")
+        change(false)
+        PollQueue.main.tick()
+        change(true)
+        page.reply("ready")
+        try! expect(expected + " 620")
+        precondition(PollQueue.main.scheduled != nil)
+        change(false)
+    }
+    let scene = window.windowScene!
+    interrupt("window") { window.isKeyWindow = !$0 }
+    interrupt("window") { window.windowScene = $0 ? nil : scene }
+    interrupt("window") { scene.activationState = $0 ? .foregroundInactive : .foregroundActive }
+    interrupt("window") { scene.activationState = $0 ? .background : .foregroundActive }
+    interrupt("window") { window.rootViewController = $0 ? nil : app }
+    interrupt("blocked") { window.isHidden = $0 }
+    interrupt("blocked") { window.alpha = $0 ? 0.01 : 1 }
+    interrupt("blocked") { window.isUserInteractionEnabled = !$0 }
+    interrupt("blocked") { app.presentedViewController = $0 ? Controller() : nil }
     PollQueue.main.tick()
     app.elapsedMS = 8_001
     page.reply("ready")
@@ -56,6 +81,38 @@ private func testInput(_ marker: URL) {
 }
 
 testInput(URL(fileURLWithPath: CommandLine.arguments[1]))
+
+private func testAnimationPolls(_ marker: URL) {
+    let app = Controller()
+    let queue = PollQueue.main
+    app.start(marker)
+    precondition(queue.delay == 0.2)
+    let stages = ["handoff", "heading", "language", "continue"]
+    for i in 0..<12 {
+        queue.tick()
+        app.view.reply(stages[i % stages.count])
+        precondition(queue.delay == 0.04, "Missed a short animation check")
+    }
+    // Stuck animations only get one burst. Keep all 250 regular checks.
+    for _ in 0..<250 {
+        queue.tick()
+        app.view.reply("heading")
+        precondition(queue.delay == 0.2, "Unbounded animation checks")
+    }
+    precondition(queue.scheduled == nil)
+
+    let slow = Controller()
+    slow.start(marker, remaining: 3)
+    for stage in ["storage", "course", "ready"] {
+        precondition(queue.delay == 0.2)
+        queue.tick()
+        slow.view.reply(stage)
+    }
+    precondition(queue.scheduled == nil)
+    print("Verified bounded animation checks and the full slow-start poll budget.")
+}
+
+testAnimationPolls(URL(fileURLWithPath: CommandLine.arguments[1]))
 
 private struct FixtureRouter: Router {
     var basePath = "before"

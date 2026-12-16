@@ -555,6 +555,7 @@ async function check(browser, os) {
     for (const step of ['goal', 'sound', 'start']) {
       await button('Continue').click();
       await p.waitForURL('**/#/welcome/' + step);
+      if (step === 'goal') await p.locator('.welcome .choice-grid').waitFor();
       if (step === 'sound') await p.getByText(/voice ready:/).waitFor();
       await shot('welcome-' + step, true);
     }
@@ -779,37 +780,47 @@ async function checkHandsFreeInterrupt(browser, os) {
   }
 }
 
+// A second import from a Playwright evaluation can itself start a second
+// WebKit fetch. Mark evaluation of the requested module after all its imports
+// have settled. Only this test context receives the extra line.
+async function holdModule(ctx, os, file) {
+  const gate = Promise.withResolvers();
+  const body = readFileSync(path.join(root, bundles[os], 'public', file), 'utf8');
+  let requests = 0;
+  await ctx.route(site + '/' + file, async route => {
+    requests++;
+    await gate.promise;
+    await route.fulfill({ contentType: 'text/javascript', body: body + '\n;window.mock.moduleEvaluated = true;\n' });
+  });
+  return {
+    count: () => requests,
+    release: gate.resolve,
+    async settle(p) {
+      gate.resolve();
+      await p.waitForFunction(() => window.mock.moduleEvaluated === true);
+    },
+  };
+}
+
 // A lesson loading slowly must neither hold Home nor reopen over the next task.
 async function checkDeferredRoutes(browser, os) {
   const { p, ctx, go, problems } = await openApp(browser, os, phones[os]);
-  const learn = site + '/js/views/learn.js';
-  let release;
-  const gate = new Promise(resolve => { release = resolve; });
-  let requests = 0;
-  await ctx.route(learn, async route => {
-    requests++;
-    await gate;
-    await route.fallback();
-  });
+  const lesson = await holdModule(ctx, os, 'js/views/learn.js');
   try {
     await p.goto(site + '/', { waitUntil: 'commit' });
     await p.locator('.wotd').waitFor({ timeout: 5000 });
     await p.locator('#boot').waitFor({ state: 'detached' });
-    assert.equal(requests, 0);
+    assert.equal(lesson.count(), 0);
     await p.evaluate(() => { location.hash = '#/learn/g/words'; });
     await p.locator('#view [data-loading-view]').waitFor({ state: 'attached' });
     assert.equal(await requestPractice(p), false);
     await p.locator('.top-search').tap();
     await p.locator('.search-view input').first().fill('merhaba');
-    const loaded = p.waitForResponse(learn);
-    release();
-    await loaded;
-    // Wait until the exact module (including all of its imports) has settled.
-    await p.evaluate(url => import(url).then(() => {}), learn);
+    await lesson.settle(p);
     assert.equal(await p.locator('.search-view input').first().inputValue(), 'merhaba');
     await p.goBack();
     await p.locator('#view .view-switch').first().waitFor();
-    assert.equal(requests, 1);
+    assert.equal(lesson.count(), 1);
     if (os === 'ios') assert.equal(await requestPractice(p), true);
     for (const path of ['constructor', '__proto__', 'word/%E0%A4%A']) {
       await go(path);
@@ -817,7 +828,7 @@ async function checkDeferredRoutes(browser, os) {
     }
     assert.deepEqual(problems, []);
     console.log(os, 'deferred lesson, interruption, back navigation and invalid links passed');
-  } finally { release(); await ctx.close(); }
+  } finally { lesson.release(); await ctx.close(); }
 }
 
 async function checkFirstRouteAndFocus(browser, os) {
@@ -866,8 +877,30 @@ async function checkRouteRecovery(browser, os) {
   } finally { await ctx.close(); }
 }
 
+function requestedScripts(page) {
+  const files = new Set();
+  page.on('request', request => {
+    const file = new URL(request.url()).pathname;
+    if (file.endsWith('.js')) files.add(file);
+  });
+  return files;
+}
+
+function checkCourseRequests(files, selected) {
+  const packs = [...files].filter(f => /\/languages\/[a-z]{2}\//.test(f));
+  if (!selected) {
+    assert.deepEqual(packs, [], 'The language chooser should use metadata only');
+    return;
+  }
+  const base = '/js/languages/' + selected + '/';
+  assert.ok(packs.includes(base + 'index.js'), 'Expected the selected course ' + selected);
+  assert.ok(packs.every(f => f.startsWith(base) && !f.endsWith('/texts.js')),
+    'Only the selected course should load, without the reading texts');
+}
+
 async function checkEarlyRead(browser, os) {
   const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const scripts = requestedScripts(p);
   // Hold one mandatory screen module until Preferences has started. A
   // sequential startup would wait forever, so bound this by a short timeout.
   let release;
@@ -896,18 +929,31 @@ async function checkEarlyRead(browser, os) {
         if (!document.querySelector('.welcome .lang-card')) return;
         observer.disconnect();
         window.mock.coveredAtWelcome = !!document.getElementById('boot');
+        window.mock.entranceAtWelcome = document.querySelector('.welcome').classList.contains('enter');
       });
       observer.observe(document.body, { childList: true, subtree: true });
     });
     release();
     await p.locator('.welcome .lang-card').first().waitFor();
     assert.equal(await p.evaluate(() => window.mock.coveredAtWelcome), false, 'A slow launch must uncover Welcome immediately');
+    assert.equal(await p.evaluate(() => window.mock.entranceAtWelcome), false, 'A slow launch must not replay the entrance');
     const japanese = p.locator('.welcome .lang-card').filter({ has: p.locator('[lang=ja]') });
     assert.equal(await japanese.getAttribute('aria-pressed'), 'false');
     await japanese.tap();
     assert.equal(await japanese.getAttribute('aria-pressed'), 'true');
     assert.ok(requested, 'The fixture must hold a required module');
     assert.equal(await p.evaluate(() => window.mock.reads), 1);
+    checkCourseRequests(scripts);
+    assert.equal(await p.evaluate(() => localStorage.getItem('lisan:v1')), null);
+    await p.locator('.welcome-foot .step-next').tap();
+    await p.waitForURL('**/#/welcome/goal');
+    await p.locator('.welcome .choice-grid').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')).settings.lang), 'ja');
+    checkCourseRequests(scripts, 'ja');
+    await p.locator('.welcome-foot .step-next').tap();
+    await p.locator('.welcome-sound [lang=ja]').waitFor();
+    assert.equal(await p.evaluate(() => mock.prompts), 0);
     assert.deepEqual(problems, []);
   } finally { release(); await ctx.close(); }
 }
@@ -987,11 +1033,13 @@ async function checkDelayedLaunch(browser, script) {
   console.log('Delayed startup passed for clean profiles, native progress recovery and pending erasure on both phone bridges.');
 }
 
-// Both requests must start before the course entry point can reveal its imports.
-async function openWelcomeWithHeldCourse(p) {
+// A returning learner's known course still preloads its dependencies in parallel.
+async function checkStoredCourse(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, phones[os]);
+  const scripts = requestedScripts(p);
   const pack = site + '/js/languages/tr/';
   const gate = Promise.withResolvers();
-  await p.context().route(pack + 'index.js', async route => {
+  await ctx.route(pack + 'index.js', async route => {
     await gate.promise;
     await route.fallback();
   }, { times: 1 });
@@ -1001,8 +1049,89 @@ async function openWelcomeWithHeldCourse(p) {
       p.waitForRequest(pack + 'phonetics.js', { timeout: 5000 }),
       p.goto(site + '/', { waitUntil: 'commit' }),
     ]);
-  } finally { gate.resolve(); }
-  await p.waitForLoadState('load');
+    gate.resolve();
+    await p.locator('.wotd').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    checkCourseRequests(scripts, 'tr');
+    assert.deepEqual(problems, []);
+  } finally { gate.resolve(); await ctx.close(); }
+}
+
+async function checkCourseInterruption(browser, os) {
+  const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const course = site + '/js/languages/tr/index.js';
+  const held = await holdModule(ctx, os, 'js/languages/tr/index.js');
+  try {
+    await go('welcome');
+    await Promise.all([p.waitForRequest(course), p.locator('.welcome-foot .step-next').tap()]);
+    await p.getByRole('status').filter({ hasText: 'Loading…' }).waitFor();
+    assert.equal(await requestPractice(p), false);
+    if (os === 'android') await p.evaluate(() => mock.emit('backButton', { canGoBack: false }));
+    else await p.getByRole('link', { name: 'Back to languages' }).tap();
+    await p.locator('#welcome-lang').waitFor();
+    const card = p.locator('.welcome .lang-card').filter({ has: p.locator('[lang=ar]') });
+    await card.tap();
+    await held.settle(p);
+    assert.equal(held.count(), 1);
+    assert.equal(await card.getAttribute('aria-pressed'), 'true', 'A late import must not reset a new selection');
+    assert.equal(await p.evaluate(() => location.hash), '#/welcome');
+    assert.deepEqual(problems, []);
+  } finally { held.release(); await ctx.close(); }
+}
+
+async function checkCourseRecovery(browser, os) {
+  const { p, ctx, button, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  try {
+    await go('welcome');
+    await ctx.route('**/js/languages/tr/index.js', route => route.abort(), { times: 1 });
+    await button('Continue').tap();
+    await p.getByRole('alert').filter({ hasText: 'This screen couldn’t load' }).waitFor();
+    await p.getByRole('link', { name: 'Back to languages' }).waitFor();
+    assert.equal(await requestPractice(p), false);
+    await button('Reload screen').tap();
+    await p.locator('.welcome .choice-grid').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => location.hash), '#/welcome/goal');
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
+async function checkNewLanguageBack(browser, os) {
+  const { p, ctx, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const held = await holdModule(ctx, os, 'js/languages/ja/index.js');
+  try {
+    await go('welcome');
+    await p.locator('.lang-card').filter({ has: p.locator('[lang=ja]') }).tap();
+    await Promise.all([p.waitForRequest(site + '/js/languages/ja/index.js'), p.locator('.welcome-foot .step-next').tap()]);
+    await p.getByRole('link', { name: 'Back to languages' }).tap({ timeout: 5000 });
+    await p.locator('#welcome-lang').waitFor();
+    await held.settle(p);
+    assert.equal(await p.locator('.lang-card[aria-pressed=true] [lang=ja]').count(), 1);
+    assert.equal(await p.evaluate(() => location.hash), '#/welcome');
+    assert.deepEqual(problems, []);
+  } finally { held.release(); await ctx.close(); }
+}
+
+async function checkWelcomeSync(browser, os) {
+  const { p, ctx, button, go, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const held = await holdModule(ctx, os, 'js/languages/tr/index.js');
+  const complete = () => p.evaluate(() => !!JSON.parse(localStorage.getItem('lisan:v1') || '{}').settings?.onboarded);
+  try {
+    await go('welcome');
+    const start = button('I already use Verbuzo on another device');
+    await start.tap();
+    await p.waitForURL('**/#/sync');
+    await p.getByRole('link', { name: 'Back to languages' }).tap();
+    await p.locator('#welcome-lang').waitFor();
+    await held.settle(p);
+    assert.equal(await complete(), false, 'Cancelling a blocked sync must leave Welcome unfinished');
+    await start.tap();
+    await button('Check code').waitFor();
+    assert.equal(await complete(), true, 'Sync only completes onboarding when it opens');
+    assert.equal(await requestPractice(p), false);
+    assert.equal(await p.evaluate(() => mock.prompts), 0);
+    assert.deepEqual(problems, []);
+  } finally { held.release(); await ctx.close(); }
 }
 
 // Exercise the simulator's readiness predicate without using an Apple SDK.
@@ -1010,29 +1139,32 @@ async function checkWelcomeProbe(browser) {
   const native = readFileSync(path.join(root, 'ios/App/App/SceneDelegate.swift'), 'utf8');
   const [, script] = native.match(/let script = """([\s\S]+?)"""/);
   const ready = `(${script}) === 'ready'`;
-  for (const os of ['ios', 'android']) await checkEarlyRead(browser, os);
+  for (const os of ['ios', 'android']) {
+    await checkEarlyRead(browser, os);
+    await checkStoredCourse(browser, os);
+    await checkCourseInterruption(browser, os);
+    await checkCourseRecovery(browser, os);
+    await checkNewLanguageBack(browser, os);
+    await checkWelcomeSync(browser, os);
+  }
   await checkDelayedLaunch(browser, script);
   for (const [os, width, height] of [['ios', 430, 932], ['ios', 744, 1133], ['android', 412, 915]]) {
     const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], width, height, fresh: true });
     try {
-      const scripts = new Set();
-      p.on('request', request => {
-        const file = new URL(request.url()).pathname;
-        if (file.endsWith('.js')) scripts.add(file);
-      });
-      await openWelcomeWithHeldCourse(p);
+      const scripts = requestedScripts(p);
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await p.goto(site + '/');
       await p.waitForFunction(ready);
       console.log(os, width, 'Welcome used', scripts.size, 'distinct JavaScript files');
-      assert.ok(scripts.size <= 48, 'Too many startup modules');
+      assert.ok(scripts.size <= 40, 'Too many startup modules');
+      assert.equal(await p.locator('.welcome.enter').count(), 1, 'A normal launch keeps the Welcome entrance');
       for (const view of ['learn', 'read', 'word', 'sync', 'search']) {
         assert.ok(!scripts.has('/js/views/' + view + '.js'), 'Welcome should defer ' + view);
       }
-      const packs = [...scripts].filter(f => /\/languages\/[a-z]{2}\//.test(f));
-      assert.ok(packs.includes('/js/languages/tr/index.js'));
-      assert.ok(packs.every(f => f.startsWith('/js/languages/tr/') && !f.endsWith('/texts.js')),
-        'Opening Welcome must not load another course or its reading texts');
+      checkCourseRequests(scripts);
       await p.reload();
       await p.waitForFunction(ready);
+      checkCourseRequests(scripts);
       await p.evaluate(() => {
         const overlay = document.createElement('div');
         overlay.id = 'boot';
@@ -1066,6 +1198,8 @@ async function checkWelcomeProbe(browser) {
       assert.equal(await p.evaluate(script), 'ready');
       await next.tap();
       await p.waitForURL('**/#/welcome/goal');
+      await p.locator('.welcome .choice-grid').waitFor();
+      checkCourseRequests(scripts, 'tr');
       assert.equal(await p.evaluate(script), 'route');
       assert.deepEqual(problems, []);
     } finally { await ctx.close(); }

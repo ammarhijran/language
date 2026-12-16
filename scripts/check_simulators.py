@@ -188,7 +188,12 @@ def read_welcome(path, attempt, *, expected_pid=None, history=None):
     return pid, stage, ms
 
 
-def welcome_result(marker, attempt, pid, phase):
+def process_command(pid):
+    return subprocess.check_output(["/bin/ps", "-ww", "-p", pid, "-o", "comm="],
+                                   text=True, timeout=10).strip()
+
+
+def welcome_result(marker, attempt, pid, phase, *, expected_command=None):
     # The host can return from launch before UIKit creates a controller. Give the
     # simulator time to report, but enforce eight seconds on the app's own clock.
     if not valid_pid(pid):
@@ -217,8 +222,18 @@ def welcome_result(marker, attempt, pid, phase):
             if name != "ready" and name not in reported:
                 print(f"Welcome waiting on {phase} at {name} ({elapsed} ms)", flush=True)
         if stage == "ready":
+            # An atomic receipt can outlive the process that wrote it. Recheck
+            # the same PID and full command before accepting an on-time result.
+            on_time = ms <= 8000
+            if on_time and expected_command is not None:
+                try:
+                    same_process = process_command(pid) == expected_command
+                except (OSError, subprocess.SubprocessError):
+                    same_process = False
+                if not same_process:
+                    return f"Could not verify the same process at Welcome on {phase}"
             print(f"Welcome ready {ms} ms after controller creation on {phase}", flush=True)
-            if ms > 8000:
+            if not on_time:
                 return f"Welcome exceeded eight seconds on {phase}"
             return None
         last, previous, reported = stage, ms, observations
@@ -259,13 +274,12 @@ def check_launches(device, bundle, exe):
             raise RuntimeError(f"Expected a fresh process for {phase}")
         previous = match[1]
         time.sleep(8)
-        command = subprocess.check_output(["/bin/ps", "-ww", "-p", previous, "-o", "comm="],
-                                          text=True, timeout=10)
-        if Path(command.strip()).name != exe:
+        command = process_command(previous)
+        if Path(command).name != exe:
             raise RuntimeError(f"Wrong executable after {phase}")
         print(f"{exe} still running eight seconds after {phase}", flush=True)
         if marker:
-            failure = welcome_result(marker, attempt, previous, phase)
+            failure = welcome_result(marker, attempt, previous, phase, expected_command=command)
             if failure:
                 failures.append(failure)
                 print(f"::error::{failure}", flush=True)

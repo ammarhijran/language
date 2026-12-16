@@ -1,4 +1,4 @@
-import { loadLanguage } from './languages/index.js';
+import { defaultLanguage, loadLanguage, meta } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { h, icon, toast, set, applyLooks, isComposingKey } from './ui.js';
@@ -7,7 +7,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars } from './native.js';
-import { bootDone, retryStorage } from './boot.js';
+import { bootDone, lateStart, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -39,23 +39,40 @@ if (store.erasurePending()) {
 }
 void clearOldExports();
 
-// Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
-startupPhase('course');
-const lang = await loadLanguage(store.getSettings().lang);
-startupPhase('render');
-// The learner's own words join the pack as one more topic ("My words").
-// The learner's own words, and their own spellings for the voice.
-const refreshOwnWords = () => { lang.setOwnWords(store.getOwnWords(lang.code)); lang.setOwnSay(store.getSay(lang.code)); };
-refreshOwnWords();
+// First launch: show the welcome screen. People who already have progress
+// (e.g. from before onboarding existed, or an import) skip it.
+if (!store.getSettings().onboarded) {
+  if (store.hasAnyProgress()) store.updateSettings({ onboarded: true });
+  else if (!location.hash || location.hash === '#/') history.replaceState(null, '', '#/welcome');
+}
 
-// Settings that change how everything is shown: reading aids and text size.
-function applyDisplaySettings() {
-  const s = store.getSettings();
+// The first choice needs only the four summaries. Direct links, returning
+// learners and later onboarding steps still start with a complete course.
+const savedCode = store.getSettings().lang;
+const code = Object.hasOwn(meta, savedCode) ? savedCode : defaultLanguage;
+// A change of language reloads at the Goal step. Show a cancellable
+// loading state there too, even if the selected module never arrives.
+let choosingCourse = !store.getSettings().onboarded && ['#/welcome', '#/welcome/goal'].includes(location.hash);
+if (!choosingCourse) startupPhase('course');
+let lang = choosingCourse ? meta[code] : await loadLanguage(code);
+startupPhase('render');
+
+function refreshOwnWords() {
+  lang.setOwnWords(store.getOwnWords(lang.code));
+  lang.setOwnSay(store.getSay(lang.code));
+}
+if (!choosingCourse) refreshOwnWords();
+
+function applyCourseSettings(s) {
   const aid = { ja: s.aidJa, ar: s.aidAr }[lang.code];
   lang.readingAid = ['full', 'script', 'off'].includes(aid) ? aid : 'full';
   lang.speakAs?.(s.speakAs === 'f' ? 'f' : 'm');
-  // A pack's own voice switch (Ukrainian stress marks, Japanese kana): see its voiceOption.
   lang.voiceOption?.set(s[lang.voiceOption.setting] === true);
+}
+
+function applyDisplaySettings() {
+  const s = store.getSettings();
+  if (!choosingCourse) applyCourseSettings(s);
   document.documentElement.dataset.textSize = ['l', 'xl'].includes(s.textSize) ? s.textSize : 'm';
   applyLooks(s);
   applyTheme(s);
@@ -69,26 +86,40 @@ function onDemand(load) {
   let view;
   return (ctx, ...params) => {
     if (view) return view(ctx, ...params);
-    const path = currentPath();
-    const pending = h('div', { class: 'view', dataset: { loadingView: '' } },
-      h('p', { role: 'status', class: 'muted' }, 'Loading…'));
-    // After a second navigation even the same address may be a new visit.
-    const active = () => pending.isConnected && currentPath() === path &&
-      !panelOpen() && !ctx.store.erasurePending();
-    load().then(module => {
-      view = module.default;
-      if (active()) ctx.rerender();
-    }, () => {
-      if (!active()) return;
-      // Browsers can cache a failed module import for the document's lifetime.
-      set(pending, h('div', { class: 'summary' },
-        h('h2', { role: 'alert' }, 'This screen couldn’t load'),
-        h('button', { type: 'button', class: 'btn primary', onclick: () => location.reload() }, 'Reload screen'),
-        h('a', { href: '#/' }, 'Back home')));
-      finishStartup();
-    });
-    return pending;
+    // Cache the module even if this visit ends before its import finishes.
+    return pendingView(load().then(module => { view = module.default; }));
   };
+}
+
+function pendingView(request, activateCourse) {
+  const path = currentPath();
+  // On iPhone the first step has no browser Back button. Keep a way out
+  // while the course is loading, even if the request never completes.
+  const back = () => h('a', {
+    href: '#/welcome', class: 'btn ghost',
+    onclick: e => { e.preventDefault(); if (active()) ctx.replace('/welcome'); },
+  }, 'Back to languages');
+  const loading = h('p', { role: 'status', class: 'muted' }, 'Loading…');
+  const pending = h('div', {
+    class: activateCourse ? 'view welcome' : 'view', dataset: { loadingView: '' },
+  }, activateCourse ? h('div', { class: 'summary' }, loading, back()) : loading);
+  // Coming back to the same address after navigation is a different visit.
+  const active = () => pending.isConnected && currentPath() === path &&
+    !panelOpen() && !store.erasurePending();
+  request.then(result => {
+    if (!active()) return;
+    activateCourse?.(result);
+    render();
+  }, () => {
+    if (!active()) return;
+    // Browsers can cache a failed module import for the document's lifetime.
+    set(pending, h('div', { class: 'summary' },
+      h('h2', { role: 'alert' }, 'This screen couldn’t load'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => location.reload() }, 'Reload screen'),
+      activateCourse ? back() : h('a', { href: '#/' }, 'Back home')));
+    finishStartup();
+  });
+  return pending;
 }
 
 const ROUTES = {
@@ -137,11 +168,12 @@ const TAB_OF = {
 // they were opened from (a word from the phrasebook, Already learned from Me…).
 const INHERIT_TAB = new Set(['word', 'known', 'search', 'sync', 'language']);
 
+let syncFromWelcome = false;
 let cleanups = [];
 let lastView = null; // the route name rendered last; null before the first render
 
 const ctx = {
-  lang,
+  get lang() { return lang; },
   store,
   speech,
   get settings() { return store.getSettings(); },
@@ -152,7 +184,10 @@ const ctx = {
     const s = store.getSettings();
     return speech.sayFor(lang, target, { slow, rate: store.speechRate(lang.code), voices: s.voices, onNoVoice: auto ? null : toast });
   },
-  go(path) { location.hash = path; },
+  go(path) {
+    syncFromWelcome = path === '/sync' && lastView === 'welcome' && !store.getSettings().onboarded;
+    location.hash = path;
+  },
   /** Show `path` in place of the current screen, without a new history entry (e.g. a section of Learn). */
   replace(path) {
     history.replaceState(history.state, '', `#${path}`);
@@ -371,6 +406,23 @@ function render() {
   if (store.erasurePending()) return;
   const main = document.getElementById('view');
   const { name, params } = parse();
+  if (name !== 'sync') syncFromWelcome = false;
+  if (choosingCourse && (name !== 'welcome' || WELCOME_STEPS.indexOf(params[0]) > 0)) {
+    // A different language is saved and reloaded by switchLanguage. For
+    // Continue with the current selection, keep the same view and history.
+    if (store.getSettings().lang !== savedCode) return;
+    const pending = pendingView(loadLanguage(code), course => {
+      lang = course;
+      choosingCourse = false;
+      refreshOwnWords();
+      applyCourseSettings(store.getSettings());
+    });
+    set(main, pending);
+    document.body.classList.add('bare');
+    focusQuietly(main);
+    finishStartup();
+    return;
+  }
   if (name === 'settings') {
     if (lastView === null) {
       // Nothing underneath yet: Home first, then the panel as the next entry.
@@ -418,8 +470,14 @@ function render() {
   // animation (css/styles.css "Motion"); a rerender stays still.
   const waiting = el?.hasAttribute?.('data-loading-view');
   const arriving = name !== lastView || main.firstElementChild?.hasAttribute('data-loading-view');
-  if (arriving && !waiting) el?.classList?.add('enter');
+  if (arriving && !waiting && (started || !lateStart(performance.now()))) el?.classList?.add('enter');
   set(main, el);
+  // Choosing sync can still be cancelled during either import. Only
+  // complete onboarding once the actual sync form is available.
+  if (syncFromWelcome && el?.classList?.contains('sync')) {
+    syncFromWelcome = false;
+    store.updateSettings({ onboarded: true });
+  }
   document.body.classList.toggle('bare', name === 'welcome');
 
   const staticTab = Object.hasOwn(TAB_OF, name) ? TAB_OF[name] : name;
@@ -434,7 +492,8 @@ function render() {
   if (searchBtn) { if (name === 'search') searchBtn.setAttribute('aria-current', 'page'); else searchBtn.removeAttribute('aria-current'); }
   const dot = document.querySelector('.tab-dot');
   if (dot) dot.hidden = !ctx.settings.gameOn || game.unseenCount() === 0;
-  const due = dueWords(ctx).length;
+  // Welcome hides the tab bar and its badge. Avoid scanning the course there.
+  const due = name === 'welcome' ? 0 : dueWords(ctx).length;
   const badge = document.querySelector('.tab-badge');
   if (badge) {
     badge.hidden = due === 0;
@@ -461,6 +520,7 @@ function onBack({ canGoBack }) {
   if (store.erasurePending()) return;
   const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not(.leaving)');
   const { name, params } = parse();
+  if (choosingCourse && name !== 'welcome' && !dialog) { ctx.replace('/welcome'); return; }
   // Welcome steps 2-4: back means the previous step, not leaving the app.
   const step = name === 'welcome' && !dialog ? WELCOME_STEPS.indexOf(params[0]) : -1;
   if (step > 0) { location.replace(`#/welcome${step > 1 ? `/${WELCOME_STEPS[step - 1]}` : ''}`); return; }
@@ -520,12 +580,6 @@ function listenForWatchPractice() {
   });
 }
 
-// First launch: show the welcome screen. People who already have progress
-// (e.g. from before onboarding existed, or an import) skip it.
-if (!store.getSettings().onboarded) {
-  if (store.hasAnyProgress()) store.updateSettings({ onboarded: true });
-  else if (!location.hash || location.hash === '#/') history.replaceState(null, '', '#/welcome');
-}
 initCelebrations(ctx);
 initSfx({ isOn: () => store.getSettings().sounds !== false, isSpeaking: () => typeof speechSynthesis !== 'undefined' && !!speechSynthesis.speaking });
 window.addEventListener('lisan:goal-reached', (e) => game.goalMet(e.detail?.lang || lang.code));

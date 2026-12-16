@@ -184,7 +184,8 @@ class SimulatorTests(unittest.TestCase):
              patch.object(ci.subprocess, "check_output", return_value=command) as ps:
             self.sim, self.printer, self.ps = sim, printer, ps
             ci.exercise((WATCH if watch else MINI, "runtime"), Path("App.app"), bundle, exe)
-            self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "102"])
+            expected = ["101", "102"] if watch else ["101", "101", "102", "102"]
+            self.assertEqual([call.args[0][3] for call in ps.call_args_list], expected)
             self.assertEqual([call.args for call in wait.call_args_list], [(8,), (8,)])
 
     def test_launch_twice_on_only_the_new_device(self):
@@ -198,6 +199,52 @@ class SimulatorTests(unittest.TestCase):
                           if call.args[0] == "launch"], [240, 240])
         self.printer.assert_any_call("::warning::App launch command took 46.0s", flush=True)
         self.printer.assert_any_call("App relaunch command took 2.0s", flush=True)
+
+    def test_delayed_ready_rechecks_the_same_process_before_reporting_a_pass(self):
+        command = "/tmp/App.app/App"
+        for after in (command, "/other/App.app/App", "Other", subprocess.CalledProcessError(1, "ps"),
+                      subprocess.TimeoutExpired("ps", 10)):
+            with self.subTest(after=after), tempfile.TemporaryDirectory() as tmp:
+                marker = Path(tmp) / "Library/Caches/verbuzo-welcome-check.txt"
+                marker.parent.mkdir(parents=True)
+                attempts = []
+
+                def simulate(action, *args, **kwargs):
+                    if action == "get_app_container":
+                        return tmp
+                    self.assertEqual(action, "launch")
+                    attempts.append(kwargs["attempt"])
+                    if len(attempts) == 1:
+                        return ci.BUNDLE + ": 101"
+                    marker.write_text(f"{attempts[-1]} 102 ready 80\nappeared 1")
+                    return ci.BUNDLE + ": 102"
+
+                def wait(seconds):
+                    if seconds == 1:
+                        # The first app wrote its receipt after the eight-second
+                        # survival check. It could already be gone at the next poll.
+                        marker.write_text(f"{attempts[0]} 101 ready 8000\nappeared 1")
+
+                def process(args, **kwargs):
+                    if args[3] == "101" and marker.exists():
+                        if isinstance(after, Exception):
+                            raise after
+                        return after
+                    return command
+
+                with patch.object(ci, "sim", side_effect=simulate), patch.object(ci.time, "sleep", side_effect=wait), \
+                     patch.object(ci.subprocess, "check_output", side_effect=process) as ps, \
+                     patch("builtins.print") as printer:
+                    if after == command:
+                        ci.check_launches(DEVICE, ci.BUNDLE, "App")
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "Could not verify the same process at Welcome on launch"):
+                            ci.check_launches(DEVICE, ci.BUNDLE, "App")
+                    self.assertEqual([call.args[0][3] for call in ps.call_args_list], ["101", "101", "102", "102"])
+                    messages = [call.args[0] for call in printer.call_args_list]
+                    self.assertEqual("Welcome ready 8000 ms after controller creation on launch" in messages,
+                                     after == command)
+                    self.assertIn("Welcome ready 80 ms after controller creation on relaunch", messages)
 
     def test_unexpected_process_or_pid_fails_and_cleans_up(self):
         for responses, command in [(["101"], "Other"), (["0"], "App"), (["101", "101"], "App")]:

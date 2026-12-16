@@ -15,11 +15,11 @@ const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { tim
 // first usable view immediately. A deep link or a tap skips the wait.
 export const INTRO_MS = 700; // from the start of the page: the entrance plays out
 export const INTRO_BEAT_MS = 150; // brief pause on a normal start
-const LATE_START_MS = 3000;
+export const lateStart = (ms) => ms >= 3000;
 
 /** How long to keep the start screen once the app is ready, `now` ms after the page started. */
 export function introWait(now, { deepLink = false, skipped = false } = {}) {
-  if (deepLink || skipped || now >= LATE_START_MS) return 0;
+  if (deepLink || skipped || lateStart(now)) return 0;
   return Math.max(INTRO_BEAT_MS, INTRO_MS - now);
 }
 
@@ -63,7 +63,7 @@ export function bootDone(ctx) {
   if (el && el.classList.contains('intro')) {
     const now = performance.now();
     const wait = introWait(now, { deepLink: isDeepLink(location.hash), skipped });
-    if (now >= LATE_START_MS) el.remove();
+    if (lateStart(now)) el.remove();
     else setTimeout(() => leaveIntro(el), wait);
   } else el?.remove();
   watchStorage(ctx);

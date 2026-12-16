@@ -98,7 +98,8 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         checkWelcome(marker, identity: identity, stage: "appeared", remaining: 250)
     }
 
-    private func checkWelcome(_ marker: URL, identity: String, stage: String, remaining: Int) {
+    private func checkWelcome(_ marker: URL, identity: String, stage: String, remaining: Int,
+                              animationChecks: Int = 12) {
         // Include app time even if simctl returned before the controller was created.
         let ms = elapsedMS
         if let sample = timeline.record(identity: identity, stage: stage, ms: ms) {
@@ -136,19 +137,28 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 return 'ready';
             })()
             """
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+        // Sample the entrance more closely without exhausting regular checks
+        // on slow launches. Share one short burst across all transition states.
+        let quick = animationChecks > 0 && ["handoff", "heading", "language", "continue"].contains(stage)
+        DispatchQueue.main.asyncAfter(deadline: .now() + (quick ? 0.04 : 0.2)) { [weak self] in
             guard let self else { return }
             let next: (String) -> Void = { [weak self] state in
-                self?.checkWelcome(marker, identity: identity, stage: state, remaining: remaining - 1)
+                self?.checkWelcome(marker, identity: identity, stage: state,
+                                   remaining: quick ? remaining : remaining - 1,
+                                   animationChecks: quick ? animationChecks - 1 : animationChecks)
             }
             guard let page = self.webView else { return next("window") }
             // Capacitor disables interaction on the web view during the native splash.
             // The DOM can already be visible and pass its own hit tests at this point.
             let unavailable: () -> String? = { [weak self, weak page] in
-                guard let self, let page, page === self.webView, page.window != nil else { return "window" }
+                guard let self, let page, page === self.webView, let window = page.window,
+                      window.rootViewController === self, window.isKeyWindow,
+                      window.windowScene?.activationState == .foregroundActive else { return "window" }
                 guard isWatchPage(page.url) else { return "navigation" }
                 guard !page.isLoading else { return "loading" }
-                guard page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01 else { return "blocked" }
+                guard self.presentedViewController == nil,
+                      window.isUserInteractionEnabled, !window.isHidden, window.alpha > 0.01,
+                      page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01 else { return "blocked" }
                 return nil
             }
             let pending = unavailable()

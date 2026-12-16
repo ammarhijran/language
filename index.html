@@ -95,9 +95,8 @@
       --boot-border: #443d35; --boot-accent: #fcd34d; --boot-accent-ink: #2e1065;
     }
   </style>
-  <!-- Before the first paint: the chosen theme. And start fetching the pack
-       of the language being learned right away, instead of after app.js has
-       loaded (it is the biggest download). -->
+  <!-- Apply the theme and preload a returning learner’s saved course.
+       New learners can choose a language without downloading a default pack. -->
   <script>
     try {
       var s = JSON.parse(localStorage.getItem('lisan:v1') || '{}').settings || {};
@@ -113,20 +112,21 @@
       if (s.headings === 'serif') r.dataset.headings = 'serif';
       if (s.motion === 'off') r.dataset.motion = 'off';
       var l = s.lang;
-      if (typeof l !== 'string' || !/^(tr|uk|ja|ar)$/.test(l)) l = 'tr';
-      // Request the chosen pack's static imports together. Reading texts stay on demand.
-      var extra = {
-        tr: ['phonetics'],
-        uk: ['feminine', 'phonetics'],
-        ja: ['readings', 'kana', 'say', 'homophones'],
-        ar: ['readings', 'translit', 'say', 'feminine']
-      };
-      ['index', 'vocab', 'more', 'grammar', 'examples', 'sounds'].concat(extra[l]).forEach(function (f) {
-        var k = document.createElement('link');
-        k.rel = 'modulepreload';
-        k.href = 'js/languages/' + l + '/' + f + '.js';
-        document.head.appendChild(k);
-      });
+      if (s.onboarded === true && typeof l === 'string' && /^(tr|uk|ja|ar)$/.test(l)) {
+        // Request the chosen pack's static imports together. Reading texts stay on demand.
+        var extra = {
+          tr: ['phonetics'],
+          uk: ['feminine', 'phonetics'],
+          ja: ['readings', 'kana', 'say', 'homophones'],
+          ar: ['readings', 'translit', 'say', 'feminine']
+        };
+        ['index', 'vocab', 'more', 'grammar', 'examples', 'sounds'].concat(extra[l]).forEach(function (f) {
+          var k = document.createElement('link');
+          k.rel = 'modulepreload';
+          k.href = 'js/languages/' + l + '/' + f + '.js';
+          document.head.appendChild(k);
+        });
+      }
     } catch (e) { /* storage blocked: the app loads the pack itself */ }
   </script>
   <!-- Start the native read while the screen modules load. Only app.js can restore a profile. -->
