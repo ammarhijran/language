@@ -180,6 +180,10 @@ These limits bound a stalled runner. A launch command taking more than eight sec
 
 #### Recorded runs
 
+[Run 49857144761](https://github.com/ammarhijran/language/actions/runs/49857144761) at `c86654df` loaded voices on demand. The iPhone 14 Pro Max first reached Welcome in **10.955 seconds**, missing the eight-second target. Relaunch passed at 3.468 seconds. The first document message arrived after 9.800 seconds, with 1.155 seconds left until Welcome. This run cannot establish how much time voice lookup saves. Measure the first successful tap and first playback separately on hardware.
+
+The iPad mini A17 Pro booted, then the 60-second device list query timed out before installation. Both launch times are unverified. The updated helper retries only that read once and rechecks the temporary device before proceeding. A standalone 40 mm Apple Watch Series 6 simulator kept Verbuzo running for eight seconds on both starts. Delivery to a paired phone remains unverified.
+
 The following two measurements precede the change to load the Apple voice list on demand. The eight-second limit applies to each launch independently. Both Apple Watch Series 6 simulators kept the process open eight seconds after each launch.
 
 | iOS 26.5 simulator build | iPhone 14 Pro Max first / reopen | iPad mini A17 Pro first / reopen |

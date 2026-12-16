@@ -384,7 +384,13 @@ def exercise(target, path, bundle, exe):
     completed = False
     try:
         sim("bootstatus", device, "-b", timeout=600)
-        temporary.verify()
+        try:
+            temporary.verify()
+        except subprocess.TimeoutExpired:
+            # CoreSimulator can stall on the first inventory query after boot.
+            # Retry only that read. A changed or ambiguous identity still fails.
+            print("::warning::Post-boot inventory timed out. Checking simulator identity once more.", flush=True)
+            temporary.verify()
         print("Simulator ready for install", flush=True)
         sim("install", device, str(path), timeout=120)
         print("Installed simulator product", flush=True)

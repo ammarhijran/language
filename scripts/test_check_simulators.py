@@ -212,6 +212,48 @@ class SimulatorTests(unittest.TestCase):
         self.run_mock(iter(["101", "102"]))
         self.sim.assert_called_with("delete", DEVICE, timeout=45)
 
+    def test_one_inventory_timeout_after_boot_rechecks_before_install(self):
+        for watch in (False, True):
+            attempts = 0
+
+            def delayed(devices, actions):
+                nonlocal attempts
+                if actions == ["create", "bootstatus"]:
+                    attempts += 1
+                    if attempts == 1:
+                        raise subprocess.TimeoutExpired("list", 60)
+                return devices
+
+            with self.subTest(watch=watch):
+                self.run_mock(iter(["101", "102"]), command="VerbuzoWatch" if watch else "App",
+                              watch=watch, inventory=delayed)
+                self.assertEqual(attempts, 2)
+                commands = [c.args[0] for c in self.sim.call_args_list]
+                self.assertEqual(commands[:7], ["list", "create", "list", "bootstatus", "list", "list", "install"])
+                self.assertEqual(commands.count("install"), 1)
+                self.assertEqual(commands.count("launch"), 2)
+
+    def test_post_boot_retry_refuses_a_changed_device_or_repeated_timeout(self):
+        for changed in (True, False):
+            attempts = 0
+
+            def unsafe(devices, actions):
+                nonlocal attempts
+                if actions == ["create", "bootstatus"]:
+                    attempts += 1
+                    if attempts == 1 or not changed:
+                        raise subprocess.TimeoutExpired("list", 60)
+                    return {"runtime": [dict(devices["runtime"][0], name="other")]}
+                return devices
+
+            with self.subTest(changed=changed):
+                with self.assertRaises(ValueError if changed else subprocess.TimeoutExpired):
+                    self.run_mock(iter(["101", "102"]), inventory=unsafe)
+                # Two pre-install queries and one independent check before cleanup.
+                self.assertEqual(attempts, 3)
+                self.assertEqual([c.args[0] for c in self.sim.call_args_list if c.args[0] != "list"],
+                                 ["create", "bootstatus"])
+
     def test_slow_launch_is_reported_separately_from_the_liveness_check(self):
         with patch.object(ci.time, "monotonic", side_effect=[0, 46, 60, 62]):
             self.run_mock(iter(["101", "102"]))
