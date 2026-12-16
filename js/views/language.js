@@ -2,14 +2,19 @@
 import { h, icon } from '../ui.js';
 import { meta } from '../languages/index.js';
 
-async function changePack(ctx, key, value, path) {
+export async function saveChoice(ctx, key, value) {
   try {
     const saved = ctx.store.setLanguageChoice(key, value);
     if (saved) await saved;
+    return true;
   } catch (err) {
     ctx.toast(err.message || 'Couldn’t save the language change.');
     return false;
   }
+}
+
+async function changePack(ctx, key, value, path) {
+  if (!await saveChoice(ctx, key, value)) return false;
   if (path) location.hash = `#${path}`;
   location.reload();
   return true;

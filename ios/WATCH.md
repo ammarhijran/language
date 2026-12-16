@@ -33,6 +33,8 @@ The iPhone checks the watch session, pairing and installation at receipt and aga
 
 The two targets share [WristLink.swift](App/WristLink.swift). WatchConnectivity sends an explicit, short-lived message with an action, integer, identifier and timestamp. The phone checks pairing, installation, protected data availability and foreground status. It rejects stale or duplicate requests and hands validated fields to the local Capacitor page only. The page may decline. There is no background queue, personal data sync or new server. Use synthetic data for testing.
 
+**Phone input check.** Try **Practice on iPhone** during launch or as the iPhone changes windows. At delivery the page must be attached to the active key window. Both must be visible and accepting input. A rejected request cannot run when the window returns. Check the phone first, then try a new request on the idle phone. Expect the Practice menu just once.
+
 A failed WatchConnectivity activation can retry when the iPhone returns to the foreground or the wearer requests the action again. The phone only accepts a fresh request while the local app is active and focused. The watch waits up to 12 seconds for a matching reply. A timeout does not undo a request the phone already handled.
 
 Interrupt a request, return and send another from the same watch card. A late reply must leave the new status and study queue intact. Confirm the paired iPhone opens only Practice setup.

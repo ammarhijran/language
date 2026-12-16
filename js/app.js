@@ -59,8 +59,7 @@ if (history.state?.retryWelcomeSync === true) {
   delete state.retryWelcomeSync;
   try { history.replaceState(state, ''); } catch { /* history unavailable */ }
 }
-// A change of language reloads at the Goal step. Show a cancellable
-// loading state there too, even if the selected module never arrives.
+// Keep a retry or direct launch into Goal cancellable too.
 let choosingCourse = syncFromWelcome ||
   (!store.getSettings().onboarded && ['#/welcome', '#/welcome/goal'].includes(location.hash));
 if (!choosingCourse) startupPhase('course');
@@ -230,6 +229,11 @@ const ctx = {
   inSession: false,
 };
 
+function languagePill() {
+  return h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` },
+    h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName));
+}
+
 function shell() {
   const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Main' },
     TABS.map((t) => h('a', { href: `#/${t.id}`, dataset: { tab: t.id } },
@@ -245,7 +249,7 @@ function shell() {
     h('header', { class: 'topbar' },
       h('a', { href: '#/', class: 'brand', 'aria-label': 'Verbuzo home' },
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
-      h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
+      languagePill(),
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
       h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings' }, icon('settings'))),
     h('main', { id: 'view', tabindex: '-1' }),
@@ -425,11 +429,17 @@ function render() {
   const main = document.getElementById('view');
   const { name, params } = parse();
   if (name !== 'sync') syncFromWelcome = false;
+  // Continue has committed the choice. Reuse the shell and storage check,
+  // including when going back from Goal to choose a different course.
+  const selected = store.getSettings().lang;
+  if (name === 'welcome' && selected !== lang.code && Object.hasOwn(meta, selected)) {
+    lang = meta[selected];
+    choosingCourse = true;
+    document.querySelector('.lang-pill').replaceWith(languagePill());
+    planReminders();
+  }
   if (choosingCourse && (name !== 'welcome' || WELCOME_STEPS.indexOf(params[0]) > 0)) {
-    // A different language is saved and reloaded by switchLanguage. For
-    // Continue with the current selection, keep the same view and history.
-    if (store.getSettings().lang !== savedCode) return;
-    const pending = pendingView(loadLanguage(code), course => {
+    const pending = pendingView(loadLanguage(lang.code), course => {
       lang = course;
       choosingCourse = false;
       refreshOwnWords();
@@ -533,7 +543,7 @@ function render() {
   lastView = name;
   if (!waiting) finishStartup();
   if (openingStep) {
-    // Selecting another course can reload directly into Goal. Wait for
+    // A retry can reload directly into Goal. Wait for
     // mountShell to release the intro lock, and respect any user focus.
     const heading = el.querySelector('h1');
     queueMicrotask(() => {

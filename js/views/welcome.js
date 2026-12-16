@@ -1,14 +1,14 @@
 // First run: a short stepper without the app's bars - choose a language, set
 // a daily goal, check the sound (and what the microphone is for), then start.
 //   #/welcome            step 1, the language
-//   #/welcome/goal       step 2 (choosing another language reloads the app here)
+//   #/welcome/goal       step 2 (load the confirmed course here)
 //   #/welcome/sound      step 3
 //   #/welcome/start      step 4
 import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, recognitionHint } from '../components.js';
 import { meta } from '../languages/index.js';
-import { switchLanguage, switchSpeaker } from './language.js';
+import { saveChoice, switchSpeaker } from './language.js';
 
 export const GOALS = [
   { value: 10, name: 'Casual', time: '~3 min a day' },
@@ -46,8 +46,23 @@ export default function welcome(ctx, stepArg) {
   let body;
   let foot;
   if (step === 0) {
-    // Choosing a card only selects it; Continue switches the course (the app
-    // reloads into the new language's pack) and moves on.
+    // A full WebView may have to wait for a verified native save. Keep the
+    // selection and the Sync shortcut together until the write settles.
+    const hint = 'Switch anytime. Your progress is saved for each language.';
+    const status = h('p', { class: 'hint', role: 'status' }, hint);
+    async function proceed() {
+      if (chosen === lang.code) return goTo(1);
+      const path = location.hash;
+      const buttons = [...cards, ...foot];
+      for (const button of buttons) button.disabled = true;
+      status.textContent = `Saving ${meta[chosen].name}…`;
+      const saved = await saveChoice(ctx, 'lang', chosen);
+      if (!status.isConnected || store.erasurePending()) return;
+      if (saved && location.hash === path) return goTo(1);
+      for (const button of buttons) button.disabled = false;
+      status.textContent = hint;
+      if (location.hash === path) foot[0].focus();
+    }
     const cards = Object.values(meta).map((l) => h('button', {
       type: 'button', class: `lang-card${l.code === chosen ? ' selected' : ''}`, 'aria-pressed': String(l.code === chosen),
       onclick: (e) => {
@@ -67,12 +82,12 @@ export default function welcome(ctx, stepArg) {
       h('section', { 'aria-labelledby': 'welcome-lang' },
         h('h2', { class: 'section-title', id: 'welcome-lang' }, 'Choose a language'),
         h('div', { class: 'lang-grid' }, cards),
-        h('p', { class: 'hint' }, 'Switch anytime. Your progress is saved for each language.')),
+        status),
     ];
     foot = [
       h('button', {
         type: 'button', class: 'btn primary wide step-next',
-        onclick: () => { if (chosen !== lang.code) switchLanguage(ctx, chosen, `/welcome/${STEPS[1]}`); else goTo(1); },
+        onclick: proceed,
       }, 'Continue', icon('arrow', 18)),
       h('button', { type: 'button', class: 'btn ghost wide', onclick: () => ctx.go('/sync') }, 'I already use Verbuzo on another device'),
     ];

@@ -84,7 +84,7 @@ testInput(URL(fileURLWithPath: CommandLine.arguments[1]))
 
 private func testOpeningStatus() {
     func delayed(_ change: (Page, OpeningStatus) -> Void) -> (Page, OpeningStatus, UILabel) {
-        let page = Page()
+        let page = OpeningWebView()
         page.isLoading = true
         let status = OpeningStatus()
         let note = UILabel()
@@ -104,15 +104,12 @@ private func testOpeningStatus() {
     suppressed { page, _ in page.window?.isKeyWindow = false }
     suppressed { page, _ in page.window?.windowScene?.activationState = .background }
     let (splash, pending, first) = delayed { page, _ in page.isUserInteractionEnabled = false }
-    precondition(!pending.isVisible && PollQueue.main.delay == 0.25)
+    // The splash can outlast every timer. Only Capacitor may re-enable input.
+    precondition(!pending.isVisible && !splash.isUserInteractionEnabled && PollQueue.main.scheduled == nil)
     splash.isUserInteractionEnabled = true
-    PollQueue.main.tick()
-    precondition(pending.isVisible)
+    precondition(pending.isVisible, "Late splash dismissal left the window blank")
     pending.cancel()
     precondition(first.removed)
-    let (stuck, limited, _) = delayed { page, _ in page.isUserInteractionEnabled = false }
-    for _ in 0..<8 { PollQueue.main.tick() }
-    precondition(!limited.isVisible && !stuck.isUserInteractionEnabled && PollQueue.main.scheduled == nil)
     suppressed { _, status in status.cancel() }
 
     let (page, status, note) = delayed { _, _ in }
@@ -130,10 +127,41 @@ private func testOpeningStatus() {
 
 testOpeningStatus()
 
+private func testOpeningInteraction() {
+    let page = OpeningWebView()
+    // Capacitor changes input through a reference to the base view.
+    let view: WKWebView = page
+    let status = OpeningStatus()
+    var notes: [UILabel] = []
+    page.isLoading = true
+    status.start(on: page) {
+        let label = UILabel()
+        notes.append(label)
+        if notes.count == 1 { view.isUserInteractionEnabled = false }
+        return label
+    }
+    view.isUserInteractionEnabled = false
+    view.isUserInteractionEnabled = true
+    precondition(notes.isEmpty, "Early dismissal shortened the opening delay")
+    PollQueue.main.tick()
+    precondition(!status.isVisible && notes.count == 1 && notes[0].removed)
+    view.isUserInteractionEnabled = true
+    precondition(status.isVisible && notes.count == 2)
+    view.isUserInteractionEnabled = false
+    precondition(!status.isVisible && notes[1].removed)
+    view.isUserInteractionEnabled = true
+    precondition(status.isVisible && notes.count == 3 && PollQueue.main.scheduled == nil)
+    page.title = "Verbuzo"
+    precondition(page.opening == nil && !status.isVisible && notes[2].removed)
+    print("Verified splash dismissal, loss of input during reveal and callback retirement.")
+}
+
+testOpeningInteraction()
+
 private func testOpeningResume() {
     let queue = PollQueue.main
     for finish in ["title", "stop", "disconnect", "none"] {
-        let page = Page()
+        let page = OpeningWebView()
         page.isLoading = true
         let status = OpeningStatus()
         var notes: [UILabel] = []
@@ -159,6 +187,7 @@ private func testOpeningResume() {
         case "disconnect": status.cancel()
         default: break
         }
+        precondition((page.opening === status) == (finish == "none"))
         // Later navigation must not revive an earlier note.
         page.isLoading = true
         page.title = nil
@@ -167,7 +196,7 @@ private func testOpeningResume() {
         page.title = "Verbuzo"
         precondition(notes.allSatisfy { $0.removed } && !status.isVisible)
     }
-    let page = Page()
+    let page = OpeningWebView()
     page.isLoading = true
     page.isUserInteractionEnabled = false
     let status = OpeningStatus()
@@ -175,10 +204,10 @@ private func testOpeningResume() {
     queue.tick()
     status.pause()
     status.resume()
-    precondition(!status.isVisible && queue.delay == 0.25)
+    precondition(!status.isVisible && queue.scheduled == nil)
     status.pause()
-    queue.tick()
     page.isUserInteractionEnabled = true
+    precondition(!status.isVisible)
     status.resume()
     precondition(status.isVisible && queue.scheduled == nil)
     status.cancel()
@@ -189,7 +218,7 @@ testOpeningResume()
 
 private func testOpeningWindowChanges() {
     let queue = PollQueue.main
-    let page = Page()
+    let page = OpeningWebView()
     let window = page.window!
     let other = Window()
     let status = OpeningStatus()
@@ -239,16 +268,15 @@ private func testOpeningWindowChanges() {
     focus(true)
     precondition(!status.isVisible && notes.count == 3 && notes.allSatisfy { $0.removed })
 
-    // Changing key windows cannot shorten or multiply a splash retry.
+    // Changing key windows cannot reveal a note while the splash holds input.
     let pending = OpeningStatus()
     page.isUserInteractionEnabled = false
     pending.start(on: page) { preconditionFailure("Disconnected window showed a note") }
     queue.tick()
-    precondition(queue.delay == 0.25)
-    page.isUserInteractionEnabled = true
+    precondition(queue.scheduled == nil)
     pending.keyChanged(in: window)
     pending.cancel()
-    queue.tick()
+    page.isUserInteractionEnabled = true
     pending.keyChanged(in: window)
     pending.resume()
     precondition(!pending.isVisible && queue.scheduled == nil)

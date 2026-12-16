@@ -8,6 +8,7 @@ scene=ios/App/App/SceneDelegate.swift
 {
     cat scripts/welcome-tests/platform.swift
     sed -n '/^private struct WelcomeAssetRouter: Router {/,/^}$/p' "$scene"
+    sed -n '/^private final class OpeningWebView: WKWebView {/,/^}$/p' "$scene"
     sed -n '/^private final class OpeningStatus {/,/^}$/p' "$scene" | sed 's/DispatchQueue.main/PollQueue.main/g'
     echo "extension Controller {"
     sed -n '/^    private func checkWelcome(/,/^    }$/p' "$scene" | sed 's/DispatchQueue.main.asyncAfter/PollQueue.main.asyncAfter/'

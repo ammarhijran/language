@@ -255,10 +255,14 @@ final class WristLink: NSObject, WCSessionDelegate, ObservableObject {
 
     private func handle(_ action: WristAction, visit ticket: UUID?, received: Double,
                         reply: @escaping (Bool) -> Void) {
+        // Capacitor can finish loading while its splash still blocks input.
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
                   .first(where: { $0.activationState == .foregroundActive }),
-              let root = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController as? CAPBridgeViewController,
+              let window = scene.windows.first(where: { $0.isKeyWindow }),
+              window.isUserInteractionEnabled, !window.isHidden, window.alpha > 0.01,
+              let root = window.rootViewController as? CAPBridgeViewController,
               root.presentedViewController == nil, let page = root.webView,
+              page.window === window, page.isUserInteractionEnabled, !page.isHidden, page.alpha > 0.01,
               !page.isLoading, isWatchPage(page.url) else {
             return reply(false)
         }

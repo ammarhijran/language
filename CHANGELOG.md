@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Welcome opens the selected course without restarting Verbuzo. The picker waits for a confirmed save and lets you retry if storage is full.
+- If either phone storage check fails, Verbuzo asks you to retry before showing lessons. A pending erase in either copy takes priority.
+- On iPhone and iPad, opening feedback returns even after a long splash. Practice requests from Apple Watch wait for a fresh tap if the phone could not accept input.
+
 - Apple Watch keeps the current card when you leave during a press. Releasing an old
   button cannot advance the next card, repeat it or send a phone request after timeout.
 

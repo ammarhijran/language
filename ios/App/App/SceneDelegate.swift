@@ -61,9 +61,21 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     let opening = OpeningStatus()
     private let introDeadline = Int64(Date().timeIntervalSince1970 * 1000) + 3_000
 
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        #if DEBUG && targetEnvironment(simulator)
+        // Register before Capacitor exports its document-start bridge scripts.
+        // The handler itself is installed before navigation, in viewDidLoad.
+        if welcomeAttempt != nil {
+            WelcomeDocumentObserver.addProbe("early-document", at: .atDocumentStart,
+                                             to: configuration.userContentController)
+        }
+        #endif
+        return OpeningWebView(frame: frame, configuration: configuration)
+    }
+
     override func capacitorDidLoad() {
         WristLink.prepare(webView)
-        guard let page = webView else { return }
+        guard let page = webView as? OpeningWebView else { return }
         // WebKit's page clock can begin after the system splash has finished.
         // Send only a cosmetic hint to the local entry page. A clock change
         // can skip the animation but never decides readiness or storage access.
@@ -139,16 +151,6 @@ private final class VerbuzoViewController: CAPBridgeViewController {
                 self.timeline.observe(stage: "asset-request", ms: self.elapsedMS)
             }
         }
-    }
-
-    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
-        // Register before Capacitor exports its document-start bridge scripts.
-        // The handler itself is installed before navigation, in viewDidLoad.
-        if welcomeAttempt != nil {
-            WelcomeDocumentObserver.addProbe("early-document", at: .atDocumentStart,
-                                             to: configuration.userContentController)
-        }
-        return super.webView(with: frame, configuration: configuration)
     }
 
     override func viewDidLoad() {
@@ -266,7 +268,18 @@ private final class VerbuzoViewController: CAPBridgeViewController {
     #endif
 }
 
-// The system splash expires after three seconds. On a slow first launch
+// Capacitor starts its three-second timer after presenting the splash.
+// Observe when it actually restores input, even if the main queue was busy.
+private final class OpeningWebView: WKWebView {
+    weak var opening: OpeningStatus?
+
+    override var isUserInteractionEnabled: Bool {
+        didSet {
+            if oldValue != isUserInteractionEnabled { opening?.interactionChanged(on: self) }
+        }
+    }
+}
+
 // WebKit may still have no document to display the shared loading message.
 // Observe only the initial load. Never reload, disable input or extend the splash.
 @MainActor
@@ -274,15 +287,14 @@ private final class OpeningStatus {
     private var titleChange: NSKeyValueObservation?
     private var loadingChange: NSKeyValueObservation?
     private var note: UILabel?
-    private weak var page: WKWebView?
+    private weak var page: OpeningWebView?
     private var show: (() -> UILabel?)?
     private var waiting = true
-    private var retries = 8
     private var paused = false
     private var revealing = false
     var isVisible: Bool { note != nil }
 
-    func start(on page: WKWebView, show: @escaping () -> UILabel?) {
+    func start(on page: OpeningWebView, show: @escaping () -> UILabel?) {
         // The entry page declares its title in the head after applying the initial theme.
         titleChange = page.observe(\.title, options: [.new]) { [weak self] _, change in
             guard let title = change.newValue ?? nil, !title.isEmpty else { return }
@@ -294,12 +306,8 @@ private final class OpeningStatus {
         }
         self.page = page
         self.show = show
-        wait(3.5)
-    }
-
-    private func wait(_ delay: Double) {
-        waiting = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+        page.opening = self
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
             self?.waiting = false
             self?.revealIfNeeded()
         }
@@ -308,32 +316,30 @@ private final class OpeningStatus {
     private func revealIfNeeded() {
         guard !waiting, !paused, !revealing, note == nil, let page, let show else { return }
         guard page.isLoading, page.title?.isEmpty != false else { return cancel() }
-        guard let window = page.window, window.isKeyWindow,
+        guard page.isUserInteractionEnabled, let window = page.window, window.isKeyWindow,
               window.windowScene?.activationState == .foregroundActive else { return }
-        // Never draw over the native splash or enable interaction ourselves.
-        if page.isUserInteractionEnabled {
-            // Attaching a view can trigger another window or scene callback.
-            revealing = true
-            defer { revealing = false }
-            let label = show()
-            guard !paused, self.page === page, page.window === window, window.isKeyWindow,
-                  window.windowScene?.activationState == .foregroundActive else {
-                label?.removeFromSuperview()
-                return
-            }
-            note = label
-        } else if retries > 0 {
-            retries -= 1
-            wait(0.25)
-        } else {
-            cancel()
+        // Attaching a view can trigger another input, window or scene callback.
+        revealing = true
+        defer { revealing = false }
+        let label = show()
+        guard !paused, self.page === page, page.isLoading, page.title?.isEmpty != false,
+              page.isUserInteractionEnabled, page.window === window, window.isKeyWindow,
+              window.windowScene?.activationState == .foregroundActive else {
+            label?.removeFromSuperview()
+            return
         }
+        note = label
     }
 
     private func hide() {
         let label = note
         note = nil
         label?.removeFromSuperview()
+    }
+
+    func interactionChanged(on page: OpeningWebView) {
+        guard self.page === page else { return }
+        if page.isUserInteractionEnabled { revealIfNeeded() } else { hide() }
     }
 
     func keyChanged(in window: UIWindow) {
@@ -357,6 +363,7 @@ private final class OpeningStatus {
         titleChange = nil
         loadingChange = nil
         show = nil
+        page?.opening = nil
         page = nil
         pause()
     }

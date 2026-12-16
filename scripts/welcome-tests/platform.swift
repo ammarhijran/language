@@ -34,7 +34,7 @@ private final class UILabel {
 private typealias WKWebView = Page
 private typealias UIWindow = Window
 
-final class Page {
+class Page {
     var url = URL(string: "capacitor://localhost/#/welcome")
     var window: Window? = Window()
     private weak var titleChange: NSKeyValueObservation?

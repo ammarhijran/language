@@ -990,6 +990,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
     if (nativeDelay) await p.evaluate(() => { delete performance.now; });
     const japanese = p.locator('.welcome .lang-card').filter({ has: p.locator('[lang=ja]') });
     assert.equal(await japanese.getAttribute('aria-pressed'), 'false');
+    await p.evaluate(() => { window.sameLaunch = true; });
     await japanese.tap();
     assert.equal(await japanese.getAttribute('aria-pressed'), 'true');
     assert.ok(requested, 'The fixture must hold a required module');
@@ -1002,6 +1003,7 @@ async function checkEarlyRead(browser, os, nativeDelay = false) {
     await p.locator('#boot').waitFor({ state: 'detached' });
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')).settings.lang), 'ja');
     checkCourseRequests(scripts, 'ja');
+    assert.equal(await p.evaluate(() => window.sameLaunch), true, 'Welcome should open the course in place');
     await p.locator('.welcome-foot .step-next').tap();
     await p.locator('.welcome-sound [lang=ja]').waitFor();
     assert.equal(await p.evaluate(() => mock.prompts), 0);
@@ -1222,6 +1224,101 @@ async function checkStoredCourse(browser, os) {
     checkCourseRequests(scripts, 'tr');
     assert.deepEqual(problems, []);
   } finally { gate.resolve(); await ctx.close(); }
+}
+
+// A readable local profile can outlive an interrupted erase. Do not expose
+// lessons or replace the native marker while its read is unavailable.
+async function checkLockedErase(browser, os) {
+  const { p, ctx, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const saved = JSON.stringify({
+    settings: { onboarded: true, lang: 'tr' },
+    progress: { tr: { fav: { merhaba: { last: 100 } } } },
+  });
+  const erasing = '{"erasing":true}';
+  try {
+    await p.addInitScript(({ saved, erasing }) => {
+      if (sessionStorage.getItem('interrupted')) return;
+      sessionStorage.setItem('interrupted', '1');
+      localStorage.setItem('lisan:v1', saved);
+      sessionStorage.setItem('mirror', erasing);
+      sessionStorage.setItem('denyRead', '1');
+    }, { saved, erasing });
+    await p.goto(site + '/#/phrases/saved');
+    await p.waitForSelector('#boot.failed, #view > *');
+    assert.equal(await p.locator('#view > *').count(), 0, 'The old profile must stay hidden during an interrupted erase');
+    assert.equal(await requestPractice(p), false);
+    await p.evaluate(() => mock.emit('pause'));
+    assert.deepEqual(await p.evaluate(() => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]), [saved, erasing]);
+    await p.evaluate(() => sessionStorage.removeItem('denyRead'));
+    await p.locator('#boot-retry').tap();
+    await p.locator('#welcome-lang').waitFor();
+    for (const raw of await p.evaluate(() => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')])) {
+      assert.doesNotMatch(raw || '', /merhaba|"erasing"/);
+    }
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
+// Exercise the Preferences-only save before any course is activated. The
+// learner must never see a second selection disappear under a late save.
+async function checkSavingChoice(browser, os) {
+  const { p, ctx, go, button, problems } = await openApp(browser, os, { ...phones[os], fresh: true });
+  const scripts = requestedScripts(p);
+  const card = code => p.locator('.lang-card:has([lang=' + code + '])');
+  try {
+    await go('welcome');
+    await card('ja').tap();
+    await p.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && key === 'lisan:v1') throw new DOMException('Full', 'QuotaExceededError');
+        return set.call(this, key, value);
+      };
+      window.holdFirstRead = new Promise(resolve => { window.finishRead = resolve; });
+    });
+    await button('Continue').tap();
+    await p.waitForFunction(() => mock.reads === 2);
+    // Tap the screen directly so Playwright cannot wait out a disabled control.
+    const box = await card('ar').boundingBox();
+    await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    assert.equal(await card('ja').getAttribute('aria-pressed'), 'true', 'An unconfirmed change displaced the saved selection');
+    assert.equal(await p.locator('.welcome-picker button:enabled').count(), 0);
+    assert.equal(await requestPractice(p), false);
+    checkCourseRequests(scripts);
+    await p.evaluate(() => window.finishRead());
+    await p.locator('.welcome .choice-grid').waitFor();
+    assert.equal(await p.evaluate(() => mock.reads), 2, 'Reopening the document repeated storage recovery');
+    assert.equal(await p.evaluate(() => JSON.parse(sessionStorage.getItem('mirror')).settings.lang), 'ja');
+    assert.equal(await p.locator('.lang-pill [lang=ja]').count(), 1);
+    checkCourseRequests(scripts, 'ja');
+    await button('Back').tap();
+    await card('ar').tap();
+    // Ignore the next write but allow the rollback, then verify a clean retry.
+    await p.evaluate(() => {
+      const call = Capacitor.nativePromise;
+      Capacitor.nativePromise = async (...args) => {
+        if (args[0] === 'Preferences' && args[1] === 'set') {
+          Capacitor.nativePromise = call;
+          return {};
+        }
+        return call(...args);
+      };
+    });
+    await button('Continue').tap();
+    await p.getByText(/Could not save the language change/).waitFor();
+    assert.equal(await p.locator('.welcome-picker button:enabled').count(), 6);
+    assert.equal(await p.evaluate(() => JSON.parse(sessionStorage.getItem('mirror')).settings.lang), 'ja');
+    await button('Continue').tap();
+    await p.locator('.welcome-speaker').waitFor();
+    assert.equal(await p.locator('.lang-pill [lang=ar]').count(), 1);
+    assert.match(await p.locator('.lang-pill').getAttribute('title'), /Arabic/);
+    await button('Continue').tap();
+    await p.locator('.welcome-sound [lang=ar]').waitFor();
+    await p.reload();
+    await p.locator('.welcome-sound [lang=ar]').waitFor();
+    assert.equal(await p.evaluate(() => mock.prompts), 0);
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
 }
 
 async function checkCourseInterruption(browser, os) {
@@ -1498,6 +1595,8 @@ async function checkWelcomeProbe(browser) {
   for (const os of ['ios', 'android']) {
     await checkEarlyRead(browser, os);
     await checkStoredCourse(browser, os);
+    await checkLockedErase(browser, os);
+    await checkSavingChoice(browser, os);
     await checkCourseInterruption(browser, os);
     await checkCourseRecovery(browser, os);
     await checkNewLanguageBack(browser, os);
