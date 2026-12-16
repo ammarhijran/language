@@ -525,8 +525,11 @@ let permissionPrompt;
 
 // A queued Mine tap can arrive after the OS has covered the app or while
 // another exercise owns the microphone. Neither may play a private recording.
-export const canPlayRecording = () => !inactive && !microphone && !permissionPrompt &&
-  globalThis.document?.visibilityState !== 'hidden';
+function hasAudioFocus() {
+  const doc = globalThis.document;
+  return !inactive && !doc?.hidden && doc?.visibilityState !== 'hidden' && doc?.hasFocus?.() !== false;
+}
+export const canPlayRecording = () => hasAudioFocus() && !microphone && !permissionPrompt;
 
 // Count pending voice lookups and permission prompts as well as live audio.
 export const nativeAudioBusy = () => !!(inactive || microphone || permissionPrompt || interruptNativeSpeech);
@@ -534,6 +537,10 @@ function finishPrompt(owner) {
   if (permissionPrompt?.owner !== owner) return;
   permissionPrompt.resume?.();
   permissionPrompt = null;
+}
+function resumePrompt() {
+  // App activation and WebView focus may arrive in either order.
+  if (permissionPrompt?.resume && hasAudioFocus()) finishPrompt(permissionPrompt.owner);
 }
 function waitForActivation(owner) {
   // The user can take as long as needed to grant permission. Bound only
@@ -586,19 +593,32 @@ if (NATIVE && hasPlugin('App')) {
       interruptCapture(android ? 'background' : 'inactive');
     } else if (state?.isActive === true) {
       inactive = false;
-      if (permissionPrompt?.resume) finishPrompt(permissionPrompt.owner);
+      resumePrompt();
       if (android) checkRecognition();
     }
   }).catch(() => {});
-} else if (typeof document !== 'undefined') {
-  document.addEventListener?.('visibilitychange', () => { if (document.hidden) interruptCapture(); });
 }
-if (typeof window !== 'undefined') window.addEventListener?.('pagehide', interruptCapture);
+// A system overlay or another window can take focus without a native pause.
+// Preserve a pending permission prompt on blur. Hiding the page ends it.
+if (typeof document !== 'undefined') {
+  document.addEventListener?.('visibilitychange', () => {
+    if (document.hidden || document.visibilityState === 'hidden') interruptCapture();
+    else resumePrompt();
+  });
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('blur', () => {
+    if (NATIVE) interruptCapture('inactive');
+    else comparisonListeners.forEach(stop => stop('capture'));
+  });
+  window.addEventListener?.('focus', resumePrompt);
+  window.addEventListener?.('pagehide', interruptCapture);
+}
 
 function listenNative({ lang, maxAlternatives, timeout, long }) {
   const ios = nativePlatform() === 'ios';
   const aborted = { ok: false, error: 'aborted' };
-  if (inactive) return { result: Promise.resolve(aborted), stop() {} };
+  if (!hasAudioFocus()) return { result: Promise.resolve(aborted), stop() {} };
   const owner = beginCapture();
   let stopped = false;
   let started = false;
@@ -649,9 +669,9 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       }
       if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
-      if (inactive) await waitForActivation(owner);
+      if (!hasAudioFocus() && permissionPrompt?.owner === owner) await waitForActivation(owner);
       finishPrompt(owner);
-      if (stopped || inactive) return aborted;
+      if (stopped || !hasAudioFocus()) return aborted;
       await stopNativeSpeech(); // never play a pending word over the recording
       if (stopped) return aborted;
       started = true;
@@ -805,7 +825,7 @@ export const RECOGNITION_ERRORS = {
  * prompt is still open. Release tracks synchronously before OS suspension.
  */
 export async function startRecording({ maxMs = 5000, signal } = {}) {
-  if (signal?.aborted || inactive) return null;
+  if (signal?.aborted || (NATIVE && !hasAudioFocus())) return null;
   const owner = beginCapture();
   const cancel = () => owner.abort();
   signal?.addEventListener('abort', cancel);
@@ -869,12 +889,12 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
     });
     await Promise.race([permission, stopped]);
     if (settled) return null;
-    if (inactive) {
+    if (NATIVE && !hasAudioFocus()) {
       const tracks = stream.getTracks().filter(track => track.enabled);
       for (const track of tracks) track.enabled = false;
       await waitForActivation(owner);
       if (settled) return null;
-      if (inactive) { finish(false); return null; }
+      if (!hasAudioFocus()) { finish(false); return null; }
       for (const track of tracks) track.enabled = true;
     }
     finishPrompt(owner);

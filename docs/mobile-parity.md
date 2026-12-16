@@ -101,7 +101,7 @@ Starting an erase cancels pending file exports immediately. If writing an export
 
 ### Speech interruption checks
 
-On both simulated phone bridges, a queued Mine tap could replay a private recording after the phone became inactive. The regression test covers both recorder views, a pause before or without a separate state change, a pending microphone request and an interrupted retry. It checks a deliberate replay after the app returns. Only synthetic audio and permission callbacks are used. Test permission prompts and real speakers separately.
+On both simulated phone bridges, a queued Mine tap could replay a private recording after the phone became inactive. The regression test covers both recorder views, a pause before or without a separate state change, a pending microphone request and an interrupted retry. It also covers a visible window losing focus and a hidden document before any native pause. Both must stop an active clip, ignore a queued tap and allow deliberate playback after returning. A microphone grant waits for both app activation and window focus in either order. Hiding the document cancels that request. Only synthetic audio and permission callbacks are used. Test permission prompts and real speakers separately.
 
 On Android, exercise both a temporary pause and a full background transition. A permission sheet can pause the visible app. A grant under the sheet must wait until resume. Full backgrounding cancels the pending grant. Interrupt a live take and check that the track is released, no partial clip survives and the next attempt needs a fresh tap.
 

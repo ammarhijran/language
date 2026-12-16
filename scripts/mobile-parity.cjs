@@ -233,10 +233,10 @@ async function checkPrivateReplay(browser, os, route) {
   try {
     await go(route);
     await p.evaluate(() => {
-      mock.plays = 0;
+      mock.plays = mock.pauses = 0;
       window.Audio = class {
         async play() { mock.plays++; }
-        pause() {}
+        pause() { mock.pauses++; }
       };
     });
     await button('Record myself').click();
@@ -263,6 +263,31 @@ async function checkPrivateReplay(browser, os, route) {
     await p.evaluate(() => mock.active(true));
     await mine.click();
     assert.equal(await plays(), 3, 'an interrupted retry preserves the completed clip');
+    // A visible WebView can lose input without any native lifecycle event.
+    for (const change of ['blur', 'hidden']) {
+      const prior = await p.evaluate(() => [mock.plays, mock.pauses]);
+      await p.evaluate(change => {
+        if (change === 'blur') {
+          document.hasFocus = () => false;
+          window.dispatchEvent(new Event('blur'));
+        } else {
+          Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+        }
+      }, change);
+      await mine.click();
+      assert.deepEqual(await p.evaluate(() => [mock.plays, mock.pauses]), [prior[0], prior[1] + 1],
+        os + ' ' + route + ' must stop and reject playback on ' + change);
+      await p.evaluate(() => {
+        delete document.hasFocus;
+        delete document.visibilityState;
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      assert.equal(await plays(), prior[0], 'regaining focus stays silent');
+      await mine.click();
+      assert.equal(await plays(), prior[0] + 1, 'fresh playback after ' + change);
+    }
     assert.deepEqual(problems, []);
   } finally {
     await ctx.close();

@@ -48,7 +48,7 @@ const bridge = {
     throw new Error('Unexpected call ' + method);
   },
 };
-globalThis.window = { Capacitor: bridge };
+globalThis.window = Object.assign(new EventTarget(), { Capacitor: bridge });
 globalThis.document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
 const speech = await import('../js/speech.js');
 const listen = () => speech.listen({ lang: 'tr-TR' });
@@ -275,6 +275,54 @@ test('iPhone holds a recording grant through the permission alert and discards a
   assert.equal(await recording.stopped, null);
   setActive(true);
   assert.equal(mic.starts(), 1);
+});
+
+test('a recording grant waits for both native activation and WebView focus in either order', async t => {
+  const mic = microphone(t);
+  let focused = true;
+  document.hasFocus = () => focused;
+  t.after(() => { delete document.hasFocus; setActive(true); });
+  function focus(value) {
+    focused = value;
+    window.dispatchEvent(new Event(value ? 'focus' : 'blur'));
+  }
+  for (const appFirst of [true, false]) {
+    const before = mic.starts();
+    const pending = speech.startRecording();
+    focus(false);
+    setActive(false);
+    mic.grant();
+    await flush();
+    if (appFirst) setActive(true);
+    else focus(true);
+    await flush();
+    assert.equal(mic.starts(), before);
+    assert.equal(mic.tracks.at(-1).enabled, false);
+    if (appFirst) focus(true);
+    else setActive(true);
+    const recording = await pending;
+    assert.equal(mic.starts(), before + 1);
+    focus(false);
+    assert.equal(await recording.stopped, null);
+    assert.equal(mic.tracks.at(-1).stop.mock.callCount(), 1);
+    assert.equal(await speech.startRecording(), null);
+    assert.equal((await listen().result).error, 'aborted');
+    focus(true);
+  }
+});
+
+test('hiding a WebView during a permission prompt discards a late recording grant', async t => {
+  const mic = microphone(t);
+  const pending = speech.startRecording();
+  document.visibilityState = 'hidden';
+  document.dispatchEvent(new Event('visibilitychange'));
+  document.visibilityState = 'visible';
+  document.dispatchEvent(new Event('visibilitychange'));
+  mic.grant();
+  assert.equal(await pending, null);
+  await flush();
+  assert.equal(mic.starts(), 0);
+  assert.equal(mic.tracks[0].stop.mock.callCount(), 1);
 });
 
 test('iPhone backgrounding during recording permission discards grants before and after pause', async t => {

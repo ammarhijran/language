@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A delayed tap on Mine stays silent while the app is covered or the microphone is busy. You can replay a finished recording after returning.
+- A delayed tap on Mine stays silent while the app is covered or the microphone is busy. Switching windows stops private playback even if the lesson stays visible. You can replay a finished recording after returning.
 
 - Welcome opens the selected course without restarting Verbuzo. The picker waits for a confirmed save and lets you retry if storage is full.
 - If either phone storage check fails, Verbuzo asks you to retry before showing lessons. A pending erase in either copy takes priority.
