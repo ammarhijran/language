@@ -395,7 +395,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   docs and drop Codex's status lines, new release notes, tests and smoke, push the working
   branch and wait for its "iOS app" run, then main; report the commit to App, who builds it on
   the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
-  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708.
+  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
+  (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e, awaiting App's
+  Mac check before main. Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
+  alone: bc632be and 5d1c5bf rewrite app.js, welcome.js and the parity script on top of the
+  startup commits and carry haptics, watch and scene code. Port it with startup (piece 2) in
+  branch order. Cherry-pick one commit at a time and stop at the first conflict in code: a
+  loop that resolves docs and then runs `git add -A` also stages code files that still hold
+  conflict markers.
 - `npm run parity`'s byte-for-byte screenshot pairs are flaky on main as of 17 December
   (`offline-audio`, sometimes `learn`, differ between the iPhone and Android copies from run
   to run). Judge a piece by its functional lines ("... reminders ... passed") and compare with
