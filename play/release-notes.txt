@@ -1,3 +1,3 @@
 <en-US>
-Speaking practice is more dependable. An interrupted or empty recording is thrown away and never scored or played back, and the microphone turns off when a call, another app or the lock screen interrupts you. Voices are checked again before they play, each course keeps the voice you chose (including Standard and Egyptian Arabic in number drills), and a missing voice download can be cleared in Settings.
+Speaking practice is more dependable: an interrupted or empty recording is thrown away and never scored or replayed, and the microphone stops when a call or another app interrupts. Each course keeps the voice you chose, including Standard and Egyptian Arabic in number drills. Study reminders are checked on the phone before old ones are removed. A long Word of the day no longer pushes Home sideways on small phones.
 </en-US>
