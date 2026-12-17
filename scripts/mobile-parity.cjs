@@ -93,7 +93,9 @@ function bridge({ os, locales, simulateOffline }) {
         case 'SpeechRecognition.stop': mock.stops++; break;
         case 'LocalNotifications.checkPermissions':
         case 'LocalNotifications.requestPermissions': return { display: mock.notify };
-        case 'LocalNotifications.getPending': return { notifications: Object.values(mock.pending) };
+        case 'LocalNotifications.getAll':
+          if (opts.state !== 'SCHEDULED') throw new Error('Expected a pending reminder lookup');
+          return { notifications: Object.values(mock.pending) };
         case 'LocalNotifications.schedule': for (const n of opts.notifications) mock.pending[n.id] = n; break;
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
         case 'Filesystem.writeFile': mock.file = opts; return { uri: 'file:///cache/' + opts.path };
@@ -228,6 +230,7 @@ async function check(browser, os) {
   await shot('reminders');
   const pending = await p.evaluate(() => Object.values(mock.pending));
   assert.ok([13, 14].includes(pending.length));
+  assert.ok(pending.every(n => n.isExactNotification === false && n.extra.studyAt === n.schedule.at.toISOString()));
   await toggle.click();
   await p.getByText('Reminders off.').waitFor();
   assert.equal(await p.evaluate(() => Object.keys(mock.pending).length), 0);

@@ -1,3 +1,3 @@
 <en-US>
-The iPhone and Android apps now match: the same start screen, phrase order and controls. An interrupted recording is discarded, and listening stops when the app goes to the background. Transfer codes work on older phones, a changed passphrase clears the old code, and a failed save leaves your progress unchanged. Shared files use temporary copies that are cleaned up, and exported words stay as text in spreadsheets.
+Study reminders are steadier. When you turn them on or change the time, Verbuzo checks that the new reminders are really set on the phone before it removes the old ones, so a failed change never leaves you without a reminder.
 </en-US>
