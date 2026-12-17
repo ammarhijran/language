@@ -402,7 +402,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   startup commits and carry haptics, watch and scene code. Port it with startup (piece 2) in
   branch order. Cherry-pick one commit at a time and stop at the first conflict in code: a
   loop that resolves docs and then runs `git add -A` also stages code files that still hold
-  conflict markers.
+  conflict markers. A ported commit's `scripts/mobile-parity.cjs` hunks can assume helpers that
+  are not ported yet (`openApp`, watch quick actions): after every piece run `node --check
+  scripts/mobile-parity.cjs` and `npm run parity`, not only tests and smoke. The speech piece
+  broke the script on main (duplicate `chooseLanguage`); it was restored to the reminder-piece
+  version with a fake microphone that matches the new recorder (an enabled track, some audio)
+  and a `mock.foreground()` before tapping again after a background.
 - `npm run parity`'s byte-for-byte screenshot pairs are flaky on main as of 17 December
   (`offline-audio`, sometimes `learn`, differ between the iPhone and Android copies from run
   to run). Judge a piece by its functional lines ("... reminders ... passed") and compare with

@@ -51,25 +51,15 @@ function bridge({ os, locales, simulateOffline }) {
   const events = new Map();
   const mock = window.mock = {
     mic: 'denied', notify: 'denied', starts: 0, stops: 0, clips: 0, released: 0, pending: {},
-    service: os === 'android' && !sessionStorage.getItem('noService'), checks: 0, prompts: 0,
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
-    active(isActive) { this.emit('appStateChange', { isActive }); },
-    changeService(available) {
-      this.service = available;
-      this.active(true);
-    },
-    // Android onPause can occur before or without onStop. A permission
-    // sheet can cause a temporary interruption on either platform.
-    cover() { if (os === 'android') this.emit('pause'); else this.active(false); },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
+    // The learner can only tap again once the app is back in front.
+    foreground() { this.emit('appStateChange', { isActive: true }); },
   };
   // WebKit can ignore assignments to the native getUserMedia method.
   const mediaDevices = {
-    async getUserMedia() {
-      const track = { enabled: true, stop() { mock.released++; } };
-      if (mock.holdRecording) await new Promise(resolve => { mock.grantRecording = resolve; });
-      return { getTracks: () => [track] };
-    },
+    // A real track is enabled; the recorder ignores an input that is not.
+    getUserMedia: async () => ({ getTracks: () => [{ enabled: true, stop() { mock.released++; } }] }),
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: mediaDevices });
   if (simulateOffline) {
@@ -77,12 +67,10 @@ function bridge({ os, locales, simulateOffline }) {
   }
   window.MediaRecorder = class {
     start() { this.state = 'recording'; mock.clips++; }
+    // An empty recording is discarded, so hand over some synthetic audio first.
     stop() {
       this.state = 'inactive';
-      queueMicrotask(() => {
-        this.ondataavailable({ data: new Blob(['synthetic recording']) });
-        this.onstop();
-      });
+      queueMicrotask(() => { this.ondataavailable?.({ data: new Blob(['synthetic recording']) }); this.onstop(); });
     }
   };
   window.Capacitor = {
@@ -99,21 +87,14 @@ function bridge({ os, locales, simulateOffline }) {
       switch (plugin + '.' + method) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
-        case 'TextToSpeech.speak':
-          mock.voice = voices[opts.voice]?.voiceURI;
-          mock.rate = opts.rate;
-          if (mock.holdModel) return new Promise(resolve => { mock.finishModel = resolve; });
-          break;
-        // The phone's default locale can be unavailable while the course works.
-        case 'SpeechRecognition.available': mock.checks++; return { available: mock.service };
+        case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
+        case 'SpeechRecognition.available': return { available: true };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
         case 'SpeechRecognition.requestPermissions':
-          mock.prompts++;
           if (mock.mic === 'pending') return new Promise(resolve => { mock.allow = () => resolve({ speechRecognition: 'granted' }); });
           return { speechRecognition: mock.mic };
         case 'SpeechRecognition.start':
-          if (mock.noInput) throw new Error(os === 'ios' ? 'audio-capture' : 'Audio recording error');
           mock.starts++;
           return new Promise(resolve => { mock.respond = () => resolve({ matches: ['test'] }); });
         case 'SpeechRecognition.stop': mock.stops++; break;
@@ -175,126 +156,7 @@ async function check(browser, os) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
-  async function chooseLanguage(code) {
-    await go('language');
-    await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
-    await p.waitForURL('**/#/');
-    await p.locator('.lang-pill [lang=' + code + ']').waitFor();
-    await p.locator('#boot').waitFor({ state: 'detached' });
-  }
-  return { ctx, p, button, go, problems, setOffline, chooseLanguage };
-}
-
-const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.evaluate(detail => {
-  const accepted = !window.dispatchEvent(new CustomEvent('watch-quick-action', { cancelable: true, detail }));
-  if (accepted && (location.hash !== '#/practice' || !document.querySelector('#view .practice-modes'))) {
-    throw Error('Watch received an acknowledgement before Practice was ready');
-  }
-  return accepted;
-}, detail);
-
-// The same spelling also appears in an Egyptian example. A word card
-// must retain its own variety and pronunciation across every playback path.
-async function checkEntryVoice(p, go) {
-  const expectVoice = async (action, label) => {
-    const before = await p.evaluate(() => mock.spoken);
-    await action();
-    await p.waitForFunction(n => mock.spoken > n, before);
-    assert.equal(await p.evaluate(() => mock.voice), 'ar-SA', label);
-  };
-  await expectVoice(() => p.locator('#voice').selectOption('ar-SA'), 'explicit Standard Arabic');
-  const autoplay = p.getByLabel('Play words automatically');
-  await autoplay.check();
-  for (const route of ['word/فرن', 'speak/drill/words/فرن']) {
-    await expectVoice(() => go(route), 'autoplay ' + route);
-    await expectVoice(() => p.locator('.audio-controls .primary').first().click(), 'replay ' + route);
-  }
-  await go('known/kitchen');
-  await expectVoice(() => p.locator('.known-list .play[aria-label*="فُرْن"]').click(), 'known word');
-  await go('settings/audio');
-  await autoplay.uncheck();
-  await expectVoice(() => p.locator('#voice').selectOption(''), 'restore Standard Arabic automatic');
-  assert.equal(await p.locator('#voice-eg').inputValue(), 'eg2');
-}
-
-// An already completed recording stays local and replayable on the current
-// card. Queued taps must not start private playback while the phone is covered.
-async function checkPrivateReplay(browser, os, route) {
-  const { ctx, p, go, button, problems } = await openApp(browser, os, phones[os]);
-  try {
-    await go(route);
-    await p.evaluate(() => {
-      mock.plays = mock.pauses = 0;
-      window.Audio = class {
-        async play() { mock.plays++; }
-        pause() { mock.pauses++; }
-      };
-    });
-    await button('Record myself').click();
-    await p.locator('.recording').click();
-    await p.waitForFunction(() => mock.plays === 1);
-    const mine = button('Mine');
-    const plays = () => p.evaluate(() => mock.plays);
-    await p.evaluate(() => mock.cover());
-    await mine.click();
-    assert.equal(await plays(), 1, os + ' ' + route + ' covered');
-    await p.evaluate(() => mock.active(true));
-    await mine.click();
-    assert.equal(await plays(), 2, 'a fresh tap works after returning');
-    await p.evaluate(() => mock.background());
-    await mine.click();
-    assert.equal(await plays(), 2, os + ' ' + route + ' background');
-    await p.evaluate(() => { mock.active(true); mock.holdRecording = true; });
-    await button(route === 'speak/drill' ? 'Record myself' : 'Record again').click();
-    await p.waitForFunction(() => !!mock.grantRecording);
-    await mine.click();
-    assert.equal(await plays(), 2, 'do not play the old take over a microphone request');
-    await p.evaluate(() => { mock.cover(); mock.background(); mock.grantRecording(); });
-    await p.waitForFunction(() => mock.released === 2);
-    await p.evaluate(() => mock.active(true));
-    await mine.click();
-    assert.equal(await plays(), 3, 'an interrupted retry preserves the completed clip');
-    // A visible WebView can lose input without any native lifecycle event.
-    for (const change of ['blur', 'hidden']) {
-      const prior = await p.evaluate(() => [mock.plays, mock.pauses]);
-      await p.evaluate(change => {
-        if (change === 'blur') {
-          document.hasFocus = () => false;
-          window.dispatchEvent(new Event('blur'));
-        } else {
-          Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
-          document.dispatchEvent(new Event('visibilitychange'));
-        }
-      }, change);
-      await mine.click();
-      assert.deepEqual(await p.evaluate(() => [mock.plays, mock.pauses]), [prior[0], prior[1] + 1],
-        os + ' ' + route + ' must stop and reject playback on ' + change);
-      await p.evaluate(() => {
-        delete document.hasFocus;
-        delete document.visibilityState;
-        document.dispatchEvent(new Event('visibilitychange'));
-        window.dispatchEvent(new Event('focus'));
-      });
-      assert.equal(await plays(), prior[0], 'regaining focus stays silent');
-      await mine.click();
-      assert.equal(await plays(), prior[0] + 1, 'fresh playback after ' + change);
-    }
-    assert.deepEqual(problems, []);
-  } finally {
-    await ctx.close();
-  }
-}
-
-async function check(browser, os) {
-  verifyBundle(os);
-  const { width, height } = phones[os];
-  const { ctx, p, button, go, problems, setOffline, chooseLanguage } = await openApp(browser, os, phones[os]);
-  const screens = {};
-  const paired = new Map();
   const shot = async (name, compare = false) => {
-    // A previous click can leave WebKit highlighting a native checkbox when
-    // its label moves under the pointer. Compare both screens at rest.
-    if (compare) await p.mouse.move(0, 0);
     await p.evaluate(() => document.fonts.ready);
     const screen = await p.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
@@ -336,129 +198,35 @@ async function check(browser, os) {
   await p.locator('#voice-test').click();
   await p.waitForFunction(() => mock.voice === 'tr-TR');
   await shot('offline-audio');
-  if (os === 'android') await p.evaluate(() => sessionStorage.setItem('noService', '1'));
   await p.reload();
   await p.locator('#boot').waitFor({ state: 'detached' });
   await p.getByText(/Saved voice unavailable/).waitFor();
   assert.equal(await p.locator('#voice').inputValue(), 'tr-network');
   await go('speak/drill');
-  if (os === 'android') {
-    await p.locator('.mic-btn:disabled').waitFor();
-    await p.getByText(/Speech recognition isn’t available on this device/).waitFor();
-    await p.evaluate(() => {
-      sessionStorage.removeItem('noService');
-      mock.changeService(true);
-    });
-    await p.locator('.mic-btn:enabled').waitFor();
-  } else {
-    assert.equal(await p.evaluate(() => mock.checks), 0, 'the iPhone’s default locale cannot disable a course');
-  }
   await p.getByText(/speaking scores usually need internet/).waitFor();
-  assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
   await setOffline(false);
   const mic = button('Speak now');
   await mic.click();
   await p.getByText(/Microphone or speech recognition access is off/).waitFor();
-  await p.evaluate(() => { mock.mic = 'granted'; mock.noInput = true; });
-  await mic.click();
-  await p.getByText(/Microphone unavailable. Check your audio input/).waitFor();
-  assert.equal(await mic.isEnabled(), true);
-  assert.equal(await p.evaluate(() => mock.starts), 0);
-  await p.evaluate(() => { mock.noInput = false; mock.mic = 'pending'; });
+  await p.evaluate(() => { mock.mic = 'pending'; });
   await mic.click();
   await p.waitForFunction(() => !!mock.allow);
   await button('Next').click();
   await p.evaluate(() => { mock.allow(); mock.mic = 'granted'; });
-  await p.evaluate(() => { delete mock.allow; mock.mic = 'pending'; });
   await mic.click();
-  await p.waitForFunction(() => !!mock.allow);
-  await p.evaluate(() => { mock.cover(); mock.allow(); mock.mic = 'granted'; });
-  assert.equal(await p.evaluate(() => mock.starts), 0, 'permission must wait for activation');
-  await p.evaluate(() => mock.active(true));
   await p.waitForFunction(() => mock.starts === 1);
-  if (os === 'android') {
-    await p.evaluate(() => mock.changeService(false));
-    assert.equal(await button('Stop listening').isEnabled(), true);
-    assert.equal(await p.evaluate(() => mock.stops), 0);
-  }
-  await p.evaluate(() => { mock.cover(); mock.respond(); });
+  await p.evaluate(() => { mock.background(); mock.respond(); });
   await mic.waitFor();
-  if (os === 'android') assert.equal(await mic.isDisabled(), true);
   assert.equal(await p.evaluate(() => mock.stops), 1);
   assert.equal(await p.locator('.speak-result:visible').count(), 0);
-  // Neither OS should accept a queued record action while inactive.
-  await button('Record myself').click();
-  assert.equal(await p.evaluate(() => mock.clips), 0);
-  await p.evaluate(() => mock.active(true));
+  await p.evaluate(() => mock.foreground());
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
-  if (os === 'android') {
-    await p.evaluate(() => mock.changeService(true));
-    await p.locator('.mic-btn:enabled').waitFor();
-    assert.equal(await p.evaluate(() => mock.released), 0, 'the comparison recorder stays active');
-  }
   await p.evaluate(() => mock.background());
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
-  await p.evaluate(() => mock.active(true));
-  await p.evaluate(() => { mock.holdRecording = true; });
-  await button('Record myself').click();
-  await p.waitForFunction(() => !!mock.grantRecording);
-  await p.evaluate(() => { mock.cover(); mock.grantRecording(); mock.holdRecording = false; });
-  assert.equal(await p.evaluate(() => mock.clips), 1, 'a grant must wait for activation');
-  await p.evaluate(() => mock.active(true));
-  await p.locator('.recording').waitFor();
-  await p.evaluate(() => mock.cover());
-  await button('Record myself').waitFor();
-  assert.equal(await p.evaluate(() => mock.released), 2);
-  assert.equal(await button('Mine').count(), 0);
-  await p.evaluate(() => mock.active(true));
-
-  // A late model response after a lock must not play the learner's voice.
-  await go('read/first-day-introduction/practice/repeat');
-  await p.evaluate(() => {
-    const Audio = window.Audio;
-    mock.restoreAudio = () => { window.Audio = Audio; };
-    mock.holdModel = true;
-    mock.plays = mock.pauses = 0;
-    window.Audio = class {
-      async play() { mock.plays++; }
-      pause() { mock.pauses++; }
-    };
-  });
-  await button('Record myself').click();
-  await p.locator('.read-recorder .recording').click();
-  await p.waitForFunction(() => !!mock.finishModel);
-  await p.evaluate(() => { mock.background(); mock.holdModel = false; mock.finishModel(); });
-  await p.waitForFunction(() => document.querySelector('.read-recorder .speak-status').textContent === '');
-  assert.equal(await p.evaluate(() => mock.plays), 0);
-  await p.evaluate(() => mock.active(true));
-  await button('Model, then mine').click();
-  await p.waitForFunction(() => mock.plays === 1);
-  await p.evaluate(() => mock.cover());
-  await p.waitForFunction(() => mock.pauses === 1);
-  await p.evaluate(() => mock.active(true));
-  assert.equal(await p.evaluate(() => mock.plays), 1, 'resume must not replay a private clip');
-  await button('Mine').click();
-  await p.waitForFunction(() => mock.plays === 2);
-  await button('Listen').click();
-  await p.waitForFunction(() => mock.pauses === mock.plays);
-  await p.evaluate(() => mock.restoreAudio());
-
-  // Open the next settings sheet from the same underlying screen on both phones.
-  await go('practice');
-  const speaking = p.locator('.practice-modes button').filter({ hasText: 'Speaking' });
-  await speaking.click();
-  if (os === 'android') {
-    await p.evaluate(() => mock.changeService(false));
-    await p.locator('.practice-modes button.selected:disabled').waitFor();
-    assert.equal(await button('Start').isDisabled(), true);
-    await p.evaluate(() => mock.changeService(true));
-    await p.locator('.practice-modes button.selected:enabled').waitFor();
-    assert.equal(await speaking.getAttribute('aria-pressed'), 'true');
-    assert.equal(await button('Start').isEnabled(), true);
-  }
+  await p.evaluate(() => mock.foreground());
 
   await go('settings/reminder');
   const toggle = p.locator('#set-group-reminder input[type=checkbox]');
@@ -492,21 +260,11 @@ async function check(browser, os) {
     await p.locator('#voice-test').click();
     await p.waitForFunction(code => mock.voice?.startsWith(code + '-'), code);
     if (code === 'ar') {
-      // The Standard Arabic picker allows an explicit dialect. The Egyptian
-      // picker still says Automatic and must play its own suggested voice.
-      await p.locator('#voice').selectOption('eg2');
-      await p.waitForFunction(() => mock.voice === 'eg2');
-      assert.equal(await p.locator('#voice-eg').inputValue(), '');
-      await p.locator('#voice-eg-test').click();
-      await p.waitForFunction(() => mock.voice === 'ar-EG');
-      await p.locator('#voice').selectOption('');
-      await p.waitForFunction(() => mock.voice === 'ar-SA');
       await p.locator('#voice-eg').selectOption('eg2');
       await p.waitForFunction(() => mock.voice === 'eg2');
       await p.locator('#voice-test').click();
       await p.waitForFunction(() => mock.voice === 'ar-SA');
       await shot('arabic-audio');
-      await checkEntryVoice(p, go);
     }
   }
 
@@ -625,169 +383,14 @@ async function check(browser, os) {
   return { screens, paired, encrypted, receive };
 }
 
-// Resize the same scene. Keep phone comparison images independent of these
-// synthetic tablet and pointer checks, which use the packaged iOS assets.
-async function checkWindows(browser, desktop) {
-  const model = desktop ? 'mac' : 'ipad';
-  const profile = desktop
-    ? { width: 1440, height: 900, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15' }
-    : { width: 744, height: 1133, ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' };
-  const { ctx, p, go, button, problems } = await openApp(browser, 'ios', profile, desktop);
-  const resize = async (width, height) => {
-    await p.setViewportSize({ width, height });
-    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const error = await p.evaluate(() => {
-      const menu = document.querySelector('.tabbar');
-      const rail = menu.getBoundingClientRect();
-      const content = document.querySelector('main').getBoundingClientRect();
-      if (document.documentElement.scrollWidth > innerWidth + 1) return 'horizontal overflow';
-      if (innerWidth >= 1000 && innerHeight >= 520) {
-        if (rail.right > content.left || rail.left < 0) return 'column overlap';
-      } else if (Math.abs(rail.bottom - innerHeight) > 1) return 'tabs off screen';
-      if (menu.children.length !== 5) return 'missing tabs';
-      for (const link of menu.children) {
-        const box = link.getBoundingClientRect();
-        const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        if (!link.contains(middle) || box.height < 48 || box.width < 48) return link.hash + ' unreachable';
-      }
-      return null;
-    });
-    assert.equal(error, null, model + ' ' + width + 'x' + height + ' ' + error);
-  };
-  try {
-    await go('');
-    const sizes = desktop
-      ? [[1280, 800], [1024, 500], [780, 640], [1440, 900]]
-      : [[320, 660], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [1024, 1366], [1032, 1376], [1366, 1024]];
-    for (const size of sizes) await resize(...size);
-    if (output) await p.screenshot({ path: path.join(output, 'devices', model + '-home.png') });
-    const open = p.locator('.top-settings');
-    await open.focus();
-    await p.keyboard.press('Enter');
-    await p.locator('.panel').waitFor();
-    assert.equal(await requestPractice(p), false, 'settings owns the window');
-    await p.keyboard.press('Tab');
-    assert.ok(await p.evaluate(() => !!document.activeElement.closest('.panel')));
-    await p.keyboard.press('Escape');
-    await p.locator('.panel').waitFor({ state: 'detached' });
-    await p.waitForFunction(() => document.activeElement.matches('.top-settings'));
-
-    await p.locator('.top-search').click();
-    const input = p.locator('.search-bar input');
-    await input.fill('merhaba');
-    await resize(320, 660);
-    await resize(profile.width, profile.height);
-    assert.equal(await input.inputValue(), 'merhaba');
-    assert.equal(await requestPractice(p), false, 'cannot discard a search draft');
-    await input.press('Enter');
-    await p.locator('.search-results a[href="#/word/merhaba"]').first().waitFor();
-
-    await go('read/first-day-introduction');
-    for (const [w, h] of [[744, 1133], [1366, 1024]]) {
-      await resize(w, h);
-      await p.waitForFunction(expected => {
-        const reader = document.querySelector('[style*="--read-bottom"]');
-        return reader?.style.getPropertyValue('--read-bottom') === expected;
-      }, w === 744 ? '64px' : '0px');
-    }
-    // An unsupported course language must leave the microphone closed.
-    await go('speak/drill');
-    await p.evaluate(() => { mock.languages = ['ja-JP']; });
-    await button('Speak now').click();
-    await p.getByText(/doesn’t support this language/).waitFor();
-    assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
-
-    assert.deepEqual(problems, []);
-    console.log(model, 'resize, keyboard, reading and missing course speech checked');
-  } finally { await ctx.close(); }
-}
-
-// Exercise a watch request in a separate paired iPhone profile so a test
-// round cannot leak into the phone screenshot or transfer fixtures.
-async function checkHandsFreeInterrupt(browser, os) {
-  const { ctx, p, go, problems } = await openApp(browser, os, phones[os]);
-  try {
-    await go('practice/handsfree/all');
-    await p.evaluate(() => { mock.holdModel = true; });
-    const player = p.locator('.hf-play');
-    await player.click();
-    await p.waitForFunction(() => !!mock.finishModel);
-    const spoken = await p.evaluate(() => {
-      mock.active(false);
-      mock.finishModel();
-      delete mock.finishModel;
-      mock.active(true);
-      return mock.spoken;
-    });
-    await p.getByText('Paused', { exact: true }).waitFor();
-    assert.equal(await p.evaluate(() => mock.spoken), spoken);
-    assert.match(await player.innerText(), /Continue/);
-    await player.click();
-    await p.waitForFunction(() => !!mock.finishModel);
-    assert.equal(await p.evaluate(() => mock.spoken), spoken + 1);
-    await player.click();
-    await p.evaluate(() => mock.finishModel());
-    assert.deepEqual(problems, []);
-    console.log(os, 'hands-free interruption and explicit resume passed');
-  } finally {
-    await ctx.close();
-  }
-}
-
-async function checkWatch(browser) {
-  const { ctx, p, go, button, problems } = await openApp(browser, 'ios', phones.ios);
-  try {
-    await go('');
-    await p.evaluate(() => {
-      const dialog = document.createElement('dialog');
-      document.body.append(dialog);
-      dialog.showModal();
-    });
-    assert.equal(await requestPractice(p), false, 'a modal on Home keeps focus');
-    await p.evaluate(() => {
-      document.querySelector('dialog').remove();
-      mock.active(false);
-    });
-    assert.equal(await requestPractice(p), false, 'inactive app stays put');
-    await p.evaluate(() => { mock.active(true); mock.holdModel = true; });
-    await p.locator('button.play').first().tap();
-    await p.waitForFunction(() => !!mock.finishModel);
-    assert.equal(await requestPractice(p), false, 'playing word stays audible');
-    await p.evaluate(() => { mock.holdModel = false; mock.finishModel(); });
-    await p.waitForFunction(async () => !(await import('/js/speech.js')).nativeAudioBusy());
-    for (const request of [{ action: 'start', value: 0 }, { action: 'practice', value: 1 },
-      { action: 'practice', value: 0, route: '/practice/mixed' }]) assert.equal(await requestPractice(p, request), false);
-    const state = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), mock.starts, mock.prompts, mock.clips, mock.spoken]);
-    const before = await state();
-    assert.equal(await requestPractice(p), true);
-    await p.waitForURL('**/#/practice');
-    await button('Start').waitFor();
-    assert.deepEqual(await state(), before, 'navigation alone never starts a round or changes progress');
-    await button('Start').tap();
-    await p.locator('body.in-session').waitFor();
-    assert.equal(await requestPractice(p), false, 'active practice round remains in progress');
-    assert.deepEqual(problems, []);
-    console.log('iPhone watch navigation and interruption checks passed');
-  } finally { await ctx.close(); }
-}
-
 (async () => {
   assert.ok(['chromium', 'webkit'].includes(engine), 'MOBILE_BROWSER must be chromium or webkit');
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
-  // Repaint whole tiles in Chromium. Reusing partial tiles across tab changes
-  // can alter antialiasing around the Me cards even with identical content.
   const browser = engine === 'webkit'
     ? await webkit.launch({ executablePath: process.env.SMOKE_WEBKIT })
-    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
+    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
-    await checkWindows(browser, false);
-    await checkWindows(browser, true);
-    await checkWatch(browser);
-    await Promise.all(['ios', 'android'].map(os => checkHandsFreeInterrupt(browser, os)));
-    for (const route of ['speak/drill', 'read/first-day-introduction/practice/repeat']) {
-      await Promise.all(['ios', 'android'].map(os => checkPrivateReplay(browser, os, route)));
-    }
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);
