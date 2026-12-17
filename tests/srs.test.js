@@ -20,8 +20,13 @@ test('good answers grow the interval', () => {
   assert.ok(!isDue(c, NOW));
   c = review(c, GOOD, NOW);
   assert.equal(c.interval, 3);
+  // Unfuzzed: the ±5 % spread is seeded by the local day, so it differs by time zone.
+  const plain = review(c, GOOD, NOW, { fuzzy: false });
+  assert.equal(plain.interval, 8); // 3 * 2.5 rounded
+  assert.equal(status(plain), 'familiar');
+  // With the spread it stays within a day of 8, wherever the test runs.
   c = review(c, GOOD, NOW);
-  assert.equal(c.interval, 8); // 3 * 2.5 rounded
+  assert.ok(c.interval >= 7 && c.interval <= 9, `interval ${c.interval}`);
   assert.equal(status(c), 'familiar');
 });
 

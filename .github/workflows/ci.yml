@@ -13,3 +13,6 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      # Dates are local: a test that only passes in UTC once failed on a Mac at UTC+3.
+      - name: npm test at UTC+3 and UTC-8
+        run: TZ=Asia/Riyadh npm test && TZ=America/Los_Angeles npm test
