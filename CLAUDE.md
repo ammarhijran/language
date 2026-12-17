@@ -375,6 +375,24 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   was released to the closed test on 14 December, 12:47: the live release, the fourth update
   in the 14-day window. When a bundle's own notes are wrong, App can paste corrected text
   (matched by SHA-256 against the committed file); no rebuild is needed.
+- Porting Codex's iPhone work (from 17 December; the owner, relayed by App: "Codex ran out of
+  usage. Continue working with the individual chats in claude"). `parity/iphone-features`
+  (tip 1073cae, 75 commits on 520d460) is material to port, never merged whole. Order sent to
+  App: (1) fixes to shipped behaviour in small pieces: reminders, recording and private
+  playback, voices, storage and erase, layout and input; (2) startup speed, in two or three
+  pieces with words and monkey; (3) iPhone and iPad native: programmatic scene, iPad and Apple
+  silicon, haptics, simulator CI, release jobs limited to main; (4) Apple Watch last, only after
+  the owner decides (new target and App ID, privacy answers). Held for the owner's yes: store
+  listing, STORE.md and privacy text. Review hardest: `scripts/patch-ios-speech.mjs`, which
+  patches a dependency in node_modules at install. Each piece: cherry-pick with `-n`, keep our
+  docs and drop Codex's status lines, new release notes, tests and smoke, push the working
+  branch and wait for its "iOS app" run, then main; report the commit to App, who builds it on
+  the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
+  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708.
+- `npm run parity`'s byte-for-byte screenshot pairs are flaky on main as of 17 December
+  (`offline-audio`, sometimes `learn`, differ between the iPhone and Android copies from run
+  to run). Judge a piece by its functional lines ("... reminders ... passed") and compare with
+  main before blaming the change; Codex's branch has a Chromium repaint fix for it.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
