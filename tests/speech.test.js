@@ -390,6 +390,62 @@ test('voicesFor: sorted by rank, only the language asked for', () => {
   assert.equal(speech.canSpeak('uk-UA'), false);
 });
 
+test('same-name Apple downloads show quality in the picker without repeating an existing label', () => {
+  const kyoko = tier => voice('Kyoko', 'ja-JP', { voiceURI: `com.apple.voice.${tier}.ja-JP.Kyoko` });
+  const compact = kyoko('compact');
+  const enhanced = kyoko('enhanced');
+  const premium = kyoko('premium');
+  assert.deepEqual([compact, enhanced, premium].map(speech.voiceLabel),
+    ['Kyoko (ja-JP) · Compact', 'Kyoko (ja-JP) · Enhanced', 'Kyoko (ja-JP) · Premium']);
+  assert.equal(speech.voiceLabel(SAFARI_MAC_JA[5]), 'Kyoko (Enhanced) (ja-JP)');
+  assert.equal(speech.voiceLabel(voice('Otoya', 'ja-JP')), 'Otoya (ja-JP)');
+  useVoices([compact, enhanced, premium]);
+  assert.equal(speech.pickVoice('ja-JP'), premium);
+  assert.equal(speech.pickVoice('ja-JP', { voiceURI: compact.voiceURI }), compact);
+});
+
+test('automatic voice keeps a usable course locale without requiring a new network provider', () => {
+  const regional = voice('Regional Premium', 'tr-CY');
+  const exact = voice('Yelda', 'tr_TR');
+  const online = voice('Online', 'tr-TR', { localService: false });
+  useVoices([regional, exact, online]);
+  assert.equal(speech.pickVoice('tr-TR'), exact);
+  assert.equal(speech.pickVoice('tr-TR', { voiceURI: regional.voiceURI }), regional);
+  useVoices([regional, online, voice('Eddy', 'tr-TR')]);
+  assert.equal(speech.pickVoice('tr-TR'), regional);
+  assert.equal(speech.pickVoice('tr-TR', { strict: true, localOnly: true }).name, 'Eddy');
+});
+
+test('a silent browser engine cannot authorize playback of the learner recording', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(speechSynthesis, 'speak', u => utterances.push(u));
+  useVoices([voice('Emel', 'tr-TR')]);
+  const result = speech.speak('Merhaba', { lang: 'tr-TR' });
+  t.mock.timers.tick(10000);
+  lastUtterance().onend();
+  assert.equal(await result, false);
+});
+
+test('a failed comparison never plays a different voice, while lessons still recover locally', async () => {
+  const remote = voice('Polina Neural', 'uk-UA', { localService: false, fails: true });
+  const local = voice('Lesya', 'uk-UA');
+  useVoices([remote, local]);
+  const before = utterances.length;
+  let errors = 0;
+  const preview = () => speech.previewVoice('молоко', remote, 0.85, () => errors++);
+  assert.equal(await preview(), false);
+  assert.equal(errors, 1);
+  assert.equal(utterances.length, before + 1);
+  assert.equal(lastUtterance().voice, remote);
+  assert.equal(lastUtterance().rate, 0.85);
+  assert.equal(await speech.speak('молоко', { lang: 'uk-UA', voiceURI: remote.voiceURI }), true);
+  assert.equal(lastUtterance().voice, local);
+  const outdated = preview();
+  assert.equal(await speech.previewVoice('молоко', local, 1), true);
+  assert.equal(await outdated, false);
+  assert.equal(errors, 1, 'the superseded error does not interrupt a new comparison');
+});
+
 test('sayFor: no voice for the language → silence and a platform hint, never another language\'s voice', async () => {
   useVoices([voice('Microsoft Irina - Russian (Russia)', 'ru-RU'), voice('Microsoft David - English (United States)', 'en-US', { default: true })]);
   const before = utterances.length;
@@ -497,6 +553,17 @@ test('named voices break ties within each locale without replacing a saved choic
   assert.equal(lastUtterance().voice, msa);
 });
 
+test('Standard Arabic numbers keep the World Arabic voice used in the sample', async () => {
+  const world = voice('Majed', 'ar-001');
+  const dialect = voice('Salma Premium', 'ar-EG');
+  useVoices([dialect, world]);
+  const number = { text: '12', lang: ar.speechLang };
+  await speech.sayFor(ar, number);
+  assert.equal(lastUtterance().voice, world);
+  await speech.sayFor(ar, number, { voices: { ar: dialect.voiceURI } });
+  assert.equal(lastUtterance().voice, dialect);
+});
+
 test('Egyptian network failure changes the reading for a local fallback, including in slow mode', async () => {
   const egypt = voice('Salma Neural', 'ar-EG', { localService: false, fails: true });
   const msa = voice('Majed', 'ar-SA');
@@ -536,6 +603,15 @@ test('offline playback skips saved online voices and restores them on reconnect'
   useVoices([egypt, msa, other]);
   await speech.sayFor(ar, w, opts);
   assert.equal(lastUtterance().voice, other);
+});
+
+test('a late browser end event cannot claim a cancelled model finished', async () => {
+  useVoices([voice('Lesya', 'uk-UA')]);
+  const old = speech.speak('старе', { lang: 'uk-UA' });
+  speech.cancelSpeech();
+  const current = speech.speak('нове', { lang: 'uk-UA' });
+  assert.equal(await old, false);
+  assert.equal(await current, true);
 });
 
 test('a late network error cannot restart a previous word over a new tap', async () => {

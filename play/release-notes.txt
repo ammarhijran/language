@@ -1,3 +1,3 @@
 <en-US>
-Study reminders are steadier: Verbuzo checks that new reminders are really set on the phone before it removes the old ones. On a small phone with large text, a long Word of the day no longer pushes Home sideways; the play button moves below it.
+Speaking practice is more dependable. An interrupted or empty recording is thrown away and never scored or played back, and the microphone turns off when a call, another app or the lock screen interrupts you. Voices are checked again before they play, each course keeps the voice you chose (including Standard and Egyptian Arabic in number drills), and a missing voice download can be cleared in Settings.
 </en-US>

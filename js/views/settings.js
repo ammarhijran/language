@@ -1,7 +1,7 @@
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
-import { voiceBanner } from '../components.js';
+import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
 import { languageCards } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
@@ -54,7 +54,6 @@ export default function settings(ctx, section = '') {
   const showValues = () => { for (const [el, fn] of values) { try { el.textContent = fn(); } catch { el.textContent = ''; } } };
 
   const speed = () => store.speechRate(lang.code);
-  const QUALITY = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
   function voicePicker(id, key, label, target) {
     const sample = lang.speech(target);
     const opts = { regions: sample.regions, strict: !!sample.alt };
@@ -63,44 +62,55 @@ export default function settings(ctx, section = '') {
       h('summary', null, 'Compare voices'), list);
     const status = h('p', { class: 'hint voice-status', 'aria-live': 'polite' });
     const select = h('select', { class: 'select', id, onchange: () => use(select.value) });
+    let options = [];
+    const unavailable = () => ctx.toast('This voice couldn’t play. Try another voice or install one.');
+    const preview = (voice) => speech.previewVoice(lang.speech(target).text, voice, speed(), unavailable);
     function use(uri) {
+      const selected = options.find((v) => v.voiceURI === uri);
       const voices = { ...store.getSettings().voices, [key]: uri };
       // The original picker saved the course code. Honour a locale preference
       // from a backup until the learner changes that course's voice.
       if (key === lang.code) delete voices[sample.lang];
       store.updateSettings({ voices });
       fill();
-      ctx.say(target);
+      if (!uri) return ctx.say(target);
+      return selected ? preview(selected) : unavailable();
     }
     function fill() {
-      const voices = speech.voicesFor(sample.lang, opts);
+      options = speech.voicesFor(sample.lang, opts);
       const saved = store.getSettings().voices;
       const chosen = saved?.[sample.lang] ?? saved?.[key] ?? '';
       const inUse = speech.pickVoice(sample.lang, { ...opts, voiceURI: chosen });
       const automatic = speech.pickVoice(sample.lang, opts);
+      const missing = chosen && !options.some((v) => v.voiceURI === chosen);
+      // Keep Automatic selectable even if the saved download was removed.
       set(select, h('option', { value: '' }, 'Automatic'),
-        voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
-          `${v.name} (${v.lang})${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
-      select.disabled = !voices.length;
-      status.textContent = inUse
-        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${inUse.name} (${inUse.lang})${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
+        missing ? h('option', { value: chosen, selected: true, disabled: true },
+          speech.voiceLookupFailed() ? 'Saved voice unchecked' : 'Saved voice unavailable') : null,
+        options.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
+          `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
+      select.disabled = !options.length && !chosen;
+      status.textContent = speech.voiceLookupFailed() ? 'Couldn’t check voices. Tap the sample to try again.'
+        : inUse
+        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${speech.voiceLabel(inUse)}${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
         : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
         : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';
-      compare.hidden = voices.length < 2;
+      compare.hidden = options.length < 2;
       if (compare.hidden) return;
-      set(list, voices.map((v) => {
+      set(list, options.map((v) => {
         const active = inUse?.voiceURI === v.voiceURI;
+        const name = speech.voiceLabel(v);
         return h('div', { class: `voice-row${active ? ' selected' : ''}` },
           h('button', {
-            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${v.name}`, disabled: !speech.available(v),
-            onclick: () => speech.speak(lang.speech(target).text, { lang: sample.lang, voiceURI: v.voiceURI, rate: speed(), ...opts }),
+            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${name}`, disabled: !speech.available(v),
+            onclick: () => preview(v),
           }, icon('volume')),
           h('span', { class: 'voice-name' },
-            h('b', null, v.name),
-            h('small', null, [v.lang, QUALITY[speech.voiceQuality(v)], speech.isOnlineVoice(v) ? 'needs internet' : null,
+            h('b', null, name),
+            h('small', null, [speech.isOnlineVoice(v) ? 'needs internet' : 'on device',
               automatic?.voiceURI === v.voiceURI ? 'suggested' : null].filter(Boolean).join(' · '))),
           active ? h('span', { class: 'voice-on' }, icon('check', 16), 'In use')
-            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${v.name}`,
+            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${name}`,
               onclick: () => { use(v.voiceURI); select.focus(); } }, 'Use'));
       }));
     }
@@ -386,6 +396,10 @@ export default function settings(ctx, section = '') {
     },
       voicePicker('voice', lang.code, lang.code === 'ar' ? 'Standard Arabic voice' : `${lang.name} voice`, lang.sampleSentence),
       lang.code === 'ar' ? voicePicker('voice-eg', 'ar-EG', 'Egyptian Arabic voice', lang.byId('عاملايه')) : null,
+      speech.ttsSupported() ? h('details', { class: 'voice-fixes' },
+        h('summary', null, 'Find a more natural voice'),
+        h('div', { class: 'hint' }, voiceInstallHelp(lang)),
+        h('p', { class: 'hint' }, 'Try an Enhanced or Premium voice if available. Return here and choose Automatic or compare voices. Online voices send the text to their provider.')) : null,
       h('label', { class: 'field', for: 'rate' }, h('span', null, `${lang.name} speed `, rateOut), rate),
       h('label', { class: 'field inline' }, autoplay, h('span', null, 'Play words automatically')),
       h('label', { class: 'field inline' }, sounds, h('span', null, 'Sounds for right and wrong answers, combos and rewards')),
@@ -420,9 +434,7 @@ export default function settings(ctx, section = '') {
             ctx.rerender();
           },
         }, 'Use the course’s spelling for all')) : null,
-      h('p', { class: 'hint' }, 'Speech recognition: ', speech.recognitionSupported()
-        ? 'available ✓ (it may send your audio to an online service - Google, Apple or your browser maker - to transcribe it).'
-        : 'not available in this browser - try Chrome, Edge or Safari to get pronunciation scores.')),
+      recognitionHint(ctx, 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.')),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
       h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),

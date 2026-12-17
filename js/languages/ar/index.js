@@ -253,7 +253,7 @@ export default makePack({
     return { lang: 'ar-EG', regions: ['ar-EG'], ...read('egyptian'), alt: { ...msa, ...read('msa-for-egyptian') } };
   },
   voiceHelp: {
-    ios: 'Open Settings → Accessibility → Spoken Content → Voices → Arabic and download a voice (e.g. Majed).',
+    ios: 'Open Settings → Accessibility → Read & Speak (Spoken Content on older versions) → Voices → Arabic and download a voice (e.g. Majed).',
     android: 'Open Settings → search “Text-to-speech” → set the preferred engine to Speech Services by Google → Install voice data → Arabic.',
     mac: 'Open System Settings → Accessibility → Spoken Content → System voice → Manage Voices… → Arabic (Majed).',
     windows: 'Open Settings → Time & language → Speech → Manage voices → Add voices → Arabic (Saudi Arabia: Naayf; Egypt: Hoda), then restart the browser. Microsoft Edge also has free online Arabic voices, Egyptian ones included.',

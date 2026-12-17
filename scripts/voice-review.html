@@ -9,6 +9,7 @@
 :root{--ink:#231941;--purple:#5833bf;--muted:#645e76;--paper:#f6f4fb}
 body{margin:0 auto;max-width:870px;padding:clamp(14px,4vw,36px);font:16px/1.45 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
 header{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#32166f,#582aaf);border-radius:26px;padding:clamp(20px,4vw,36px);color:white}
+header h1,header p{max-width:66%}
 header svg{position:absolute;right:2%;top:6%;width:32%;height:88%;z-index:-1}
 header b{color:#ffe081;display:flex;align-items:center;gap:10px;letter-spacing:.09em;font-size:.9rem}
 header b::before{content:"";width:1.2rem;height:1.2rem;border-radius:50% 50% 50% 12%;background:currentColor}
@@ -36,6 +37,11 @@ h2{font-size:.92rem;color:var(--purple);margin:0}
 .wave i{background:currentColor;flex:1;border-radius:6px;opacity:.45;min-height:3px}
 .wave i.done{background:#ffdf78;opacity:1}
 .time{font-variant-numeric:tabular-nums;font-size:.9rem}
+.tempo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
+#speed{display:flex;gap:3px;padding:3px;border-radius:16px;background:var(--paper)}
+#speed button{background:transparent;border-radius:13px;min-width:54px;padding:6px;color:var(--purple);font-size:.92rem;font-weight:650;font-variant-numeric:tabular-nums}
+#speed button[aria-pressed=true]{background:var(--ink);color:white}
+@media(prefers-reduced-motion:reduce){.wave i.done{background:currentColor;opacity:.45}}
 summary{cursor:pointer;font-weight:600;padding:10px 0}
 #credits{overflow-wrap:anywhere}
 #credits a{padding:0;margin:0}
@@ -47,13 +53,14 @@ audio[controls]{display:block;max-width:100%;margin-top:6px}
 footer{font-size:.88rem;color:var(--muted);text-align:center;padding:16px}
 @media(hover:hover){button:hover{box-shadow:0 0 0 2px #aa92e7}}
 @media(max-width:670px){
- header svg{display:none}
+ header h1,header p{max-width:76%}
+ header svg{width:21%;right:5%;opacity:.94}
  nav{margin-top:14px;gap:5px}
  nav button{padding:6px 9px;font-size:.86rem}
  .clip{padding:12px}
  .wave i:nth-child(even){display:none}
 }
-@media(max-width:370px){.time{display:none}.clip{padding:10px}}
+@media(max-width:370px){header h1,header p{max-width:none}header svg{display:none}.time{display:none}.clip{padding:10px}}
 </style>
 <header>
   <b>VERBUZO</b>
@@ -76,6 +83,14 @@ footer{font-size:.88rem;color:var(--muted);text-align:center;padding:16px}
     <p id="meaning"></p>
   </div>
   <div id="players"></div>
+  <div class="tempo">
+    <h2 id="speed-label">Speed</h2>
+    <div id="speed" role="group" aria-labelledby="speed-label">
+      <button value="0.85" aria-pressed="false">0.85×</button>
+      <button value="1" aria-pressed="true">1×</button>
+      <button value="1.15" aria-pressed="false">1.15×</button>
+    </div>
+  </div>
   <p id="status" role="status"></p>
   <div id="extra"></div>
   <aside>
@@ -125,7 +140,47 @@ function credit(row) {
   add(details, 'p', 'Excerpts trimmed, filtered, faded at the edges, levelled and encoded as MP3. English translations added.');
 }
 let pair = null;
+let playback = 0;
+let speed = 1;
+function setRate(audio) {
+  audio.preservesPitch = true;
+  audio.defaultPlaybackRate = speed;
+  audio.playbackRate = speed;
+  const time = audio.previousElementSibling.querySelector('.time');
+  time.textContent = (Number(time.dataset.seconds) / speed).toFixed(1) + ' s';
+}
+for (const choice of document.querySelectorAll('#speed button')) {
+  choice.onclick = () => {
+    speed = Number(choice.value);
+    for (const button of document.querySelectorAll('#speed button')) {
+      button.setAttribute('aria-pressed', String(button === choice));
+    }
+    for (const audio of document.querySelectorAll('#players audio')) setRate(audio);
+  };
+}
+
+// Enter can auto-repeat. A Space press can outlive the foreground window.
+// Leave native button activation and assistive clicks in charge of playback.
+let heldSpace = null;
+document.addEventListener('keydown', event => {
+  if (!(event.target instanceof HTMLButtonElement)) return;
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  if (event.repeat || document.hidden) event.preventDefault();
+  else if (event.key === ' ') heldSpace = event.target;
+});
+document.addEventListener('keyup', event => {
+  if (event.key !== ' ') return;
+  if (event.target instanceof HTMLButtonElement && heldSpace !== event.target) event.preventDefault();
+  heldSpace = null;
+});
+document.addEventListener('focusout', () => { heldSpace = null; });
+window.addEventListener('blur', () => stopAll());
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
+window.addEventListener('pagehide', () => stopAll());
 function stopAll(except) {
+  heldSpace = null;
+  playback++;
+  for (const clip of document.querySelectorAll('.clip')) clip.setAttribute('aria-pressed', 'false');
   pair = null;
   find('#pair').textContent = 'Play both';
   for (const audio of document.querySelectorAll('audio')) {
@@ -147,10 +202,13 @@ function player(clip, label, human) {
     bar.style.height = level + '%';
     return bar;
   });
-  add(button, 'span', clip.seconds.toFixed(1) + ' s').className = 'time';
+  const time = add(button, 'span');
+  time.className = 'time';
+  time.dataset.seconds = clip.seconds;
   const audio = add(find('#players'), 'audio');
   audio.preload = 'metadata';
   audio.src = clip.src;
+  setRate(audio);
   function progress(fraction) {
     bars.forEach((bar, i) => bar.classList.toggle('done', i < fraction * bars.length));
   }
@@ -159,17 +217,19 @@ function player(clip, label, human) {
     if (!audio.paused) return;
     button.setAttribute('aria-pressed', 'false');
     progress(0);
+    if (pair?.[0] === play && !audio.ended) stopAll();
   };
   async function play() {
+    const ticket = ++playback;
     find('#status').textContent = '';
     audio.currentTime = 0;
     button.setAttribute('aria-pressed', 'true');
     try {
       await audio.play();
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (ticket !== playback) return;
       stopAll();
-      button.setAttribute('aria-pressed', 'false');
+      if (error.name === 'AbortError') return;
       find('#status').textContent = 'Audio could not play. Open this file in a browser with MP3 support.';
     }
   }
@@ -191,7 +251,7 @@ function select(row, active) {
   for (const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed', String(button === active));
   for (const id of ['#players', '#credits', '#links', '#extra']) find(id).replaceChildren();
   find('#status').textContent = '';
-  find('h2').textContent = row.title;
+  find('.label h2').textContent = row.title;
   find('#phrase').lang = row.lang;
   find('#phrase').textContent = row.text;
   find('#meaning').textContent = row.meaning;

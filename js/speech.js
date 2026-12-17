@@ -17,7 +17,11 @@ const Recognition = !NATIVE && typeof window !== 'undefined'
   : undefined;
 
 let nativeVoices = [];
+let nativeLookupFailed = false;
 let nativeRecognition = NATIVE && hasPlugin('SpeechRecognition');
+const androidRecognition = nativeRecognition && nativePlatform() === 'android';
+const recognitionListeners = new Set();
+let recognitionCheck = 0;
 
 export const ttsSupported = () =>
   NATIVE ? hasPlugin('TextToSpeech') : !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -25,8 +29,30 @@ export const recognitionSupported = () => (NATIVE ? nativeRecognition : !!Recogn
 export const recordingSupported = () =>
   typeof navigator !== 'undefined' && !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
+/** Update the current control in place. Rebuilding its screen could discard a recording. */
+export function observeRecognition(update) {
+  update(recognitionSupported());
+  if (androidRecognition) recognitionListeners.add(update);
+  return () => recognitionListeners.delete(update);
+}
+
+// Android can gain or lose its recognition service in Settings. Checking for
+// that service never requests mic access. On iOS available() tests the phone's
+// default locale, so keep checking the course language on each mic tap instead.
+async function checkRecognition() {
+  if (!androidRecognition) return;
+  const check = ++recognitionCheck;
+  let result;
+  try { result = await STT.available(); }
+  catch { return; } // Keep the last confirmed state until the next foreground check.
+  if (check !== recognitionCheck || typeof result?.available !== 'boolean' || result.available === nativeRecognition) return;
+  nativeRecognition = result.available;
+  recognitionListeners.forEach(update => update(nativeRecognition));
+}
+
 const langPrefix = (lang) => lang.toLowerCase().split(/[-_]/)[0];
-const voiceLang = (v) => (v.lang || '').toLowerCase().replace('_', '-');
+const normalizeLocale = (lang) => lang.toLowerCase().replace('_', '-');
+const voiceLang = (v) => normalizeLocale(v.lang || '');
 
 let voicesLoaded = false;
 const voiceListeners = new Set();
@@ -40,7 +66,8 @@ const notifyVoices = () => voiceListeners.forEach((fn) => fn());
 const VOICE_RETRY_MS = [300, 700, 1500, 3000];
 const VOICE_LOOKUP_MS = 1500; // longest a word waits for the fresh list before speaking
 const sameVoices = (a, b) => a.length === b.length && a.every((v, i) =>
-  v.voiceURI === b[i].voiceURI && v.lang === b[i].lang && v.localService === b[i].localService && v.name === b[i].name);
+  v.voiceURI === b[i].voiceURI && v.lang === b[i].lang && v.localService === b[i].localService
+    && v.name === b[i].name && v.default === b[i].default);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let voiceFetch = null;
 let voiceLoad = null;
@@ -56,16 +83,37 @@ const labelled = (v) => {
 
 /** One request for the engine's current voices. Resolves to the list, or null if it failed. */
 function fetchNativeVoices() {
-  voiceFetch ??= TTS.getSupportedVoices()
-    .then((r) => (Array.isArray(r?.voices) ? r.voices.map(labelled) : []), () => null)
-    .then((voices) => {
-      voiceFetch = null;
-      if (voices && !sameVoices(voices, nativeVoices)) {
-        nativeVoices = voices;
-        if (voicesLoaded) notifyVoices();
+  // Time out the shared lookup itself. A late result must neither block a
+  // second tap nor replace the next request's list of native indexes.
+  voiceFetch ??= (async () => {
+    let timer;
+    let voices = null;
+    try {
+      const result = await Promise.race([
+        Promise.resolve().then(() => TTS.getSupportedVoices()),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), VOICE_LOOKUP_MS); }),
+      ]);
+      // Filtering a malformed row would shift every native index after it.
+      if (Array.isArray(result?.voices) && result.voices.every(v => typeof v?.lang === 'string'
+        && typeof v.name === 'string' && typeof v.voiceURI === 'string' && v.voiceURI
+        && typeof v.localService === 'boolean')) {
+        voices = result.voices.map(labelled);
       }
-      return voices;
-    });
+    } catch {
+      // The engine can be busy connecting or installing voices.
+    } finally {
+      clearTimeout(timer);
+      voiceFetch = null;
+    }
+    // A failed check invalidates the old indexes and readiness labels, but
+    // keeps the learner's saved choice for the next successful lookup.
+    const failed = voices === null;
+    const changed = nativeLookupFailed !== failed || !sameVoices(voices ?? [], nativeVoices);
+    nativeLookupFailed = failed;
+    nativeVoices = voices ?? [];
+    if (changed && voicesLoaded) notifyVoices();
+    return voices;
+  })();
   return voiceFetch;
 }
 
@@ -85,13 +133,15 @@ function refreshVoices() {
 
 if (NATIVE) {
   refreshVoices();
+  checkRecognition();
   if (typeof document !== 'undefined') {
-    const onForeground = () => { if (document.visibilityState !== 'hidden') refreshVoices(); };
+    const onForeground = () => {
+      if (document.visibilityState === 'hidden') return;
+      refreshVoices();
+      checkRecognition();
+    };
     document.addEventListener('visibilitychange', onForeground);
     document.addEventListener('resume', onForeground); // Capacitor's "app came back" event
-  }
-  if (nativeRecognition) {
-    STT.available().then((r) => { nativeRecognition = !!r?.available; notifyVoices(); }).catch(() => {});
   }
 } else if (synth) {
   const onChange = () => {
@@ -111,7 +161,8 @@ if (NATIVE) {
   }, 250);
 }
 
-export const voicesReady = () => voicesLoaded;
+export const voicesReady = () => voicesLoaded && !nativeLookupFailed;
+export const voiceLookupFailed = () => voicesLoaded && nativeLookupFailed;
 
 export function onVoicesChanged(fn) {
   voiceListeners.add(fn);
@@ -150,19 +201,35 @@ export function voiceQuality(v) {
 
 const QUALITY_SCORE = { premium: 40, enhanced: 30, standard: 0, basic: -30, novelty: -100 };
 
+// Apple can return several downloads with the same name and locale. Only
+// show a tier when the engine identifies one, without repeating it in a name.
+const TIERS = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
+export function voiceLabel(v) {
+  const tier = TIERS[voiceQuality(v)] || (/^com\.apple\.voice\.(super-)?compact\./i.test(v.voiceURI) ? 'Compact' : '');
+  const suffix = tier && !v.name.toLowerCase().includes(tier.toLowerCase()) ? ` · ${tier}` : '';
+  return `${v.name} (${v.lang})${suffix}`;
+}
+
+// Number drills provide only ar-SA. Give installed World Arabic the same
+// rank there as in the course sample, without expanding online playback.
+function regionIndex(v, regions) {
+  const locale = voiceLang(v);
+  if (locale === 'ar-001' && regions.length === 1 && regions[0] === 'ar-SA' && !isOnlineVoice(v)) return 1;
+  return regions.findIndex((r) => normalizeLocale(r) === locale);
+}
+
 /**
- * How well a voice suits `regions` (locales, most wanted first): quality,
- * online voices only while online (and natively, local voices first: they
- * don't fail without a connection), then a matching region.
+ * Score voices for the list. pickVoice applies saved choices, availability
+ * and the native preference for installed voices before playback.
  */
 export function rankVoice(v, { regions = [], online = true, native = false } = {}) {
   let score = QUALITY_SCORE[voiceQuality(v)];
   if (isOnlineVoice(v)) score += !online ? -50 : native ? -5 : 20;
-  const at = regions.findIndex((r) => r.toLowerCase().replace('_', '-') === voiceLang(v));
+  const at = regionIndex(v, regions);
   if (at === 0) score += 10;
   else if (at > 0) score += 5;
   if (v.default) score += 1;
-  if (isCourseVoice(v) && regions.some((r) => r.toLowerCase() === voiceLang(v))) score += 2;
+  if (at >= 0 && isCourseVoice(v)) score += 2;
   return score;
 }
 
@@ -173,7 +240,7 @@ export function voicesFor(lang, { regions = [lang], strict = false } = {}) {
   const p = langPrefix(lang);
   const opts = { regions, online: isOnline(), native: NATIVE };
   return allVoices()
-    .filter((v) => strict ? voiceLang(v) === lang.toLowerCase() : langPrefix(voiceLang(v)) === p)
+    .filter((v) => strict ? voiceLang(v) === normalizeLocale(lang) : langPrefix(voiceLang(v)) === p)
     .map((v) => ({ v, score: rankVoice(v, opts) }))
     .sort((a, b) => b.score - a.score || a.v.name.localeCompare(b.v.name))
     .map(({ v }) => v);
@@ -188,7 +255,7 @@ export const hasRegionVoice = (lang) => voicesFor(lang, { strict: true }).some(a
  */
 export function canSpeak(lang) {
   if (!ttsSupported()) return false;
-  if (!voicesLoaded) return null;
+  if (!voicesReady()) return null;
   return voicesFor(lang).some(available);
 }
 
@@ -200,14 +267,23 @@ export function canSpeak(lang) {
 export function pickVoice(lang, { voiceURI, regions = [lang], strict = false, localOnly = false } = {}) {
   const voices = voicesFor(lang, { regions, strict })
     .filter((v) => localOnly ? !isOnlineVoice(v) : available(v));
-  const chosen = voices.find((v) => v.voiceURI === voiceURI);
+  const chosen = voiceURI && voices.find((v) => v.voiceURI === voiceURI);
   if (chosen) return chosen;
-  // A premium dialect voice should not displace a usable Standard Arabic one.
+  const local = (v) => !isOnlineVoice(v);
+  const usable = voices.filter((v) => !['novelty', 'basic'].includes(voiceQuality(v)));
+  const matches = usable.filter((v) => regionIndex(v, regions) >= 0);
   if (lang === 'ar-SA') {
-    const msa = voices.find((v) => regions.some((r) => r.toLowerCase() === voiceLang(v))
-      && !['novelty', 'basic'].includes(voiceQuality(v)));
-    if (msa) return msa;
+    // The Android engine may list a general Arabic download as ar or ar-XA.
+    // Prefer a known Standard Arabic accent, then that download, then a dialect.
+    const installed = matches.find(local)
+      || usable.find((v) => local(v) && ['ar', 'ar-xa'].includes(voiceLang(v)));
+    const standard = (NATIVE && installed) || matches[0] || installed;
+    if (standard) return standard;
   }
+  if (NATIVE) return matches.find(local) || voices.find(local) || matches[0] || voices[0] || null;
+  // A closer accent alone shouldn't switch the browser to an online provider.
+  const match = matches.find((v) => local(v) || isOnlineVoice(voices[0]));
+  if (match) return match;
   return voices[0] || null;
 }
 
@@ -218,17 +294,38 @@ export const installVoices = () => TTS.openInstall().catch(() => {});
 // Bumped by cancelSpeech(), so a native speak() still waiting for the voice
 // list doesn't start talking after the learner has moved on.
 let speechGen = 0;
+let interruptNativeSpeech;
 
-async function speakNative(text, { lang, rate, strict }, v, gen) {
+// A recording can outlive the model that introduced it. A new voice silences
+// private playback. A mic request or background event also retires pending
+// comparisons, even while the model is between lines or a prompt is open.
+const comparisonListeners = new Set();
+export function onComparisonInterrupt(stop) {
+  comparisonListeners.add(stop);
+  return () => comparisonListeners.delete(stop);
+}
+
+// Android drops callbacks when the queue is flushed. iOS may complete a
+// cancelled utterance as if it played. Retire the JS caller on either OS
+// without imposing a time limit on long readings.
+function stopNativeSpeech() {
+  speechGen++;
+  interruptNativeSpeech?.(false);
+  interruptNativeSpeech = null;
+  return TTS.stop().catch(() => {});
+}
+
+async function speakNative(text, { lang, rate, strict, localOnly }, v, gen) {
   if (!v) {
     // No voice for this language. Android ignores a failed setLanguage() and
     // keeps its last voice (Ukrainian read by the Turkish voice), so stay
     // silent unless the engine lists no voices at all and says it can.
-    if (strict || nativeVoices.length) return false;
+    if (strict || localOnly || nativeVoices.length) return false;
     const supported = await TTS.isLanguageSupported({ lang }).then((r) => !!r?.supported, () => false);
-    if (!supported || gen !== speechGen) return false;
+    if (!supported || gen !== speechGen || nativeLookupFailed || nativeVoices.length) return false;
   }
   const index = v ? nativeVoices.indexOf(v) : -1;
+  if (v && index < 0) return false;
   return TTS.speak({
     text,
     lang: v?.lang?.replace('_', '-') || lang,
@@ -249,7 +346,7 @@ function voicesSettled(ms) {
   });
 }
 
-/** One utterance in the browser. Resolves false on an error (not when cancelled). */
+/** One utterance in the browser. Only a completed utterance counts as successful. */
 function utter(text, { lang, rate, voice }, onFail) {
   return new Promise((resolve) => {
     synth.cancel();
@@ -272,28 +369,46 @@ function utter(text, { lang, rate, voice }, onFail) {
       if (!/interrupted|canceled/.test(e?.error || '') && onFail) done(onFail());
       else done(false);
     };
-    // Guard against engines that never fire onend.
-    timer = setTimeout(() => done(true), 2000 + text.length * 250);
+    // A missing completion cannot authorize automatic playback of a private recording.
+    timer = setTimeout(() => done(false), 2000 + text.length * 250);
     synth.speak(u);
   });
 }
 
 // Resolve the dialect, text and native index against the same list. A new
 // tap supersedes pending lookups and retries as well as active playback.
-function withVoices(play) {
-  if (!ttsSupported()) return Promise.resolve(false);
+function withVoices(play, onLookupFailure) {
+  if (inactive || !ttsSupported()) return Promise.resolve(false);
+  comparisonListeners.forEach(stop => stop('voice'));
+  if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
   const ready = () => gen === speechGen ? play(gen) : false;
-  if (NATIVE) return Promise.race([fetchNativeVoices(), sleep(VOICE_LOOKUP_MS)]).then(ready);
+  // An index from a previous lookup could now address another language or
+  // an online voice. Only a successful lookup may start native playback.
+  if (NATIVE) {
+    const interrupted = new Promise(resolve => { interruptNativeSpeech = resolve; });
+    const playback = fetchNativeVoices().then((fresh) => {
+      if (fresh) return ready(); // [] still permits a checked language fallback.
+      if (gen === speechGen) onLookupFailure?.();
+      return false;
+    });
+    return Promise.race([interrupted, playback])
+      .then(ok => gen === speechGen && ok)
+      .finally(() => { if (gen === speechGen) interruptNativeSpeech = null; });
+  }
   // Safari requires speech to start inside the tap when voices are ready.
-  return voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
+  const playback = voicesLoaded ? ready() : voicesSettled(VOICE_LOOKUP_MS).then(ready);
+  return Promise.resolve(playback).then(ok => gen === speechGen && ok);
 }
 
 function playVoice(text, opts, gen, alternate) {
   const voice = pickVoice(opts.lang, opts);
   if (!voice && !NATIVE) return Promise.resolve(false);
-  const retry = () => {
+  const retry = async () => {
     if (gen !== speechGen) return false;
+    // An online attempt can outlive an install or removal. Resolve the local
+    // voice and any alternate dialect against a new list, under the same tap.
+    if (NATIVE && (!await fetchNativeVoices() || gen !== speechGen)) return false;
     const local = pickVoice(opts.lang, { ...opts, localOnly: true });
     if (!local) return alternate ? alternate() : false;
     return NATIVE ? speakNative(text, opts, local, gen) : utter(text, { ...opts, voice: local });
@@ -305,6 +420,21 @@ function playVoice(text, opts, gen, alternate) {
 
 export function speak(text, { lang, rate = 0.9, voiceURI, regions = [lang], strict = false } = {}) {
   return withVoices((gen) => playVoice(text, { lang, rate, voiceURI, regions, strict }, gen));
+}
+
+// A comparison must play the selected voice. Lesson playback can recover from
+// a failed online voice, but doing so here makes different rows sound alike.
+export function previewVoice(text, selected, rate, onUnavailable) {
+  return withVoices(async (gen) => {
+    const lang = selected.lang;
+    const voice = voicesFor(lang, { strict: true }).find((v) => v.voiceURI === selected.voiceURI
+      && isOnlineVoice(v) === isOnlineVoice(selected) && available(v));
+    const ok = !!voice && await (NATIVE
+      ? speakNative(text, { lang, rate, strict: true }, voice, gen)
+      : utter(text, { lang, rate, voice }));
+    if (!ok && gen === speechGen) onUnavailable?.();
+    return ok;
+  }, onUnavailable);
 }
 
 // ---------- Speaking a language pack's entries ----------
@@ -344,26 +474,30 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
     return playVoice(phrase || v.text, {
       lang: v.lang,
       rate: !slow ? rate : phrase ? phraseRate(rate) : slowRate(rate),
-      voiceURI: voices?.[v.lang] ?? voices?.[pack.code] ?? '',
+      // The course key belongs to the primary selector. A regional
+      // selector on Automatic must not inherit its saved online voice.
+      voiceURI: voices?.[v.lang] ?? (v.lang === pack.speechLang ? voices?.[pack.code] : ''),
       regions: v.regions || [v.lang],
       strict, localOnly,
     }, gen, strict ? () => go(sp.alt, gen, true) : null);
   };
   const said = withVoices((gen) => go(sp.alt && !hasRegionVoice(sp.lang) ? sp.alt : sp, gen));
   if (onNoVoice) {
+    const gen = speechGen;
     said.then((ok) => {
-      if (ok || canSpeak(sp.lang) !== false || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      if (ok || gen !== speechGen || (!nativeLookupFailed && canSpeak(sp.lang) !== false)
+        || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
       lastNoVoiceToast = Date.now();
-      onNoVoice(noVoiceMessage(pack));
+      onNoVoice(nativeLookupFailed ? 'Couldn’t check voices. Tap to try again.' : noVoiceMessage(pack));
     });
   }
   return said;
 }
 
 export function cancelSpeech() {
+  if (NATIVE) { stopNativeSpeech(); return; }
   speechGen++;
-  if (NATIVE) TTS.stop().catch(() => {});
-  else if (synth) synth.cancel();
+  if (synth) synth.cancel();
 }
 
 /** True when the learner has to tap again to finish (iOS doesn't detect the end of speech). */
@@ -371,6 +505,7 @@ export const manualStop = () => NATIVE && nativePlatform() === 'ios';
 
 function nativeError(err) {
   const msg = String(err?.message || err || '').toLowerCase();
+  if (err?.code === 'audio-capture' || msg === 'audio-capture' || msg === 'audio recording error') return 'audio-capture';
   if (/permission|denied|not authori[sz]ed|insufficient/.test(msg)) return 'not-allowed';
   if (/no match|no speech|didn.?t|1110|timeout|speech timeout/.test(msg)) return 'no-speech';
   if (/network|server|connection/.test(msg)) return 'network';
@@ -380,10 +515,41 @@ function nativeError(err) {
 }
 
 // Only one exercise may own the microphone, including while permission is pending.
-// A permission sheet can itself pause Android or make iOS inactive. Use the
-// background event on each OS so accepting the prompt still works normally.
 let microphone;
+let captureRevision = 0;
 let nativeListener;
+// A system permission sheet can interrupt either phone. Keep only that
+// request through temporary inactivity, never live input or a comparison.
+let inactive = false;
+let permissionPrompt;
+
+// A queued Mine tap can arrive after the OS has covered the app or while
+// another exercise owns the microphone. Neither may play a private recording.
+function hasAudioFocus() {
+  const doc = globalThis.document;
+  return !inactive && !doc?.hidden && doc?.visibilityState !== 'hidden' && doc?.hasFocus?.() !== false;
+}
+export const canPlayRecording = () => hasAudioFocus() && !microphone && !permissionPrompt;
+
+// Count pending voice lookups and permission prompts as well as live audio.
+export const nativeAudioBusy = () => !!(inactive || microphone || permissionPrompt || interruptNativeSpeech);
+function finishPrompt(owner) {
+  if (permissionPrompt?.owner !== owner) return;
+  permissionPrompt.resume?.();
+  permissionPrompt = null;
+}
+function resumePrompt() {
+  // App activation and WebView focus may arrive in either order.
+  if (permissionPrompt?.resume && hasAudioFocus()) finishPrompt(permissionPrompt.owner);
+}
+function waitForActivation(owner) {
+  // The user can take as long as needed to grant permission. Bound only
+  // the interval between a grant and the app regaining focus.
+  return new Promise(resolve => {
+    const timer = setTimeout(() => owner.abort(), 2000);
+    permissionPrompt.resume = () => { clearTimeout(timer); resolve(); };
+  });
+}
 if (NATIVE && hasPlugin('SpeechRecognition')) {
   // Permission callbacks can start the engine after an earlier stop was ignored.
   // The plugin does not tag these events with a session ID. Only stop a late
@@ -392,29 +558,67 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
     if (event?.status === 'started' && !nativeListener) STT.stop().catch(() => {});
   }).catch(() => {});
 }
-function interruptCapture() { microphone?.abort(); }
+function interruptCapture(reason) {
+  if (reason !== 'inactive' || !microphone || permissionPrompt?.owner !== microphone) {
+    captureRevision++; // also invalidate any pending language retry between recognisers
+    microphone?.abort();
+  }
+  comparisonListeners.forEach(stop => stop('capture'));
+  // Retire an in-flight lookup as well as a live utterance. A denied mic
+  // request may return before native recognition ever reaches TTS.stop().
+  if (interruptNativeSpeech) stopNativeSpeech();
+}
 function beginCapture() {
   interruptCapture();
   microphone = new AbortController();
   return microphone;
 }
 function endCapture(owner) {
+  finishPrompt(owner);
   if (microphone === owner) microphone = null;
 }
-if (NATIVE && nativePlatform() === 'android' && hasPlugin('App')) {
+if (NATIVE && hasPlugin('App')) {
+  // Capacitor on Android emits pause at onPause, even while the activity
+  // remains visible. Only onStop sends isActive:false. iOS reverses these
+  // roles. Both send isActive:true when the app becomes active again.
+  const android = nativePlatform() === 'android';
+  onAppPause(() => {
+    // A pause can be delivered before the accompanying state change.
+    inactive = true;
+    interruptCapture(android ? 'inactive' : 'background');
+  });
   plugin('App').addListener('appStateChange', (state) => {
-    if (state?.isActive === false) interruptCapture();
+    if (state?.isActive === false) {
+      inactive = true;
+      interruptCapture(android ? 'background' : 'inactive');
+    } else if (state?.isActive === true) {
+      inactive = false;
+      resumePrompt();
+      if (android) checkRecognition();
+    }
   }).catch(() => {});
-} else if (NATIVE) {
-  onAppPause(interruptCapture);
-} else if (typeof document !== 'undefined') {
-  document.addEventListener?.('visibilitychange', () => { if (document.hidden) interruptCapture(); });
 }
-if (typeof window !== 'undefined') window.addEventListener?.('pagehide', interruptCapture);
+// A system overlay or another window can take focus without a native pause.
+// Preserve a pending permission prompt on blur. Hiding the page ends it.
+if (typeof document !== 'undefined') {
+  document.addEventListener?.('visibilitychange', () => {
+    if (document.hidden || document.visibilityState === 'hidden') interruptCapture();
+    else resumePrompt();
+  });
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('blur', () => {
+    if (NATIVE) interruptCapture('inactive');
+    else comparisonListeners.forEach(stop => stop('capture'));
+  });
+  window.addEventListener?.('focus', resumePrompt);
+  window.addEventListener?.('pagehide', interruptCapture);
+}
 
 function listenNative({ lang, maxAlternatives, timeout, long }) {
   const ios = nativePlatform() === 'ios';
   const aborted = { ok: false, error: 'aborted' };
+  if (!hasAudioFocus()) return { result: Promise.resolve(aborted), stop() {} };
   const owner = beginCapture();
   let stopped = false;
   let started = false;
@@ -426,6 +630,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
     if (stopped) return;
     stopped = true;
     expired = timedOut;
+    if (expired) captureRevision++; // accept final words, never reopen the mic on a late error
     if (nativeListener === owner) nativeListener = null;
     clearTimeout(timer);
     if (!started) { finish(aborted); return; }
@@ -439,11 +644,18 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
     try {
       if (ios && lang) {
         // A missing SFSpeechRecognizer can leave the native promise pending.
-        // Return the error the word exercise uses to try the course locale.
-        const languages = await STT.getSupportedLanguages().then((r) => r?.languages, () => null);
+        // Report an unsupported locale separately from a failed lookup.
+        const languages = await Promise.race([
+          STT.getSupportedLanguages().then((r) => r?.languages, () => null),
+          new Promise((resolve) => { timer = setTimeout(() => resolve(null), 3000); }),
+        ]);
+        clearTimeout(timer);
         if (stopped) return aborted;
+        // Don't prompt for permissions or start the mic on a failed lookup.
+        // A late response can't resume this attempt or take over a new one.
+        if (!Array.isArray(languages) || !languages.length) return { ok: false, error: 'locale-unavailable' };
         const key = (locale) => locale.toLowerCase().replace('_', '-');
-        if (languages?.length && !languages.some((locale) => key(locale) === key(lang))) {
+        if (!languages.some((locale) => typeof locale === 'string' && key(locale) === key(lang))) {
           return { ok: false, error: 'language-not-supported' };
         }
       }
@@ -451,11 +663,16 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       // the microphone permission too before starting the recording timer.
       let perm = ios ? null : await STT.checkPermissions();
       if (stopped) return aborted;
-      if (perm?.speechRecognition !== 'granted') perm = await STT.requestPermissions();
+      if (perm?.speechRecognition !== 'granted') {
+        permissionPrompt = { owner };
+        perm = await STT.requestPermissions();
+      }
       if (stopped) return aborted;
       if (perm?.speechRecognition !== 'granted') return { ok: false, error: 'not-allowed' };
-      speechGen++; // a word still waiting to be spoken mustn't play over the recording
-      await TTS.stop().catch(() => {});
+      if (!hasAudioFocus() && permissionPrompt?.owner === owner) await waitForActivation(owner);
+      finishPrompt(owner);
+      if (stopped || !hasAudioFocus()) return aborted;
+      await stopNativeSpeech(); // never play a pending word over the recording
       if (stopped) return aborted;
       started = true;
       nativeListener = owner;
@@ -553,6 +770,7 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
     // A long attempt is stopped (not aborted) at its limit, so what was said so far still counts.
     timer = setTimeout(() => {
       if (!long) { finish({ ok: false, error: 'no-speech' }); return; }
+      captureRevision++; // the browser can report a language error while stopping
       try { r.stop(); } catch { /* ignore */ }
       timer = setTimeout(() => finish(heard() || { ok: false, error: 'no-speech' }), 1500);
     }, limit);
@@ -566,16 +784,34 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
   return { result, stop: () => { try { r.stop(); } catch { /* ignore */ } } };
 }
 
+/** Score words and reader lines with the requested dialect first. Only an
+ * unsupported locale permits one retry in the course's default language. */
+export function listenFor(pack, entry, { maxMs } = {}) {
+  const lang = pack.speech?.(entry)?.lang || pack.speechLang;
+  let attempt = listen({ lang, maxMs });
+  if (!pack.speechLang || lang === pack.speechLang) return attempt;
+  const revision = captureRevision;
+  let stopped = false;
+  const result = attempt.result.then(first => {
+    if (first.ok || first.error !== 'language-not-supported') return first;
+    if (stopped || revision !== captureRevision) return { ok: false, error: 'aborted' };
+    attempt = listen({ lang: pack.speechLang, maxMs });
+    return attempt.result;
+  });
+  return { result, stop() { stopped = true; attempt.stop(); } };
+}
+
 export const RECOGNITION_ERRORS = {
   'not-allowed': NATIVE
     ? 'Microphone or speech recognition access is off. Turn it on for Verbuzo in your phone’s Settings.'
     : 'Microphone access is blocked. Allow the microphone for this site in your browser settings.',
   'service-not-allowed': 'Speech recognition is blocked in this browser. Try Chrome, Edge or Safari.',
   'no-speech': 'I didn’t catch that - tap the mic and speak a little louder.',
-  'audio-capture': 'No microphone was found.',
+  'audio-capture': 'Microphone unavailable. Check your audio input, then tap the mic to try again.',
   network: 'Speech recognition needs an internet connection.',
   busy: 'The microphone is busy - wait a moment and try again.',
   'language-not-supported': 'Speech recognition on this device doesn’t support this language.',
+  'locale-unavailable': 'Couldn’t check this language. Tap the mic to try again.',
   unsupported: NATIVE
     ? 'Speech recognition isn’t available on this device.'
     : 'Speech recognition isn’t available in this browser. Try Chrome, Edge or Safari.',
@@ -589,43 +825,95 @@ export const RECOGNITION_ERRORS = {
  * prompt is still open. Release tracks synchronously before OS suspension.
  */
 export async function startRecording({ maxMs = 5000, signal } = {}) {
-  if (signal?.aborted) return null;
+  if (signal?.aborted || (NATIVE && !hasAudioFocus())) return null;
   const owner = beginCapture();
   const cancel = () => owner.abort();
   signal?.addEventListener('abort', cancel);
-  let stream, rec, timer, stopped;
+  const chunks = [];
+  let stream, rec, timer, resolveClip;
+  let stopping = false;
+  let settled = false;
+  const stopped = new Promise((resolve) => { resolveClip = resolve; });
+  const sourceEnded = () => { if (!stopping) cancel(); };
   function release() {
-    clearTimeout(timer);
-    stream?.getTracks().forEach((track) => track.stop());
+    const active = stream;
     stream = null;
+    active?.getTracks().forEach((track) => {
+      track.removeEventListener?.('ended', sourceEnded);
+      track.stop();
+    });
   }
-  function cleanup() {
+  function finish(keep) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
     release();
     signal?.removeEventListener('abort', cancel);
     endCapture(owner);
+    let url = null;
+    if (keep && !owner.signal.aborted && chunks.length) {
+      try { url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })); }
+      catch { /* A failed clip must not replace the previous recording. */ }
+    }
+    chunks.length = 0;
+    resolveClip(url);
   }
   function stop() {
-    try { if (rec.state !== 'inactive') rec.stop(); }
+    if (stopping || settled) return stopped;
+    // An interrupted source may have stopped before its event reaches us.
+    if (rec.state === 'inactive' || stream?.getTracks().some(track => track.readyState === 'ended')) {
+      finish(false);
+      return stopped;
+    }
+    stopping = true;
+    clearTimeout(timer);
+    // A normal stop delivers the last chunk asynchronously. Give up if the
+    // WebView never sends its final event, without keeping the mic open.
+    timer = setTimeout(() => finish(false), 2000);
+    try { rec.stop(); }
+    catch { finish(false); }
     finally { release(); }
     return stopped;
   }
+  owner.signal.addEventListener('abort', () => {
+    if (rec) stop();
+    finish(false);
+  }, { once: true });
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (owner.signal.aborted) return null;
-    rec = new MediaRecorder(stream);
-    const chunks = [];
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    stopped = new Promise((resolve) => {
-      rec.onstop = () => {
-        cleanup();
-        resolve(owner.signal.aborted ? null : URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
-      };
+    // getUserMedia cannot be cancelled. Free the UI immediately on abort,
+    // and release any late grant without letting it start a new recorder.
+    if (NATIVE) permissionPrompt = { owner };
+    const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
+      stream = granted;
+      if (settled) release();
     });
+    await Promise.race([permission, stopped]);
+    if (settled) return null;
+    if (NATIVE && !hasAudioFocus()) {
+      const tracks = stream.getTracks().filter(track => track.enabled);
+      for (const track of tracks) track.enabled = false;
+      await waitForActivation(owner);
+      if (settled) return null;
+      if (!hasAudioFocus()) { finish(false); return null; }
+      for (const track of tracks) track.enabled = true;
+    }
+    finishPrompt(owner);
+    for (const track of stream.getTracks()) {
+      if (track.readyState === 'ended') { finish(false); return null; }
+      track.addEventListener?.('ended', sourceEnded);
+    }
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (!settled && e.data.size) chunks.push(e.data); };
+    // An error can be followed by dataavailable and stop with a partial clip.
+    rec.onerror = () => finish(false);
+    // A lost input can also deliver dataavailable and stop without an error.
+    // Keep only an explicit Stop or a completed recording timer.
+    rec.onstop = () => finish(stopping);
     rec.start();
-    owner.signal.addEventListener('abort', stop, { once: true });
-    timer = setTimeout(stop, maxMs);
+    if (!settled) timer = setTimeout(stop, maxMs);
     return { stopped, stop };
-  } finally {
-    if (timer === undefined) cleanup();
+  } catch (error) {
+    finish(false);
+    throw error;
   }
 }

@@ -157,7 +157,7 @@ const pack = makePack({
     return notes;
   },
   voiceHelp: {
-    ios: 'Open Settings → Accessibility → Spoken Content → Voices → Turkish and download a voice (e.g. Yelda).',
+    ios: 'Open Settings → Accessibility → Read & Speak (Spoken Content on older versions) → Voices → Turkish and download a voice (e.g. Yelda).',
     android: 'Open Settings → search “Text-to-speech” → set the preferred engine to Speech Services by Google → Install voice data → Turkish.',
     mac: 'Open System Settings → Accessibility → Spoken Content → System voice → Manage Voices… → Turkish (Yelda).',
     windows: 'Open Settings → Time & language → Speech → Manage voices → Add voices → Turkish (Tolga), then restart the browser. Microsoft Edge also has free online Turkish voices.',

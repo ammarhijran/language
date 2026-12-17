@@ -2,7 +2,7 @@
 import { h, icon, platform, set, ipaText } from './ui.js';
 import * as speech from './speech.js';
 import { scoreWord } from './compare.js';
-import { autoGlossary, markGlossary } from './reader.js';
+import { autoGlossary, markGlossary, playClip } from './reader.js';
 
 // Audio takes what is being spoken, not just its text: an entry ({ tr, kana?,
 // tl?, dialect?, say? }), an example or pair object, a string, or a resolved
@@ -215,6 +215,12 @@ export function sayLater(ctx, target, ms = 300) {
   ctx.onCleanup(() => clearTimeout(t));
 }
 
+export function recognitionHint(ctx, ready, unavailable = speech.RECOGNITION_ERRORS.unsupported, props = { class: 'hint' }) {
+  const hint = h('p', props);
+  ctx.onCleanup(speech.observeRecognition(available => { hint.textContent = available ? ready : unavailable; }));
+  return hint;
+}
+
 /**
  * Speak-and-score widget. Uses the browser's speech recognition to transcribe
  * the attempt and compares it to the target; also lets learners record
@@ -222,9 +228,6 @@ export function sayLater(ctx, target, ms = 300) {
  */
 export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const { lang } = ctx;
-  // Egyptian entries are recognised as Egyptian Arabic (ar-EG).
-  const listenLang = lang.speech(word).lang;
-  const canRecognize = speech.recognitionSupported();
   let best = 0;
   let attempts = 0;
   let session = null;
@@ -235,10 +238,9 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const READY = 'Tap the mic, then say it out loud.';
   const OFFLINE = 'You’re offline - speaking scores usually need internet. You can still listen and record yourself.';
   const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
-  const status = h('p', { class: 'speak-status', 'aria-live': 'polite' },
-    !canRecognize ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY);
+  const status = h('p', { class: 'speak-status', 'aria-live': 'polite' });
   const onNet = () => {
-    if (session || disposed || !canRecognize) return;
+    if (session || disposed || !speech.recognitionSupported()) return;
     if (offline() && status.textContent === READY) status.textContent = OFFLINE;
     else if (!offline() && status.textContent === OFFLINE) status.textContent = READY;
   };
@@ -251,9 +253,14 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     type: 'button',
     class: 'mic-btn',
     'aria-label': 'Speak now',
-    disabled: !canRecognize,
     onclick: toggle,
   }, icon('mic', 30));
+  function showSupport(available) {
+    if (session || disposed) return; // Always leave Stop available while listening.
+    mic.disabled = !available;
+    status.textContent = !available ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY;
+  }
+  ctx.onCleanup(speech.observeRecognition(showSupport));
 
   async function toggle() {
     if (disposed) return;
@@ -261,20 +268,16 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     mic.classList.add('live');
     mic.setAttribute('aria-label', 'Stop listening');
     status.textContent = speech.manualStop() ? 'Listening… tap the mic again when you’re done' : 'Listening… speak now';
-    session = speech.listen({ lang: listenLang, maxMs });
-    let res = await session.result;
-    // A recogniser without the regional locale (iOS has no ar-EG) gets the pack's own.
-    if (!res.ok && res.error === 'language-not-supported' && listenLang !== lang.speechLang && !disposed) {
-      session = speech.listen({ lang: lang.speechLang, maxMs });
-      res = await session.result;
-    }
+    session = speech.listenFor(lang, word, { maxMs });
+    const res = await session.result;
     session = null;
     // The card or screen went away while listening: don't score or reward the old word.
     if (disposed) return;
     mic.classList.remove('live');
     mic.setAttribute('aria-label', 'Speak now');
+    if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
-      status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
+      if (!mic.disabled) status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
       return;
     }
     // Against every valid written form (kanji and kana, other spellings), and
@@ -282,7 +285,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     const scored = { ...scoreWord(lang, word, res.alternatives), word };
     attempts++;
     best = Math.max(best, scored.score);
-    status.textContent = attempts > 1 ? `Attempt ${attempts} · best ${Math.round(best * 100)}%` : '';
+    if (!mic.disabled) status.textContent = attempts > 1 ? `Attempt ${attempts} · best ${Math.round(best * 100)}%` : '';
     renderResult(scored);
     ctx.game?.spoke({ lang: lang.code, wordId: word.id, score: scored.score, inSession: !!ctx.inSession });
     onResult?.({ score: scored.score, best, attempts });
@@ -346,33 +349,43 @@ export function recorder(ctx, target) {
   let url = null;
   let audio = null;
   let disposed = false;
+  let comparison = 0;
+  ctx.onCleanup(speech.onComparisonInterrupt(reason => {
+    if (reason !== 'voice') comparison++;
+    audio?.stop();
+    audio = null;
+  }));
   // When the card or screen goes away: stop recording and playback, free the
   // recording, and make any pending start() bail out instead of playing.
   ctx.onCleanup(() => {
     disposed = true;
     lifetime.abort();
-    audio?.pause();
+    audio?.stop();
     if (url) URL.revokeObjectURL(url);
     url = null;
   });
 
   function playMine() {
-    audio?.pause();
-    audio = new Audio(url);
-    audio.play().catch(() => {});
+    audio?.stop();
+    audio = playClip(url);
   }
 
   function idle() {
     set(wrap, 
       h('button', { type: 'button', class: 'btn small', onclick: start }, icon('record', 14), 'Record myself'),
-      url ? h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(target) }, icon('volume', 14), 'Native') : null,
-      url ? h('button', { type: 'button', class: 'btn small', onclick: playMine }, icon('play', 14), 'Mine') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.stop(); ctx.say(target); } }, icon('volume', 14), 'Native') : null,
+      url ? h('button', { type: 'button', class: 'btn small', onclick: event => {
+        if (!event.currentTarget.isConnected || disposed || busy || !speech.canPlayRecording()) return;
+        speech.cancelSpeech();
+        playMine();
+      } }, icon('play', 14), 'Mine') : null,
     );
   }
 
   async function start(buttonEvent) {
     if (disposed || busy) return;
     busy = true;
+    audio?.stop();
     const button = buttonEvent.currentTarget;
     button.disabled = true;
     let r;
@@ -391,12 +404,22 @@ export function recorder(ctx, target) {
     url = newUrl;
     idle();
     // Play native then the learner's attempt for an immediate comparison.
-    await ctx.say(target);
-    if (!disposed) playMine();
+    const current = ++comparison;
+    const played = await ctx.say(target);
+    if (played === true && current === comparison && !disposed && !busy && url === newUrl) playMine();
   }
 
   idle();
   return wrap;
+}
+
+export function voiceInstallHelp(lang) {
+  return [
+    lang.voiceHelp[platform()] || lang.voiceHelp.other,
+    speech.canInstallVoices()
+      ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
+      : null,
+  ];
 }
 
 /**
@@ -421,10 +444,7 @@ export function voiceBanner(ctx, { lang = ctx.lang.speechLang, style } = {}) {
       set(el,
         h('b', null, `No ${ctx.lang.name} voice found. `),
         'Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation. ',
-        ctx.lang.voiceHelp[platform()] || ctx.lang.voiceHelp.other,
-        speech.canInstallVoices()
-          ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
-          : null,
+        voiceInstallHelp(ctx.lang),
       );
     }
   };

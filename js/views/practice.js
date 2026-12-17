@@ -2,7 +2,7 @@ import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
 import { stressItem, beatItem, misreadItem, clozeItem } from '../exercises.js';
 import { learnedWords, dueWords, trickyWords, nextReviews, studyMode, typeInMode, STUDY_MODES } from '../stats.js';
-import { recognitionSupported } from '../speech.js';
+import { observeRecognition, recognitionSupported, RECOGNITION_ERRORS } from '../speech.js';
 import { GROUPS, missedChips, devicePref } from '../components.js';
 import { sentencesFor, textSentences, MIN_SENTENCES } from '../sentences.js';
 import { cachedTexts, loadTexts } from '../reader.js';
@@ -201,19 +201,33 @@ function setup(ctx) {
   let scope = learned >= 4 ? 'learned' : ctx.lang.categories[0].id;
 
   const modes = MODES.filter((m) => offered(m, lang));
-  const modeButtons = modes.map((m) => {
-    const disabled = m.needsMic && !recognitionSupported();
-    return h('button', {
-      type: 'button', class: `choice${m.id === mode ? ' selected' : ''}`, disabled,
-      'aria-pressed': String(m.id === mode),
-      title: disabled ? 'Speech recognition isn’t available in this browser' : null,
-      onclick: (e) => { mode = m.id; select(modeButtons, e.currentTarget); paintHint(); refreshScopes(); },
-    }, icon(m.icon, 20), h('b', null, m.name), h('small', null, disabled ? 'Not supported here' : m.desc));
-  });
+  const modeButtons = modes.map((m) => h('button', {
+    type: 'button', class: `choice${m.id === mode ? ' selected' : ''}`,
+    'aria-pressed': String(m.id === mode),
+    onclick: (e) => { mode = m.id; select(modeButtons, e.currentTarget); paintHint(); refreshScopes(); },
+  }, icon(m.icon, 20), h('b', null, m.name), h('small', null, m.desc)));
+  const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, 'Start', icon('arrow', 18));
+  const drill = speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score');
   // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
   const modeHint = h('p', { class: 'hint mode-hint', 'aria-live': 'polite' });
-  const paintHint = () => { modeHint.textContent = `${modes.find((m) => m.id === mode)?.desc || ''}.`; };
-  paintHint();
+  function paintHint() {
+    const i = modes.findIndex(m => m.id === mode);
+    start.disabled = modeButtons[i].disabled;
+    modeHint.textContent = start.disabled ? RECOGNITION_ERRORS.unsupported : modes[i].desc + '.';
+  }
+  // Keep the chosen topic and mode if the speech service changes in Settings.
+  ctx.onCleanup(observeRecognition(available => {
+    modes.forEach((m, i) => {
+      if (!m.needsMic) return;
+      const button = modeButtons[i];
+      button.disabled = !available;
+      if (available) button.removeAttribute('title');
+      else button.title = RECOGNITION_ERRORS.unsupported;
+      button.querySelector('small').textContent = available ? m.desc : 'Not supported here';
+    });
+    drill.title = drill.querySelector('small').textContent = available ? 'Say words, get a score' : 'Listen & repeat';
+    paintHint();
+  }));
 
   // What to practise: three quick choices, or any one topic from a menu
   // grouped like Learn (Words / Phrases / Talk like a local).
@@ -290,7 +304,7 @@ function setup(ctx) {
     weakLink(ctx),
     h('h2', { class: 'section-title' }, 'Speak & listen'),
     h('div', { class: 'shortcuts speak-links' },
-      speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score'),
+      drill,
       speakLink('#/speak/ear', icon('ear', 22), 'Ear training', 'Hear the difference'),
       speakLink('#/speak/alphabet', h('span', { class: 'sc-emoji', 'aria-hidden': 'true', lang: lang.code }, lang.code === 'ja' ? 'あ' : lang.code === 'ar' ? 'ع' : lang.code === 'uk' ? 'Ї' : 'Ğ'), 'Alphabet', lang.code === 'ja' ? 'Kana chart' : 'Letters & sounds'),
       speakLink('#/speak/sounds', icon('wave', 22), 'Sounds', 'Tricky sounds explained')),
@@ -309,8 +323,7 @@ function setup(ctx) {
     modeHint,
     scopeTitle,
     scopeRows,
-    h('div', { class: 'actions sticky' },
-      h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, 'Start', icon('arrow', 18))),
+    h('div', { class: 'actions sticky' }, start),
   );
 }
 

@@ -151,6 +151,7 @@ npm start        # serves the website at http://localhost:8000 (no install neede
 npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
+npm run voices   # build an offline comparison page with ten clips and three speeds
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)

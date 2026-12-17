@@ -48,7 +48,7 @@ export default function known(ctx, catId) {
         box,
         h('span', { class: 'known-text' }, h('b', { lang: lang.code }, w.tr), h('span', { class: 'muted' }, w.en))),
       busy ? h('span', { class: `badge ${status(store.getCard(lang.code, w.id))}` }, STATUS_LABEL[status(store.getCard(lang.code, w.id))]) : null,
-      playButton(ctx, w.tr));
+      playButton(ctx, w));
   }
 
   function selectAll(on) {

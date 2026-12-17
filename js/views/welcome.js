@@ -6,7 +6,7 @@
 //   #/welcome/start      step 4
 import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
-import { voiceBanner } from '../components.js';
+import { voiceBanner, recognitionHint } from '../components.js';
 import { meta } from '../languages/index.js';
 import { switchLanguage } from './language.js';
 
@@ -108,9 +108,14 @@ export default function welcome(ctx, stepArg) {
     const voiceStatus = h('p', { class: 'hint', 'aria-live': 'polite' });
     const updateVoice = () => {
       if (!speech.ttsSupported()) return set(voiceStatus, 'Audio isn’t available here.');
+      if (speech.voiceLookupFailed()) return set(voiceStatus, 'Couldn’t check voices. Tap to try again.');
       if (!speech.voicesReady()) return set(voiceStatus, `Looking for a ${lang.name} voice…`);
-      const v = speech.voicesFor(lang.speechLang)[0];
-      set(voiceStatus, v ? `✓ ${lang.name} voice ready: ${v.name}` : '');
+      const sample = lang.speech(lang.sampleSentence);
+      const saved = store.getSettings().voices;
+      const v = speech.pickVoice(sample.lang, {
+        regions: sample.regions, voiceURI: saved?.[sample.lang] ?? saved?.[lang.code],
+      });
+      set(voiceStatus, v ? `✓ ${lang.name} voice ready: ${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · needs internet' : ''}` : '');
     };
     updateVoice();
     ctx.onCleanup(speech.onVoicesChanged(updateVoice));
@@ -126,9 +131,8 @@ export default function welcome(ctx, stepArg) {
         h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w) }, icon('volume', 14), h('b', { lang: lang.code }, w), h('span', null, en)))),
       h('section', { class: 'card' },
         h('h2', { class: 'card-title' }, '🎙️ Speaking practice'),
-        h('p', { class: 'hint', style: { margin: 0 } }, speech.recognitionSupported()
-          ? 'When you practise speaking, Verbuzo asks for the microphone and scores your pronunciation. Nothing is saved or sent to us.'
-          : 'Pronunciation scoring isn’t available in this browser (try Chrome, Edge or Safari, or the Verbuzo app). Everything else works.')),
+        recognitionHint(ctx, 'Tap the mic to practise speaking. Your device may send audio to its speech provider for scoring.',
+          speech.RECOGNITION_ERRORS.unsupported, { class: 'hint', style: { margin: 0 } })),
     ];
     foot = [h('button', { type: 'button', class: 'btn primary wide step-next', onclick: () => goTo(3) }, 'Continue', icon('arrow', 18))];
   } else {

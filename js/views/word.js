@@ -20,7 +20,7 @@ export default function word(ctx, id) {
   const cat = lang.categories.find((c) => c.id === w.cat);
   const alike = lookalikes(lang, w);
   const stressNote = !/\s/.test(w.tr.trim()) ? lang.stressNote?.(w) || null : null;
-  if (ctx.settings.autoplay) sayLater(ctx, w.tr);
+  if (ctx.settings.autoplay) sayLater(ctx, w);
 
   // "In Read & Listen": the texts that use this word, filled in once the texts are loaded.
   const seen = h('section', { class: 'card seen-in', hidden: true });

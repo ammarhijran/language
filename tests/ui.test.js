@@ -15,6 +15,7 @@ class FakeEl extends FakeNode {
   constructor(tag) {
     super();
     this.tagName = tag.toUpperCase();
+    this.isConnected = true; // Mounted test controls unless the test retires one.
     this.children = [];
     this.attrs = {};
     this.listeners = {};
@@ -28,6 +29,7 @@ class FakeEl extends FakeNode {
       add: (c) => { if (!list().includes(c)) this.className = [...list(), c].join(' '); },
       remove: (c) => { this.className = list().filter((x) => x !== c).join(' '); },
       contains: (c) => list().includes(c),
+      toggle(c, on = !this.contains(c)) { if (on) this.add(c); else this.remove(c); return on; },
     };
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
@@ -64,8 +66,24 @@ let releases = 0;
 let pendingMic = null; // when set, getUserMedia waits for this promise
 
 globalThis.Node = FakeNode;
-globalThis.document = { createElement: (tag) => new FakeEl(tag) };
+globalThis.document = { createElement: (tag) => new FakeEl(tag), querySelector: () => null };
 globalThis.window = globalThis;
+const voiceLocal = { name: 'Yelda', lang: 'tr-TR', voiceURI: 'tr-local', localService: true };
+const voiceOnline = { name: 'Emel Neural', lang: 'tr-TR', voiceURI: 'tr-network', localService: false };
+let voices = [voiceLocal];
+let voicesChanged;
+const previews = [];
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+globalThis.speechSynthesis = {
+  addEventListener(type, fn) { if (type === 'voiceschanged') voicesChanged = fn; },
+  getVoices: () => voices,
+  cancel() {},
+  speak(u) {
+    previews.push(u.voice);
+    if (u.voice === voiceOnline) u.onerror({ error: 'network' });
+    else u.onend();
+  },
+};
 globalThis.SpeechRecognition = class {
   constructor() { this.active = false; recognitions.push(this); }
   start() { this.active = true; }
@@ -80,7 +98,10 @@ globalThis.MediaRecorder = class {
     if (this.state === 'inactive') return;
     this.state = 'inactive';
     log.push('stop');
-    setTimeout(() => this.onstop?.(), 1);
+    setTimeout(() => {
+      this.ondataavailable?.({ data: new Blob(['sample']) });
+      this.onstop?.();
+    }, 1);
   }
 };
 globalThis.Audio = class {
@@ -112,7 +133,7 @@ function fakeCtx(lang) {
     said: [],
     spoken: [],
     toasts: [],
-    say(text, opts) { this.said.push(text); this.sayOpts = opts; return Promise.resolve(); },
+    say(text, opts) { this.said.push(text); this.sayOpts = opts; return Promise.resolve(true); },
     onCleanup(fn) { cleanups.push(fn); },
     toast(msg) { this.toasts.push(msg); },
     game: { spoke(x) { this.owner.spoken.push(x); } },
@@ -122,6 +143,74 @@ function fakeCtx(lang) {
 }
 const ctxFor = (lang) => { const c = fakeCtx(lang); c.game.owner = c; return c; };
 const reset = () => { releases = 0; log.length = 0; urls.made = 0; urls.revoked = 0; };
+
+test('onboarding announces the saved voice and never calls an offline network voice ready', async (t) => {
+  const { default: welcome } = await import('../js/views/welcome.js');
+  const ctx = ctxFor(tr);
+  t.after(() => { ctx.leave(); voices = [voiceLocal]; delete navigator.onLine; });
+  ctx.settings = { dailyGoal: 10, voices: { tr: voiceLocal.voiceURI } };
+  ctx.store = { getSettings: () => ctx.settings };
+  voices = [voiceOnline, voiceLocal];
+  voicesChanged();
+  const page = welcome(ctx, 'sound');
+  assert.match(page.textContent, /voice ready: Yelda/);
+  voices = [voiceOnline];
+  navigator.onLine = false;
+  voicesChanged();
+  assert.doesNotMatch(page.textContent, /voice ready/);
+  assert.match(page.textContent, /Online voice unavailable/);
+  navigator.onLine = true;
+  voicesChanged();
+  assert.match(page.textContent, /voice ready: Emel Neural.*needs internet/);
+});
+
+test('voice selection and Use preview only that voice, while Automatic plays the lesson sample', async (t) => {
+  const { default: settings } = await import('../js/views/settings.js');
+  const ctx = ctxFor(tr);
+  window.addEventListener = window.removeEventListener = () => {};
+  t.after(() => {
+    ctx.leave();
+    delete window.addEventListener;
+    delete window.removeEventListener;
+    voices = [voiceLocal];
+  });
+  const prefs = { voices: { tr: voiceLocal.voiceURI } };
+  ctx.store = {
+    getSettings: () => prefs, updateSettings: patch => Object.assign(prefs, patch),
+    speechRate: () => 0.9, getSay: () => ({}), getCards: () => ({}),
+    lastBackup: () => null, storageProblem: () => null,
+  };
+  voices = [voiceOnline, voiceLocal];
+  voicesChanged();
+  const page = settings(ctx);
+  const select = page.find(el => el.getAttribute('id') === 'voice');
+  const change = async (uri) => { select.value = uri; await select.listeners.change[0](); };
+  await change(voiceOnline.voiceURI);
+  assert.equal(prefs.voices.tr, voiceOnline.voiceURI);
+  assert.deepEqual(previews, [voiceOnline]);
+  assert.match(ctx.toasts[0], /couldn’t play/);
+  page.find(el => el.getAttribute('aria-label')?.startsWith('Use Yelda')).click();
+  assert.equal(prefs.voices.tr, voiceLocal.voiceURI);
+  assert.deepEqual(previews, [voiceOnline, voiceLocal]);
+  assert.deepEqual(ctx.said, []);
+  voices = [voiceOnline];
+  voicesChanged();
+  const missing = select.find(el => el.getAttribute('selected') !== null);
+  assert.equal(missing.value, voiceLocal.voiceURI);
+  assert.equal(missing.textContent, 'Saved voice unavailable');
+  assert.equal(missing.disabled, true);
+  assert.equal(prefs.voices.tr, voiceLocal.voiceURI);
+  voices = [];
+  voicesChanged();
+  assert.equal(select.disabled, false, 'Automatic is available even when no voices remain');
+  await change('');
+  assert.equal(prefs.voices.tr, '');
+  assert.deepEqual(ctx.said, [tr.sampleSentence]);
+  voices = [voiceLocal];
+  voicesChanged();
+  assert.equal(prefs.voices.tr, '', 'reinstalling a voice must not restore a cleared choice');
+  assert.doesNotMatch(select.textContent, /unavailable/);
+});
 
 // ---------- Feedback text comes from the language pack ----------
 
@@ -260,6 +349,47 @@ test('recorder: a normal attempt plays the native audio, then the recording', as
   assert.equal(urls.revoked, urls.made, 'the recording is freed');
 });
 
+test('recorder: interrupting the model leaves Mine available without auto-playing it', async () => {
+  reset();
+  const ctx = ctxFor(tr);
+  ctx.say = async () => false;
+  const el = recorder(ctx, 'merhaba');
+  byText(el, 'Record myself').click();
+  await wait();
+  byText(el, 'Stop').click();
+  await wait(10);
+  assert.deepEqual(log, ['record', 'stop']);
+  byText(el, 'Mine').click();
+  assert.equal(log.at(-1), 'play');
+  ctx.leave();
+});
+
+test('recorder: a missing completion result cannot authorize automatic replay', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => ctx.leave());
+  ctx.say = async () => undefined;
+  const el = recorder(ctx, 'merhaba');
+  await recordAttempt(el);
+  assert.deepEqual(log, ['record', 'stop']);
+  assert.ok(byText(el, 'Mine'));
+});
+
+test('recorder: requesting a speaking score retires the private replay before the model returns', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => ctx.leave());
+  let finish;
+  ctx.say = () => new Promise(resolve => { finish = resolve; });
+  const el = speakPractice(ctx, tr.words[0]);
+  await recordAttempt(el);
+  el.find(e => e.getAttribute('aria-label') === 'Speak now').click();
+  finish(true);
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  recognitions.at(-1).onend();
+});
+
 test('recorder: leaving while recording stops it, plays nothing and frees the recording', async () => {
   reset();
   const ctx = ctxFor(tr);
@@ -290,6 +420,25 @@ test('recorder: leaving during the microphone prompt prevents recording even aft
   assert.equal(releases, 1, 'release the late stream without starting the recorder');
   assert.equal(urls.made, 0);
   assert.deepEqual(ctx.toasts, []);
+});
+
+test('recorder: hidden and retired controls cannot play a private clip', async t => {
+  reset();
+  const ctx = ctxFor(tr);
+  t.after(() => { delete document.visibilityState; ctx.leave(); });
+  ctx.say = async () => false;
+  const el = recorder(ctx, 'merhaba');
+  await recordAttempt(el);
+  const mine = byText(el, 'Mine');
+  document.visibilityState = 'hidden';
+  mine.click();
+  document.visibilityState = 'visible';
+  mine.isConnected = false;
+  mine.click();
+  assert.deepEqual(log, ['record', 'stop']);
+  mine.isConnected = true;
+  mine.click();
+  assert.equal(log.at(-1), 'play', 'a deliberate retry still works');
 });
 
 test('recorder: leaving during playback stops “Mine”', async () => {
@@ -374,6 +523,45 @@ test('play buttons hand ctx.say the entry (its example, its pair), labelled with
   assert.ok(arCtx.said.some((x) => x.dialect === 'Egyptian' && x.tr === word.pair.tr), 'the Egyptian side plays as Egyptian');
 });
 
+test('word and drill autoplay, Listen and Already learned keep the entry’s dialect and spelling', async t => {
+  const { default: word } = await import('../js/views/word.js');
+  const { default: pronounce } = await import('../js/views/pronounce.js');
+  const { default: known } = await import('../js/views/known.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  function readings(lang, id) {
+    const entry = lang.byId(id);
+    const ctx = ctxFor(lang);
+    ctx.settings = { autoplay: true };
+    ctx.speech = { cancelSpeech() {} };
+    ctx.store = { getCard: () => null, getCards: () => ({}), getNote: () => '', isFav: () => false };
+    try {
+      for (const render of [() => word(ctx, id), () => pronounce(ctx, 'drill', 'words', id)]) {
+        const view = render();
+        t.mock.timers.tick(300);
+        byText(view, 'Listen').click();
+        ctx.leave();
+      }
+      known(ctx, entry.cat).find(e => e.getAttribute('aria-label') === `Listen: ${entry.tr}`).click();
+      assert.equal(ctx.said.length, 5);
+      return ctx.said.map(target => lang.speech(target));
+    } finally { ctx.leave(); }
+  }
+
+  // The Egyptian pair for bakery has the exact same text as Standard Arabic oven.
+  const egyptian = ar.byId('مخبز').pair;
+  assert.equal(egyptian.tr, ar.byId('فرن').tr);
+  assert.equal(ar.speech(egyptian).lang, 'ar-EG');
+  for (const reading of readings(ar, 'فرن')) assert.equal(reading.lang, 'ar-SA');
+  // An earlier example of this phrase keeps case endings the phrasebook drops.
+  const phrase = ar.byId('الجوحارجدااليوم');
+  for (const reading of readings(ar, phrase.id)) assert.equal(reading.text, ar.speech(phrase).text);
+
+  // The course includes both the number 100 and a face, written yüz.
+  tr.setOwnSay({ yüz: 'yüz sayısı', 'yüz-face': 'bir yüz' });
+  t.after(() => tr.setOwnSay({}));
+  for (const reading of readings(tr, 'yüz-face')) assert.equal(reading.text, 'bir yüz');
+});
+
 test('syllable chips say what they sound like; Arabic chips say their word', () => {
   const ctx = ctxFor(ja);
   const chips = buttons(pronunciationPanel(ctx, ja.words.find((w) => w.tr === 'こんにちは'))).filter((b) => b.className.startsWith('syl'));
@@ -396,6 +584,105 @@ test('speakPractice listens for Egyptian Arabic in Egyptian entries', () => {
   speakPractice(msa, ar.words.find((w) => !w.dialect)).find((e) => e.getAttribute('aria-label') === 'Speak now').click();
   assert.equal(recognitions.at(-1).lang, 'ar-SA');
   msa.leave();
+});
+
+async function readerScreen(t, lang, id, mode, arg) {
+  const { loadTexts } = await import('../js/reader.js');
+  const { default: read } = await import('../js/views/read.js');
+  await loadTexts(lang.code);
+  const ctx = ctxFor(lang);
+  ctx.settings = {};
+  ctx.store = { getOwnTexts: () => [], getSettings: () => ctx.settings, logActivity() {} };
+  ctx.game.textPractised = () => 0;
+  const layout = { requestAnimationFrame() {}, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {}, innerHeight: 780 };
+  Object.assign(globalThis, layout);
+  FakeEl.prototype.getBoundingClientRect = function () { return this.className.includes('read-bar') ? { bottom: 90 } : { top: 120, bottom: 170 }; };
+  FakeEl.prototype.querySelector = function (sel) { return sel === 'button' ? this.find(e => e.tagName === 'BUTTON') : null; };
+  t.after(() => {
+    ctx.leave();
+    for (const key of Object.keys(layout)) delete globalThis[key];
+    delete FakeEl.prototype.getBoundingClientRect;
+    delete FakeEl.prototype.querySelector;
+  });
+  return { ctx, view: read(ctx, id, mode, arg) };
+}
+
+test('Egyptian reader lines retry an unsupported locale once and keep listening through pauses', async t => {
+  const { view } = await readerScreen(t, ar, 'coffee-for-two', 'roleplay', '0');
+  byText(view, 'Start').click();
+  const mic = view.find(e => e.getAttribute('aria-label') === 'Say the line');
+  mic.click();
+  const dialect = recognitions.at(-1);
+  assert.equal(dialect.lang, 'ar-EG');
+  dialect.onerror({ error: 'language-not-supported' });
+  await wait();
+  const fallback = recognitions.at(-1);
+  assert.equal(fallback.lang, 'ar-SA');
+  assert.equal(fallback.continuous, true);
+  fallback.onerror({ error: 'language-not-supported' });
+  await wait();
+  assert.equal(recognitions.at(-1), fallback);
+  assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+});
+
+async function recordAttempt(view, label = 'Record myself') {
+  byText(view, label).click();
+  await wait();
+  byText(view, 'Stop').click();
+  await wait(10);
+  assert.ok(byText(view, 'Mine'));
+}
+
+for (const mode of ['repeat', 'record', 'roleplay']) {
+  test(`reader: a failed ${mode} model never plays Mine automatically, but keeps the recording`, async t => {
+    reset();
+    const { ctx, view } = mode === 'roleplay'
+      ? await readerScreen(t, ar, 'coffee-for-two', 'roleplay', '0')
+      : await readerScreen(t, tr, 'first-day-introduction', 'practice', mode);
+    if (mode === 'roleplay') byText(view, 'Start').click();
+    ctx.say = async () => false;
+    await recordAttempt(view, mode === 'record' ? 'Record the speech' : 'Record myself');
+    assert.deepEqual(log, ['record', 'stop']);
+    assert.doesNotMatch(view.textContent, /The model first|Now your recording/);
+    byText(view, 'Mine').click();
+    assert.equal(log.at(-1), 'play');
+    ctx.leave();
+    assert.equal(urls.revoked, urls.made);
+  });
+}
+
+test('reader: pausing the whole model during the inter-line gap does not replay the private clip', async t => {
+  reset();
+  const { ctx, view } = await readerScreen(t, tr, 'first-day-introduction', 'practice', 'record');
+  await recordAttempt(view, 'Record the speech');
+  assert.equal(ctx.said.length, 1);
+  byText(view, 'Hear the model').click();
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  assert.doesNotMatch(view.textContent, /The model first|Now your recording/);
+});
+
+test('reader: microphone access interrupts the pending model and any playing comparison', async t => {
+  reset();
+  const { ctx, view } = await readerScreen(t, tr, 'first-day-introduction', 'practice', 'repeat');
+  let finish;
+  ctx.say = () => new Promise(resolve => { finish = resolve; });
+  const mic = view.find(e => e.getAttribute('aria-label') === 'Say the line');
+  await recordAttempt(view);
+  mic.click();
+  finish(true);
+  await wait();
+  assert.deepEqual(log, ['record', 'stop']);
+  recognitions.at(-1).onend();
+  await wait();
+  assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+  byText(view, 'Model, then mine').click();
+  finish(true);
+  await wait();
+  assert.equal(log.at(-1), 'play', 'a successful comparison can still play');
+  mic.click();
+  assert.equal(log.at(-1), 'pause');
+  recognitions.at(-1).onend();
 });
 
 test('word page: other course words in the example sentence link to their pages, never the word itself', () => {

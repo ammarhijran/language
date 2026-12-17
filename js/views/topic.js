@@ -5,7 +5,7 @@ import { h, icon, meter, set } from '../ui.js';
 import { GROUPS, backLink, phraseRow, showMode, devicePref, setDevicePref, pairToggleLabel, glyph } from '../components.js';
 import { status } from '../srs.js';
 import { sentencesFor, MIN_SENTENCES } from '../sentences.js';
-import { recognitionSupported } from '../speech.js';
+import { observeRecognition } from '../speech.js';
 import { listText } from '../wordlist.js';
 import { copyText } from '../native.js';
 
@@ -50,7 +50,9 @@ export default function topic(ctx, catId) {
     ? h('a', { class: 'btn primary wide', href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, icon('repeat', 18), 'Practise this topic')
     : h('a', { class: 'btn primary wide', href: `#/learn/${encodeURIComponent(cat.id)}` },
       learned ? `Continue · next ${size}` : `Learn the first ${size}`, icon('arrow', 18));
-  const scored = recognitionSupported();
+  const drill = h('a', { class: 'btn small', href: `#/speak/drill/${encodeURIComponent(cat.id)}` });
+  ctx.onCleanup(observeRecognition(scored =>
+    set(drill, icon(scored ? 'mic' : 'volume', 16), scored ? 'Say them' : 'Listen & repeat')));
 
   return h('div', { class: 'view topic' },
     backLink(ctx, `#/learn/g/${group.id}`, 'Learn'),
@@ -72,7 +74,7 @@ export default function topic(ctx, catId) {
       h('div', { class: 'button-row' },
         done ? null : h('a', { class: 'btn small', href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, icon('repeat', 16), 'Practise'),
         canBuild ? h('a', { class: 'btn small', href: `#/practice/build/${encodeURIComponent(cat.id)}` }, icon('tiles', 16), 'Sentences') : null,
-        h('a', { class: 'btn small', href: `#/speak/drill/${encodeURIComponent(cat.id)}` }, icon(scored ? 'mic' : 'volume', 16), scored ? 'Say them' : 'Listen & repeat'),
+        drill,
         h('a', { class: 'btn small', href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, icon('volume', 16), 'Hands-free'),
         h('a', { class: 'btn small', href: `#/known/${encodeURIComponent(cat.id)}` }, icon('check', 16), 'Mark known'))),
     h('div', { class: 'list-head' },

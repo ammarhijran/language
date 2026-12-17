@@ -103,6 +103,14 @@ export default function handsFree(ctx, pool) {
       ctx.flushRewards?.();
     },
   });
+  // A pause between prompts can outlive the utterance itself. Retire the
+  // sequence and any queued next round when the app or microphone takes focus.
+  let nextRound;
+  ctx.onCleanup(speech.onComparisonInterrupt(reason => {
+    if (reason !== 'capture') return;
+    clearTimeout(nextRound);
+    if (round.player.playing) round.player.pause();
+  }));
   ctx.onCleanup(() => { round.player.stop(); speech.cancelSpeech(); keepAwake(false); });
 
   const change = (patch) => { Object.assign(prefs, patch); Object.assign(round.opts, patch); savePrefs(prefs); };
@@ -132,7 +140,7 @@ export default function handsFree(ctx, pool) {
   show(0);
   paintPlay(false);
   // A round that follows another by itself starts playing; a tap on play begins the count again.
-  if (autoStart) { autoStart = false; const t = setTimeout(() => round.player.play(), 900); ctx.onCleanup(() => clearTimeout(t)); }
+  if (autoStart) { autoStart = false; nextRound = setTimeout(() => round.player.play(), 900); ctx.onCleanup(() => clearTimeout(nextRound)); }
   else autoRounds = 0;
   count.textContent = `${items.length} ${items.length === 1 ? 'word' : 'words'}`;
   set(view,

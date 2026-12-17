@@ -147,7 +147,7 @@ export default makePack({
   // Cyrillic keyboards aren't on every phone: Latin transliteration counts too.
   acceptedAnswers: (w) => [...new Set([w.tr, ...(w.alt || []), transliterate(w.tr), transliterate(w.tr, { easy: true })])],
   voiceHelp: {
-    ios: 'Open Settings → Accessibility → Spoken Content → Voices → Ukrainian and download a voice (e.g. Lesya).',
+    ios: 'Open Settings → Accessibility → Read & Speak (Spoken Content on older versions) → Voices → Ukrainian and download a voice (e.g. Lesya).',
     android: 'Open Settings → search “Text-to-speech” → set the preferred engine to Speech Services by Google → Install voice data → Ukrainian.',
     mac: 'Open System Settings → Accessibility → Spoken Content → System voice → Manage Voices… → Ukrainian (Lesya).',
     windows: 'Windows has no Ukrainian voice of its own, and Chrome doesn’t bring one. Open Verbuzo in Microsoft Edge, which has free online Ukrainian voices (Polina, Ostap), or use the Android or iPhone app.',

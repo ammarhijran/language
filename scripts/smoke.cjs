@@ -1,13 +1,14 @@
-// Browser smoke test: opens the real app in Chromium for every language and
+// Browser smoke test: opens the real app in Chromium or WebKit for every language and
 // walks its screens - every topic, a word page per topic, the phrasebook,
 // Read & Listen (a long text, its practice modes, filling the gaps, adding your own text),
 // hands-free listening, dictation and a lesson - and fails on any script
 // error, error screen or sideways scroll at phone width.
 //
 //   npm run smoke              # all four languages (about two minutes)
+//   MOBILE_BROWSER=webkit npm run smoke   # with Playwright WebKit installed
 //   npm run smoke -- tr ja     # only these
 //
-// Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
+// Install the selected engine with npx playwright install chromium webkit.
 // Speech is stubbed: a fake voice per language that "speaks" instantly.
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -33,9 +34,19 @@ function stubs([lang, textSize]) {
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const voices = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG', 'en-US'].map((l) => ({ name: `Test ${l}`, lang: l, localService: true, voiceURI: l, default: l === 'ar-EG' }));
   voices.push({ name: 'Second Egyptian', lang: 'ar-EG', localService: true, voiceURI: 'eg2' });
-  speechSynthesis.getVoices = () => voices;
-  speechSynthesis.speak = (u) => { window.lastSpeech = [u.voice?.voiceURI, u.text, u.rate]; setTimeout(() => u.onend?.(), 5); };
-  speechSynthesis.cancel = () => {};
+  // WebKit can release its native wrapper between this init script and
+  // the first lesson. Give the document its own stable synthetic voice list.
+  Object.defineProperty(window, 'speechSynthesis', {
+    configurable: true,
+    value: Object.assign(new EventTarget(), {
+      getVoices: () => voices,
+      speak(u) {
+        window.lastSpeech = [u.voice?.voiceURI, u.text, u.rate];
+        setTimeout(() => u.onend?.(), 5);
+      },
+      cancel() {},
+    }),
+  });
 }
 
 async function serve() {
@@ -95,7 +106,7 @@ async function walk(browser, lang, pack, texts) {
   if (await page.evaluate(() => window.lastSpeech?.[2]) !== 0.75) problems.push(lang + ' wrong sample speed');
   if (lang === 'ar') {
     await page.locator('#voice-eg-compare summary').click();
-    await page.locator('#voice-eg-compare').getByRole('button', { name: 'Use Second Egyptian', exact: true }).click();
+    await page.locator('#voice-eg-compare').getByRole('button', { name: 'Use Second Egyptian (ar-EG)', exact: true }).click();
     if (await page.locator('#voice-eg').inputValue() !== 'eg2') problems.push('ar Egyptian voice was not saved');
     const egypt = await page.evaluate(() => window.lastSpeech);
     if (egypt[0] !== 'eg2' || egypt[1] !== pack.speech(pack.byId('عاملايه')).text) problems.push('ar Egyptian preview');
@@ -262,14 +273,24 @@ async function walk(browser, lang, pack, texts) {
 }
 
 (async () => {
-  let chromium;
-  try { ({ chromium } = require('playwright')); } catch { console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2); }
+  const engine = process.env.MOBILE_BROWSER || 'chromium';
+  if (!['chromium', 'webkit'].includes(engine)) throw new Error('Choose chromium or webkit for MOBILE_BROWSER.');
+  let playwright;
+  try { playwright = require('playwright'); }
+  catch {
+    console.error(`Install Playwright with npm i -D playwright && npx playwright install ${engine}`);
+    process.exit(2);
+  }
   const { languages } = await import(path.join(ROOT, 'tests', 'all-languages.js'));
   const { loadTexts } = await import(path.join(ROOT, 'js', 'reader.js'));
   const wanted = process.argv.slice(2).filter((a) => languages[a]);
   const codes = wanted.length ? wanted : Object.keys(languages);
   const server = await serve();
-  const browser = await chromium.launch();
+  const executablePath = engine === 'webkit' ? process.env.SMOKE_WEBKIT : process.env.SMOKE_CHROMIUM;
+  const browser = await playwright[engine].launch({ executablePath }).catch(error => {
+    server.kill();
+    throw error;
+  });
   const all = [];
   try {
     for (const code of codes) {

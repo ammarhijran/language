@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Speaking practice: interrupted or empty recordings are discarded on both phones and never scored or replayed; the microphone and private playback stop when a call, app switch, focus loss or Android pause interrupts; a private clip replays only after the model voice has finished; the iPhone checks the course language again at Speak.
+- Voices: native voices are refreshed before playback and on retries, the chosen voice is verified, course locales are preferred, the Arabic voice choice holds in samples and number drills, and a saved voice that was uninstalled can be cleared with Automatic.
 - Home: a long Word of the day ("Ben Amerikalıyım.", "Радий познайомитися!") no longer makes Home scroll sideways on a 320 px phone with extra-large text; the play button moves below it and a single word over 12 letters steps down a size. All 3,859 candidates in the four courses were checked.
 - Study reminders: a new plan is confirmed on the phone before the old reminders are removed, an interrupted change keeps the more complete set, and only scheduled (not already delivered) reminders are counted.
 - iPhone now opens with the violet Verbuzo artwork used on Android. Both apps discard interrupted recordings and stop listening when sent to the background.
