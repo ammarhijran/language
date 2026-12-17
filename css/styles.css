@@ -537,7 +537,11 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   .quick .quick-link { flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: .75rem; }
 }
 
-.wotd-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.wotd-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+/* A long word of the day ("Ben Amerikalıyım." at 320 px, xl text) pushes the play button below it. */
+.wotd-row > div { flex: 1 1 auto; min-width: 0; }
+/* A single word over 12 letters ("konuşuyorsunuz.") steps down a size instead of breaking. */
+.wotd-word.long { font-size: var(--fs-xl); }
 .wotd-word {
   display: inline-block; min-height: var(--tap); padding: .15rem 0; font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 700; line-height: 1.3;
   color: var(--text); text-decoration: none;

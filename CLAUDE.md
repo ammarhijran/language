@@ -187,6 +187,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. Push the working branch
   first: its "iOS app" run (a macOS simulator build) is the only iOS compile check there is,
   and it confirmed Codex's SHA-pinned actions resolve (13 December) before `main` got them.
+- The Word of the day changes daily, so a smoke run passes or fails by date: on 17 December
+  "Ben Amerikalıyım." pushed Home sideways at 320 px with xl text (62 of the 3,859 candidates
+  did). Test every candidate, not today's: load Home, put each `wordOfTheDay` pool entry into
+  `.wotd-word` and check `scrollWidth`. The row now wraps and single words over 12 letters
+  get `.long`. The same check fits any screen that shows one item picked by date.
+- Never stop servers with `pkill -f scripts/serve.js`: it also kills the server a running
+  monkey or smoke check uses, and that check then fails with ERR_CONNECTION_REFUSED.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.

@@ -165,7 +165,7 @@ export default function home(ctx) {
       h('p', { class: 'kicker' }, 'Word of the day'),
       h('div', { class: 'wotd-row' },
         h('div', null,
-          h('a', { class: 'wotd-word', href: `#/word/${encodeURIComponent(wotd.id)}`, lang: lang.code }, wotd.tr),
+          h('a', { class: `wotd-word${Math.max(...wotd.tr.split(/\s+/).map((w) => [...w].length)) > 12 ? ' long' : ''}`, href: `#/word/${encodeURIComponent(wotd.id)}`, lang: lang.code }, wotd.tr),
           readingLine(ctx, wotd),
           h('p', { class: 'muted' }, wotd.en)),
         playButton(ctx, wotd, { cls: 'big' }),
