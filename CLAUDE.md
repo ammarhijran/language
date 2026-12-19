@@ -194,6 +194,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   get `.long`. The same check fits any screen that shows one item picked by date.
 - Never stop servers with `pkill -f scripts/serve.js`: it also kills the server a running
   monkey or smoke check uses, and that check then fails with ERR_CONNECTION_REFUSED.
+  `ss` is not installed here either: stop your own servers by the PORT in their environment,
+  `for p in $(pgrep -f scripts/serve.js); do tr '\0' '\n' < /proc/$p/environ | grep -q '^PORT=8311$' && kill $p; done`.
 - An inline button with a minimum tap height inside a paragraph breaks the line spacing; put it on
   its own line.
 - In Playwright, a slow tail of output (`| tail`) hides progress of long runs; background them.
@@ -397,7 +399,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
   report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
   (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e (Mac-checked,
-  in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone. Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
+  in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone (Mac-checked, bundle 423).
+  2b (561ee32 bc632be: course modules preloaded, native progress read started early) is
+  6130f2c, bundle 426; it measured no faster on the Mac (2.41 s vs 2.40 s) or in throttled
+  Chromium, so its notes make no speed claim and speed-only startup commits wait for evidence.
+  574d65c and 4b8ffd8 add Rollup to the native build and are held for the owner. 1e (layout and
+  input) is 94b2e70, awaiting the Mac. Codex's hunks that touch watch, haptics or the startup
+  input block are dropped; check that what remains does not use names they defined (1e's
+  Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
+  a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
   alone: bc632be and 5d1c5bf rewrite app.js, welcome.js and the parity script on top of the
   startup commits and carry haptics, watch and scene code. Port it with startup (piece 2) in
   branch order. Cherry-pick one commit at a time and stop at the first conflict in code: a
