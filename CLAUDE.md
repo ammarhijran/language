@@ -404,7 +404,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   6130f2c, bundle 426; it measured no faster on the Mac (2.41 s vs 2.40 s) or in throttled
   Chromium, so its notes make no speed claim and speed-only startup commits wait for evidence.
   574d65c and 4b8ffd8 add Rollup to the native build and are held for the owner. 1e (layout and
-  input) is 94b2e70, awaiting the Mac. Codex's hunks that touch watch, haptics or the startup
+  input) is 94b2e70 (Mac-checked except dialog keys, Tab focus and Android Back). The こんにちは
+  glossary reading (konnichiha) was fixed in b62e463: a kana-only item borrows the course entry's
+  `rom` (tests/ja-particle.test.js). 2c (b183794 fed11ea, web parts: reachable Try again on a
+  slow start, no intro replay after 3 s) is 7cc0013, Mac-checked. ff455de needs unported startup
+  refactors (pendingView, lateStart, mountShell, `loaded()`). Release safety (4c6ed2d) is
+  6d82b14: release jobs only on main, a separate `publish-test-apk` job is the only one with
+  contents: write, Pages deploys only from main, Gradle is checked by distributionSha256Sum,
+  and build.txt gained a fifth line `sha256=` (told App). Verify pinned action SHAs with
+  `git ls-remote https://github.com/actions/<name> refs/tags/<tag> refs/tags/<tag>^{}`; the
+  Gradle checksum host is blocked here, so the branch's Android run is that check. Codex's hunks that touch watch, haptics or the startup
   input block are dropped; check that what remains does not use names they defined (1e's
   Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
   a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
