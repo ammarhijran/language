@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Builds: signing and release jobs run only on main with the least permissions they need; the upload key file is deleted after signing; build.txt also records the bundle's SHA-256; the Gradle download is checked against its checksum; GitHub Actions are pinned by commit.
 - Slow starts: the Still loading screen scrolls and keeps Try again reachable in short windows (checked at 320 by 480), its text no longer blames the connection, and a start that took over three seconds shows the first screen at once instead of the intro.
 - Japanese: a reader's glossary sheet showed こんにちは as "konnichiha" (spelled kana by kana); a glossary item or example with the same kana as a course entry now uses that entry's reading (konnichiwa, konbanwa). Found by App on the Mac.
 - Large text and keyboards: the reader's glossary stays reachable below the player at xl; focused controls scroll clear of the header and tabs; confirming a Japanese (IME) candidate with Enter no longer submits a search or saves a half-typed recent search; keys act only on the frontmost dialog; Android Back is ignored while the app is paused or unfocused.
