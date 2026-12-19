@@ -11,6 +11,13 @@
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--accent); border: 2px solid var(--surface);
 }
+/* Leave the focus ring clear of both bars when the browser scrolls a
+   control into view. The tablet rail sets --tabbar-h to zero. Keep the
+   reader's own offsets and full-screen welcome and lesson flows independent. */
+:where(body:not(.bare):not(.in-session) main) :where(a[href], button, input, select, textarea, [tabindex]) {
+  scroll-margin-block-start: calc(var(--tap) + 1.2rem + env(safe-area-inset-top) + 8px);
+  scroll-margin-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
+}
 /* Narrow phones: "Phrasebook" may use a little of its neighbours' room rather than be cut. */
 @media (max-width: 359px) {
   .tabbar a { font-size: calc(var(--fs-2xs) * .88); }

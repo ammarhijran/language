@@ -83,6 +83,14 @@
   background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px);
   border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow);
 }
+/* Keep focus and scroll targets clear of the controls that remain pinned. */
+.read .read-flow { position: static; }
+.read-reader :is(button, a, select, input, textarea) {
+  scroll-margin-block: calc(var(--read-top, 56px) + 8px) calc(var(--read-bottom, var(--tabbar-h)) + 8px);
+}
+:is(.read-bar, .read-shadow) ~ * :is(button, a, select, input, textarea) {
+  scroll-margin-top: calc(var(--read-top, 56px) + var(--read-player, 0px) + 8px);
+}
 /* (with very large text on a narrow phone the row wraps rather than squeezing the Play button's label) */
 .read-transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); min-width: 0; }
 .read-main { min-width: 7.2rem; white-space: nowrap; flex-shrink: 0; }

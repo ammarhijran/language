@@ -63,6 +63,11 @@ class FakeEl extends FakeNode {
   replaceChildren(...nodes) { this.children.forEach((c) => { c.parentNode = null; }); this.children = []; this.append(...nodes); }
   remove() { if (this.parentNode) { this.parentNode.children = this.parentNode.children.filter((c) => c !== this); this.parentNode = null; } }
   contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
+  get isConnected() { return body.contains(this); }
+  querySelector(selector) {
+    if (/^\.[\w-]+$/.test(selector)) return this.find(cls(selector.slice(1)));
+    throw new Error('Unexpected selector ' + selector);
+  }
   get textContent() { return this.children.map((c) => c.textContent).join(''); }
   set textContent(t) { this.replaceChildren(String(t)); }
   focus() { document.activeElement = this; }
@@ -93,6 +98,10 @@ globalThis.Node = FakeNode;
 globalThis.document = {
   body,
   activeElement: body,
+  querySelectorAll(selector) {
+    assert.equal(selector, '[role="dialog"][aria-modal="true"]:not(.leaving)');
+    return body.findAll(el => el.getAttribute('role') === 'dialog' && el.getAttribute('aria-modal') === 'true' && !el.classList.contains('leaving'));
+  },
   createElement: (tag) => new FakeEl(tag),
   addEventListener: (type, fn, capture = false) => docListeners.push({ type, fn, capture: !!capture }),
   removeEventListener: (type, fn, capture = false) => {
@@ -111,9 +120,9 @@ globalThis.SpeechRecognition = class {
 };
 
 /** A key pressed with focus on `target` (capture listeners first, as in a browser). */
-function press(key, target = document.activeElement) {
+function press(key, target = document.activeElement, flags = {}) {
   let stopped = false;
-  const e = { key, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { stopped = true; } };
+  const e = { key, target, defaultPrevented: false, ...flags, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { stopped = true; } };
   for (const l of [...docListeners].sort((a, b) => b.capture - a.capture)) {
     if (l.type !== 'keydown') continue;
     if (stopped && !l.capture) break;
@@ -124,6 +133,7 @@ function press(key, target = document.activeElement) {
 
 const { languages } = await import('./all-languages.js');
 const { runSession, FOCUS_CLASS } = await import('../js/session.js');
+const { bottomSheet } = await import('../js/components.js');
 const { EXERCISES, buzzWrong } = await import('../js/exercises.js');
 const { GOOD, AGAIN } = await import('../js/srs.js');
 const { phraseSentence } = await import('../js/sentences.js');
@@ -230,15 +240,53 @@ test('the ✕ leaves at once, unless the session asks first and answers would be
   option(root, ws[0], true).click();
   root.find(cls('continue')).click();
   assert.equal(exit.click().defaultPrevented, true, 'something would be lost: ask');
+  body.append(root);
   const dialog = root.find((e) => e.getAttribute('role') === 'dialog');
   assert.ok(dialog);
   assert.equal(document.activeElement, byText(dialog, 'Keep going'));
   // Modal: the card’s shortcuts (1-4 answer) don’t reach the card underneath.
   press('1', document.activeElement);
+  press('1', document.activeElement, { defaultPrevented: true });
   assert.equal(sheetOf(root), null, 'the second card is still unanswered');
+  for (const flags of [{ isComposing: true }, { keyCode: 229 }]) {
+    assert.equal(press('Escape', document.activeElement, flags).defaultPrevented, false);
+    assert.ok(dialog.isConnected, 'cancelling a composition leaves the confirmation open');
+  }
+  press('Escape', document.activeElement, { repeat: true });
+  assert.ok(dialog.isConnected, 'holding Escape cannot dismiss the confirmation');
+  press('Tab');
+  assert.equal(document.activeElement.textContent, 'Leave');
+  assert.ok(press('Enter', document.activeElement, { repeat: true }).defaultPrevented,
+    'a held Enter must not activate the Leave link');
   press('Escape');
   assert.ok(!root.find((e) => e.getAttribute('role') === 'dialog'), 'Escape keeps going');
+  root.remove();
   ctx.leave();
+});
+
+test('one Escape dismisses only the upper sheet and a held key cannot close the lower one', () => {
+  const ctx = fakeCtx(tr);
+  const open = label => {
+    const button = new FakeEl('button');
+    button.className = 'sheet-focus';
+    bottomSheet(ctx, { label, build: () => button });
+    return button;
+  };
+  const lower = open('Word details');
+  const upper = open('Pronunciation');
+  try {
+    press('Escape');
+    assert.ok(!upper.isConnected);
+    assert.ok(lower.isConnected, 'the lower sheet must stay open');
+    assert.equal(document.activeElement, lower);
+    press('Escape', lower, { repeat: true });
+    press('Escape', lower, { defaultPrevented: true });
+    assert.ok(lower.isConnected);
+    press('Escape');
+    assert.ok(!lower.isConnected);
+  } finally {
+    ctx.leave();
+  }
 });
 
 test('the XP chip waits for the first XP; XP and combo come with the answer, scored once', () => {

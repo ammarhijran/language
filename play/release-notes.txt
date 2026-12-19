@@ -1,3 +1,3 @@
 <en-US>
-Behind the scenes: at launch Verbuzo now loads all of your course's lessons in one go and reads your saved progress from the phone only once, discarding that read if you leave the app before it finishes. Nothing changes in how you learn.
+Easier to use with large text and keyboards: glossary words under the reader's player stay tappable at the largest text size, a focused button is never hidden behind the header or tabs, Enter while choosing Japanese characters no longer starts a search, and keys act only on the dialog in front. On Android, Back is ignored while a system sheet covers the app.
 </en-US>

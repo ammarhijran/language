@@ -401,9 +401,29 @@ async function check(browser, os) {
       await shot(route === 'phrases' ? 'trip-essentials' : route || 'home', true);
     }
 
+    // A wrapped audio player used to cover the Japanese glossary at this
+    // text size. Exercise the actual touch target on both native bundles.
+    await p.setViewportSize({ width: 320, height: 780 });
+    await go('settings/display');
+    await p.locator('#set-textSize').selectOption('xl');
+    for (const [code, story] of [['ja', 'ja-new-neighbour'], ['ar', 'the-new-neighbour']]) {
+      await chooseLanguage(code);
+      await go('read/' + story);
+      assert.equal(await p.locator('html').getAttribute('data-text-size'), 'xl');
+      const items = p.locator('button.read-gloss-item');
+      await items.first().waitFor();
+      for (const item of [items.first(), items.last()]) {
+        await item.tap();
+        await p.locator('.sheet .sheet-close').tap();
+        await p.locator('.sheet').waitFor({ state: 'detached' });
+      }
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        os + ' ' + code + ' reader overflow with extra large text');
+    }
+
     assert.deepEqual(problems, []);
     await ctx.close();
-    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer, storage recovery and erase retry passed');
+    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer, storage recovery, erase retry and extra large reader controls passed');
   }
   return { screens, paired, encrypted, receive };
 }

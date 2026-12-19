@@ -1,7 +1,7 @@
 // Phrasebook: every ready-made phrase and everyday expression, by situation,
 // with search, ★ saved entries first, the polite ⇄ everyday (Arabic: Standard
 // ⇄ Egyptian) form of each, and Show mode (big letters, to show someone).
-import { h, icon, set, debounce } from '../ui.js';
+import { h, icon, set, debounce, searchEvents } from '../ui.js';
 import { phraseRow, showMode, devicePref, setDevicePref, pairToggleLabel, glyph } from '../components.js';
 import { rankEntries } from './search.js';
 import { tripKit } from '../kit.js';
@@ -59,8 +59,10 @@ export default function phrases(ctx, chipArg, queryArg = '') {
     type: 'search', class: 'search', value: query, enterkeyhint: 'search',
     placeholder: `Find a phrase in ${lang.name} or English…`, 'aria-label': 'Search the phrasebook',
     autocomplete: 'off', spellcheck: 'false',
-    oninput: (e) => { query = e.target.value; later(); },
-    onkeydown: (e) => { if (e.key === 'Enter') { later.cancel(); paint(); input.blur(); } },
+    ...searchEvents(
+      value => { query = value; later(); },
+      () => { later.cancel(); paint(); },
+    ),
   });
   const later = debounce(() => paint(), 160);
   ctx.onCleanup(() => later.cancel());

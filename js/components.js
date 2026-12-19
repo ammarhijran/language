@@ -1,5 +1,5 @@
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
-import { h, icon, platform, set, ipaText } from './ui.js';
+import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
 import { scoreWord } from './compare.js';
 import { autoGlossary, markGlossary, playClip } from './reader.js';
@@ -615,6 +615,7 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
     build(close));
   const wrap = h('div', { class: 'sheet-wrap' }, h('div', { class: 'sheet-backdrop', onclick: close }), sheet);
   onKey = (e) => {
+    if (!dialogKey(e, sheet)) return;
     e.stopPropagation(); // the screen's own shortcuts stay off while it is open
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'Tab') {
@@ -891,6 +892,7 @@ export function showMode(ctx, words, start = 0) {
   // Escape closes (also Android back, which sends Escape to the open dialog),
   // arrows step, Tab stays inside.
   function onKey(e) {
+    if (!dialogKey(e, box)) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       if (e.target.matches?.('input, select, textarea')) return;

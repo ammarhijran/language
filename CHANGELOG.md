@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Large text and keyboards: the reader's glossary stays reachable below the player at xl; focused controls scroll clear of the header and tabs; confirming a Japanese (IME) candidate with Enter no longer submits a search or saves a half-typed recent search; keys act only on the frontmost dialog; Android Back is ignored while the app is paused or unfocused.
 - Startup: the chosen course's modules are requested together, and the apps start reading saved progress from native storage while the screen modules load (only once per launch, never reused after a pause or reload).
 - Saved progress: when native storage cannot be read at launch, Verbuzo shows Try again instead of first-time setup, so a profile is never overwritten; native saves finish before a course reload; stale file exports are cancelled; context practice works on iOS 15 to 16.3.
 - Speaking practice: interrupted or empty recordings are discarded on both phones and never scored or replayed; the microphone and private playback stop when a call, app switch, focus loss or Android pause interrupts; a private clip replays only after the model voice has finished; the iPhone checks the course language again at Speak.

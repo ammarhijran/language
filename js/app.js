@@ -1,12 +1,12 @@
 import { loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks } from './ui.js';
+import { h, icon, toast, set, applyLooks, topDialog } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, onBackButton, backAction, leaveApp, systemBars } from './native.js';
+import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
 import { bootDone, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -417,13 +417,24 @@ function render() {
   lastView = name;
 }
 
+// While the app is paused (a system sheet can cover a still-visible WebView),
+// hardware Back must not act on the screen underneath.
+let paused = false;
+onAppPause(() => { paused = true; });
+if (hasPlugin('App')) {
+  plugin('App').addListener('appStateChange', (state) => {
+    if (state?.isActive === false) paused = true;
+    else if (state?.isActive === true) paused = false;
+  }).catch(() => {});
+}
+
 // Android's back button / gesture: close an open dialog first, otherwise go
 // back a screen; only the home screen (or the welcome screen) leaves the app.
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
-  if (store.erasurePending()) return;
-  const dialog = document.querySelector('[role="dialog"][aria-modal="true"]:not(.leaving)');
+  if (paused || document.hidden || !document.hasFocus() || store.erasurePending()) return;
+  const dialog = topDialog();
   const { name, params } = parse();
   // Welcome steps 2-4: back means the previous step, not leaving the app.
   const step = name === 'welcome' && !dialog ? WELCOME_STEPS.indexOf(params[0]) : -1;

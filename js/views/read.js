@@ -6,7 +6,7 @@
 //   #/read/<id>/roleplay/<n>       dialogues: play one of the speakers
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
-import { h, icon, set, bindKeys, meter, motionOff } from '../ui.js';
+import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
 import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
@@ -109,12 +109,32 @@ function focusHeading(root) {
   el.focus({ preventScroll: true });
 }
 
-/** The sticky bar sits under the (sticky) top bar, whatever its height. */
+// Large text can wrap the player over most of a short screen. Let it scroll
+// with the text if pinning it would leave less than half the reading area.
 function stickUnderTopbar(ctx, el) {
-  const place = () => el.style.setProperty('--read-top', `${Math.round(document.querySelector('.topbar')?.getBoundingClientRect().height || 0)}px`);
-  place();
+  const header = document.querySelector('.topbar');
+  const tabs = document.querySelector('.tabbar');
+  const place = () => {
+    const parent = el.parentElement;
+    if (!parent) return;
+    const top = header?.offsetHeight || 0;
+    const bottom = tabs?.offsetHeight || 0;
+    const height = el.offsetHeight + 4;
+    const sticky = height * 2 <= window.innerHeight - top - bottom;
+    el.classList.toggle('read-flow', !sticky);
+    parent.style.setProperty('--read-top', `${top}px`);
+    parent.style.setProperty('--read-player', `${sticky ? height : 0}px`);
+    parent.style.setProperty('--read-bottom', `${bottom}px`);
+  };
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
+  for (const item of [header, tabs, el]) if (item) observer?.observe(item);
+  const frame = requestAnimationFrame(place);
   window.addEventListener('resize', place);
-  ctx.onCleanup(() => window.removeEventListener('resize', place));
+  ctx.onCleanup(() => {
+    cancelAnimationFrame(frame);
+    observer?.disconnect();
+    window.removeEventListener('resize', place);
+  });
 }
 
 /**
@@ -122,6 +142,7 @@ function stickUnderTopbar(ctx, el) {
  * centred there when it fits, else with its top just under the bar.
  */
 function bringIntoView(row, bar) {
+  if (bar?.classList.contains('read-flow')) bar = null;
   const r = row.getBoundingClientRect();
   const topbar = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
   const bottom = window.innerHeight - (document.querySelector('.tabbar')?.getBoundingClientRect().height || 0) - 8;
@@ -346,7 +367,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
   }
   // Modal: keys don't reach the reader's shortcuts; Tab stays inside the sheet.
   function onKey(e) {
-    if (!el) return;
+    if (!el || !dialogKey(e, el)) return;
     e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'Tab') {

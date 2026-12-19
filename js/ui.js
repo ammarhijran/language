@@ -140,6 +140,52 @@ export function debounce(fn, ms) {
   return run;
 }
 
+// WebKit can clear isComposing before the Enter that confirms a candidate.
+// Key code 229 still belongs to the input method, including on hardware keyboards.
+export function isComposingKey(event) {
+  return event.isComposing || event.keyCode === 229;
+}
+
+// Overlays are appended above the current view. Android Back and keyboard
+// navigation must agree about which one still accepts input during dismissal.
+export function topDialog() {
+  const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.leaving)');
+  return dialogs[dialogs.length - 1];
+}
+
+// All dialogs capture keys on document. stopPropagation alone still delivers
+// the same event to other listeners there, even after the first dialog closes.
+export function dialogKey(event, container) {
+  if (isComposingKey(event) || !container.contains(topDialog())) return false;
+  if (event.defaultPrevented || (event.repeat && (event.key === 'Escape' || event.key === 'Enter'))) {
+    event.preventDefault();
+    event.stopPropagation();
+    return false;
+  }
+  return true;
+}
+
+/** Only committed text may change a search route, results or recent searches. */
+export function searchEvents(change, submit) {
+  let composing = false;
+  return {
+    oncompositionstart() { composing = true; },
+    oncompositionend(event) {
+      composing = false;
+      // Some keyboards send their final input before compositionend, some after.
+      change(event.target.value);
+    },
+    oninput(event) {
+      if (!composing && !event.isComposing) change(event.target.value);
+    },
+    onkeydown(event) {
+      if (event.key !== 'Enter' || event.defaultPrevented || composing || isComposingKey(event)) return;
+      submit();
+      event.target.blur();
+    },
+  };
+}
+
 /**
  * A warning while progress can't be saved on this device (storage full or
  * blocked), kept up to date. `link`: show the way to Settings (for Home).
@@ -181,7 +227,7 @@ export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
  */
 export function bindKeys(map) {
   const fn = (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isComposingKey(e) || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;
     if (t.matches?.('input, textarea, select')) return;
     if ((e.key === 'Enter' || e.key === ' ') && t.matches?.('button, a, summary')) return;
