@@ -1,3 +1,3 @@
 <en-US>
-On iPad, in a resizable window, the Verbuzo logo in the header now stays clear of the system's window buttons. Full screen, iPhone and Android look as before.
+On iPad, in a resizable window, the logo, a lesson's close button, the setup back arrow, the Settings heading and Show mode's counter now stay clear of the system's window buttons, so a tap closes the lesson instead of opening them. Full screen, iPhone and Android look as before.
 </en-US>

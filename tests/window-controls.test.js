@@ -15,7 +15,7 @@ const rule = (selector) => {
 };
 
 test('every top-left header pads for the window controls', () => {
-  for (const selector of ['.topbar', 'body.in-session .session-head', '.welcome-top', '.panel-head', '.show-mode']) {
+  for (const selector of ['.topbar', 'body.in-session .session-head', '.welcome-top', '.panel-head', '.show-top']) {
     assert.match(rule(selector), /var\(--window-controls-left, 0px\)/, `${selector} must use --window-controls-left`);
   }
 });
