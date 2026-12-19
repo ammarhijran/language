@@ -108,7 +108,9 @@ function bridge({ os, locales, simulateOffline }) {
         case 'Filesystem.writeFile': mock.file = opts; return { uri: 'file:///cache/' + opts.path };
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
-        case 'Preferences.get': return { value: sessionStorage.getItem('mirror') };
+        case 'Preferences.get':
+          if (sessionStorage.getItem('denyRead')) throw new Error('synthetic storage lock');
+          return { value: sessionStorage.getItem('mirror') };
         case 'Preferences.remove':
           if (mock.locked) throw new Error('synthetic storage error');
           sessionStorage.removeItem('mirror');
@@ -344,6 +346,27 @@ async function check(browser, os) {
     await shot('reminders', true);
 
     await p.setViewportSize({ width, height });
+    // Pause with real merged progress. A damaged WebView and a transient
+    // native read error must not turn a returning learner into a new one.
+    await go('phrases/saved');
+    await p.evaluate(() => mock.emit('pause'));
+    await p.waitForFunction(() => sessionStorage.getItem('mirror') === localStorage.getItem('lisan:v1'));
+    const previous = await p.evaluate(() => {
+      sessionStorage.setItem('denyRead', '1');
+      localStorage.setItem('lisan:v1', '{damaged');
+      return sessionStorage.getItem('mirror');
+    });
+    assert.ok(previous?.includes('merhaba'));
+    await p.reload();
+    await p.getByText(/couldn’t check your saved progress/).waitFor();
+    assert.equal(await p.locator('#view > *').count(), 0);
+    assert.equal(await p.evaluate(() => sessionStorage.getItem('mirror')), previous);
+    await p.evaluate(() => sessionStorage.removeItem('denyRead'));
+    await p.locator('#boot-retry').click();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    assert.deepEqual(await p.locator('.phrase-row .pr-main').evaluateAll(rows => rows.map(a => a.hash)),
+      ['#/word/merhaba', '#/word/selam'], os + ' progress after storage recovery');
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')).settings.lang), 'tr');
     await go('settings/delete');
     await p.evaluate(() => { mock.locked = true; });
     p.once('dialog', dialog => dialog.accept());
@@ -378,7 +401,7 @@ async function check(browser, os) {
 
     assert.deepEqual(problems, []);
     await ctx.close();
-    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer and erase retry passed');
+    console.log(os, width + 'x' + height, 'navigation, themes, offline relaunch, all course voices, microphone, reminders, encrypted transfer, storage recovery and erase retry passed');
   }
   return { screens, paired, encrypted, receive };
 }

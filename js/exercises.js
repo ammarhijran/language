@@ -339,14 +339,16 @@ export function clozeItem(lang, w) {
   const s = ex.tr;
   // Japanese has no spaces: the word as a run of characters. Elsewhere it has to be a whole word.
   const esc = w.tr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = lang.code === 'ja' ? new RegExp(esc, 'gu') : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+  // WKWebView before iOS 16.4 lacks lookbehind. Capture the separator and
+  // leave the trailing one in place so a repeated word still counts twice.
+  const re = lang.code === 'ja' ? new RegExp(esc, 'gu') : new RegExp(`(^|[^\\p{L}\\p{M}\\p{N}])${esc}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
   const hits = [...s.matchAll(re)];
   if (hits.length !== 1) return null;
-  const at = hits[0].index;
-  const before = s.slice(0, at);
-  const after = s.slice(at + hits[0][0].length);
+  const [match, separator = ''] = hits[0];
+  const before = s.slice(0, hits[0].index + separator.length);
+  const after = s.slice(hits[0].index + match.length);
   if (!/[\p{L}\p{N}]/u.test(before + after)) return null; // the sentence is just the word
-  return { before, after, answer: hits[0][0], en: ex.en };
+  return { before, after, answer: match.slice(separator.length), en: ex.en };
 }
 
 /**

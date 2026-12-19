@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Saved progress: when native storage cannot be read at launch, Verbuzo shows Try again instead of first-time setup, so a profile is never overwritten; native saves finish before a course reload; stale file exports are cancelled; context practice works on iOS 15 to 16.3.
 - Speaking practice: interrupted or empty recordings are discarded on both phones and never scored or replayed; the microphone and private playback stop when a call, app switch, focus loss or Android pause interrupts; a private clip replays only after the model voice has finished; the iPhone checks the course language again at Speak.
 - Voices: native voices are refreshed before playback and on retries, the chosen voice is verified, course locales are preferred, the Arabic voice choice holds in samples and number drills, and a saved voice that was uninstalled can be cleared with Automatic.
 - Home: a long Word of the day ("Ben Amerikalıyım.", "Радий познайомитися!") no longer makes Home scroll sideways on a 320 px phone with extra-large text; the play button moves below it and a single word over 12 letters steps down a size. All 3,859 candidates in the four courses were checked.

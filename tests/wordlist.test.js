@@ -192,7 +192,7 @@ test('two handoffs of the same name stay separate until the delayed cleanup', as
   assert.deepEqual(removals(), writes.map(p => p.slice(0, p.lastIndexOf('/'))));
 });
 
-test('erasing all device data includes recent export copies inside the app', async t => {
+function emptyStorage(t) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
     getItem: () => null, setItem() {}, removeItem() {}, length: 0,
@@ -201,6 +201,66 @@ test('erasing all device data includes recent export copies inside the app', asy
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;
   });
+}
+
+test('a share result for replaced progress cannot mark the restored backup as saved', async t => {
+  emptyStorage(t);
+  const store = await import('../js/store.js');
+  const opened = Promise.withResolvers();
+  const close = Promise.withResolvers();
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  window.Capacitor.nativePromise = (plugin, method, options) => {
+    if (method === 'share') {
+      opened.resolve();
+      return close.promise;
+    }
+    return real(plugin, method, options);
+  };
+  const sharing = saveTextFile('progress.json', store.exportData());
+  await opened.promise;
+  store.prepareRestore(store.exportData()).restore();
+  close.resolve({});
+  await assert.rejects(sharing, /cancelled/);
+  await saveTextFile('new.json', store.exportData());
+});
+
+test('erasure stops a delayed write before Share and offers a retry if the write stalls', async t => {
+  emptyStorage(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { deleteAllData } = await import('../js/store.js');
+  const write = Promise.withResolvers();
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const methods = [], removed = [];
+  let path;
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    methods.push(method);
+    if (method === 'writeFile') {
+      path = options.path;
+      return write.promise;
+    }
+    if (method === 'readdir') return { files: [] };
+    if (method === 'rmdir') removed.push(options.path);
+  };
+  const saving = saveTextFile('progress.json', 'old progress');
+  const deleting = deleteAllData();
+  await assert.rejects(saveTextFile('other.csv', 'old notes'), /cancelled/);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(methods, ['writeFile']);
+  t.mock.timers.tick(10_000);
+  await assert.rejects(deleting, /retry/i);
+  const retry = deleteAllData();
+  write.resolve({ uri: 'file:///cache/' + path });
+  await Promise.all([retry, assert.rejects(saving, /cancelled/)]);
+  assert.ok(methods.includes('readdir'));
+  assert.ok(!methods.includes('share'));
+  assert.deepEqual(removed, [path.slice(0, path.lastIndexOf('/'))]);
+  await assert.rejects(saveTextFile('late.txt', 'old code'), /cancelled/);
+});
+
+test('erasing all device data includes recent export copies inside the app', async t => {
+  emptyStorage(t);
   const { deleteAllData } = await import('../js/store.js');
   const real = window.Capacitor.nativePromise;
   const fresh = Date.now() + '-0000000000000003';

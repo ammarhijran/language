@@ -152,7 +152,7 @@
       var sw = navigator.serviceWorker;
 
       function show(title, text, slow) {
-        if (window.__lisanBooted || !$('boot')) return;
+        if (window.__lisanBooted || !$('boot') || (slow && !$('boot-actions').hidden)) return;
         if (!slow) $('boot').className = 'boot failed';
         $('boot-text').innerHTML = '';
         var b = document.createElement('b');

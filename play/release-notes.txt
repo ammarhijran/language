@@ -1,3 +1,3 @@
 <en-US>
-Speaking practice is more dependable: an interrupted or empty recording is thrown away and never scored or replayed, and the microphone stops when a call or another app interrupts. Each course keeps the voice you chose, including Standard and Egyptian Arabic in number drills. Study reminders are checked on the phone before old ones are removed. A long Word of the day no longer pushes Home sideways on small phones.
+Your progress is safer. If the phone cannot read Verbuzo's saved progress at launch, the app now asks you to try again instead of starting setup over it. Switching course saves your progress first, and a backup or word list you start sharing is cancelled cleanly if you leave. Practice with context sentences works on older iPhones too.
 </en-US>

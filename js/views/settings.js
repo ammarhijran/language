@@ -3,9 +3,9 @@ import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
-import { languageCards } from './language.js';
+import { languageCards, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
-import { saveTextFile } from '../native.js';
+import { cancelExports, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
@@ -14,6 +14,8 @@ import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolv
 // The same recovery screen handles an interrupted erase at startup. A partial
 // wipe must not silently resume lessons with storage writes disabled.
 export async function finishErasing(store) {
+  // A pending file write can finish while the phone is cancelling reminders.
+  cancelExports({ erase: true });
   const reminders = await syncReminders({ settings: { reminder: false } });
   for (;;) {
     try {
@@ -278,7 +280,10 @@ export default function settings(ctx, section = '') {
     ? [h('label', { class: 'field', for: 'set-speakAs' }, h('span', null, 'I speak as'),
       h('select', {
         class: 'select', id: 'set-speakAs',
-        onchange: (e) => { store.updateSettings({ speakAs: e.target.value }); store.flush?.(); location.reload(); },
+        onchange: async (e) => {
+          const select = e.currentTarget;
+          if (!(await switchSpeaker(ctx, select.value))) select.value = store.getSettings().speakAs;
+        },
       }, [['m', 'A man'], ['f', 'A woman']].map(([value, label]) => h('option', { value, selected: (s.speakAs || 'm') === value }, label)))),
     h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.`)]
     : null;

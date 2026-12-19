@@ -43,6 +43,18 @@ function leaveIntro(el) {
   setTimeout(gone, 600);
 }
 
+/** Keep onboarding from overwriting a profile while the native store is unavailable. */
+export async function retryStorage() {
+  bootEl.className = 'boot failed';
+  document.getElementById('boot-text').textContent = 'Verbuzo couldn’t check your saved progress. Check storage access and try again.';
+  document.getElementById('boot-actions').hidden = false;
+  const retry = document.getElementById('boot-retry');
+  const reload = retry.onclick;
+  retry.focus();
+  await new Promise(resolve => { retry.onclick = resolve; });
+  retry.onclick = reload;
+}
+
 /** The first screen is on: hand over from the start screen and start the background work. */
 export function bootDone(ctx) {
   window.__lisanBooted = true;

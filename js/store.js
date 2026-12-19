@@ -7,9 +7,9 @@
 // then saves everything a tap changed (a review answer touches the card, the
 // day log and the game state). localStorage is written at most every
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
-// once when the app is hidden, closed or paused, so closing it loses nothing.
+// once on hide, close or pause. A force quit can interrupt a native write.
 import { meta } from './languages/meta.js';
-import { clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
+import { cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 const KEY = 'lisan:v1';
@@ -149,6 +149,7 @@ export { OWN_WORDS_MAX, OWN_WORD_LIMITS };
 let memDeviceId = null;
 let wiped = false; // set by deleteAllData(): nothing may be written back before the reload
 let problem = null; // why progress can't be saved: null, 'blocked' (no storage) or 'full'
+let invalidLocal = false; // a damaged WebView snapshot cannot take precedence over Preferences
 let state = load();
 
 /**
@@ -200,18 +201,25 @@ function fromData(d) {
   return { settings, progress, game, mine: cleanMine(d?.mine), words: cleanOwnWords(d?.words), say: cleanSay(d?.say), skills: cleanSkills(d?.skills) };
 }
 
+function readSnapshot(raw) {
+  const data = JSON.parse(raw);
+  if (prefs && !isObj(data?.progress)) throw new Error('Unreadable progress');
+  return fromData(data);
+}
+
 function load() {
   let raw = null;
   try {
     raw = localStorage.getItem(KEY);
   } catch {
+    invalidLocal = true;
     problem = 'blocked'; // storage blocked (privacy settings, some private modes)
     return fresh();
   }
   try {
     if (raw === ERASING) { wiped = true; return fresh(); }
-    if (raw) return fromData(JSON.parse(raw));
-  } catch { /* corrupt data: start fresh */ }
+    if (raw) return readSnapshot(raw);
+  } catch { invalidLocal = true; }
   return fresh();
 }
 
@@ -221,14 +229,14 @@ let gen = 0; // bumped by every change; the serialized copy is reused while it m
 let jsonGen = -1;
 let json = '';
 let dirty = false; // localStorage is behind the in-memory state
-const pendingMirrors = new Set();
-let nativeMerge = null; // serializes a quota fallback with normal saves and erasure
+let pendingMirror = null; // one drain, including the latest queued snapshot
+let queuedMirror = null;
+let nativeCommit = null; // serializes a quota fallback with normal saves and erasure
 let mirrorDirty = false; // the native mirror is behind
 let writeTimer = null;
 let mirrorTimer = null;
 let lastWrite = -Infinity;
 let lastMirror = -Infinity;
-let localOk = 0; // counts localStorage writes that worked
 
 function serialized() {
   if (jsonGen !== gen) {
@@ -270,39 +278,66 @@ function setProblem(p) {
 function writeNow() {
   clearTimeout(writeTimer);
   writeTimer = null;
-  if (!dirty || wiped || nativeMerge) return;
+  if (!dirty || wiped || nativeCommit) return;
   dirty = false;
   lastWrite = clock();
   try {
     localStorage.setItem(KEY, serialized());
-    localOk++;
     setProblem(null);
   } catch (err) {
     const kind = isQuota(err) ? 'full' : 'blocked';
-    if (!prefs) { setProblem(kind); return; }
-    // The native mirror is the only up-to-date copy now: bring it up to date
-    // straight away, then drop the WebView's outdated copy, which init() would
-    // otherwise prefer at the next launch (this also frees its space).
+    if (!prefs) {
+      dirty = true; // another flush can retry even without another edit
+      setProblem(kind);
+      return;
+    }
     mirrorDirty = true;
-    const okBefore = localOk;
-    mirrorNow()?.then(() => {
-      // (unless a later WebView write worked in the meantime: that copy is newer)
-      if (!wiped && localOk === okBefore) try { localStorage.removeItem(KEY); } catch { /* blocked: nothing kept there anyway */ }
-      setProblem(null);
-    }, () => setProblem(kind));
+    mirrorNow(kind);
   }
 }
 
-function mirrorNow() {
+async function sendMirror({ value, revision, fallback }) {
+  await prefs.set({ key: KEY, value });
+  if (!fallback || wiped || revision !== gen) return;
+
+  // The native mirror would be the only current copy. Verify it before
+  // retiring an older WebView snapshot, which takes precedence on launch.
+  const result = await prefs.get({ key: KEY });
+  if (wiped || revision !== gen) return;
+  if (result.value !== value) throw new Error('Device write was not confirmed');
+  localStorage.removeItem(KEY);
+  if (localStorage.getItem(KEY) !== null) throw new Error('Previous snapshot still present');
+  setProblem(null);
+}
+
+// A delayed bridge write can otherwise overwrite a newer save or restore.
+// Keep at most the active write and the latest complete snapshot in memory.
+async function drainMirrors() {
+  while (queuedMirror) {
+    const snapshot = queuedMirror;
+    queuedMirror = null;
+    try {
+      await sendMirror(snapshot);
+    } catch {
+      if (wiped || snapshot.revision !== gen) continue;
+      mirrorDirty = true;
+      if (snapshot.fallback) {
+        dirty = true;
+        setProblem(snapshot.fallback);
+      }
+    }
+  }
+  pendingMirror = null;
+}
+
+function mirrorNow(fallback = null) {
   clearTimeout(mirrorTimer);
   mirrorTimer = null;
-  if (!mirrorDirty || wiped || !prefs || nativeMerge) return null;
+  if (!mirrorDirty || wiped || !prefs || nativeCommit) return;
   mirrorDirty = false;
   lastMirror = clock();
-  const done = prefs.set({ key: KEY, value: serialized() });
-  pendingMirrors.add(done);
-  done.finally(() => pendingMirrors.delete(done)).catch(() => {});
-  return done;
+  queuedMirror = { value: serialized(), revision: gen, fallback };
+  pendingMirror ??= drainMirrors();
 }
 
 /** Write everything that isn't saved yet, now (the app is being hidden, closed or reloaded). */
@@ -324,26 +359,36 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 }
 onAppPause(flush);
 
-/** In the native apps, restore from native storage if the WebView's copy was lost. */
+/**
+ * Recover a missing or damaged WebView copy before displaying lessons.
+ * False asks the startup screen to retry a failed read of the only copy.
+ */
 export async function init() {
-  if (wiped) return;
+  if (wiped || !prefs) return true;
+  let local = null;
+  try { local = localStorage.getItem(KEY); } catch { /* only the mirror is available */ }
+  if (local === ERASING) { beginErase(); return true; }
+  const usable = !!local && !invalidLocal;
+  let value;
   try {
-    let local = null;
-    try { local = localStorage.getItem(KEY); } catch { /* WebView storage unavailable: the mirror is all we have */ }
-    if (local === ERASING) { beginErase(); return; }
-    if (!prefs) return;
-    const { value } = await prefs.get({ key: KEY });
-    if (wiped) return;
-    if (value === ERASING) { beginErase(); return; }
-    if (!local && value) {
-      try { localStorage.setItem(KEY, value); } catch { /* keep going from the mirror */ }
-      state = fromData(JSON.parse(value));
-      gen++;
-    } else if (local && !value) {
-      mirrorDirty = true;
-      mirrorNow();
-    }
-  } catch { /* keep whatever we have */ }
+    ({ value } = await prefs.get({ key: KEY }));
+  } catch {
+    return wiped || usable;
+  }
+  if (wiped) return true;
+  if (value === ERASING) { beginErase(); return true; }
+  if (!usable && value) {
+    try { state = readSnapshot(value); } catch { return true; } // no readable copy
+    gen++;
+    try {
+      localStorage.setItem(KEY, value);
+      invalidLocal = false;
+    } catch { /* keep going from the mirror */ }
+  } else if (usable && !value) {
+    mirrorDirty = true;
+    mirrorNow();
+  }
+  return true;
 }
 
 /**
@@ -720,6 +765,7 @@ export function exportData() {
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 
 function activateReplacement(next, value) {
+  cancelExports();
   cancelWrites();
   state = next;
   json = value;
@@ -730,13 +776,13 @@ function activateReplacement(next, value) {
 
 // A full WebView can still read an older snapshot, which init() prefers.
 // Drain earlier writes and keep that snapshot until Preferences confirms the
-// merge. A concurrent edit or erase takes precedence over the incoming data.
-async function mergeInPreferences(next, value) {
+// replacement. A concurrent edit or erase takes precedence over it.
+async function commitInPreferences(next, value, label) {
   const revision = gen;
   const changed = () => wiped || revision !== gen;
   let attempted = false;
   try {
-    await Promise.allSettled([...pendingMirrors]);
+    await pendingMirror;
     if (changed()) throw new Error();
     attempted = true;
     await prefs.set({ key: KEY, value });
@@ -758,30 +804,41 @@ async function mergeInPreferences(next, value) {
         throw new Error('Could not verify device storage. Export your current progress before closing Verbuzo.');
       }
     }
-    if (changed()) throw new Error('Your progress changed. Check the code again before merging.');
-    throw new Error('Could not save the merge. Free some space and retry. Your progress is unchanged.');
+    if (changed()) throw new Error(label === 'merge'
+      ? 'Your progress changed. Check the code again before merging.'
+      : 'Your progress changed. Try the language change again.');
+    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
   }
 }
 
 // Commit an incoming snapshot before touching active progress or pending writes.
 function commitReplacement(next, label) {
   if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
-  if (nativeMerge) throw new Error('Wait for the current merge to finish.');
+  if (nativeCommit) throw new Error('Wait for the current merge or language change to finish.');
   const value = JSON.stringify(next);
   try { localStorage.setItem(KEY, value); } catch (err) {
-    if (label === 'merge' && prefs && isQuota(err)) {
-      nativeMerge = mergeInPreferences(next, value).finally(() => {
-        nativeMerge = null;
+    if (prefs && (label === 'language change' || (label === 'merge' && isQuota(err)))) {
+      nativeCommit = commitInPreferences(next, value, label).finally(() => {
+        nativeCommit = null;
         flush(); // save any changes made while awaiting Preferences
       });
-      return nativeMerge;
+      return nativeCommit;
     }
     throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
   }
-  localOk++;
   activateReplacement(next, value);
   mirrorDirty = !!prefs;
   mirrorNow();
+}
+
+// A course or speaker change reloads the language pack immediately. Keep the
+// old choice active until a copy that will win on the next launch is saved.
+export function setLanguageChoice(key, value) {
+  const course = key === 'lang' && typeof value === 'string' && Object.hasOwn(meta, value);
+  const speaker = key === 'speakAs' && ['m', 'f'].includes(value);
+  if (!course && !speaker) throw new Error('Unknown language setting.');
+  const settings = { ...state.settings, [key]: value };
+  return commitReplacement({ ...state, settings }, 'language change');
 }
 
 /** Inspect the full export before letting a file replace the current device. */
@@ -818,6 +875,7 @@ export function importData(text) {
   try { d = JSON.parse(text); } catch { d = null; }
   if (!isObj(d) || !isObj(d.progress)) throw new Error('That file is not a Verbuzo backup.');
   state = fromData(d);
+  cancelExports();
   save();
   flush();
 }
@@ -828,6 +886,7 @@ export function importData(text) {
  * its "goal met" flag, so resetting can't earn today's daily goal twice.
  */
 export function resetProgress(lang) {
+  cancelExports();
   const k = dayKey();
   const met = !!state.progress[lang]?.days?.[k]?.goalMet;
   // Saved words and phrases are a phrasebook, not progress: they stay.
@@ -845,6 +904,7 @@ export function resetProgress(lang) {
  * The caller reloads the app afterwards.
  */
 function beginErase() {
+  cancelExports({ erase: true });
   wiped = true;
   state = fresh();
   memDeviceId = null;
@@ -859,7 +919,7 @@ export async function deleteAllData() {
   beginErase();
   // Avoid a delayed Preferences.set writing old progress back after removal.
   try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
-  await Promise.allSettled([...pendingMirrors, nativeMerge]);
+  await Promise.allSettled([pendingMirror, nativeCommit]);
   if (prefs) {
     try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
   }
@@ -962,6 +1022,7 @@ function cancelWrites() {
   clearTimeout(mirrorTimer);
   writeTimer = mirrorTimer = null;
   dirty = mirrorDirty = false;
+  queuedMirror = null;
 }
 
 /** Tests only: start from a clean in-memory state (nothing waiting to be written). */

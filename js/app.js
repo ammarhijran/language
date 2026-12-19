@@ -7,7 +7,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars } from './native.js';
-import { bootDone } from './boot.js';
+import { bootDone, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -39,7 +39,7 @@ import me from './views/me.js';
 
 // In the apps, progress (and with it the chosen language) may first have to be
 // restored from native storage, so wait for that before anything reads settings.
-await store.init();
+while (!(await store.init())) await retryStorage();
 if (store.erasurePending()) await finishErasing(store);
 void clearOldExports();
 
