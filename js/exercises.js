@@ -9,7 +9,7 @@ import {
 import { checkTyped, overlaps } from './compare.js';
 import { AGAIN, HARD, GOOD, EASY } from './srs.js';
 import { phraseSentence, checkOrder, tileKey, acceptedOrders } from './sentences.js';
-import { canSpeak } from './speech.js';
+import { canSpeak, onComparisonInterrupt } from './speech.js';
 import { lookalikes } from './stats.js';
 
 function once(fn) {
@@ -225,12 +225,30 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
 export function listen(ctx, word, onDone) {
   // Without a voice for the language there is nothing to listen to: read it instead.
   if (canSpeak(ctx.lang.speech(word).lang) === false) return meaning(ctx, word, onDone);
-  sayLater(ctx, word);
   const prompt = h('div', { class: 'prompt listen-prompt' },
-    h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play the word again', onclick: () => ctx.say(word) }, icon('volume', 40)),
-    h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(word, { slow: true }) }, icon('slow', 14), 'Slowly'),
+    h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play the word again', onclick: () => play() }, icon('volume', 40)),
+    h('button', { type: 'button', class: 'btn small', onclick: () => play({ slow: true }) }, icon('slow', 14), 'Slowly'),
   );
-  return choice(ctx, word, onDone, { kicker: 'Listen - what does it mean?', prompt, label: (w) => w.en });
+  const el = choice(ctx, word, onDone, { kicker: 'Listen - what does it mean?', prompt, label: (w) => w.en });
+  // The first voice lookup can still be pending when the card opens. If
+  // playback fails, keep the same options, keyboard focus and scoring.
+  let attempt = 0;
+  const timer = setTimeout(() => {
+    if (!el.classList.contains('answered')) play({ auto: true });
+  }, 300);
+  function interrupt() { clearTimeout(timer); attempt++; }
+  ctx.onCleanup(interrupt);
+  ctx.onCleanup(onComparisonInterrupt(reason => { if (reason === 'capture') interrupt(); }));
+  async function play(options) {
+    clearTimeout(timer);
+    const current = ++attempt;
+    const played = await ctx.say(word, options);
+    if (played !== false || current !== attempt || el.classList.contains('answered') || prompt.querySelector('.prompt-word')) return;
+    el.querySelector('.kicker').textContent = 'What does this mean?';
+    prompt.prepend(h('div', { role: 'status' },
+      h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr), readingLine(ctx, word)));
+  }
+  return el;
 }
 
 export function meaning(ctx, word, onDone) {

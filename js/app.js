@@ -124,6 +124,7 @@ const TAB_OF = {
 const INHERIT_TAB = new Set(['word', 'known', 'search', 'sync', 'language']);
 
 let cleanups = [];
+let flushSearch = null;
 let lastView = null; // the route name rendered last; null before the first render
 
 const ctx = {
@@ -149,6 +150,22 @@ const ctx = {
     history.replaceState(history.state, '', `#${path}`);
     const entry = stack[here];
     if (entry) { entry.path = path.replace(/^\/?/, ''); saveStack(); }
+  },
+  // Search and Phrasebook stay mounted under Settings. Commit a pending
+  // query to its own Back entry before the panel opens, without writing
+  // history on every keystroke or letting a timer rewrite a newer route.
+  bindSearchPath(path) {
+    let owned = location.hash;
+    const commit = () => {
+      if (flushSearch !== commit || location.hash !== owned) return;
+      const next = path();
+      if (owned === `#${next}`) return;
+      ctx.setPath(next);
+      owned = location.hash;
+    };
+    flushSearch = commit;
+    ctx.onCleanup(() => { if (flushSearch === commit) flushSearch = null; });
+    return commit;
   },
   /** The screen the learner came from, for back links: { href, title }, or null. */
   previous() {
@@ -180,7 +197,8 @@ function shell() {
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
       h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
-      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings' }, icon('settings'))),
+      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings',
+        onclick: () => flushSearch?.() }, icon('settings'))),
     h('main', { id: 'view', tabindex: '-1' }),
     // Tells screen readers which screen they're on when no heading is read out.
     h('p', { id: 'announcer', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: VISUALLY_HIDDEN }),

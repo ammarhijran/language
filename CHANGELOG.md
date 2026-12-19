@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Search and Phrasebook keep an unsent query when Settings opens over them (it is committed to its own Back entry first); iPhone voices load on demand; hands-free listening and quiet speaking practice recover from a silent or failed attempt.
 - Builds: signing and release jobs run only on main with the least permissions they need; the upload key file is deleted after signing; build.txt also records the bundle's SHA-256; the Gradle download is checked against its checksum; GitHub Actions are pinned by commit.
 - Slow starts: the Still loading screen scrolls and keeps Try again reachable in short windows (checked at 320 by 480), its text no longer blames the connection, and a start that took over three seconds shows the first screen at once instead of the intro.
 - Japanese: a reader's glossary sheet showed こんにちは as "konnichiha" (spelled kana by kana); a glossary item or example with the same kana as a course entry now uses that entry's reading (konnichiwa, konbanwa). Found by App on the Mac.

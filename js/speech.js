@@ -131,13 +131,20 @@ function refreshVoices() {
   return voiceLoad;
 }
 
+// iOS enumerates installed voices synchronously on Capacitor's serial bridge.
+// Leave that queue free for opening the app until a screen or a tap needs audio.
+const lazyVoices = NATIVE && nativePlatform() === 'ios';
+function requestVoices() {
+  if (lazyVoices && !voicesLoaded && !voiceLoad && ttsSupported()) refreshVoices();
+}
+
 if (NATIVE) {
-  refreshVoices();
+  if (!lazyVoices) refreshVoices();
   checkRecognition();
   if (typeof document !== 'undefined') {
     const onForeground = () => {
       if (document.visibilityState === 'hidden') return;
-      refreshVoices();
+      if (!lazyVoices || voicesLoaded || voiceLoad) refreshVoices();
       checkRecognition();
     };
     document.addEventListener('visibilitychange', onForeground);
@@ -166,6 +173,7 @@ export const voiceLookupFailed = () => voicesLoaded && nativeLookupFailed;
 
 export function onVoicesChanged(fn) {
   voiceListeners.add(fn);
+  requestVoices();
   return () => voiceListeners.delete(fn);
 }
 
@@ -237,6 +245,7 @@ const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== 
 
 /** Voices for a language (any region), best first. `regions` defaults to `lang` itself. */
 export function voicesFor(lang, { regions = [lang], strict = false } = {}) {
+  requestVoices();
   const p = langPrefix(lang);
   const opts = { regions, online: isOnline(), native: NATIVE };
   return allVoices()
@@ -255,6 +264,7 @@ export const hasRegionVoice = (lang) => voicesFor(lang, { strict: true }).some(a
  */
 export function canSpeak(lang) {
   if (!ttsSupported()) return false;
+  requestVoices();
   if (!voicesReady()) return null;
   return voicesFor(lang).some(available);
 }
@@ -387,6 +397,9 @@ function withVoices(play, onLookupFailure) {
   // an online voice. Only a successful lookup may start native playback.
   if (NATIVE) {
     const interrupted = new Promise(resolve => { interruptNativeSpeech = resolve; });
+    // On the first tap, share the in-flight list with the picker and its
+    // retry loop. Playback only waits for this bounded lookup.
+    requestVoices();
     const playback = fetchNativeVoices().then((fresh) => {
       if (fresh) return ready(); // [] still permits a checked language fallback.
       if (gen === speechGen) onLookupFailure?.();

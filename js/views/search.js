@@ -283,6 +283,10 @@ export default function search(ctx, initial = '') {
       () => { later.cancel(); update(); rememberSearch(lang.code, query); },
     ),
   });
+  const commitPath = ctx.bindSearchPath(() => {
+    const q = query.trim();
+    return q ? `/search/${encodeURIComponent(q)}` : '/search';
+  });
   const later = debounce(update, 160);
   ctx.onCleanup(() => {
     later.cancel();
@@ -313,7 +317,7 @@ export default function search(ctx, initial = '') {
     stopList();
     stopList = () => {};
     const q = query.trim();
-    ctx.setPath(q ? `/search/${encodeURIComponent(q)}` : '/search');
+    commitPath();
     if (!q) { found = 0; tell(''); set(results, emptyState()); return; }
     const entries = rankEntries(lang, q);
     const topics = searchTopics(lang, q);

@@ -59,7 +59,7 @@ export default function handsFree(ctx, pool) {
   const view = h('div', { class: 'view handsfree' });
   const round = createHandsFree({
     items,
-    opts: { pause: prefs.pause, twice: prefs.twice, english: prefs.english, sentence: prefs.sentence, recall: prefs.recall },
+    opts: { pause: prefs.pause, twice: prefs.twice, english: false, sentence: prefs.sentence, recall: false },
     say: (entry) => ctx.say(entry),
     sayEnglish: (text) => speech.speak(text, { lang: 'en-US', rate: 1, regions: ['en-US', 'en-GB'] }),
     onItem: show,
@@ -114,21 +114,32 @@ export default function handsFree(ctx, pool) {
   ctx.onCleanup(() => { round.player.stop(); speech.cancelSpeech(); keepAwake(false); });
 
   const change = (patch) => { Object.assign(prefs, patch); Object.assign(round.opts, patch); savePrefs(prefs); };
-  const noEnglish = speech.canSpeak('en-US') === false;
-  if (noEnglish) { round.opts.english = false; round.opts.recall = false; }
+  // Start can precede the first voice list. Keep playing the course audio,
+  // and apply the saved English choices only while an English voice is usable.
+  const englishStatus = h('span', { id: 'hf-english-status', role: 'status' });
+  const meaning = h('input', { type: 'checkbox', id: 'hf-english', onchange: (e) => change({ english: e.target.checked }) });
+  const recall = h('input', { type: 'checkbox', id: 'hf-recall', 'aria-describedby': 'hf-english-status', onchange: (e) => change({ recall: e.target.checked }) });
+  const updateEnglish = () => {
+    const available = speech.canSpeak('en-US');
+    meaning.disabled = recall.disabled = available !== true;
+    meaning.checked = round.opts.english = available === true && prefs.english;
+    recall.checked = round.opts.recall = available === true && prefs.recall;
+    englishStatus.textContent = available === true ? '' : available === false ? ' (no English voice available)'
+      : speech.voiceLookupFailed() ? ' (couldn’t check voices)' : ' (checking voices…)';
+  };
+  updateEnglish();
+  ctx.onCleanup(speech.onVoicesChanged(updateEnglish));
   const options = h('section', { class: 'card form' },
     h('h2', { class: 'card-title' }, 'Options'),
-    h('label', { class: 'field inline' },
-      h('input', { type: 'checkbox', checked: prefs.english && !noEnglish, disabled: noEnglish, onchange: (e) => change({ english: e.target.checked }) }),
-      h('span', null, noEnglish ? 'Say the meaning in English (no English voice on this device)' : 'Say the meaning in English')),
+    h('label', { class: 'field inline' }, meaning,
+      h('span', null, 'Say the meaning in English', englishStatus)),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', checked: prefs.twice, onchange: (e) => change({ twice: e.target.checked }) }),
       h('span', null, 'Say each word a second time after the pause')),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', checked: prefs.sentence, onchange: (e) => change({ sentence: e.target.checked }) }),
       h('span', null, 'Then say its example sentence too')),
-    h('label', { class: 'field inline' },
-      h('input', { type: 'checkbox', id: 'hf-recall', checked: prefs.recall && !noEnglish, disabled: noEnglish, onchange: (e) => change({ recall: e.target.checked }) }),
+    h('label', { class: 'field inline' }, recall,
       h('span', null, 'Meaning first: hear the English, say the word, then hear it')),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', id: 'hf-loop', checked: prefs.loop, onchange: (e) => change({ loop: e.target.checked }) }),

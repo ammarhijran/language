@@ -64,6 +64,10 @@ export default function phrases(ctx, chipArg, queryArg = '') {
       () => { later.cancel(); paint(); },
     ),
   });
+  const commitPath = ctx.bindSearchPath(() => {
+    const q = query.trim();
+    return `/phrases/${encodeURIComponent(chip)}${q ? `/${encodeURIComponent(q)}` : ''}`;
+  });
   const later = debounce(() => paint(), 160);
   ctx.onCleanup(() => later.cancel());
 
@@ -89,7 +93,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
   function paint() {
     const q = query.trim();
     chipButtons.forEach((b, id) => b.setAttribute('aria-pressed', String(!q && id === chip)));
-    ctx.setPath(`/phrases/${encodeURIComponent(chip)}${q ? `/${encodeURIComponent(q)}` : ''}`);
+    commitPath();
     if (q) {
       const favs = saved().filter((w) => !entries.includes(w) && !w.own);
       current = rankEntries(lang, q, { among: [...entries, ...mine(), ...favs] }).map((r) => r.word);

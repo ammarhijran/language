@@ -1,3 +1,3 @@
 <en-US>
-If Verbuzo is slow to open, the Still loading message and its Try again button now fit on small screens, and once the app is ready after a slow start it goes straight to your first screen instead of replaying the opening animation.
+If you open Settings while typing a search, your search is still there when you come back. On iPhone, voices load only when they are first needed, and hands-free listening and quiet speaking practice recover instead of getting stuck.
 </en-US>

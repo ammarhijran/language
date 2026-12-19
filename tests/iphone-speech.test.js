@@ -17,6 +17,7 @@ const enhanced = kyoko('enhanced');
 const premium = kyoko('premium');
 const installed = [compact, premium, enhanced];
 let voices = installed;
+let voiceChecks = 0;
 const spoken = [];
 let play;
 let request;
@@ -31,7 +32,7 @@ const bridge = {
   addListener(plugin, event, callback) { events.set(plugin + '.' + event, callback); },
   async nativePromise(plugin, method, opts) {
     if (plugin === 'TextToSpeech') {
-      if (method === 'getSupportedVoices') return { voices };
+      if (method === 'getSupportedVoices') { voiceChecks++; return { voices }; }
       if (method === 'speak') { spoken.push(opts); return play?.() ?? {}; }
       if (method === 'stop') return {};
       throw new Error('Unexpected TTS call ' + method);
@@ -58,8 +59,10 @@ test('iPhone lesson sample uses the highest installed tier unless a speaker is s
   t.after(() => { voices = installed; spoken.length = 0; });
   const { default: ja } = await import('../js/languages/ja/index.js');
   await flush();
-  assert.equal(speech.voicesReady(), true);
+  assert.equal(voiceChecks, 0, 'opening the app and loading a course do not need voice data');
   assert.equal(await speech.sayFor(ja, ja.sampleSentence, { rate: 0.85 }), true);
+  assert.equal(voiceChecks, 1, 'the first Play uses one fresh list');
+  assert.equal(speech.voicesReady(), true);
   assert.deepEqual(spoken, [{
     text: ja.speech(ja.sampleSentence).text, lang: 'ja-JP', voice: 1,
     rate: 0.85, category: 'playback', queueStrategy: 0,
