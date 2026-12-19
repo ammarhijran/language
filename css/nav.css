@@ -31,7 +31,7 @@
     --rail-width: 220px;
     --shell-width: calc(760px + var(--rail-width));
   }
-  .topbar { max-width: var(--shell-width, 760px); }
+  .topbar { max-width: var(--shell-width, 760px); --topbar-width: var(--shell-width, 760px); }
   body:not(.bare):not(.in-session) main {
     margin-inline-start: calc((100% - var(--shell-width)) / 2 + var(--rail-width));
   }
