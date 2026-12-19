@@ -316,7 +316,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName stays 1.0.0.
+  the run number, so it always rises; versionName stays 1.0.0. Play's notes are read by Android
+  testers: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
+  nothing visible changes on Android, or let the bundle wait for the next Android change (App's
+  advice, 19 December, after 453's notes were all about iPad).
 - The owner's standing rule since 29 November 2026: merge every change into `main` without
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
   320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
