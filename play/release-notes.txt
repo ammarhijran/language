@@ -1,3 +1,3 @@
 <en-US>
-Easier to use with large text and keyboards: glossary words under the reader's player stay tappable at the largest text size, a focused button is never hidden behind the header or tabs, Enter while choosing Japanese characters no longer starts a search, and keys act only on the dialog in front. On Android, Back is ignored while a system sheet covers the app.
+Easier with large text and keyboards: glossary words under the reader's player stay tappable at the largest size, a focused button is never hidden behind the header or tabs, Enter while choosing Japanese characters no longer starts a search, and keys act only on the dialog in front. On Android, Back is ignored while a system sheet covers the app. In Japanese stories, こんにちは and こんばんは now show "konnichiwa" and "konbanwa".
 </en-US>

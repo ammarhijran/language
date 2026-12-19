@@ -36,7 +36,10 @@ export function stripDiacritics(s) {
 }
 
 const plainKana = (w) => (w.kana ?? '').replace(/\s+/g, '');
-const romanOf = (w) => w.rom ?? romaji(w.kana);
+// Course entries whose kana spell a particle は ("konnichiwa", not "konnichiha"). A glossary
+// item or example with the same kana but no rom of its own reads the same way.
+const ROM_BY_KANA = new Map([...baseVocab, ...moreVocab].filter((w) => w.rom && w.kana).map((w) => [plainKana(w), w.rom]));
+const romanOf = (w) => w.rom ?? ROM_BY_KANA.get(plainKana(w)) ?? romaji(w.kana);
 const HAN = /[\p{Script=Han}々〆ヶ]/u;
 const isKanaOnly = (s) => hasKana(s) && !HAN.test(s) && !/[a-z0-9]/i.test(s);
 
