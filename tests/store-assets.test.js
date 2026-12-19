@@ -47,3 +47,31 @@ test('support and privacy stay in the offline app with the same contact', () => 
     assert.ok(read(path).includes('mailto:info@ammarmahdi.com'));
   }
 });
+
+test('iOS leaves window creation to the Verbuzo scene and keeps its launch art', () => {
+  const info = read('ios/App/App/Info.plist');
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  const delegate = read('ios/App/App/AppDelegate.swift');
+  const scene = read('ios/App/App/SceneDelegate.swift');
+  assert.doesNotMatch(info + project, /UIMainStoryboardFile|UISceneStoryboardFile|Main\.storyboard/);
+  assert.match(info, /UILaunchStoryboardName<\/key>\s*<string>LaunchScreen<\/string>/);
+  assert.match(project, /isa = PBXResourcesBuildPhase;[^}]*LaunchScreen\.storyboard in Resources/);
+  assert.match(info, /UISceneDelegateClassName<\/key>\s*<string>\$\(PRODUCT_MODULE_NAME\)\.SceneDelegate<\/string>/);
+  assert.match(delegate, /delegateClass = SceneDelegate\.self/);
+  assert.equal((scene.match(/UIWindow\(windowScene:/g) || []).length, 1);
+  assert.equal((scene.match(/rootViewController = VerbuzoViewController\(\)/g) || []).length, 1);
+  assert.match(scene, /SceneDelegateProxy\.shared\.scene\(scene, willConnectTo:/);
+});
+
+test('iPad uses every orientation in a resizable window without changing iPhone rotation', () => {
+  const info = read('ios/App/App/Info.plist');
+  assert.doesNotMatch(info, /UIRequiresFullScreen<\/key>\s*<true/);
+  const orientations = (device) => info.split('UISupportedInterfaceOrientations' + device + '</key>')[1]
+    .split('</array>')[0].match(/UIInterfaceOrientation\w+/g).sort();
+  const phone = ['UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight', 'UIInterfaceOrientationPortrait'];
+  assert.deepEqual(orientations(''), phone);
+  assert.deepEqual(orientations('~ipad'), [...phone, 'UIInterfaceOrientationPortraitUpsideDown']);
+  const bridge = read('ios/App/App/SceneDelegate.swift');
+  assert.match(bridge, /rootViewController = VerbuzoViewController\(\)/);
+  assert.match(bridge, /userInterfaceIdiom == \.pad \? \.all : super\.supportedInterfaceOrientations/);
+});
