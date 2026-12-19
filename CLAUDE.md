@@ -429,10 +429,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   c86654d (search kept under Settings, iOS voices on demand, quiet practice) is 774f2e1, bundle
   439. iPad (71b33ce parts a and b: side menu from 1000 px wide and 520 px tall, all iPad
   orientations) is 8bdf3bb, bundle 445; iPad was already on before it (TARGETED_DEVICE_FAMILY
-  1,2). Main.storyboard removal (3e9f925, storyboard only) is e2d7f6e, awaiting the Mac. Held:
-  Mac availability (SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD, the owner's call), the window-buttons
-  overlap in a narrow iPad window (a later piece), the speech-plugin patch, the startup refactors,
-  the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
+  1,2). Main.storyboard removal (3e9f925, storyboard only) is e2d7f6e (Mac-checked). iPad
+  window controls (our own fix, from App's finding) are on main at b2044b6, bundle 453: the view
+  controller sends --window-controls-left only for an iPad window smaller than its screen (iPhone
+  and full screen report the rounded corners too; about 16 pt moved the iPhone header until it
+  was gated); .topbar, .session-head, .welcome-top, .panel-head and .show-top pad by it, each by
+  what its own position does not leave free and by exactly 0 when it is 0
+  (tests/window-controls.test.js). A browser can only set the variable by hand, so the gate
+  needs the Mac. Still for a real iPad: the menu bar after the green button, with a pointer,
+  over a lesson's ✕. Held: Mac availability (SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD, the owner's
+  call), the speech-plugin patch, the startup refactors, the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
   input block are dropped; check that what remains does not use names they defined (1e's
   Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
   a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
