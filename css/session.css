@@ -27,6 +27,8 @@ body.in-session .session-head {
   position: sticky; top: 0; z-index: 20;
   margin-bottom: .75rem;
   padding: calc(.45rem + env(safe-area-inset-top)) 0 .45rem;
+  /* Keep the ✕ clear of a resizable iPad window's controls (see .topbar). */
+  padding-left: max(0px, min(calc(var(--window-controls-left, 0px) * 100), calc(var(--window-controls-left, 0px) + 2px - max(0px, (100vw - 760px) / 2))));
   background: var(--bg);
   box-shadow: 0 0 0 100vmax var(--bg);
   clip-path: inset(0 -100vmax);

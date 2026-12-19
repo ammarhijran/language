@@ -1,0 +1,27 @@
+// In a resizable iPad window the system's controls cover the window's top-left
+// corner. Every page top that can start there must pad by --window-controls-left
+// (set by the iOS view controller, 0 elsewhere); a lesson's ✕ under them opened
+// the window buttons instead of closing the lesson.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = ['css/styles.css', 'css/nav.css', 'css/session.css']
+  .map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
+const rule = (selector) => {
+  const at = css.indexOf(`${selector} {`);
+  assert.ok(at >= 0, `${selector} has a rule`);
+  return css.slice(at, css.indexOf('}', at));
+};
+
+test('every top-left header pads for the window controls', () => {
+  for (const selector of ['.topbar', 'body.in-session .session-head', '.welcome-top', '.panel-head', '.show-mode']) {
+    assert.match(rule(selector), /var\(--window-controls-left, 0px\)/, `${selector} must use --window-controls-left`);
+  }
+});
+
+test('the iOS view controller reports the controls to the page', () => {
+  const swift = readFileSync(new URL('../ios/App/App/SceneDelegate.swift', import.meta.url), 'utf8');
+  assert.match(swift, /cornerAdaptation: \.horizontal/);
+  assert.match(swift, /--window-controls-left/);
+});
