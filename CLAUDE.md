@@ -199,7 +199,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   first). Give a worktree its own `npm ci`, or restore that file before committing;
   `tests/native-paths.test.js` now fails on such paths. `git add -A . ':!node_modules'` also
   fails when node_modules is an ignored real directory, and a `&&` chain then silently stops:
-  read the output before assuming the commit happened.
+  read the output before assuming the commit happened. Likewise `git stash` / `stash pop`
+  inside a check leaves staged files unstaged, and the next commit then carries only what is
+  still staged (e83294a held its test and not the iOS change it described). Run
+  `git show --stat HEAD` after every commit, before removing the worktree.
 - Never stop servers with `pkill -f scripts/serve.js`: it also kills the server a running
   monkey or smoke check uses, and that check then fails with ERR_CONNECTION_REFUSED.
   `ss` is not installed here either: stop your own servers by the PORT in their environment,
@@ -421,7 +424,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   contents: write, Pages deploys only from main, Gradle is checked by distributionSha256Sum,
   and build.txt gained a fifth line `sha256=` (told App). Verify pinned action SHAs with
   `git ls-remote https://github.com/actions/<name> refs/tags/<tag> refs/tags/<tag>^{}`; the
-  Gradle checksum host is blocked here, so the branch's Android run is that check. Codex's hunks that touch watch, haptics or the startup
+  Gradle checksum host is blocked here, so the branch's Android run is that check.
+  Native feedback (e6dc7fb, @capacitor/haptics 8.0.2) is c37f013, Mac-checked, bundle 443.
+  c86654d (search kept under Settings, iOS voices on demand, quiet practice) is 774f2e1, bundle
+  439. iPad (71b33ce parts a and b: side menu from 1000 px wide and 520 px tall, all iPad
+  orientations) is 8bdf3bb, bundle 445; iPad was already on before it (TARGETED_DEVICE_FAMILY
+  1,2). Main.storyboard removal (3e9f925, storyboard only) is e2d7f6e, awaiting the Mac. Held:
+  Mac availability (SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD, the owner's call), the window-buttons
+  overlap in a narrow iPad window (a later piece), the speech-plugin patch, the startup refactors,
+  the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
   input block are dropped; check that what remains does not use names they defined (1e's
   Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
   a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
