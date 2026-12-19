@@ -192,6 +192,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   did). Test every candidate, not today's: load Home, put each `wordOfTheDay` pool entry into
   `.wotd-word` and check `scrollWidth`. The row now wraps and single words over 12 letters
   get `.long`. The same check fits any screen that shows one item picked by date.
+- `npm run parity` runs `cap sync android` and `cap copy ios`, which rewrite
+  `android/capacitor.settings.gradle`. In a scratch worktree with `node_modules` symlinked
+  to the main checkout it writes paths like `../../../../home/user/language/node_modules`,
+  and piece 2a committed them (CI was unharmed: the Android job runs `cap sync android`
+  first). Give a worktree its own `npm ci`, or restore that file before committing;
+  `tests/native-paths.test.js` now fails on such paths. `git add -A . ':!node_modules'` also
+  fails when node_modules is an ignored real directory, and a `&&` chain then silently stops:
+  read the output before assuming the commit happened.
 - Never stop servers with `pkill -f scripts/serve.js`: it also kills the server a running
   monkey or smoke check uses, and that check then fails with ERR_CONNECTION_REFUSED.
   `ss` is not installed here either: stop your own servers by the PORT in their environment,
