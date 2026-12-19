@@ -24,4 +24,7 @@ test('the iOS view controller reports the controls to the page', () => {
   const swift = readFileSync(new URL('../ios/App/App/SceneDelegate.swift', import.meta.url), 'utf8');
   assert.match(swift, /cornerAdaptation: \.horizontal/);
   assert.match(swift, /--window-controls-left/);
+  // iPhone and full screen report the rounded corners too: only a resizable iPad window counts.
+  assert.match(swift, /userInterfaceIdiom == \.pad/);
+  assert.match(swift, /#available\(iOS 26\.0, \*\), inResizableWindow/);
 });

@@ -49,9 +49,21 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         }
     }
 
+    // Only an iPad window smaller than its screen has window controls. On iPhone and
+    // in full screen the corner-adapted inset also counts the display's rounded
+    // corners (about 16 pt), which must not move the header.
+    private var inResizableWindow: Bool {
+        guard UIDevice.current.userInterfaceIdiom == .pad,
+              let window = view.window, let screen = window.windowScene?.screen else { return false }
+        let w = window.bounds.size, s = screen.bounds.size
+        let fills = (abs(w.width - s.width) < 1 && abs(w.height - s.height) < 1) ||
+                    (abs(w.width - s.height) < 1 && abs(w.height - s.width) < 1)
+        return !fills
+    }
+
     private func updateWindowControls() {
         var left: CGFloat = 0
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, *), inResizableWindow {
             let adapted = view.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal))
             left = max(0, adapted.left - view.safeAreaInsets.left)
         }
