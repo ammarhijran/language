@@ -28,14 +28,14 @@ function verifyBundle(os) {
   const classes = os === 'ios' ? config.packageClassList
     : JSON.parse(readFileSync(path.join(native, 'capacitor.plugins.json'))).map(p => p.classpath.split('.').at(-1));
   for (const name of ['AppPlugin', 'FilesystemPlugin', 'LocalNotificationsPlugin', 'SharePlugin', 'PreferencesPlugin',
-    'SplashScreenPlugin', 'KeepAwakePlugin', 'SpeechRecognition', 'TextToSpeechPlugin']) assert.ok(classes.includes(name), os + ' needs ' + name);
+    'SplashScreenPlugin', 'KeepAwakePlugin', 'SpeechRecognition', 'TextToSpeechPlugin', 'HapticsPlugin']) assert.ok(classes.includes(name), os + ' needs ' + name);
   const web = path.join(root, 'www');
   const files = readdirSync(web, { recursive: true }).filter(f => statSync(path.join(web, f)).isFile());
   for (const file of files) {
     const source = readFileSync(path.join(web, file));
     assert.ok(source.equals(readFileSync(path.join(native, 'public', file))), os + ' differs at ' + file);
   }
-  console.log(os, files.length, 'matching bundled files and all nine Capacitor plugins');
+  console.log(os, files.length, 'matching bundled files and all ten Capacitor plugins');
 }
 
 function bridge({ os, locales, simulateOffline }) {
@@ -77,7 +77,7 @@ function bridge({ os, locales, simulateOffline }) {
     isNativePlatform: () => true,
     getPlatform: () => os,
     PluginHeaders: ['App', 'Preferences', 'LocalNotifications', 'TextToSpeech', 'SpeechRecognition',
-      'SystemBars', 'SplashScreen', 'KeepAwake', 'Filesystem', 'Share'].map(name => ({ name })),
+      'SystemBars', 'SplashScreen', 'KeepAwake', 'Filesystem', 'Share', 'Haptics'].map(name => ({ name })),
     addListener(_, event, fn) {
       if (!events.has(event)) events.set(event, new Set());
       events.get(event).add(fn);
@@ -162,6 +162,16 @@ async function check(browser, os) {
   };
   const shot = async (name, compare = false) => {
     await p.evaluate(() => document.fonts.ready);
+    // Learn draws the trail in an animation frame after ResizeObserver.
+    // Wait for all nodes and the next paint before comparing exact pixels.
+    if (name === 'learn' && await p.locator('.topic-path').count()) {
+      await p.waitForFunction(() => {
+        const path = document.querySelector('.topic-path');
+        const points = path?.querySelector('polyline')?.getAttribute('points');
+        return points && points.trim().split(/\s+/).length === path.querySelectorAll('.path-node').length;
+      });
+      await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    }
     const screen = await p.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
       const panel = document.querySelector('.panel-body');

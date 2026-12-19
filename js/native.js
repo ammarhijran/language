@@ -6,6 +6,8 @@
 // installed native plugins). In a normal browser none of this exists and every
 // helper here reports "web".
 
+import { motionOff } from './ui.js';
+
 const cap = typeof window !== 'undefined' ? window.Capacitor : undefined;
 
 export const isNative = () => !!cap?.isNativePlatform?.();
@@ -76,6 +78,19 @@ export async function readProgress() {
   discardProgressRead();
   if (current && result) return result;
   return fetchProgress();
+}
+
+// WKWebView has no Vibration API. Keep the original pulse length on Android
+// and use exactly one light impact when the native bridge is needed.
+export function feedbackTap(duration) {
+  if (motionOff()) return;
+  try {
+    if (nativePlatform() !== 'ios' && typeof globalThis.navigator?.vibrate === 'function') {
+      navigator.vibrate(duration);
+    } else if (hasPlugin('Haptics')) {
+      void plugin('Haptics').impact({ style: 'LIGHT' }).catch(() => {});
+    }
+  } catch { /* Feedback is optional. The answer or reward must still appear. */ }
 }
 
 // The receiver may still be opening the attachment after the share sheet closes.

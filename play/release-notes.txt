@@ -1,3 +1,3 @@
 <en-US>
-If you open Settings while typing a search, your search is still there when you come back. On iPhone, voices load only when they are first needed, and hands-free listening and quiet speaking practice recover instead of getting stuck.
+A wrong answer or a reward now gives the same short tap of feedback on every phone, and it stays off when Reduce motion is on in Verbuzo or on your phone.
 </en-US>
