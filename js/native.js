@@ -38,6 +38,46 @@ export function plugin(name) {
   });
 }
 
+// Start one read while the screens load. Keep the snapshot private to this
+// document. Reloads (including Try again) must always consult Preferences anew.
+export const PROGRESS_KEY = 'lisan:v1';
+let firstRead; // undefined before startup, null once consumed or interrupted
+
+async function fetchProgress() {
+  return plugin('Preferences').get({ key: PROGRESS_KEY });
+}
+
+export function prepareProgressRead() {
+  if (firstRead !== undefined || !hasPlugin('Preferences') || document.hidden ||
+      performance.getEntriesByType?.('navigation')?.[0]?.type !== 'navigate') return;
+  // A bridge failure can arrive before app.js loads. Fall back to the normal
+  // read in that case, never interpret a failure as an empty profile.
+  let cancel;
+  const interrupted = new Promise(resolve => { cancel = () => resolve(null); });
+  const pending = Promise.race([fetchProgress().catch(() => null), interrupted]);
+  firstRead = { pending, cancel };
+  document.addEventListener('visibilitychange', discardProgressRead);
+  window.addEventListener('pagehide', discardProgressRead);
+}
+
+export function discardProgressRead() {
+  if (firstRead) {
+    firstRead.cancel();
+    document.removeEventListener('visibilitychange', discardProgressRead);
+    window.removeEventListener('pagehide', discardProgressRead);
+  }
+  firstRead = null;
+}
+
+export async function readProgress() {
+  const early = firstRead;
+  const result = early && await early.pending;
+  const current = early === firstRead;
+  discardProgressRead();
+  if (current && result) return result;
+  return fetchProgress();
+}
+
 // The receiver may still be opening the attachment after the share sheet closes.
 // Use a separate directory for every handoff, even for the same day's backup.
 const EXPORTS = 'verbuzo-exports';

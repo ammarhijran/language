@@ -109,6 +109,8 @@ function bridge({ os, locales, simulateOffline }) {
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
         case 'Preferences.get':
+          mock.reads = (mock.reads || 0) + 1;
+          if (window.holdFirstRead) await window.holdFirstRead;
           if (sessionStorage.getItem('denyRead')) throw new Error('synthetic storage lock');
           return { value: sessionStorage.getItem('mirror') };
         case 'Preferences.remove':

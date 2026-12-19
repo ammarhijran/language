@@ -9,10 +9,12 @@
 // WRITE_GAP ms, the native mirror at most every MIRROR_GAP ms, and both at
 // once on hide, close or pause. A force quit can interrupt a native write.
 import { meta } from './languages/meta.js';
-import { cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause } from './native.js';
+import {
+  cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause,
+  PROGRESS_KEY as KEY, discardProgressRead, readProgress,
+} from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
-const KEY = 'lisan:v1';
 // Overwrite the previous snapshot before deleting it. A failed removal or
 // interrupted erase must never be mistaken for a missing WebView copy.
 const ERASING = '{"erasing":true}';
@@ -357,21 +359,21 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 }
-onAppPause(flush);
+onAppPause(() => { discardProgressRead(); flush(); });
 
 /**
  * Recover a missing or damaged WebView copy before displaying lessons.
  * False asks the startup screen to retry a failed read of the only copy.
  */
 export async function init() {
-  if (wiped || !prefs) return true;
+  if (wiped || !prefs) { discardProgressRead(); return true; }
   let local = null;
   try { local = localStorage.getItem(KEY); } catch { /* only the mirror is available */ }
   if (local === ERASING) { beginErase(); return true; }
   const usable = !!local && !invalidLocal;
   let value;
   try {
-    ({ value } = await prefs.get({ key: KEY }));
+    ({ value } = await readProgress());
   } catch {
     return wiped || usable;
   }
@@ -904,6 +906,7 @@ export function resetProgress(lang) {
  * The caller reloads the app afterwards.
  */
 function beginErase() {
+  discardProgressRead();
   cancelExports({ erase: true });
   wiped = true;
   state = fresh();

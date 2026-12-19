@@ -35,8 +35,20 @@ export async function finishErasing(store) {
     }
   }
   if (reminders < 0) alert('Couldn’t cancel reminders. Check notifications in phone Settings.');
-  history.replaceState(null, '', '#/welcome');
-  location.reload();
+  // reload() schedules a navigation. Keep the old document out of course
+  // loading and rendering, even when the WebView delays or refuses navigation.
+  window.__lisanBooted = true;
+  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, 'Reopen Verbuzo');
+  document.body.replaceChildren(h('div', { class: 'boot' },
+    h('b', { role: 'status' }, 'Data erased. Reopening Verbuzo…'), reopen));
+  for (;;) {
+    try { history.replaceState(null, '', '#/welcome'); }
+    catch {
+      try { location.replace('#/welcome'); } catch { /* Still try to reload below. */ }
+    }
+    try { location.reload(); } catch { /* The button can retry a blocked reload. */ }
+    await new Promise(resolve => reopen.addEventListener('click', resolve, { once: true }));
+  }
 }
 
 export default function settings(ctx, section = '') {
