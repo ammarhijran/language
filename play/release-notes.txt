@@ -1,3 +1,3 @@
 <en-US>
-A wrong answer or a reward now gives the same short tap of feedback on every phone, and it stays off when Reduce motion is on in Verbuzo or on your phone.
+A wrong answer or a reward now gives the same short tap of feedback on every phone. It stays off when Animations is set to Off in Verbuzo or when your phone is set to reduce motion.
 </en-US>

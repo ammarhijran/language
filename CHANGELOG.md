@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Feedback: a wrong answer and a reward overlay give a short tap on both phones; Android keeps its vibration and iPhone, which has no web vibration, uses one light impact through @capacitor/haptics. Reduce motion turns it off.
+- Feedback: a wrong answer and a reward overlay give a short tap on both phones; Android keeps its vibration and iPhone, which has no web vibration, uses one light impact through @capacitor/haptics. It stays off when Animations is Off (Settings > Appearance) or the phone is set to reduce motion.
 - Search and Phrasebook keep an unsent query when Settings opens over them (it is committed to its own Back entry first); iPhone voices load on demand; hands-free listening and quiet speaking practice recover from a silent or failed attempt.
 - Builds: signing and release jobs run only on main with the least permissions they need; the upload key file is deleted after signing; build.txt also records the bundle's SHA-256; the Gradle download is checked against its checksum; GitHub Actions are pinned by commit.
 - Slow starts: the Still loading screen scrolls and keeps Try again reachable in short windows (checked at 320 by 480), its text no longer blames the connection, and a start that took over three seconds shows the first screen at once instead of the intro.
