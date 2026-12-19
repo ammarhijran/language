@@ -37,14 +37,26 @@ import phrases from './views/phrases.js';
 import search from './views/search.js';
 import me from './views/me.js';
 
+// Fixed stages let the simulator distinguish a slow start from a stuck intro.
+// Keep profile content and identifiers out of the loading screen.
+function startupPhase(name) {
+  document.getElementById('boot')?.setAttribute('data-phase', name);
+}
+
 // In the apps, progress (and with it the chosen language) may first have to be
 // restored from native storage, so wait for that before anything reads settings.
+startupPhase('storage');
 while (!(await store.init())) await retryStorage();
-if (store.erasurePending()) await finishErasing(store);
+if (store.erasurePending()) {
+  startupPhase('erase');
+  await finishErasing(store);
+}
 void clearOldExports();
 
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
+startupPhase('course');
 const lang = await loadLanguage(store.getSettings().lang);
+startupPhase('render');
 // The learner's own words join the pack as one more topic ("My words").
 // The learner's own words, and their own spellings for the voice.
 const refreshOwnWords = () => { lang.setOwnWords(store.getOwnWords(lang.code)); lang.setOwnSay(store.getSay(lang.code)); };
@@ -501,6 +513,7 @@ onBackButton(onBack);
 render();
 // The first screen is up: drop the loading screen; on the website, also
 // register the service worker (offline files, update prompt).
+startupPhase('handoff');
 bootDone(ctx);
 planReminders();
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());

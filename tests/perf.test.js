@@ -185,16 +185,19 @@ function bootPage() {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('boot-retry'));
   const els = {};
-  const page = { view: false, listeners: {}, logged: [] };
+  const page = { view: false, listeners: {}, logged: [], reloads: 0 };
   for (const id of ['boot', 'boot-text', 'boot-actions', 'boot-retry', 'boot-repair']) {
     els[id] = { id, hidden: false, className: 'boot', innerHTML: '', text: '', focus() {}, appendChild(c) { this.text += c.textContent ?? c.text ?? ''; }, parentNode: { removeChild: (c) => { delete els[c.id]; } } };
   }
+  els.boot.className = 'boot intro';
+  els['boot-actions'].hidden = true;
+  els['boot-repair'].hidden = true;
   const unref = (t) => { t.unref?.(); return t; };
   const window = { addEventListener: (type, fn) => { page.listeners[type] = fn; } };
   vm.runInNewContext(code, {
     window,
     navigator: {},
-    location: { reload() {} },
+    location: { reload() { page.reloads++; } },
     console: { error: (...a) => page.logged.push(a) },
     setTimeout: (fn, ms) => unref(setTimeout(fn, ms)),
     setInterval: (fn, ms) => unref(setInterval(fn, ms)),
@@ -208,6 +211,40 @@ function bootPage() {
   });
   return { page, window, els };
 }
+
+test('a slow startup leaves the intro after 15 seconds and offers a working retry without a load error', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const { page, els } = bootPage();
+  t.mock.timers.tick(14999);
+  assert.equal(els.boot.className, 'boot intro');
+  assert.equal(els['boot-actions'].hidden, true);
+  t.mock.timers.tick(1);
+  assert.equal(els.boot.className, 'boot delayed');
+  assert.match(els['boot-text'].text, /Still loading/);
+  assert.equal(els['boot-actions'].hidden, false);
+  assert.deepEqual(page.logged, []);
+  assert.equal(page.reloads, 0);
+  els['boot-retry'].onclick();
+  assert.equal(page.reloads, 1);
+});
+
+test('the slow startup timer leaves storage recovery and completed startup alone', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const storage = bootPage();
+  const retryRead = () => {};
+  storage.els.boot.className = 'boot failed';
+  storage.els['boot-text'].text = 'Check saved progress';
+  storage.els['boot-actions'].hidden = false;
+  storage.els['boot-retry'].onclick = retryRead;
+  const ready = bootPage();
+  ready.window.__lisanBooted = true;
+  t.mock.timers.tick(15000);
+  assert.equal(storage.els.boot.className, 'boot failed');
+  assert.equal(storage.els['boot-text'].text, 'Check saved progress');
+  assert.equal(storage.els['boot-retry'].onclick, retryRead);
+  assert.equal(ready.els['boot-actions'].hidden, true);
+  assert.equal(ready.els['boot-text'].text, '');
+});
 
 test('the loading screen goes once a first view is on, even one drawn by cached scripts older than the page', async () => {
   const { page, window, els } = bootPage();

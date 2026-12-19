@@ -56,6 +56,16 @@
     .boot-btn.primary { background: var(--boot-accent); border-color: var(--boot-accent); color: var(--boot-accent-ink); }
     .boot-btn:focus-visible { outline: 3px solid var(--boot-accent); outline-offset: 2px; }
     .boot.failed .boot-spinner { display: none; }
+    /* Leave the centred illustration behind when recovery actions appear.
+       Keep the first line and the last button reachable in short windows. */
+    .boot.delayed, .boot.failed {
+      overflow: auto; justify-content: flex-start;
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .boot:not(.intro) > * { flex-shrink: 0; }
+    .boot:not(.intro) .boot-brand { margin-top: auto; }
+    .boot:not(.intro) .boot-actions { margin-bottom: auto; }
     /* The start screen ("intro"), every cold start: the icon's V on its
        violet, centred at 288 px like Android 12's system splash (same
        colour, same place), so the two read as one; then the name rises in and
@@ -165,7 +175,7 @@
 
       function show(title, text, slow) {
         if (window.__lisanBooted || !$('boot') || (slow && !$('boot-actions').hidden)) return;
-        if (!slow) $('boot').className = 'boot failed';
+        $('boot').className = slow ? 'boot delayed' : 'boot failed';
         $('boot-text').innerHTML = '';
         var b = document.createElement('b');
         b.textContent = title;
@@ -233,7 +243,7 @@
         return;
       }
       setTimeout(function () {
-        if (!failed) show('Still loading…', 'This is taking longer than usual. Check your connection, or try again.', true);
+        if (!failed) show('Still loading…', 'You can keep waiting or try opening Verbuzo again.', true);
       }, 15000);
       // js/boot.js removes the screen as soon as the first view is on. Also
       // remove it once any first view is on: right after a deploy the browser

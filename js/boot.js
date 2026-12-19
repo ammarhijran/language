@@ -11,14 +11,15 @@ const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { tim
 // icon's V on violet, then the name. Once the first screen is on
 // it hands over after a short beat, so a fast start still shows the whole
 // moment (about a second from launch, never more than loading plus that
-// beat). An app opened at a particular screen (a reminder, a shortcut, a
-// link) goes straight there. A tap skips the wait.
+// beat). After three seconds the entrance has already played. Show the
+// first usable view immediately. A deep link or a tap skips the wait.
 export const INTRO_MS = 700; // from the start of the page: the entrance plays out
-export const INTRO_BEAT_MS = 150; // at least this long after the app is ready
+export const INTRO_BEAT_MS = 150; // brief pause on a normal start
+const LATE_START_MS = 3000;
 
 /** How long to keep the start screen once the app is ready, `now` ms after the page started. */
 export function introWait(now, { deepLink = false, skipped = false } = {}) {
-  if (deepLink || skipped) return 0;
+  if (deepLink || skipped || now >= LATE_START_MS) return 0;
   return Math.max(INTRO_BEAT_MS, INTRO_MS - now);
 }
 
@@ -60,8 +61,10 @@ export function bootDone(ctx) {
   window.__lisanBooted = true;
   const el = document.getElementById('boot');
   if (el && el.classList.contains('intro')) {
-    const wait = introWait(performance.now(), { deepLink: isDeepLink(location.hash), skipped });
-    setTimeout(() => leaveIntro(el), wait);
+    const now = performance.now();
+    const wait = introWait(now, { deepLink: isDeepLink(location.hash), skipped });
+    if (now >= LATE_START_MS) el.remove();
+    else setTimeout(() => leaveIntro(el), wait);
   } else el?.remove();
   watchStorage(ctx);
   if (isNative()) return;
