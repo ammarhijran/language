@@ -433,7 +433,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   439. iPad (71b33ce parts a and b: side menu from 1000 px wide and 520 px tall, all iPad
   orientations) is 8bdf3bb, bundle 445; iPad was already on before it (TARGETED_DEVICE_FAMILY
   1,2). Main.storyboard removal (3e9f925, storyboard only) is e2d7f6e (Mac-checked). iPad
-  window controls (our own fix, from App's finding) are on main at b2044b6, bundle 453: the view
+  window controls (our own fix, from App's finding) are on main at b2044b6, bundle 453 (live on Play
+  19 December, 23:29): the view
   controller sends --window-controls-left only for an iPad window smaller than its screen (iPhone
   and full screen report the rounded corners too; about 16 pt moved the iPhone header until it
   was gated); .topbar, .session-head, .welcome-top, .panel-head and .show-top pad by it, each by
@@ -455,10 +456,26 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   broke the script on main (duplicate `chooseLanguage`); it was restored to the reminder-piece
   version with a fake microphone that matches the new recorder (an enabled track, some audio)
   and a `mock.foreground()` before tapping again after a background.
-- `npm run parity`'s byte-for-byte screenshot pairs are flaky on main as of 17 December
-  (`offline-audio`, sometimes `learn`, differ between the iPhone and Android copies from run
-  to run). Judge a piece by its functional lines ("... reminders ... passed") and compare with
-  main before blaming the change; Codex's branch has a Chromium repaint fix for it.
+- `npm run parity`'s byte-for-byte screenshot pairs were flaky until 21 December (`offline-audio`,
+  `learn`); Chromium now runs with `--disable-partial-raster` (from Codex's review branch) and
+  all 15 pairs matched. If a pair differs again, judge by the functional lines first. The
+  container's `node_modules` can predate a new plugin (it lacked @capacitor/haptics): parity
+  then fails "ios needs HapticsPlugin" and `cap sync` drops the plugin from the two Android
+  gradle files. Install what package.json lists (not during a running check: npm prunes) and
+  `git checkout -- android/` before committing.
+- Codex's review of e118b00 (21 December, through App; branch `review/december-handoff`, read
+  and ported by hand, never merged) found three real faults. (1) `init()` opened the WebView
+  copy when Preferences failed to read; an erase that marked only Preferences could then come
+  back. (2) A Preferences reply without `value` counted as an empty mirror. (3) A failed
+  WebView read let the older Preferences copy win, and the next retry overwrote newer WebView
+  progress; the WebView copy is now re-read on every try. Any failed or malformed read of
+  either store now means Try again (an always-blocked store would keep the app at Try again;
+  accepted, as for the only copy). Not ported: Codex's deferred load (the device id is still
+  made at module load from the old copy; the finished erase removes it). (4) The lesson meter
+  collapsed in a narrow iPad window with the inset and large text: `.session-head` is a size
+  container (compact by its own width, 368 px), wraps, and the meter keeps 40 px, so phones
+  without the inset look exactly as before. Codex's parity checks (blocked reads, the lesson
+  header at five sizes, Android Back during pause) were taken with the meter bound at 40 px.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does

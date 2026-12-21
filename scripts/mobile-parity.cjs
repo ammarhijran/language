@@ -38,12 +38,30 @@ function verifyBundle(os) {
   console.log(os, files.length, 'matching bundled files and all ten Capacitor plugins');
 }
 
-function bridge({ os, locales, simulateOffline }) {
+function bridge({ os, locales, simulateOffline, lockedStore }) {
   if (!sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
     settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false }, progress: {
       tr: { fav: { [os === 'ios' ? 'merhaba' : 'selam']: { last: 100 } } },
     }, game: {},
   }));
+  // Simulate an interrupted erase with a stale profile in the other store.
+  // Seed this document only. Recovery must reload into a genuinely empty profile.
+  if (lockedStore && !sessionStorage.getItem('seeded')) {
+    const key = 'lisan:v1';
+    const marker = '{"erasing":true}';
+    if (lockedStore === 'Preferences') {
+      sessionStorage.setItem('mirror', marker);
+      sessionStorage.setItem('denyRead', '1');
+    } else {
+      sessionStorage.setItem('mirror', localStorage.getItem(key));
+      localStorage.setItem(key, marker);
+      const get = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (name) {
+        if (this === localStorage && name === key && !mock.unlocked) throw new Error('synthetic storage lock');
+        return get.call(this, name);
+      };
+    }
+  }
   sessionStorage.setItem('seeded', '1');
   const voices = locales.map(lang => ({ lang, name: lang, voiceURI: lang, localService: true }));
   voices.push({ lang: 'tr-TR', name: 'Online Turkish', voiceURI: 'tr-network', localService: false });
@@ -123,8 +141,7 @@ function bridge({ os, locales, simulateOffline }) {
   };
 }
 
-async function check(browser, os) {
-  verifyBundle(os);
+async function openPhone(browser, os, lockedStore) {
   const { width, height, ua } = phones[os];
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
@@ -132,8 +149,6 @@ async function check(browser, os) {
   });
   const p = await ctx.newPage();
   const problems = [];
-  const screens = {};
-  const paired = new Map();
   p.setDefaultTimeout(15000);
   p.on('pageerror', error => problems.push(error.message));
   await ctx.route('**/*', route => {
@@ -144,7 +159,99 @@ async function check(browser, os) {
   // WebKit blocks even intercepted local assets during an offline reload.
   // Simulate connectivity across reloads while keeping the route restriction.
   const simulateOffline = engine === 'webkit';
-  await p.addInitScript(bridge, { os, locales, simulateOffline });
+  await p.addInitScript(bridge, { os, locales, simulateOffline, lockedStore });
+  return { p, ctx, width, height, problems, simulateOffline };
+}
+
+// Exercise the packaged lesson header without changing the profiles used for screenshot pairs.
+async function checkLessonHeader(browser, os) {
+  const { p, ctx, problems } = await openPhone(browser, os);
+  try {
+    await p.goto(site + '/#/practice/flashcard/all');
+    const head = p.locator('.session-head');
+    await head.waitFor();
+    // Simulate a long streak and XP. These chips normally appear after answering.
+    await head.evaluate(el => {
+      document.documentElement.dataset.textSize = 'xl';
+      const combo = el.querySelector('.session-combo');
+      combo.hidden = false;
+      combo.textContent = '🔥 12';
+      const xp = el.querySelector('.session-xp');
+      xp.hidden = false;
+      xp.dataset.xp = '120';
+      xp.querySelector('b').textContent = '+120';
+      el.querySelector('.session-count').textContent = '13 / 15';
+    });
+    for (const [width, inset] of [[320, 69], [420, 82], [430, 0], [744, 69], [1024, 0]]) {
+      await p.setViewportSize({ width, height: 820 });
+      const fits = await head.evaluate(async (el, left) => {
+        document.documentElement.style.setProperty('--window-controls-left', left + 'px');
+        await document.fonts.ready;
+        const rect = name => el.querySelector(name).getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(el.querySelector('.session-count')).lineHeight);
+        return rect('.session-exit').left >= left && rect('.session-meter').width >= 40 &&
+          rect('.session-count').height <= line + 1 && el.scrollWidth <= el.clientWidth + 1;
+      }, inset);
+      assert.ok(fits, os + ' lesson header clipped at ' + width + 'px with inset ' + inset);
+    }
+    assert.deepEqual(problems, []);
+    console.log(os, 'lesson exit, progress and count fit five window sizes at XL');
+  } finally { await ctx.close(); }
+}
+
+async function checkInterruptedErase(browser, os) {
+  for (const storage of ['Preferences', 'WebView']) {
+    const { p, ctx, problems } = await openPhone(browser, os, storage);
+    try {
+      await p.goto(site + '/');
+      await p.getByText(/couldn’t check your saved progress/).waitFor();
+      assert.equal(await p.locator('#view').count(), 0, os + ' exposed a stale profile');
+      await p.evaluate(() => { mock.unlocked = true; sessionStorage.removeItem('denyRead'); });
+      await p.locator('#boot-retry').click();
+      await p.waitForURL('**/#/welcome');
+      await p.locator('#welcome-lang').waitFor();
+      const oldWord = os === 'ios' ? 'merhaba' : 'selam';
+      const cleared = await p.evaluate(word => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]
+        .every(value => !value?.includes(word)), oldWord);
+      assert.ok(cleared, os + ' revived a stale profile after ' + storage + ' recovery');
+      assert.deepEqual(problems, []);
+    } finally { await ctx.close(); }
+  }
+  console.log(os, 'blocked WebView and Preferences reads, retry and interrupted erase passed');
+}
+
+async function checkAndroidBack(p) {
+  const query = p.locator('#view input').first();
+  await query.fill('merhaba');
+  await p.locator('.top-settings').click();
+  const panel = p.locator('aside.panel');
+  await panel.waitFor();
+  // Capacitor sends pause before appStateChange on Android. Back during
+  // this interval must not forward Escape into the covered dialog.
+  const forwarded = await p.evaluate(() => {
+    let escape = false;
+    const observe = e => { if (e.key === 'Escape') escape = true; };
+    window.addEventListener('keydown', observe, true);
+    mock.emit('pause');
+    mock.emit('backButton', { canGoBack: true });
+    window.removeEventListener('keydown', observe, true);
+    return escape;
+  });
+  assert.equal(forwarded, false);
+  assert.ok(p.url().endsWith('#/settings'));
+  await p.evaluate(() => { mock.foreground(); mock.emit('backButton', { canGoBack: true }); });
+  await panel.waitFor({ state: 'detached' });
+  assert.equal(await query.inputValue(), 'merhaba');
+  console.log('Android Back on pause, resume and returning to Search passed');
+}
+
+async function check(browser, os) {
+  verifyBundle(os);
+  await checkInterruptedErase(browser, os);
+  await checkLessonHeader(browser, os);
+  const { p, ctx, width, height, problems, simulateOffline } = await openPhone(browser, os);
+  const screens = {};
+  const paired = new Map();
   const setOffline = offline => {
     if (!simulateOffline) return ctx.setOffline(offline);
     return p.evaluate(value => {
@@ -194,6 +301,10 @@ async function check(browser, os) {
     }
   };
 
+  if (os === 'android') {
+    await go('search');
+    await checkAndroidBack(p);
+  }
   for (const route of tabs) {
     await go(route);
     await shot(route || 'home');
@@ -443,7 +554,9 @@ async function check(browser, os) {
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
   const browser = engine === 'webkit'
     ? await webkit.launch({ executablePath: process.env.SMOKE_WEBKIT })
-    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM });
+    // Repaint each full frame. Partial rasterization can leave different edge pixels
+    // after the same navigation. Keep every pixel in the comparison below.
+    : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);

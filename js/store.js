@@ -363,32 +363,40 @@ onAppPause(() => { discardProgressRead(); flush(); });
 
 /**
  * Recover a missing or damaged WebView copy before displaying lessons.
- * False asks the startup screen to retry a failed read of the only copy.
+ * False asks the startup screen to retry: either store failed to read, or
+ * Preferences answered without a value. Either failure could hide an erase
+ * marker that only the other store holds (deleteAllData may have been able
+ * to mark only one), so even readable lessons in one copy wait for a retry.
  */
 export async function init() {
   if (wiped || !prefs) { discardProgressRead(); return true; }
-  let local = null;
-  try { local = localStorage.getItem(KEY); } catch { /* only the mirror is available */ }
+  let local;
+  try { local = localStorage.getItem(KEY); } catch { discardProgressRead(); return false; }
   if (local === ERASING) { beginErase(); return true; }
-  const usable = !!local && !invalidLocal;
+  let web = null; // the WebView copy, read again: load() may have failed on an earlier try
+  if (local) { try { web = readSnapshot(local); } catch { /* damaged: Preferences may hold a copy */ } }
   let value;
   try {
     ({ value } = await readProgress());
   } catch {
-    return wiped || usable;
+    return wiped;
   }
   if (wiped) return true;
+  if (value !== null && typeof value !== 'string') return false;
   if (value === ERASING) { beginErase(); return true; }
-  if (!usable && value) {
+  if (web) {
+    if (invalidLocal) { state = web; gen++; invalidLocal = false; }
+    if (!value) {
+      mirrorDirty = true;
+      mirrorNow();
+    }
+  } else if (value) {
     try { state = readSnapshot(value); } catch { return true; } // no readable copy
     gen++;
     try {
       localStorage.setItem(KEY, value);
       invalidLocal = false;
     } catch { /* keep going from the mirror */ }
-  } else if (usable && !value) {
-    mirrorDirty = true;
-    mirrorNow();
   }
   return true;
 }

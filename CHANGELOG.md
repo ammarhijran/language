@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Saved progress: if either progress store cannot be read at launch, or Preferences answers without a value, the start screen offers Try again instead of opening whichever copy it could read. That copy could be older than an unfinished Erase all data or than the other copy, so erased lessons could come back or newer progress be overwritten (found in Codex's review, 21 December).
+- Lessons: the progress bar keeps at least 40 px in a narrow iPad window with large text; the combo and XP chips wrap below it when there is no room, and the head drops "XP" by its own width rather than the screen's (found in Codex's review).
+- Checks: npm run parity also blocks each progress store during an interrupted erase, fits the lesson header at five window sizes with xl text, and presses Android Back during a pause (ported from Codex's review branch); its Chromium repaints whole frames, so the screen pairs no longer differ from run to run.
 - iPad in a resizable window: the header logo, a lesson's ✕, the setup back arrow, the Settings heading and Show mode's counter are padded clear of the system window controls (the three dots). The app reports their width as --window-controls-left only for an iPad window smaller than its screen; each header pads only by what its position does not already leave free.
 - Wide screens (1000 px wide and 520 px tall or more): the tab bar becomes a side menu beside the main column, and the reader's sticky player measures only a bottom bar that spans the screen. iPad honours all four orientations, upside down included.
 - Feedback: a wrong answer and a reward overlay give a short tap on both phones; Android keeps its vibration and iPhone, which has no web vibration, uses one light impact through @capacitor/haptics. It stays off when Animations is Off (Settings > Appearance) or the phone is set to reduce motion.
