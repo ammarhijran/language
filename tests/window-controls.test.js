@@ -35,3 +35,13 @@ test('the iOS view controller reports the controls to the page', () => {
   assert.match(swift, /userInterfaceIdiom == \.pad/);
   assert.match(swift, /#available\(iOS 26\.0, \*\), inResizableWindow/);
 });
+
+// Review finding (December 2026): a narrow iPad window with the controls'
+// inset and xl text squeezed the lesson meter to nothing. The head's own
+// width decides how compact it is, and the meter keeps a minimum.
+test('the lesson meter keeps its width when the head is padded for the controls', () => {
+  assert.match(rule('.session-head'), /container: session-head \/ inline-size/);
+  assert.match(rule('.session-head'), /flex-wrap: wrap/);
+  assert.match(rule('.session-meter'), /min-width: 40px/);
+  assert.match(css, /@container session-head \(max-width: 368px\) \{\s*\.session-head \.xp-unit \{ display: none; \}/);
+});

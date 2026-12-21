@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A phone that cannot reach its saved progress or temporary exports asks you to retry deletion. A later retry checks both copies again, including any changes while the app was waiting.
+- A phone that cannot reach its saved progress or temporary exports asks you to retry deletion. A retry checks both progress copies again, including changes made while the app was waiting. The app checks for any remaining export folders and old backup files before reporting success.
 
 - After an interrupted erase, Verbuzo checks for a pending deletion before opening saved lessons. On Android and iOS, a failed storage read or an incomplete reply from native storage now shows **Try again** even if the other copy is readable.
 - Lesson progress stays visible at extra-large text sizes in narrow windows. The question count stays on one line, even with a combo and XP showing.

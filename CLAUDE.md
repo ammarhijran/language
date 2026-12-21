@@ -482,6 +482,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   bug that squeezed the meter to zero width at 320 px with a 69 px simulated inset. The
   chips or count may move down a row. Keep the count together and the meter at least one
   tap target wide. `scripts/mobile-parity.cjs` checks five sizes on both packaged copies.
+- The 21 December integration combines the latest retry and cleanup changes from
+  659aa34 with deferred profile loading. Read both stores before creating a device
+  ID. Verify removal by listing both the export folder and cache root again. A
+  missing plugin, incomplete reply or unreadable cache root requires a retry.
+  Simulate system eviction between listing and deletion as well as a successful
+  removal reply that leaves the file behind. A live device check is still needed.
 - The Android CI build checks the published toolchain. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does

@@ -134,18 +134,26 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
         case 'Filesystem.writeFile':
           mock.file = opts;
-          sessionStorage.setItem('exportDir', opts.path.split('/')[1]);
+          const dirs = JSON.parse(sessionStorage.getItem('exportDirs') || '[]');
+          dirs.push(opts.path.split('/')[1]);
+          sessionStorage.setItem('exportDirs', JSON.stringify(dirs));
           return { uri: 'file:///cache/' + opts.path };
         case 'Filesystem.readdir': {
-          const dir = sessionStorage.getItem('exportDir');
-          if (opts.path === 'verbuzo-exports') return { files: dir ? [{ name: dir, type: 'directory' }] : [] };
-          const files = dir ? [{ name: 'verbuzo-exports', type: 'directory' }] : [];
+          const dirs = JSON.parse(sessionStorage.getItem('exportDirs') || '[]');
+          if (opts.path === 'verbuzo-exports') {
+            if (!dirs.length) throw Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+            return { files: dirs.map(name => ({ name, type: 'directory' })) };
+          }
+          const files = dirs.length ? [{ name: 'verbuzo-exports', type: 'directory' }] : [];
           if (sessionStorage.getItem('legacyExport')) files.push({ name: 'Verbuzo sync 2026-01-01.txt', type: 'file' });
           return { files };
         }
         case 'Filesystem.rmdir':
           if (mock.denyCleanup) throw new Error('synthetic export lock');
-          if (opts.path === 'verbuzo-exports/' + sessionStorage.getItem('exportDir')) sessionStorage.removeItem('exportDir');
+          const remaining = JSON.parse(sessionStorage.getItem('exportDirs') || '[]')
+            .filter(name => opts.path !== 'verbuzo-exports/' + name);
+          if (remaining.length) sessionStorage.setItem('exportDirs', JSON.stringify(remaining));
+          else sessionStorage.removeItem('exportDirs');
           break;
         case 'Filesystem.deleteFile':
           if (opts.path === 'Verbuzo sync 2026-01-01.txt') sessionStorage.removeItem('legacyExport');
@@ -658,10 +666,10 @@ async function check(browser, os) {
     await button('Erase all data').click();
     await button('Retry erasing data').waitFor();
     assert.ok(p.url().endsWith('/settings/delete'), 'failed erasure did not reload into a blank profile');
-    assert.ok(await p.evaluate(() => sessionStorage.getItem('exportDir')), 'the locked private export still exists');
+    assert.ok(await p.evaluate(() => sessionStorage.getItem('exportDirs')), 'the locked private export still exists');
     await p.evaluate(() => { mock.denyCleanup = false; mock.locked = true; });
     await button('Retry erasing data').click();
-    await p.waitForFunction(() => !sessionStorage.getItem('exportDir'));
+    await p.waitForFunction(() => !sessionStorage.getItem('exportDirs'));
     await button('Retry erasing data').waitFor();
     assert.equal(await p.evaluate(() => sessionStorage.getItem('legacyExport')), null);
     assert.ok(p.url().endsWith('/settings/delete'), 'a failed mirror removal still requires retry');

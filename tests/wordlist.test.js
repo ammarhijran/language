@@ -270,13 +270,53 @@ test('erasing all device data includes recent export copies inside the app', asy
   window.Capacitor.nativePromise = async (plugin, method, options) => {
     if (plugin === 'Preferences') return real(plugin, method, options);
     if (method === 'readdir' && !options.path) return { files: [{ name: 'verbuzo-exports', type: 'directory' }] };
-    if (method === 'readdir') return { files: [fresh, 'other'].map(name => ({ name, type: 'directory' })) };
+    if (method === 'readdir') return { files: [fresh, 'other'].filter(name => !removed.includes('verbuzo-exports/' + name)).map(name => ({ name, type: 'directory' })) };
     if (method === 'rmdir') removed.push(options.path);
   };
   try {
     await deleteAllData();
     assert.deepEqual(removed, ['verbuzo-exports/' + fresh]);
   } finally { window.Capacitor.nativePromise = real; }
+});
+
+test('erasing reports a failure when an export copy stays behind', async t => {
+  emptyStorage(t);
+  const { deleteAllData } = await import('../js/store.js');
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const fresh = Date.now() + '-0000000000000004';
+  let stuck = true;
+  window.Capacitor.nativePromise = async (plugin, method, options) => {
+    if (plugin === 'Preferences') return real(plugin, method, options);
+    if (method === 'readdir') return { files: stuck && options.path ? [{ name: fresh, type: 'directory' }] : [] };
+    if (method === 'rmdir') { if (stuck) throw new Error('busy'); }
+  };
+  await assert.rejects(deleteAllData(), /retry/i);
+  stuck = false;
+  await deleteAllData();
+});
+
+test('erasing fails when the export folder cannot be listed or an old-name file stays, and passes when the folder is missing', async t => {
+  emptyStorage(t);
+  const { deleteAllData } = await import('../js/store.js');
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const old = ['four-tongues-progress-2026-11-30.json', 'lisan-uk-words-2026-11-30.csv', 'Verbuzo sync 2026-11-30.txt'];
+  let mode = 'refused';
+  window.Capacitor.nativePromise = async (plugin, method, options) => {
+    if (plugin === 'Preferences') return real(plugin, method, options);
+    if (method === 'readdir' && options.path) {
+      if (mode === 'refused') throw new Error('Permission denied');
+      throw new Error("'readdir' failed because file at 'verbuzo-exports' does not exist.");
+    }
+    if (method === 'readdir') return { files: mode === 'stuck-file' ? old.map(name => ({ name, type: 'file', mtime: 0 })) : [] };
+    if (method === 'deleteFile') throw new Error('busy');
+  };
+  await assert.rejects(deleteAllData(), /retry/i);
+  mode = 'stuck-file';
+  await assert.rejects(deleteAllData(), /retry/i);
+  mode = 'missing';
+  await deleteAllData();
 });
 
 test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and recent files alone', async t => {
@@ -286,8 +326,8 @@ test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and re
   const recent = 'Verbuzo sync 2026-12-12.txt';
   const deleted = [];
   window.Capacitor.nativePromise = async (_, method, options) => {
-    if (method === 'readdir' && options.path) throw new Error('no exports yet');
-    if (method === 'readdir') return { files: [...old, recent, 'unrelated.json'].map(name => ({
+    if (method === 'readdir' && options.path) throw Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+    if (method === 'readdir') return { files: [...old, recent, 'unrelated.json'].filter(name => !deleted.includes(name)).map(name => ({
       name, type: 'file', mtime: name === recent ? Date.now() : 0,
     })) };
     if (method === 'deleteFile') deleted.push(options.path);
@@ -300,20 +340,26 @@ test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and re
 });
 
 test('erasing accepts a genuinely absent or already evicted export on either phone', async t => {
-  const absent = Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
-  const folder = Date.now() + '-0000000000000003';
-  let evicted = false;
-  const attempts = [];
-  t.mock.method(window.Capacitor, 'nativePromise', async (_, method, options) => {
-    if (method === 'readdir' && !options.path) return { files: [
-      { name: 'verbuzo-exports', type: 'directory' }, { name: 'lisan-tr-words-2026-12-01.csv', type: 'file' },
-    ] };
-    attempts.push(method);
-    if (method === 'readdir' && !evicted) return { files: [{ name: folder, type: 'directory' }] };
-    throw absent;
+  emptyStorage(t);
+  const real = window.Capacitor.nativePromise;
+  const { deleteAllData } = await import('../js/store.js');
+  const absent = () => Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+  const folder = Date.now() + '-0000000000000005';
+  const legacy = 'lisan-tr-words-2026-12-01.csv';
+  const cache = new Set([folder, legacy]);
+  t.mock.method(window.Capacitor, 'nativePromise', async (plugin, method, options) => {
+    if (plugin === 'Preferences') return real(plugin, method, options);
+    if (method === 'readdir' && !options.path) {
+      return { files: [{ name: 'verbuzo-exports', type: 'directory' }, ...(cache.has(legacy) ? [{ name: legacy, type: 'file' }] : [])] };
+    }
+    if (method === 'readdir') {
+      if (!cache.has(folder)) throw absent();
+      return { files: [{ name: folder, type: 'directory' }] };
+    }
+    // The system evicted both before the app got to them.
+    if (method === 'rmdir') { cache.delete(folder); throw absent(); }
+    if (method === 'deleteFile') { cache.delete(legacy); throw absent(); }
   });
-  await clearOldExports({ all: true });
-  evicted = true;
-  await clearOldExports({ all: true });
-  assert.deepEqual(attempts, ['readdir', 'rmdir', 'deleteFile', 'readdir', 'deleteFile']);
+  await deleteAllData();
+  assert.equal(cache.size, 0);
 });
