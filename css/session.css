@@ -27,12 +27,16 @@ body.in-session .session-head {
   position: sticky; top: 0; z-index: 20;
   margin-bottom: .75rem;
   padding: calc(.45rem + env(safe-area-inset-top)) 0 .45rem;
+  /* Let the chips or count wrap as a unit before they squeeze the meter away. */
+  flex-wrap: wrap; row-gap: var(--sp-1);
   /* Keep the ✕ clear of a resizable iPad window's controls (see .topbar). */
   padding-left: max(0px, min(calc(var(--window-controls-left, 0px) * 100), calc(var(--window-controls-left, 0px) + 2px - max(0px, (100vw - 760px) / 2))));
   background: var(--bg);
   box-shadow: 0 0 0 100vmax var(--bg);
   clip-path: inset(0 -100vmax);
 }
+body.in-session .session-meter { min-width: var(--tap); }
+body.in-session .session-count { margin-inline-start: auto; white-space: nowrap; }
 .session-exit { width: var(--tap); height: var(--tap); margin-inline-start: -10px; flex-shrink: 0; }
 /* The XP chip appears with the first XP earned. */
 .session-xp[data-xp="0"] { display: none; }

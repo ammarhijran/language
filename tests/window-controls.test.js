@@ -20,6 +20,13 @@ test('every top-left header pads for the window controls', () => {
   }
 });
 
+test('a narrow session keeps the progress bar visible beside combo and XP', () => {
+  // A 320px window with a 69px inset used to squeeze the meter to zero width.
+  assert.match(rule('body.in-session .session-head'), /flex-wrap:\s*wrap;/);
+  assert.match(rule('body.in-session .session-meter'), /min-width:\s*var\(--tap\)/);
+  assert.match(rule('body.in-session .session-count'), /white-space:\s*nowrap;/);
+});
+
 test('the iOS view controller reports the controls to the page', () => {
   const swift = readFileSync(new URL('../ios/App/App/SceneDelegate.swift', import.meta.url), 'utf8');
   assert.match(swift, /cornerAdaptation: \.horizontal/);
