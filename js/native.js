@@ -108,9 +108,15 @@ export function cancelExports({ erase = false } = {}) {
   if (erase) erasing = true;
 }
 
+// Capacitor Filesystem on both iOS and Android reports this code if the
+// system evicted a file between listing and removal.
+const missingFile = error => error?.code === 'OS-PLUG-FILE-0008';
+
 async function clearExport(path) {
-  try { await plugin('Filesystem').rmdir({ directory: 'CACHE', path, recursive: true }); }
-  catch { /* Already evicted or inaccessible. Retry remaining directories on next launch. */ }
+  try {
+    await plugin('Filesystem').rmdir({ directory: 'CACHE', path, recursive: true });
+    return true;
+  } catch (error) { return missingFile(error); }
 }
 
 // Reloading after erasure must not strand a late cache file. Wait only for
@@ -133,30 +139,50 @@ async function drainExportWrites() {
 
 /** Recover from a killed WebView or a suspended timer without touching unrelated cache files. */
 export async function clearOldExports({ all = false } = {}) {
-  if (!hasPlugin('Filesystem')) return;
+  if (!hasPlugin('Filesystem')) {
+    if (all && isNative()) throw new Error('Export storage unavailable. Retry erasing data.');
+    return;
+  }
   if (all) {
     cancelExports();
     await drainExportWrites();
   }
   const cutoff = Date.now() - GRACE;
-  try {
-    const { files } = await plugin('Filesystem').readdir({ directory: 'CACHE', path: EXPORTS });
-    for (const { name, type } of files) {
-      const stamp = /^(\d{13})-[a-f0-9]{16}$/.exec(name);
-      if (type === 'directory' && stamp && (all || Number(stamp[1]) < cutoff)) await clearExport(EXPORTS + '/' + name);
+  const fs = plugin('Filesystem');
+  let failed = false;
+  async function list(path) {
+    try {
+      const { files } = await fs.readdir({ directory: 'CACHE', path });
+      if (!Array.isArray(files) || files.some(file => typeof file?.name !== 'string' || typeof file.type !== 'string')) {
+        throw new Error('Incomplete cache listing');
+      }
+      return files;
+    } catch (error) {
+      if (!missingFile(error)) failed = true;
+      return [];
     }
-  } catch { /* No exports yet or the system removed the cache. */ }
+  }
+  // The app's export directory does not exist until the first handoff.
+  const root = await list('');
+  if (!all || root.some(file => file.name === EXPORTS && file.type === 'directory')) {
+    for (const { name, type } of await list(EXPORTS)) {
+      const stamp = /^(\d{13})-[a-f0-9]{16}$/.exec(name);
+      if (type === 'directory' && stamp && (all || Number(stamp[1]) < cutoff)) {
+        if (!(await clearExport(EXPORTS + '/' + name))) failed = true;
+      }
+    }
+  }
 
   // Prior builds staged these three file types at the top of the private cache.
   const legacy = /^(?:four-tongues-progress-\d{4}-\d\d-\d\d\.json|lisan-(?:tr|uk|ja|ar)-words-\d{4}-\d\d-\d\d\.csv|Verbuzo sync \d{4}-\d\d-\d\d\.txt)$/;
-  try {
-    const fs = plugin('Filesystem');
-    const { files } = await fs.readdir({ directory: 'CACHE', path: '' });
-    for (const { name, type, mtime } of files) {
-      if (type !== 'file' || !legacy.test(name) || !(all || mtime < cutoff)) continue;
-      await fs.deleteFile({ directory: 'CACHE', path: name }).catch(() => {});
-    }
-  } catch { /* Cache unavailable. */ }
+  for (const { name, type, mtime } of root) {
+    if (type !== 'file' || !legacy.test(name) || !(all || mtime < cutoff)) continue;
+    try { await fs.deleteFile({ directory: 'CACHE', path: name }); }
+    catch (error) { if (!missingFile(error)) failed = true; }
+  }
+  // Normal cleanup is best effort. A confirmed erase must leave the retry
+  // marker in place if a private copy could still contain learner data.
+  if (all && failed) throw new Error('Could not remove exported files. Retry erasing data.');
 }
 
 /**

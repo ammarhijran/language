@@ -10,7 +10,7 @@
 // once on hide, close or pause. A force quit can interrupt a native write.
 import { meta } from './languages/meta.js';
 import {
-  cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause,
+  cancelExports, clearOldExports, plugin, isNative, onAppPause,
   PROGRESS_KEY as KEY, discardProgressRead, readProgress,
 } from './native.js';
 import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
@@ -22,7 +22,9 @@ const DEVICE_KEY = 'lisan:device';
 const LOG_KEY = 'lisan:synclog';
 const BACKUP_KEY = 'lisan:backup'; // when a backup file was last exported on this device (device-only)
 const PERSIST_KEY = 'lisan:persist'; // persistent storage was asked for (web, once per device)
-const prefs = hasPlugin('Preferences') ? plugin('Preferences') : null;
+// A missing native plugin is a failed read, not a web-only installation.
+// The proxy checks availability on each call so a retry can recover.
+const prefs = isNative() ? plugin('Preferences') : null;
 
 const WRITE_GAP = 300;
 const MIRROR_GAP = 10000;
@@ -920,14 +922,18 @@ function beginErase() {
 
 export const erasurePending = () => wiped;
 
-export async function deleteAllData() {
-  beginErase();
-  // Avoid a delayed Preferences.set writing old progress back after removal.
+async function markErasing() {
   try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
+  // Avoid a delayed Preferences.set writing old progress back after removal.
   await Promise.allSettled([pendingMirror, nativeCommit]);
   if (prefs) {
     try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
   }
+}
+
+export async function deleteAllData() {
+  beginErase();
+  await markErasing();
 
   let failed = false;
   try {
@@ -943,7 +949,7 @@ export async function deleteAllData() {
       } catch { failed = true; }
     }
   } catch { failed = true; }
-  await clearOldExports({ all: true });
+  try { await clearOldExports({ all: true }); } catch { failed = true; }
   // If the local marker could not be written, first remove the old local
   // snapshot. Keep the native marker in place if that too is blocked.
   try {
@@ -966,7 +972,12 @@ export async function deleteAllData() {
       if (localStorage.getItem(KEY) !== null) failed = true;
     } catch { failed = true; }
   }
-  if (failed) throw new Error('Some data could not be erased. Check device storage and retry.');
+  if (failed) {
+    // A transient write failure or a full WebView may have prevented the
+    // first marker. Try both stores again after freeing what space we can.
+    await markErasing();
+    throw new Error('Some data could not be erased. Check device storage and retry.');
+  }
 }
 
 /** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */

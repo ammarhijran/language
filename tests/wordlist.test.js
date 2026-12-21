@@ -9,9 +9,10 @@ globalThis.window = {
   Capacitor: {
     isNativePlatform: () => true,
     getPlatform: () => 'android',
-    PluginHeaders: [{ name: 'Filesystem' }, { name: 'Share' }, { name: 'KeepAwake' }],
+    PluginHeaders: [{ name: 'Filesystem' }, { name: 'Share' }, { name: 'KeepAwake' }, { name: 'Preferences' }],
     nativePromise: (plugin, method, options) => {
       calls.push({ plugin, method, options });
+      if (plugin === 'Preferences' && method === 'get') return Promise.resolve({ value: null });
       return Promise.resolve(plugin === 'Filesystem' ? { uri: 'file:///cache/' + options.path } : {});
     },
   },
@@ -234,7 +235,8 @@ test('erasure stops a delayed write before Share and offers a retry if the write
   t.after(() => { window.Capacitor.nativePromise = real; });
   const methods = [], removed = [];
   let path;
-  window.Capacitor.nativePromise = async (_, method, options) => {
+  window.Capacitor.nativePromise = async (plugin, method, options) => {
+    if (plugin === 'Preferences') return real(plugin, method, options);
     methods.push(method);
     if (method === 'writeFile') {
       path = options.path;
@@ -265,7 +267,9 @@ test('erasing all device data includes recent export copies inside the app', asy
   const real = window.Capacitor.nativePromise;
   const fresh = Date.now() + '-0000000000000003';
   const removed = [];
-  window.Capacitor.nativePromise = async (_, method, options) => {
+  window.Capacitor.nativePromise = async (plugin, method, options) => {
+    if (plugin === 'Preferences') return real(plugin, method, options);
+    if (method === 'readdir' && !options.path) return { files: [{ name: 'verbuzo-exports', type: 'directory' }] };
     if (method === 'readdir') return { files: [fresh, 'other'].map(name => ({ name, type: 'directory' })) };
     if (method === 'rmdir') removed.push(options.path);
   };
@@ -293,4 +297,23 @@ test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and re
   deleted.length = 0;
   await clearOldExports({ all: true });
   assert.deepEqual(deleted, [...old, recent]);
+});
+
+test('erasing accepts a genuinely absent or already evicted export on either phone', async t => {
+  const absent = Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+  const folder = Date.now() + '-0000000000000003';
+  let evicted = false;
+  const attempts = [];
+  t.mock.method(window.Capacitor, 'nativePromise', async (_, method, options) => {
+    if (method === 'readdir' && !options.path) return { files: [
+      { name: 'verbuzo-exports', type: 'directory' }, { name: 'lisan-tr-words-2026-12-01.csv', type: 'file' },
+    ] };
+    attempts.push(method);
+    if (method === 'readdir' && !evicted) return { files: [{ name: folder, type: 'directory' }] };
+    throw absent;
+  });
+  await clearOldExports({ all: true });
+  evicted = true;
+  await clearOldExports({ all: true });
+  assert.deepEqual(attempts, ['readdir', 'rmdir', 'deleteFile', 'readdir', 'deleteFile']);
 });

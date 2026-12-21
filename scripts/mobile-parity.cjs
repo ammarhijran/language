@@ -123,7 +123,24 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
           return { notifications: Object.values(mock.pending) };
         case 'LocalNotifications.schedule': for (const n of opts.notifications) mock.pending[n.id] = n; break;
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
-        case 'Filesystem.writeFile': mock.file = opts; return { uri: 'file:///cache/' + opts.path };
+        case 'Filesystem.writeFile':
+          mock.file = opts;
+          sessionStorage.setItem('exportDir', opts.path.split('/')[1]);
+          return { uri: 'file:///cache/' + opts.path };
+        case 'Filesystem.readdir': {
+          const dir = sessionStorage.getItem('exportDir');
+          if (opts.path === 'verbuzo-exports') return { files: dir ? [{ name: dir, type: 'directory' }] : [] };
+          const files = dir ? [{ name: 'verbuzo-exports', type: 'directory' }] : [];
+          if (sessionStorage.getItem('legacyExport')) files.push({ name: 'Verbuzo sync 2026-01-01.txt', type: 'file' });
+          return { files };
+        }
+        case 'Filesystem.rmdir':
+          if (mock.denyCleanup) throw new Error('synthetic export lock');
+          if (opts.path === 'verbuzo-exports/' + sessionStorage.getItem('exportDir')) sessionStorage.removeItem('exportDir');
+          break;
+        case 'Filesystem.deleteFile':
+          if (opts.path === 'Verbuzo sync 2026-01-01.txt') sessionStorage.removeItem('legacyExport');
+          break;
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
         case 'Preferences.get':
@@ -491,11 +508,21 @@ async function check(browser, os) {
       ['#/word/merhaba', '#/word/selam'], os + ' progress after storage recovery');
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')).settings.lang), 'tr');
     await go('settings/delete');
-    await p.evaluate(() => { mock.locked = true; });
+    await p.evaluate(() => {
+      mock.denyCleanup = true;
+      sessionStorage.setItem('legacyExport', 'test');
+    });
     p.once('dialog', dialog => dialog.accept());
     await button('Erase all data').click();
     await button('Retry erasing data').waitFor();
     assert.ok(p.url().endsWith('/settings/delete'), 'failed erasure did not reload into a blank profile');
+    assert.ok(await p.evaluate(() => sessionStorage.getItem('exportDir')), 'the locked private export still exists');
+    await p.evaluate(() => { mock.denyCleanup = false; mock.locked = true; });
+    await button('Retry erasing data').click();
+    await p.waitForFunction(() => !sessionStorage.getItem('exportDir'));
+    await button('Retry erasing data').waitFor();
+    assert.equal(await p.evaluate(() => sessionStorage.getItem('legacyExport')), null);
+    assert.ok(p.url().endsWith('/settings/delete'), 'a failed mirror removal still requires retry');
     await p.evaluate(() => { mock.locked = false; });
     await button('Retry erasing data').click();
     await p.waitForURL('**/#/welcome');
