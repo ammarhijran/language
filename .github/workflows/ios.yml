@@ -26,16 +26,22 @@ jobs:
       - name: Copy web app into the iOS project and install pods
         run: npm run build && npx cap sync ios
 
+      - name: Test watch delivery and offline practice
+        run: |
+          sh scripts/test-watch.sh
+          python3 -B scripts/test_check_simulators.py
+
+      # Xcode selects a simulator SDK for each target, including watchOS.
       # Compiles for the iOS Simulator without code signing, to prove the
       # project builds. Installing on a real iPhone needs an Apple ID in Xcode
       # (see README → Running on your phone).
       - name: Build for iOS Simulator
+        id: simulator_build
         run: |
           xcodebuild \
             -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
@@ -46,10 +52,20 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.ammarmahdi.lisan
 
+          watch=("$app"/Watch/*.app)
+          test "${#watch[@]}" = 1
+          test -s "$watch/Assets.car"
+          plutil -lint "$watch/PrivacyInfo.xcprivacy"
+          test "$(plutil -extract WKCompanionAppBundleIdentifier raw "$watch/Info.plist")" = com.ammarmahdi.lisan
+          test "$(plutil -extract CFBundleIdentifier raw "$watch/Info.plist")" = com.ammarmahdi.lisan.watchkitapp
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            test "$(plutil -extract "$key" raw "$app/Info.plist")" = "$(plutil -extract "$key" raw "$watch/Info.plist")"
+          done
+
       # This job runs on a disposable GitHub-hosted Mac. Create an empty
       # device and address it by UUID, even if the image has other simulators.
       - name: Install, start and reopen Verbuzo in Simulator
-        timeout-minutes: 10
+        timeout-minutes: 16
         shell: bash
         run: |
           set -euo pipefail
@@ -72,6 +88,24 @@ jobs:
             test "${executable##*/}" = App
             echo "Verbuzo remained running after $check on $runtime"
           done
+          xcrun simctl shutdown "$device"
+
+      - name: Check standalone Apple Watch launch and relaunch
+        if: ${{ !cancelled() && steps.simulator_build.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          app=build/Build/Products/Debug-iphonesimulator/App.app
+          status=$(python3 -B scripts/check_simulators.py probe-watch "$app")
+          if [[ "$status" == "unavailable" ]]; then
+            echo "::warning::Apple Watch launch unverified. No compatible runtime installed."
+          else
+            python3 -B scripts/check_simulators.py watch "$app"
+          fi
+
+      - name: Check iPad launch and relaunch
+        if: ${{ !cancelled() && steps.simulator_build.outcome == 'success' }}
+        timeout-minutes: 18
+        run: python3 -B scripts/check_simulators.py ipad build/Build/Products/Debug-iphonesimulator/App.app
 
       - name: Package simulator app
         run: cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/Lisan-simulator.zip" App.app
