@@ -12,8 +12,10 @@ file is about how to work on it without repeating mistakes already made.
   Preferences removal. Test an absent folder, a malformed listing and a denied listing
   separately. Normal startup cleanup is best effort. A requested erase must report failure.
 - The retry marker needs one writable store. Simultaneous denial can prevent durable
-  recording of an erase request. Another open website tab can still write an old snapshot.
-  Test multiple live tabs and recovery after a browser suspension before relying on that case.
+  recording of an erase request. The website now cancels queued saves after another
+  tab erases the profile. Run `node scripts/web-erase.cjs` with both Playwright engines
+  to test the storage event and the final save on pagehide. Check a suspended tab
+  separately on hardware. Older tabs can still be running unprotected code.
 
 ## What it is
 

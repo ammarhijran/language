@@ -53,7 +53,13 @@ If the WebView runs out of storage, a confirmed sync merge on either phone can u
 
 In the mobile comparison, save a sync file, deny cleanup of its private directory, then allow cleanup and deny removal of the Preferences copy. Each failure must leave the retry screen available. Permit the final attempt and check that the older cache file, the private directory and the saved word are all gone. Missing files count as removed. A missing bridge or denied cache listing needs a retry.
 
-If neither copy accepts a marker, the next launch may have no record of the request. Keep the app open until deletion succeeds. Before testing the website, close other tabs that might still have this profile in memory.
+If neither copy accepts a marker, the next launch may have no record of the request. Keep the app open until deletion succeeds. For an actual erase, first close tabs running older versions. They may lack the browser protections below.
+
+### Website with two tabs
+
+Run `MOBILE_BROWSER=chromium node scripts/web-erase.cjs` and repeat with `MOBILE_BROWSER=webkit`. These Playwright checks use a disposable origin and the real browser storage events. One tab erases a profile. The other tries to save as it leaves. Both should finish with no Verbuzo storage keys. The unit tests also force a save before event delivery and attempt a restore after a new profile has replaced the erased one.
+
+On a mobile browser, repeat with one tab suspended, then resume it. Verify the previous profile stays gone after reloading both tabs. This still needs device testing. The check cannot make simultaneous writes in different tabs atomic, and tabs running older code need to be closed.
 
 A confirmed erase blocks further progress writes, waits for outstanding native writes and replaces stored progress with an erase marker before removal. A failed removal prompts for a retry. Reopening the app resumes a marked erase before loading lessons. If the OS denies all storage access, clear the app or site data in device settings. Externally saved files and operating system backups remain under the learner's control.
 
