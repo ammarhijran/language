@@ -161,10 +161,19 @@ export async function clearOldExports({ all = false } = {}) {
     }
   } catch { /* Cache unavailable. */ }
   if (!all) return true;
+  // Erase checks again. Only a missing folder counts as clean: a refused
+  // listing could hide a copy, so the learner is asked to retry.
+  const fs = plugin('Filesystem');
   try {
-    const { files } = await plugin('Filesystem').readdir({ directory: 'CACHE', path: EXPORTS });
-    return !files.some(({ name, type }) => type === 'directory' && /^\d{13}-[a-f0-9]{16}$/.test(name));
-  } catch { return true; } // the folder is gone
+    const { files } = await fs.readdir({ directory: 'CACHE', path: EXPORTS });
+    if (files.some(({ name, type }) => type === 'directory' && /^\d{13}-[a-f0-9]{16}$/.test(name))) return false;
+  } catch (error) {
+    if (!/does not exist/i.test(error?.message ?? '')) return false;
+  }
+  try {
+    const { files } = await fs.readdir({ directory: 'CACHE', path: '' });
+    return !files.some(({ name, type }) => type === 'file' && legacy.test(name));
+  } catch { return false; }
 }
 
 /**

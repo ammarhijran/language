@@ -293,6 +293,28 @@ test('erasing reports a failure when an export copy stays behind', async t => {
   await deleteAllData();
 });
 
+test('erasing fails when the export folder cannot be listed or an old-name file stays, and passes when the folder is missing', async t => {
+  emptyStorage(t);
+  const { deleteAllData } = await import('../js/store.js');
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const old = ['four-tongues-progress-2026-11-30.json', 'lisan-uk-words-2026-11-30.csv', 'Verbuzo sync 2026-11-30.txt'];
+  let mode = 'refused';
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'readdir' && options.path) {
+      if (mode === 'refused') throw new Error('Permission denied');
+      throw new Error("'readdir' failed because file at 'verbuzo-exports' does not exist.");
+    }
+    if (method === 'readdir') return { files: mode === 'stuck-file' ? old.map(name => ({ name, type: 'file', mtime: 0 })) : [] };
+    if (method === 'deleteFile') throw new Error('busy');
+  };
+  await assert.rejects(deleteAllData(), /retry/i);
+  mode = 'stuck-file';
+  await assert.rejects(deleteAllData(), /retry/i);
+  mode = 'missing';
+  await deleteAllData();
+});
+
 test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and recent files alone', async t => {
   const real = window.Capacitor.nativePromise;
   t.after(() => { window.Capacitor.nativePromise = real; });

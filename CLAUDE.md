@@ -475,7 +475,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   kept the snapshot read at module load after a failed try, so if both copies were cleared or
   replaced before the retry, an edit wrote it back; `init()` now always sets `state` from what
   that try read (or `fresh()`). Erase also re-reads the export folder and fails (retry) if a
-  stamped folder is left; a finished share's copy still lasts up to ten minutes or until the
+  stamped folder or an old-name file (four-tongues-progress, lisan-LANG-words, Verbuzo sync) is
+  left or a listing is refused (only "does not exist", both platforms' wording, counts as clean); a finished share's copy still lasts up to ten minutes or until the
   next launch, as privacy.html says. (4) The lesson meter
   collapsed in a narrow iPad window with the inset and large text: `.session-head` is a size
   container (compact by its own width, 368 px), wraps, and the meter keeps 40 px, so phones
