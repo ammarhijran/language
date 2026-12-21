@@ -385,9 +385,11 @@ export async function init() {
 
   const web = readSnapshot(local);
   const recovered = web ?? readSnapshot(value);
-  if (!recovered) return true; // no readable copy
-  state = recovered;
+  // A retry can follow a replacement or removal of both copies. Never
+  // let an earlier in-memory snapshot become the next edit's starting point.
+  state = recovered ?? fresh();
   gen++;
+  if (!recovered) return true;
   if (!web) {
     try { localStorage.setItem(KEY, value); } catch { /* keep going from the mirror */ }
   } else if (value === null) {
@@ -923,11 +925,23 @@ function beginErase() {
 export const erasurePending = () => wiped;
 
 async function markErasing() {
-  try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
+  // A transient failure must not leave both stores unmarked until the
+  // end of erasure. Retry each marker before any destructive work.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      localStorage.setItem(KEY, ERASING);
+      if (localStorage.getItem(KEY) === ERASING) break;
+    } catch { /* still attempt the next store and removal */ }
+  }
   // Avoid a delayed Preferences.set writing old progress back after removal.
   await Promise.allSettled([pendingMirror, nativeCommit]);
   if (prefs) {
-    try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await prefs.set({ key: KEY, value: ERASING });
+        break;
+      } catch { /* removal may still succeed */ }
+    }
   }
 }
 

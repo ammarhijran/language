@@ -823,6 +823,135 @@ test('an incomplete Preferences reply is not confirmation of an empty mirror', a
   assert.equal(JSON.parse(native.get(key)).settings.lang, 'ja');
 });
 
+// Review finding (December 2026): an erase that could neither mark nor clear
+// the WebView copy leaves the marker only in Preferences. While that store
+// cannot be read, the older lessons must not open.
+test('an unreadable Preferences store with an erase marker keeps old WebView lessons closed', async t => {
+  local.clear();
+  local.set('lisan:v1', JSON.stringify({ settings: { lang: 'uk' }, progress: { tr: { fav: { merhaba: { last: 1 } } } } }));
+  native.set('lisan:v1', '{"erasing":true}');
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?erase-marker-unreadable');
+  assert.equal(await launched.init(), false);
+  launched.flush();
+  await settled();
+  assert.equal(JSON.parse(local.get('lisan:v1')).settings.lang, 'uk', 'the WebView copy is not rewritten while the read is retried');
+  assert.equal(native.get('lisan:v1'), '{"erasing":true}');
+  window.Capacitor.nativePromise = bridge;
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.erasurePending(), true);
+  assert.equal(launched.getSettings().lang, 'tr');
+});
+
+test('a Preferences answer without a value is a failed read, not an empty mirror', async t => {
+  for (const [name, webCopy] of [['with-web', true], ['without-web', false]]) {
+    local.clear();
+    const backup = JSON.stringify({ settings: { lang: 'ar' }, progress: {} });
+    if (webCopy) local.set('lisan:v1', JSON.stringify({ settings: { lang: 'uk' }, progress: {} }));
+    native.set('lisan:v1', webCopy ? '{"erasing":true}' : backup);
+    const before = native.get('lisan:v1');
+    const bridge = window.Capacitor.nativePromise;
+    window.Capacitor.nativePromise = async (...args) => args[1] === 'get' ? {} : bridge(...args);
+    const launched = await import(`../js/store.js?no-value-${name}`);
+    assert.equal(await launched.init(), false, name);
+    launched.flush();
+    await settled();
+    window.Capacitor.nativePromise = bridge;
+    assert.equal(native.get('lisan:v1'), before, name);
+    assert.equal(await launched.init(), true, name);
+    if (webCopy) assert.equal(launched.erasurePending(), true, name);
+    else assert.equal(launched.getSettings().lang, 'ar', name);
+  }
+});
+
+test('a failed WebView read cannot revive the Preferences copy during an interrupted erase', async t => {
+  const key = 'lisan:v1';
+  const marker = '{"erasing":true}';
+  const stale = JSON.stringify({ settings: { onboarded: true }, progress: { tr: { fav: { merhaba: { last: 100 } } } } });
+  local.clear();
+  local.set(key, marker);
+  native.set(key, stale);
+  const getItem = localStorage.getItem;
+  t.after(() => { localStorage.getItem = getItem; });
+  localStorage.getItem = () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?locked-erase-webview');
+  assert.equal(await launched.init(), false);
+  launched.flush();
+  await settled();
+  assert.deepEqual([...local], [[key, marker]], 'nothing is written while the read is retried');
+  assert.equal(native.get(key), stale);
+  localStorage.getItem = getItem;
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.erasurePending(), true);
+  assert.equal(launched.isFav('tr', 'merhaba'), false);
+  await launched.deleteAllData();
+  assert.equal(local.has(key) || native.has(key), false);
+});
+
+test('a retry after a failed WebView read keeps the newer WebView progress', async t => {
+  const key = 'lisan:v1';
+  const newest = JSON.stringify({ settings: { lang: 'ja' }, progress: { tr: { fav: { merhaba: { last: 100 } } } } });
+  local.clear();
+  local.set(key, newest);
+  native.set(key, JSON.stringify({ settings: { lang: 'ar' }, progress: {} }));
+  const getItem = localStorage.getItem;
+  t.after(() => { localStorage.getItem = getItem; });
+  const launched = await import('../js/store.js?locked-after-import');
+  localStorage.getItem = () => { throw new Error('locked'); };
+  assert.equal(await launched.init(), false);
+  localStorage.getItem = getItem;
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'ja');
+  assert.equal(launched.isFav('tr', 'merhaba'), true);
+  assert.equal(local.get(key), newest);
+});
+
+// Review finding (December 2026): a failed read left the snapshot that the
+// module loaded in memory. If both stores changed before the retry, a later
+// edit wrote that stale progress back.
+test('a retry after both copies were cleared starts empty, not from the progress read before', async t => {
+  const key = 'lisan:v1';
+  local.clear();
+  local.set(key, JSON.stringify({ settings: { lang: 'uk', onboarded: true }, progress: { tr: { fav: { merhaba: { last: 100 } } } } }));
+  native.delete(key);
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?stale-memory-cleared');
+  assert.equal(await launched.init(), false);
+  window.Capacitor.nativePromise = bridge;
+  local.clear();
+  native.clear();
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.isFav('tr', 'merhaba'), false);
+  launched.setFav('tr', 'gece', true);
+  launched.flush();
+  await settled();
+  assert.equal(local.get(key)?.includes('merhaba') ?? false, false);
+  assert.equal(native.get(key)?.includes('merhaba') ?? false, false);
+});
+
+test('a retry after the WebView copy was replaced uses the replacement', async t => {
+  const key = 'lisan:v1';
+  local.clear();
+  local.set(key, JSON.stringify({ settings: { lang: 'uk' }, progress: { tr: { fav: { merhaba: { last: 100 } } } } }));
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?stale-memory-replaced');
+  assert.equal(await launched.init(), false);
+  window.Capacitor.nativePromise = bridge;
+  const replacement = JSON.stringify({ settings: { lang: 'ja' }, progress: { tr: { fav: { gece: { last: 200 } } } } });
+  local.set(key, replacement);
+  native.set(key, replacement);
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'ja');
+  assert.equal(launched.isFav('tr', 'merhaba'), false);
+  assert.equal(launched.isFav('tr', 'gece'), true);
+});
+
 function courseContext(t) {
   const previous = globalThis.location;
   const reloaded = [];
@@ -960,7 +1089,10 @@ test('a profile cleared during a Preferences retry cannot be written back on the
   assert.doesNotMatch(native.get(key), /merhaba/);
 });
 
-for (const failure of ['readdir', 'rmdir', 'deleteFile', 'incomplete listing', 'incomplete entry']) {
+for (const failure of [
+  'readdir', 'rmdir', 'deleteFile', 'incomplete listing', 'incomplete entry',
+  'missing root', 'rmdir-noop', 'deleteFile-noop',
+]) {
   test(`private export cleanup failure (${failure}) keeps the erase pending until a retry`, async t => {
     const key = 'lisan:v1';
     const folder = '1796000000000-0123456789abcdef';
@@ -971,6 +1103,10 @@ for (const failure of ['readdir', 'rmdir', 'deleteFile', 'incomplete listing', '
     t.mock.method(window.Capacitor, 'nativePromise', async (name, method, options) => {
       if (name !== 'Filesystem') return bridge(name, method, options);
       if (blocked && method === failure) throw new Error('cache unavailable');
+      if (blocked && failure === method + '-noop') return {};
+      if (blocked && failure === 'missing root' && method === 'readdir' && !options.path) {
+        throw Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+      }
       if (method === 'readdir') {
         if (blocked && failure === 'incomplete listing') return {};
         if (blocked && failure === 'incomplete entry') return { files: [{ name: 'verbuzo-exports' }] };

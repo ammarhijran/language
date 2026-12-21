@@ -158,18 +158,21 @@ export async function clearOldExports({ all = false } = {}) {
       }
       return files;
     } catch (error) {
-      if (!missingFile(error)) failed = true;
+      // An uncreated export directory is normal. The cache root must
+      // always answer, even when empty. A permissions error proves nothing.
+      const absent = path === EXPORTS && (missingFile(error) ||
+        (!error?.code && error?.message === "'readdir' failed because file at 'verbuzo-exports' does not exist."));
+      if (!absent) failed = true;
       return [];
     }
   }
   // The app's export directory does not exist until the first handoff.
   const root = await list('');
-  if (!all || root.some(file => file.name === EXPORTS && file.type === 'directory')) {
-    for (const { name, type } of await list(EXPORTS)) {
-      const stamp = /^(\d{13})-[a-f0-9]{16}$/.exec(name);
-      if (type === 'directory' && stamp && (all || Number(stamp[1]) < cutoff)) {
-        if (!(await clearExport(EXPORTS + '/' + name))) failed = true;
-      }
+  const stamp = /^(\d{13})-[a-f0-9]{16}$/;
+  for (const { name, type } of await list(EXPORTS)) {
+    const match = stamp.exec(name);
+    if (type === 'directory' && match && (all || Number(match[1]) < cutoff)) {
+      if (!(await clearExport(EXPORTS + '/' + name))) failed = true;
     }
   }
 
@@ -180,9 +183,15 @@ export async function clearOldExports({ all = false } = {}) {
     try { await fs.deleteFile({ directory: 'CACHE', path: name }); }
     catch (error) { if (!missingFile(error)) failed = true; }
   }
-  // Normal cleanup is best effort. A confirmed erase must leave the retry
-  // marker in place if a private copy could still contain learner data.
-  if (all && failed) throw new Error('Could not remove exported files. Retry erasing data.');
+  // Normal cleanup is best effort. During erase, verify that both kinds
+  // of file are actually gone even when the plugin claimed success.
+  if (!all) return;
+  const folders = await list(EXPORTS);
+  const files = await list('');
+  if (failed || folders.some(f => f.type === 'directory' && stamp.test(f.name)) ||
+      files.some(f => f.type === 'file' && legacy.test(f.name))) {
+    throw new Error('Could not remove exported files. Retry erasing data.');
+  }
 }
 
 /**
