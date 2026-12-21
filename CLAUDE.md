@@ -3,6 +3,19 @@
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
+## Device input checks on this review branch
+
+- Start with `npm ci` in a clean checkout. An old install retained local edits to two
+  speech plugins that were absent from a fresh build. Run `node scripts/patch-ios-speech.mjs --verify`
+  after syncing and `node --test tests/patch-ios-speech.test.js` with Swift available.
+  Read the skip count. The Swift tests simulate audio callbacks. Test actual sound on hardware.
+- When upgrading either plugin, review the original Swift, wrapper and transformed source
+  before updating the versions and expected hashes. Leave the package licenses in place.
+- Repeat the window checks in both browser engines. Test focus loss with a dialog open.
+  A system panel can cover a WebView without hiding it or sending a pause event.
+- Older integration notes describe main at the time. This branch includes the watch
+  companion and both speech changes. It has no effect on existing installations.
+
 ## Erase recovery checks from 21 December
 
 - Reproduce a failed native read, replace or clear both stores, retry, then edit a setting.

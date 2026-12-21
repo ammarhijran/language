@@ -68,7 +68,7 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
   voices.push({ lang: 'ar-EG', name: 'Second Egyptian', voiceURI: 'eg2', localService: true });
   const events = new Map();
   const mock = window.mock = {
-    mic: 'denied', notify: 'denied', starts: 0, stops: 0, clips: 0, released: 0, pending: {},
+    mic: 'denied', notify: 'denied', starts: 0, stops: 0, prompts: 0, spoken: 0, clips: 0, released: 0, pending: {},
     emit(event, detail) { for (const fn of events.get(event) || []) fn(detail); },
     background() { this.emit(os === 'ios' ? 'pause' : 'appStateChange', { isActive: false }); },
     // The learner can only tap again once the app is back in front.
@@ -116,9 +116,10 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
           if (mock.holdModel) return new Promise(resolve => { mock.finishModel = resolve; });
           break;
         case 'SpeechRecognition.available': return { available: true };
-        case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
+        case 'SpeechRecognition.getSupportedLanguages': return { languages: mock.languages ?? locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
         case 'SpeechRecognition.requestPermissions':
+          mock.prompts++;
           if (mock.mic === 'pending') return new Promise(resolve => { mock.allow = () => resolve({ speechRecognition: 'granted' }); });
           return { speechRecognition: mock.mic };
         case 'SpeechRecognition.start':
@@ -175,10 +176,10 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
   };
 }
 
-async function openPhone(browser, os, lockedStore) {
-  const { width, height, ua } = phones[os];
+async function openApp(browser, os, { lockedStore, profile = phones[os], desktop = false } = {}) {
+  const { width, height, ua } = profile;
   const ctx = await browser.newContext({
-    viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
+    viewport: { width, height }, userAgent: ua, isMobile: !desktop, hasTouch: !desktop,
     serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
   });
   const p = await ctx.newPage();
@@ -199,7 +200,7 @@ async function openPhone(browser, os, lockedStore) {
 
 // Exercise the packaged lesson header without changing the profiles used for screenshot pairs.
 async function checkLessonHeader(browser, os) {
-  const { p, ctx, problems } = await openPhone(browser, os);
+  const { p, ctx, problems } = await openApp(browser, os);
   try {
     await p.goto(site + '/#/practice/flashcard/all');
     const head = p.locator('.session-head');
@@ -235,7 +236,7 @@ async function checkLessonHeader(browser, os) {
 
 async function checkInterruptedErase(browser, os) {
   for (const storage of ['Preferences', 'WebView']) {
-    const { p, ctx, problems } = await openPhone(browser, os, storage);
+    const { p, ctx, problems } = await openApp(browser, os, { lockedStore: storage });
     try {
       await p.goto(site + '/');
       await p.getByText(/couldn’t check your saved progress/).waitFor();
@@ -288,7 +289,14 @@ function phoneActions(p) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
-  return { button, go };
+  async function chooseLanguage(code) {
+    await go('language');
+    await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
+    await p.waitForURL('**/#/');
+    await p.locator('.lang-pill [lang=' + code + ']').waitFor();
+    await p.locator('#boot').waitFor({ state: 'detached' });
+  }
+  return { button, go, chooseLanguage };
 }
 
 const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.evaluate(detail => {
@@ -302,7 +310,7 @@ const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.eval
 // Exercise a watch request in a separate paired iPhone profile so a test
 // round cannot leak into the phone screenshot or transfer fixtures.
 async function checkWatch(browser) {
-  const { ctx, p, problems } = await openPhone(browser, 'ios');
+  const { ctx, p, problems } = await openApp(browser, 'ios');
   const { button, go } = phoneActions(p);
   try {
     await go('');
@@ -418,11 +426,167 @@ async function checkWatch(browser) {
   } finally { await ctx.close(); }
 }
 
+async function checkDialogKeys(p, selector) {
+  const dialog = p.locator(selector);
+  const before = p.url();
+  const accepted = await p.evaluate(() => {
+    const escape = flags => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...flags });
+      if (flags.keyCode) Object.defineProperty(event, 'keyCode', { value: flags.keyCode });
+      return document.activeElement.dispatchEvent(event);
+    };
+    // A blocked Escape and a handled dismissal both preventDefault. Count
+    // attempted navigation before the browser can apply queued Back calls.
+    let backs = 0;
+    history.back = () => { backs++; };
+    const ime = [escape({ isComposing: true }), escape({ keyCode: 229 })];
+    document.hasFocus = () => false;
+    const blurred = escape({});
+    mock.emit('backButton', { canGoBack: true });
+    delete document.hasFocus;
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    const hidden = escape({});
+    delete document.hidden;
+    mock.emit('appStateChange', { isActive: false });
+    const covered = escape({});
+    mock.emit('backButton', { canGoBack: true });
+    mock.foreground();
+    mock.background();
+    const paused = escape({});
+    mock.foreground();
+    const held = escape({ repeat: true });
+    delete history.back;
+    return { ime, blurred, hidden, covered, paused, held, backs };
+  });
+  assert.deepEqual(accepted, { ime: [true, true], blurred: false, hidden: false, covered: false, paused: false, held: false, backs: 0 });
+  assert.ok(await dialog.isVisible());
+  assert.equal(p.url(), before);
+  await p.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+}
+
+// Candidate confirmation may use isComposing or key code 229 after
+// compositionend. Only the subsequent ordinary Enter should submit.
+async function checkJapaneseInput(p, go) {
+  const recent = () => p.evaluate(() => JSON.parse(localStorage.getItem('lisan:nav') || '{}').recent?.ja || []);
+  for (const [route, selector] of [['search', '.search-view'], ['phrases', '.phrasebook']]) {
+    await go(route);
+    const field = p.locator(selector + ' .search-bar input');
+    await field.focus();
+    const before = await recent();
+    const url = p.url();
+    await field.evaluate(input => {
+      input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      input.value = 'にほんご';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+    });
+    await p.waitForTimeout(220); // Longer than the search debounce.
+    assert.equal(p.url(), url, route + ' must not route partial text');
+    assert.deepEqual(await recent(), before);
+    assert.ok(await field.evaluate(input => document.activeElement === input));
+    await field.evaluate(input => {
+      input.value = '日本語';
+      input.dispatchEvent(new CompositionEvent('compositionend', { data: input.value, bubbles: true }));
+      input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      const key = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+      Object.defineProperty(key, 'keyCode', { value: 229 });
+      input.dispatchEvent(key);
+    });
+    assert.ok(await field.evaluate(input => document.activeElement === input));
+    assert.deepEqual(await recent(), before);
+    await field.press('Enter');
+    assert.ok(await field.evaluate(input => document.activeElement !== input));
+    assert.ok(decodeURIComponent(p.url()).endsWith('/日本語'));
+    await p.locator(selector + ' .phrase-row').filter({ hasText: '日本語' }).first().waitFor();
+    assert.deepEqual(await recent(), ['日本語']);
+  }
+}
+
+// Resize the same scene. Keep phone comparison images independent of these
+// synthetic tablet and pointer checks, which use the packaged iOS assets.
+async function checkWindows(browser, desktop) {
+  const model = desktop ? 'mac' : 'ipad';
+  const profile = desktop
+    ? { width: 1440, height: 900, ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15' }
+    : { width: 744, height: 1133, ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' };
+  const { ctx, p, problems } = await openApp(browser, 'ios', { profile, desktop });
+  const { button, go, chooseLanguage } = phoneActions(p);
+  const resize = async (width, height) => {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const error = await p.evaluate(() => {
+      const menu = document.querySelector('.tabbar');
+      const rail = menu.getBoundingClientRect();
+      const content = document.querySelector('main').getBoundingClientRect();
+      if (document.documentElement.scrollWidth > innerWidth + 1) return 'horizontal overflow';
+      if (innerWidth >= 1000 && innerHeight >= 520) {
+        if (rail.right > content.left || rail.left < 0) return 'column overlap';
+      } else if (Math.abs(rail.bottom - innerHeight) > 1) return 'tabs off screen';
+      if (menu.children.length !== 5) return 'missing tabs';
+      for (const link of menu.children) {
+        const box = link.getBoundingClientRect();
+        const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        if (!link.contains(middle) || box.height < 48 || box.width < 48) return link.hash + ' unreachable';
+      }
+      return null;
+    });
+    assert.equal(error, null, model + ' ' + width + 'x' + height + ' ' + error);
+  };
+  try {
+    await go('');
+    const sizes = desktop
+      ? [[1280, 800], [1024, 500], [780, 640], [1440, 900]]
+      : [[320, 660], [744, 1133], [768, 1024], [820, 1180], [834, 1194], [1024, 1366], [1032, 1376], [1366, 1024]];
+    for (const size of sizes) await resize(...size);
+    if (output) await p.screenshot({ path: path.join(output, 'devices', model + '-home.png') });
+    const open = p.locator('.top-settings');
+    await open.focus();
+    await p.keyboard.press('Enter');
+    await p.locator('.panel').waitFor();
+    assert.equal(await requestPractice(p), false, 'settings owns the window');
+    await p.keyboard.press('Tab');
+    assert.ok(await p.evaluate(() => !!document.activeElement.closest('.panel')));
+    await checkDialogKeys(p, '.panel');
+    await p.waitForFunction(() => document.activeElement.matches('.top-settings'));
+
+    await p.locator('.top-search').click();
+    const input = p.locator('.search-bar input');
+    await input.fill('merhaba');
+    await resize(320, 660);
+    await resize(profile.width, profile.height);
+    assert.equal(await input.inputValue(), 'merhaba');
+    assert.equal(await requestPractice(p), false, 'cannot discard a search draft');
+    await input.press('Enter');
+    await p.locator('.search-results a[href="#/word/merhaba"]').first().waitFor();
+
+    await go('read/first-day-introduction');
+    for (const [w, h] of [[744, 1133], [1366, 1024]]) {
+      await resize(w, h);
+      await p.waitForFunction(expected => {
+        const reader = document.querySelector('[style*="--read-bottom"]');
+        return reader?.style.getPropertyValue('--read-bottom') === expected;
+      }, w === 744 ? '64px' : '0px');
+    }
+    // An unsupported course language must leave the microphone closed.
+    await go('speak/drill');
+    await p.evaluate(() => { mock.languages = ['ja-JP']; });
+    await button('Speak now').click();
+    await p.getByText(/doesn’t support this language/).waitFor();
+    assert.deepEqual(await p.evaluate(() => [mock.starts, mock.prompts]), [0, 0]);
+
+    await chooseLanguage('ja');
+    await checkJapaneseInput(p, go);
+    assert.deepEqual(problems, []);
+    console.log(model, 'resize, keyboard, Japanese composition, reading and missing course speech checked');
+  } finally { await ctx.close(); }
+}
+
 async function check(browser, os) {
   verifyBundle(os);
   await checkInterruptedErase(browser, os);
   await checkLessonHeader(browser, os);
-  const { p, ctx, width, height, problems, simulateOffline } = await openPhone(browser, os);
+  const { p, ctx, width, height, problems, simulateOffline } = await openApp(browser, os);
   const screens = {};
   const paired = new Map();
   const setOffline = offline => {
@@ -432,7 +596,7 @@ async function check(browser, os) {
       window.dispatchEvent(new Event(value ? 'offline' : 'online'));
     }, offline);
   };
-  const { button, go } = phoneActions(p);
+  const { button, go, chooseLanguage } = phoneActions(p);
   const shot = async (name, compare = false) => {
     await p.evaluate(() => document.fonts.ready);
     // Learn draws the trail in an animation frame after ResizeObserver.
@@ -539,13 +703,6 @@ async function check(browser, os) {
   await p.evaluate(n => mock.emit('localNotificationActionPerformed', { actionId: 'tap', notification: n }), pending[0]);
   await p.waitForURL('**/#/review');
 
-  async function chooseLanguage(code) {
-    await go('language');
-    await p.locator('.lang-card').filter({ has: p.locator('[lang=' + code + ']') }).click();
-    await p.waitForURL('**/#/');
-    await p.locator('.lang-pill [lang=' + code + ']').waitFor();
-    await p.locator('#boot').waitFor({ state: 'detached' });
-  }
   for (const code of ['uk', 'ja', 'ar']) {
     await chooseLanguage(code);
     await go('settings/audio');
@@ -736,6 +893,8 @@ async function check(browser, os) {
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    await checkWindows(browser, false);
+    await checkWindows(browser, true);
     await checkWatch(browser);
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);

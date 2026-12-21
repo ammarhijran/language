@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- On iOS, speaking practice checks microphone access and the audio input before recording. Leaving the app stops recording. A late playback callback can no longer finish a newer word.
+- On phones, tablets and computers, keyboard shortcuts leave the current dialog open when the app loses focus.
+
 - This review build includes seven offline Arabic cards for Apple Watch. A paired iPhone can open Practice from an idle tab. Lessons, recordings, recall rounds and drafts stay in place. The shortcut does not start a lesson or send progress.
 - The local iOS launch script accepts a booted iPad as well as an iPhone.
 

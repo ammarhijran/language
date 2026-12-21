@@ -8,6 +8,19 @@ Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `
 
 ## On the Mac
 
+Run `npm ci` after switching branches. This installs the reviewed speech changes.
+The beta script also verifies them after CocoaPods runs. For a manual build use
+`node scripts/patch-ios-speech.mjs --verify` after `npx cap sync ios`. If the check
+fails, retry in a clean checkout with its lockfile. Review any dependency upgrade
+before building with it.
+
+On a real device, deny each of speech and microphone access, then allow both and
+try again. Test a missing input and disconnect a Bluetooth headset during practice.
+Check for a stopped microphone when leaving the app or taking a call. A normal
+stop closes the microphone immediately and allows up to two seconds for the final
+transcript. Try another word immediately. Check that a late callback cannot end
+the new attempt. Listen to the sample voices separately to assess their quality.
+
 Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use Xcode 26 or later with watchOS support, the iOS simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone or iPad. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.

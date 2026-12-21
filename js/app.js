@@ -458,12 +458,21 @@ if (hasPlugin('App')) {
   }).catch(() => {});
 }
 
+// A system panel can cover a visible WebView. Ignore its hardware shortcuts
+// before document-level dialog handlers can dismiss the screen underneath.
+const windowActive = () => !paused && !document.hidden && document.hasFocus();
+window.addEventListener('keydown', event => {
+  if (isComposingKey(event) || windowActive()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
 // Android's back button / gesture: close an open dialog first, otherwise go
 // back a screen; only the home screen (or the welcome screen) leaves the app.
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
-  if (paused || document.hidden || !document.hasFocus() || store.erasurePending()) return;
+  if (!windowActive() || store.erasurePending()) return;
   const dialog = topDialog();
   const { name, params } = parse();
   // Welcome steps 2-4: back means the previous step, not leaving the app.
@@ -490,7 +499,7 @@ function watchPractice(event) {
   const request = event.detail;
   if (!event.cancelable || event.defaultPrevented || request?.action !== 'practice' ||
       request.value !== 0 || Object.keys(request).length !== 2) return;
-  if (paused || document.visibilityState !== 'visible' || !document.hasFocus() ||
+  if (!windowActive() || document.visibilityState !== 'visible' ||
       !ctx.settings.onboarded || store.erasurePending() || speech.nativeAudioBusy()) return;
 
   // Only navigate from idle tab roots. Block the gap between a new address
