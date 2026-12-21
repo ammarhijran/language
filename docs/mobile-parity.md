@@ -43,13 +43,17 @@ Use a test profile with synthetic progress on each phone. Use the [iOS beta guid
 
 On Android and iOS, a pending erase marker in either store takes priority over saved lessons. If a read fails before Verbuzo can rule out an erase, the startup screen offers **Try again**. A missing `value` in a Preferences reply is a failed read. An explicit `null` means there is no native copy. With no erase pending, valid WebView progress takes priority and the native mirror can recover a missing or damaged copy.
 
-Run `node --test tests/store.test.js` to exercise interrupted deletion and failed reads. The mobile check also runs the two marker scenarios against simulated Android and iOS bridges. To reproduce them separately, place a deletion marker in one store and sample lessons in the other. Block access to the marker, restart and check that neither setup nor lessons open. Restore access and retry. The pending erase must finish. Swap the stores and repeat. Then repeat without a marker and check that the saved lessons return.
+Run `node --test tests/store.test.js tests/wordlist.test.js` to exercise interrupted deletion and failed reads. The mobile check also runs the two marker scenarios against simulated Android and iOS bridges. To reproduce them separately, place a deletion marker in one store and sample lessons in the other. Block access to the marker, restart and check that neither setup nor lessons open. Restore access and retry. The pending erase must finish. Swap the stores and repeat. Then repeat without a marker and check that the saved lessons return.
 
 Verbuzo checks pending reminder IDs, messages, review routes and scheduled time markers through the local notification plugin. Android reports its stored schedules. Actual delivery still depends on the phone. If a change fails, earlier reminders may remain active. Check notification access and choose **Refresh reminders** in Settings. The app retries cleanup on the next launch. Switching reminders off requests cancellation even when the pending list is unreadable.
 
 Android routes codes above 128 Ki characters through **Save as file**. This keeps large text out of Android clipboard and share transactions. Smaller codes retain the direct text controls.
 
 If the WebView runs out of storage, a confirmed sync merge on either phone can use Capacitor Preferences. Verbuzo reads the merged copy back and removes the outdated WebView snapshot before reporting success. A concurrent edit cancels the merge. If the device cannot verify recovery, export a backup before leaving the app. A full backup restore still needs enough WebView space to replace the existing profile. Browser sync also requires local storage.
+
+In the mobile comparison, save a sync file, deny cleanup of its private directory, then allow cleanup and deny removal of the Preferences copy. Each failure must leave the retry screen available. Permit the final attempt and check that the older cache file, the private directory and the saved word are all gone. Missing files count as removed. A missing bridge or denied cache listing needs a retry.
+
+If neither copy accepts a marker, the next launch may have no record of the request. Keep the app open until deletion succeeds. Before testing the website, close other tabs that might still have this profile in memory.
 
 A confirmed erase blocks further progress writes, waits for outstanding native writes and replaces stored progress with an erase marker before removal. A failed removal prompts for a retry. Reopening the app resumes a marked erase before loading lessons. If the OS denies all storage access, clear the app or site data in device settings. Externally saved files and operating system backups remain under the learner's control.
 

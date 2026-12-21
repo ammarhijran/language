@@ -3,6 +3,18 @@
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
+## Erase recovery checks from 21 December
+
+- Reproduce a failed native read, replace or clear both stores, retry, then edit a setting.
+  Check the bytes written to both stores. An empty Welcome screen alone cannot prove the
+  app discarded the previous profile.
+- Use the paired phone test to exercise a blocked temporary file followed by a blocked
+  Preferences removal. Test an absent folder, a malformed listing and a denied listing
+  separately. Normal startup cleanup is best effort. A requested erase must report failure.
+- The retry marker needs one writable store. Simultaneous denial can prevent durable
+  recording of an erase request. Another open website tab can still write an old snapshot.
+  Test multiple live tabs and recovery after a browser suspension before relying on that case.
+
 ## What it is
 
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build

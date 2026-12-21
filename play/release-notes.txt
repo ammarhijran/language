@@ -1,4 +1,5 @@
 <en-US>
 If you close Verbuzo while erasing your data, the app checks for unfinished deletion before opening your lessons again. If it cannot check your saved progress, use Try again to repeat the check.
+If a temporary export cannot be removed, Retry erasing data lets you finish the cleanup.
 In narrow windows, lesson progress and the question count stay visible even with extra-large text, a combo and XP on screen.
 </en-US>

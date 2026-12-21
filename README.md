@@ -115,7 +115,11 @@ Merge rules
 - **Words:** the most recently reviewed copy of each word wins. At an identical timestamp, deletion wins over review. Two reviews use the higher repetition count first, then a stable tie-break so both devices agree. Unmarking a word or removing a goal is kept as a tombstone, so it survives syncing.
 - **Daily activity, XP and counters:** kept per device (G-counter CRDTs) and added up, so practice on two devices on the same day counts fully, and syncing in any order or repeatedly never double-counts.
 - **Badges:** combined. A reward is never paid twice.
-- **Reset progress** stays on the device where you use it; **Erase all data** (Settings) erases everything on that device.
+- **Reset progress** applies to the current course on this device. **Erase all data** in Settings
+  removes local progress and checks temporary export files on the phone. Close other Verbuzo
+  browser tabs first. An older tab can save its previous progress again.
+  If removal fails, keep the app open, free up space or unlock storage and choose **Retry erasing data**.
+  Files you saved or sent elsewhere and device backups need separate cleanup.
 
 Every code is checked before merging: malformed or absurd values are dropped, so a damaged or crafted code can't break the app.
 
