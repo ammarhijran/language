@@ -384,15 +384,23 @@ export async function init() {
   if (wiped) return true;
   if (value !== null && typeof value !== 'string') return false;
   if (value === ERASING) { beginErase(); return true; }
+  // Memory follows what this try found, never the snapshot read at module
+  // load: both copies may have changed or gone since an earlier failed try.
+  if (problem === 'blocked') setProblem(null);
+  gen++;
   if (web) {
-    if (invalidLocal) { state = web; gen++; invalidLocal = false; }
+    state = web;
+    invalidLocal = false;
     if (!value) {
       mirrorDirty = true;
       mirrorNow();
     }
-  } else if (value) {
-    try { state = readSnapshot(value); } catch { return true; } // no readable copy
-    gen++;
+    return true;
+  }
+  let mirror = null;
+  if (value) { try { mirror = readSnapshot(value); } catch { /* no readable copy */ } }
+  state = mirror ?? fresh();
+  if (mirror) {
     try {
       localStorage.setItem(KEY, value);
       invalidLocal = false;
@@ -949,7 +957,7 @@ export async function deleteAllData() {
       } catch { failed = true; }
     }
   } catch { failed = true; }
-  await clearOldExports({ all: true });
+  if (!(await clearOldExports({ all: true }))) failed = true; // an export copy is still in the app's folder
   // If the local marker could not be written, first remove the old local
   // snapshot. Keep the native marker in place if that too is blocked.
   try {

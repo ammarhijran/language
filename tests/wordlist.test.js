@@ -266,13 +266,31 @@ test('erasing all device data includes recent export copies inside the app', asy
   const fresh = Date.now() + '-0000000000000003';
   const removed = [];
   window.Capacitor.nativePromise = async (_, method, options) => {
-    if (method === 'readdir') return { files: [fresh, 'other'].map(name => ({ name, type: 'directory' })) };
+    if (method === 'readdir') return { files: [fresh, 'other'].filter(name => !removed.includes('verbuzo-exports/' + name)).map(name => ({ name, type: 'directory' })) };
     if (method === 'rmdir') removed.push(options.path);
   };
   try {
     await deleteAllData();
     assert.deepEqual(removed, ['verbuzo-exports/' + fresh]);
   } finally { window.Capacitor.nativePromise = real; }
+});
+
+// Review question (December 2026): an export folder that cannot be removed
+// must not let Erase all data report success.
+test('erasing reports a failure when an export copy stays behind', async t => {
+  emptyStorage(t);
+  const { deleteAllData } = await import('../js/store.js');
+  const real = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = real; });
+  const fresh = Date.now() + '-0000000000000004';
+  let stuck = true;
+  window.Capacitor.nativePromise = async (_, method, options) => {
+    if (method === 'readdir') return { files: stuck && options.path ? [{ name: fresh, type: 'directory' }] : [] };
+    if (method === 'rmdir') { if (stuck) throw new Error('busy'); }
+  };
+  await assert.rejects(deleteAllData(), /retry/i);
+  stuck = false;
+  await deleteAllData();
 });
 
 test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and recent files alone', async t => {

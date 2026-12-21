@@ -843,6 +843,50 @@ test('a retry after a failed WebView read keeps the newer WebView progress', asy
   assert.equal(local.get(key), newest);
 });
 
+// Review finding (December 2026): a failed read left the snapshot that the
+// module loaded in memory. If both stores changed before the retry, a later
+// edit wrote that stale progress back.
+test('a retry after both copies were cleared starts empty, not from the progress read before', async t => {
+  const key = 'lisan:v1';
+  local.clear();
+  local.set(key, JSON.stringify({ settings: { lang: 'uk', onboarded: true }, progress: { tr: { fav: { merhaba: { last: 100 } } } } }));
+  native.delete(key);
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?stale-memory-cleared');
+  assert.equal(await launched.init(), false);
+  window.Capacitor.nativePromise = bridge;
+  local.clear();
+  native.clear();
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.isFav('tr', 'merhaba'), false);
+  launched.setFav('tr', 'gece', true);
+  launched.flush();
+  await settled();
+  assert.equal(local.get(key)?.includes('merhaba') ?? false, false);
+  assert.equal(native.get(key)?.includes('merhaba') ?? false, false);
+});
+
+test('a retry after the WebView copy was replaced uses the replacement', async t => {
+  const key = 'lisan:v1';
+  local.clear();
+  local.set(key, JSON.stringify({ settings: { lang: 'uk' }, progress: { tr: { fav: { merhaba: { last: 100 } } } } }));
+  const bridge = window.Capacitor.nativePromise;
+  t.after(() => { window.Capacitor.nativePromise = bridge; });
+  window.Capacitor.nativePromise = async () => { throw new Error('locked'); };
+  const launched = await import('../js/store.js?stale-memory-replaced');
+  assert.equal(await launched.init(), false);
+  window.Capacitor.nativePromise = bridge;
+  const replacement = JSON.stringify({ settings: { lang: 'ja' }, progress: { tr: { fav: { gece: { last: 200 } } } } });
+  local.set(key, replacement);
+  native.set(key, replacement);
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'ja');
+  assert.equal(launched.isFav('tr', 'merhaba'), false);
+  assert.equal(launched.isFav('tr', 'gece'), true);
+});
+
 function courseContext(t) {
   const previous = globalThis.location;
   const reloaded = [];

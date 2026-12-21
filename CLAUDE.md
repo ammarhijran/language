@@ -471,7 +471,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   progress; the WebView copy is now re-read on every try. Any failed or malformed read of
   either store now means Try again (an always-blocked store would keep the app at Try again;
   accepted, as for the only copy). Not ported: Codex's deferred load (the device id is still
-  made at module load from the old copy; the finished erase removes it). (4) The lesson meter
+  made at module load from the old copy; the finished erase removes it). Second round: memory
+  kept the snapshot read at module load after a failed try, so if both copies were cleared or
+  replaced before the retry, an edit wrote it back; `init()` now always sets `state` from what
+  that try read (or `fresh()`). Erase also re-reads the export folder and fails (retry) if a
+  stamped folder is left; a finished share's copy still lasts up to ten minutes or until the
+  next launch, as privacy.html says. (4) The lesson meter
   collapsed in a narrow iPad window with the inset and large text: `.session-head` is a size
   container (compact by its own width, 368 px), wraps, and the meter keeps 40 px, so phones
   without the inset look exactly as before. Codex's parity checks (blocked reads, the lesson

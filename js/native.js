@@ -131,9 +131,12 @@ async function drainExportWrites() {
   }
 }
 
-/** Recover from a killed WebView or a suspended timer without touching unrelated cache files. */
+/**
+ * Recover from a killed WebView or a suspended timer without touching unrelated cache files.
+ * With `all` (Erase all data), resolves to false if an export folder is still there afterwards.
+ */
 export async function clearOldExports({ all = false } = {}) {
-  if (!hasPlugin('Filesystem')) return;
+  if (!hasPlugin('Filesystem')) return true;
   if (all) {
     cancelExports();
     await drainExportWrites();
@@ -157,6 +160,11 @@ export async function clearOldExports({ all = false } = {}) {
       await fs.deleteFile({ directory: 'CACHE', path: name }).catch(() => {});
     }
   } catch { /* Cache unavailable. */ }
+  if (!all) return true;
+  try {
+    const { files } = await plugin('Filesystem').readdir({ directory: 'CACHE', path: EXPORTS });
+    return !files.some(({ name, type }) => type === 'directory' && /^\d{13}-[a-f0-9]{16}$/.test(name));
+  } catch { return true; } // the folder is gone
 }
 
 /**
