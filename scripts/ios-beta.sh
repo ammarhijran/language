@@ -69,12 +69,12 @@ if [[ $mode == simulator || $mode == launch ]]; then
     device=${SIMULATOR_UDID:-booted}
     # Resolve the selected simulator before building and never target a connected phone.
     udid=$(xcrun simctl list devices booted | awk -v device="$device" '
-      /iPhone/ && /[(]Booted[)]/ {
+      /iPhone|iPad/ && /[(]Booted[)]/ {
         id = $(NF - 1)
         gsub(/[()]/, "", id)
         if (device == "booted" || id == device) print id
       }')
-    [[ $udid =~ ^[0-9a-fA-F-]{36}$ ]] || fail "Boot one iPhone in Simulator or set SIMULATOR_UDID to select one booted iPhone."
+    [[ $udid =~ ^[0-9a-fA-F-]{36}$ ]] || fail "Boot one iPhone or iPad in Simulator or set SIMULATOR_UDID to select one."
     destination="platform=iOS Simulator,id=$udid"
   fi
   derived="${PHONE_SIMULATOR_DERIVED_DATA:-$root/Simulator}"

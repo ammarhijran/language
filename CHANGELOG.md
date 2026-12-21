@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- This review build includes seven offline Arabic cards for Apple Watch. A paired iPhone can open Practice from an idle tab. Lessons, recordings, recall rounds and drafts stay in place. The shortcut does not start a lesson or send progress.
+- The local iOS launch script accepts a booted iPad as well as an iPhone.
+
 - On the website, erasing your data prompts other updated Verbuzo tabs to cancel pending saves and reload.
 
 - A phone that cannot reach its saved progress or temporary exports asks you to retry deletion. A retry checks both progress copies again, including changes made while the app was waiting. The app checks for any remaining export folders and old backup files before reporting success.
