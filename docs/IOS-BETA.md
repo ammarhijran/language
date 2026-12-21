@@ -2,7 +2,7 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Later candidates come from `main`. The iPad window adjustments in `b2044b6` and the startup recovery checks below need a newer build. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
@@ -13,6 +13,10 @@ From the repository root, run `scripts/ios-beta.sh launch`. This installs the pr
 Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
 
 ## Test this build
+
+- On iPadOS 26 or later, compare full screen with a narrow resizable window. Check the header, setup Back, lesson close, Settings title and Show mode counter against the three window buttons. Try all orientations and check pointer access to the menu bar. Full screen and iPhone should have no extra left gap.
+- Choose extra-large text and start a lesson with both XP and a combo showing. Narrow the window and expand it again. The progress meter must stay visible, the close button reachable and the count on one line. The chips or the count may move to another row. Check the reading order with VoiceOver.
+- With sample progress, relaunch offline and then test an interrupted erase on a disposable installation. Use the [storage fault checks](mobile-parity.md#recovery-and-transfer-limits) for startup failures.
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.

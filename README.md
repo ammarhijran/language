@@ -173,11 +173,13 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 | Keeping the screen on while audio plays | Screen Wake Lock API | `@capacitor-community/keep-awake` |
 | Saving a backup or word list | download | share sheet (`@capacitor/filesystem` + `@capacitor/share`) |
 
+If a phone cannot read your saved progress at launch, choose **Try again**. Verbuzo checks for an unfinished **Erase all data** request before opening lessons. Check device storage if the message persists. Clearing app data removes local progress.
+
 [Compare the two app bundles and run the device checks](docs/mobile-parity.md).
 
 ### Getting a build
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
+- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs on `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
 - **iOS:** every push compiles the app for the iOS Simulator to prove it builds. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself

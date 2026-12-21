@@ -267,15 +267,19 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 ## Store launch (in progress)
 
+- **21 December 2026 handoff.** Play closed testing is on 453 (1.0.0, `b2044b6`), reported
+  live since 19 December. TestFlight builds 1 and 2 predate the latest phone and iPad changes.
+  Check the last processed Apple number before selecting the next one. The records below are
+  dated milestones. A branch build or new draft release notes do not change the live versions.
+
 - Google Play (as of 24 November 2026): verifications passed, the upload key (alias
   `lisan-upload`) and its four repository secrets are set, and build 206 (1.0.0) is approved on
   Closed testing, track Alpha. Testers join through a Google Group: give them the group's
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
-  permission. Production needs 12 testers for 14 days (new personal account). The App Store is
-  on hold (no budget for the programme yet).
-- On Play on 6 December 2026 (since replaced by 296, 309, 316 and now 330, below): build 281 (1.0.0; no word cut in two at any width; commit
-  bec9f56; .aab SHA-256 d1623035...0b3f6dc) is live on the closed test; the 12-tester requirement is met (9 December), and the
-  14 days of a continuous closed test are what remain before production access.
+  permission. Production needs 12 testers for 14 days (new personal account). Apple enrollment was pending then. See the December internal testing history below.
+- On Play on 6 December 2026 (followed by 296, 309, 316, 330 and later releases below): build 281 (1.0.0; no word cut in two at any width; commit
+  bec9f56; .aab SHA-256 d1623035...0b3f6dc) went live on the closed test. On 9 December
+  the count reached 12 testers. Check Play Console for continuous participation and production access.
   The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
   bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
   both labelled AI-made in Play's AI declaration; the screenshots are not) and the listing text
@@ -284,17 +288,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   listing changes while a build is in review would restart that review: wait for it to go live.
 - Build 296 (12 December; the `work` merge: Quick recall, safer backup restore, reminder and
   sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) was reported to App for
-  upload and review under the owner's rule. It is the first of the 2-3 closed-test updates.
+  upload and review under the owner's rule. It was the first update in this closed-test series.
   App uploaded it and sent it for review the same day (.aab SHA-256 ace710dd...b356db96; notes
-  as committed; only the usual missing-deobfuscation warning). It passed review and is live
-  (13 December), replacing 281 on the closed test.
+  as committed; only the usual missing-deobfuscation warning). It passed review and went live
+  on 13 December, replacing 281 on the closed test.
 - Build 309 (13 December; the voice settings from `work`; commit 5444e86; run 49037825976,
-  bundle artifact 16644125624; .aab SHA-256 62b93666...7067247f) passed review and is live the
+  bundle artifact 16644125624; .aab SHA-256 62b93666...7067247f) passed review and went live the
   same day, the second closed-test update.
 - Build 316 (13 December; the `ios/testflight` merge: Support page, microphone fixes; commit
   0298a41; run 49045222955, bundle artifact 16647380855; .aab SHA-256 f06988d4...0fda6731) was
-  uploaded and sent for review the same day and passed review: it is the live closed-test
-  release (13 December), the third update in the 14-day window.
+  uploaded, reviewed and released on 13 December as the third update in the 14-day window.
 - How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
   November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
   went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
@@ -363,7 +366,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   from `APPLE_TEAM_ID`, no API key needed; it archives only committed files at HEAD and
   uploads as internal-testing only) and `docs/IOS-BETA.md`; the workflow route now needs a
   `build_number` input and pinned action SHAs. Also `support.html` (shipped in the app and on
-  Pages, linked from Settings; the support URL for the stores once Pages serves it), iOS speech
+  Pages, linked from Settings and used for store support), iOS speech
   that checks the locale and waits for both permissions and never leaves the microphone on,
   `UIRequiredDeviceCapabilities` arm64, and the comparison page's eight FLEURS (CC BY 4.0)
   human recordings. The preferred route is a local Mac archive by App on the owner's word.
@@ -371,8 +374,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   iOS build 1 (1.0.0, main 0298a41) was archived on the owner's Mac by App with team
   3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
   distribution; two more testers invited). Its first upload stopped on a Mac network drop
-  with nothing sent; the retry went through. iOS build numbers are their own series, not
-  the Android run number: the next upload needs build 2 or higher. Support URL
+  with nothing sent; the retry went through. iOS has its own build numbers.
+  See the 14 December note for build 2. Support URL
   https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
   iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
   of build 1 is the first real-phone check (the list sent to App: audio per course, both
@@ -386,16 +389,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   stages shared files as temporary copies cleaned up after ten minutes (privacy.html says so),
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
-  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; the next is
-  build 3. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
-  `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
-  practice recovered, search kept under Settings); both are unreviewed here. Check the remote
-  branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
+  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; check before reserving build 3.
+  On 16 December, 9e764b50 (`parity/shared-mobile`) and c86654d (`parity/iphone-features`)
+  were unmerged. The 774f2e1 port below now covers the voice, quiet practice and search changes.
+  Check the remote branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
-  text to paste, and the file now holds it. A merge made outside this session still needs new
+  text to paste. The file changes with each subsequent release. A merge made outside this session still needs new
   release notes when it changes the app: check the file after every merged PR. Bundle 330
   (run 49249230811; .aab SHA-256 c19f679a...) passed review with the hand-pasted notes and
-  was released to the closed test on 14 December, 12:47: the live release, the fourth update
+  was released to the closed test on 14 December at 12:47 as the fourth update
   in the 14-day window. When a bundle's own notes are wrong, App can paste corrected text
   (matched by SHA-256 against the committed file); no rebuild is needed.
 - Porting Codex's iPhone work (from 17 December; the owner, relayed by App: "Codex ran out of
@@ -405,13 +407,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   playback, voices, storage and erase, layout and input; (2) startup speed, in two or three
   pieces with words and monkey; (3) iPhone and iPad native: programmatic scene, iPad and Apple
   silicon, haptics, simulator CI, release jobs limited to main; (4) Apple Watch last, only after
-  the owner decides (new target and App ID, privacy answers). Held for the owner's yes: store
-  listing, STORE.md and privacy text. Review hardest: `scripts/patch-ios-speech.mjs`, which
+  the owner decides (new target and App ID, privacy answers). The port held changes to the listing, STORE.md and
+  privacy text for owner review. Keep public listing and privacy decisions separate from
+  corrections to setup and build instructions. Review hardest: `scripts/patch-ios-speech.mjs`, which
   patches a dependency in node_modules at install. Each piece: cherry-pick with `-n`, keep our
   docs and drop Codex's status lines, new release notes, tests and smoke, push the working
   branch and wait for its "iOS app" run, then main; report the commit to App, who builds it on
-  the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
-  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
+  the Mac and runs the iPhone tests. A piece is not done until App reports. The private coordination channel reopened on 21 December.
+  Keep handoffs free of personal data and signing material. Piece 1 (reminders, 3596191) is 310f708
   (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e (Mac-checked,
   in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone (Mac-checked, bundle 423).
   2b (561ee32 bc632be: course modules preloaded, native progress read started early) is
@@ -444,10 +447,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   call), the speech-plugin patch, the startup refactors, the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
   input block are dropped; check that what remains does not use names they defined (1e's
   Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
-  a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
-  alone: bc632be and 5d1c5bf rewrite app.js, welcome.js and the parity script on top of the
-  startup commits and carry haptics, watch and scene code. Port it with startup (piece 2) in
-  branch order. Cherry-pick one commit at a time and stop at the first conflict in code: a
+  a grep for each kept identifier catch it). For the remaining erase guard, the review branch takes only
+  `js/store.js` and its test from 5d1c5bf. Keep the existing startup code and exercise both
+  bridges through `scripts/mobile-parity.cjs`. A failed read of either store can hide the only
+  pending erase marker. Test both directions and a missing Preferences value. Retry must
+  read again before resuming deletion or opening progress. The original four failing Node
+  cases passed with the fix. These simulated reads still need physical device checks.
+  Cherry-pick one commit at a time and stop at the first conflict in code: a
   loop that resolves docs and then runs `git add -A` also stages code files that still hold
   conflict markers. A ported commit's `scripts/mobile-parity.cjs` hunks can assume helpers that
   are not ported yet (`openApp`, watch quick actions): after every piece run `node --check
@@ -455,11 +461,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   broke the script on main (duplicate `chooseLanguage`); it was restored to the reminder-piece
   version with a fake microphone that matches the new recorder (an enabled track, some audio)
   and a `mock.foreground()` before tapping again after a background.
-- `npm run parity`'s byte-for-byte screenshot pairs are flaky on main as of 17 December
-  (`offline-audio`, sometimes `learn`, differ between the iPhone and Android copies from run
-  to run). Judge a piece by its functional lines ("... reminders ... passed") and compare with
-  main before blaming the change; Codex's branch has a Chromium repaint fix for it.
-- Android cannot be built in the cloud container; the CI build is the check. After a native
+- The intermittent Chromium repaint differences reported on 17 December reproduced on Learn
+  (95 pixels) and offline audio (9 pixels). Restoring `--disable-partial-raster` in the test
+  launcher kept the byte-for-byte comparison intact. All 15 pairs matched in Chromium and
+  WebKit in the review run. For any new failure keep both PNGs with `PARITY_SHOTS`, compare
+  the same commit and engine, and investigate the difference before accepting the change.
+- Check the lesson header with a live combo, XP and XL text. The empty header hid a layout
+  bug that squeezed the meter to zero width at 320 px with a 69 px simulated inset. The
+  chips or count may move down a row. Keep the count together and the meter at least one
+  tap target wide. `scripts/mobile-parity.cjs` checks five sizes on both packaged copies.
+- The Android CI build checks the published toolchain. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
   not request it.
@@ -510,21 +521,21 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone — everything since build 46 has only run in desktop Chromium. iOS
-   TestFlight builds 1 and 2 (13 and 14 December) are waiting for the owner's test on his
-   iPhone; the next iOS upload is build 3.
+3. Check the current build on a real iPhone and iPad. Browser and simulator runs cannot
+   verify microphone interruptions, installed voices or the resizable iPad window controls.
+   Record the actual device build. Internal TestFlight builds 1 and 2 (13 and 14 December)
+   predate the later ports.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: 12 testers are opted in (9 December); the 14-day continuous run remains.
+6. Check Play Console for production eligibility after the 12 opt-ins reported on 9 December.
    Testers Community advises 2-3 real updates during those 14 days.
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
 8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
-10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
-    hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
-11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
-    widgets come in now that TestFlight works.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
+10. Check for remaining differences with `work` at bd1a09b before porting anything else.
+    Recording and workflow changes already landed in 62f6f7e and 6d82b14. Account sync stays out.
+11. Decide on the App Store privacy label for Audio Data and whether widgets should be included.

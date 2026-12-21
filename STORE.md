@@ -1,6 +1,6 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-This repository contains store assets and the source for a TestFlight candidate. Apple still needs a signed build, correctly configured app record and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
+This repository contains store assets and the source for a TestFlight candidate. Internal TestFlight builds 1 and 2 have been uploaded. Public review requires a separate distribution build and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
 
 | Prepared | Where |
 | --- | --- |
@@ -21,21 +21,19 @@ This repository contains store assets and the source for a TestFlight candidate.
 
 To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
+## Distribution status
 
-**New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+As reported on 21 December 2026, Play closed testing uses build **453** (version 1.0.0, `b2044b6`), live since 19 December. Check production access in Play Console. The 12 testers reported on 9 December do not establish that the continuous 14-day requirement has been met. Apple internal testing uses the existing record in section 3.1. See [the beta history](docs/IOS-BETA.md) before selecting another build number.
+
+The Play account, upload key and app IDs already exist. Sections 1 and 2 document the original setup. Reuse the current records and signing configuration. Earlier closed test milestones included builds 206, 216, 228 and 240 in November.
+
+The [Android workflow](.github/workflows/android.yml) can produce a signed Play bundle on `main` for an app change or a manual run. It packages `play/release-notes.txt` and `build.txt` with the bundle. The separate release coordinator handles Play uploads. A branch push alone does not distribute an app to testers.
 
 ---
 
-## 1. Decide these first
+## 1. Existing identifiers and store details
 
-These are hard or impossible to change after your first upload.
-
-1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) If it ever has to change before the first upload, edit:
-   - `appId` in `capacitor.config.json`
-   - `applicationId` in `android/app/build.gradle`
-   - `PRODUCT_BUNDLE_IDENTIFIER` in `ios/App/App.xcodeproj/project.pbxproj` (2 places)
-   - `namespace` in `android/app/build.gradle`, `package_name` and `custom_url_scheme` in `android/app/src/main/res/values/strings.xml`, and the package (and folder) of `MainActivity.java`
+1. **App ID / bundle ID** is `com.ammarmahdi.lisan` in both stores. Keep this ID to update existing installations. Android test builds through 192 used `app.lisan.turkish`.
 
    > **Test builds and the new ID.** Android treats a different ID as a different app. A test APK from before the change stays installed next to the new one, with its own progress. To move progress across: in the old app, Settings → Data and backup → export a backup (or make a sync code), import it in the new app, then uninstall the old one.
 2. **App name.** "Verbuzo: Speak & Learn" is the store name (see `store/listing.md`); the label under the icon on phones is "Verbuzo". Use the existing App Store Connect record in section 3.1.
@@ -49,11 +47,11 @@ These are hard or impossible to change after your first upload.
 ## 2. Google Play
 
 ### 2.1 Developer account
-- Sign up at <https://play.google.com/console/signup>. There's a one-time US$25 fee and an identity check.
+- Verbuzo already has a Play developer account. The [signup page](https://play.google.com/console/signup) is only for initial registration.
 - **New personal accounts must run a closed test with at least 12 testers for 14 days before they can publish to production.** Plan for that. Organisation accounts are exempt.
 
 ### 2.2 Upload key (one time)
-On any computer with Java:
+Keep using the existing upload key for Verbuzo. The following step documents initial provisioning on a computer with Java.
 ```bash
 bash scripts/create-upload-key.sh
 ```
@@ -147,13 +145,13 @@ Additional checks for the release team
 - On a disposable profile, open and cancel the backup preview, then test restoring a known backup. Full imports replace local progress. Never attach backups, sync codes or recordings to a bug report.
 - Check local notification time, disabling reminders and switching between the four courses. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
 
-#### iOS: automatic uploads
+#### Manual TestFlight workflow
 
 The alternative **iOS → TestFlight** workflow runs only on manual dispatch. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
-2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
-3. Enter a fresh build number between 1 and 9999. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` after reviewing its exact commit. The workflow skips other branches.
+3. The workflow accepts 2 through 9999. Choose an unused number above the latest upload for this version. Builds 1 and 2 are already taken. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 
@@ -177,8 +175,8 @@ Internal testing and public submission are separate. An internal-only build need
 ---
 
 ## 4. Shipping updates
-1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
-2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
-   - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
-3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
+
+1. For a marketing version change, align `package.json`, the Xcode marketing version and the version checked by `scripts/ios-beta.sh`. Test builds can keep the same marketing version with a new build number.
+2. Include release notes with app changes and verify the exact source revision and package before distribution. Branch Android builds stay in Actions. On `main`, confirm the Play bundle's own SHA-256 against `build.txt` and check with the release coordinator before any upload to avoid duplicates.
+3. For Apple, use the [beta guide](docs/IOS-BETA.md). Select a single signing path and a fresh build number. Check for existing uploads before retrying.
+4. If the visible app changed, compare its store images to the current interface and regenerate outdated screenshots with `node scripts/store-screenshots.cjs`.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After an interrupted erase, Verbuzo checks for a pending deletion before opening saved lessons. On Android and iOS, a failed storage read or an incomplete reply from native storage now shows **Try again** even if the other copy is readable.
+- Lesson progress stays visible at extra-large text sizes in narrow windows. The question count stays on one line, even with a combo and XP showing.
 - iPad in a resizable window: the header logo, a lesson's ✕, the setup back arrow, the Settings heading and Show mode's counter are padded clear of the system window controls (the three dots). The app reports their width as --window-controls-left only for an iPad window smaller than its screen; each header pads only by what its position does not already leave free.
 - Wide screens (1000 px wide and 520 px tall or more): the tab bar becomes a side menu beside the main column, and the reader's sticky player measures only a bottom bar that spans the screen. iPad honours all four orientations, upside down included.
 - Feedback: a wrong answer and a reward overlay give a short tap on both phones; Android keeps its vibration and iPhone, which has no web vibration, uses one light impact through @capacitor/haptics. It stays off when Animations is Off (Settings > Appearance) or the phone is set to reduce motion.
