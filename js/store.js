@@ -151,8 +151,9 @@ export { OWN_WORDS_MAX, OWN_WORD_LIMITS };
 let memDeviceId = null;
 let wiped = false; // set by deleteAllData(): nothing may be written back before the reload
 let problem = null; // why progress can't be saved: null, 'blocked' (no storage) or 'full'
-let invalidLocal = false; // a damaged WebView snapshot cannot take precedence over Preferences
-let state = load();
+// On a phone, either copy may be the only record of an unfinished erase.
+// Leave even device ID creation until init() has checked both stores.
+let state = prefs ? fresh() : loadWeb();
 
 /**
  * Settings checked against DEFAULTS: known keys keep their type (numbers are
@@ -204,25 +205,24 @@ function fromData(d) {
 }
 
 function readSnapshot(raw) {
-  const data = JSON.parse(raw);
-  if (prefs && !isObj(data?.progress)) throw new Error('Unreadable progress');
-  return fromData(data);
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (prefs && !isObj(data?.progress)) return null;
+    return fromData(data);
+  } catch { return null; }
 }
 
-function load() {
+function loadWeb() {
   let raw = null;
   try {
     raw = localStorage.getItem(KEY);
   } catch {
-    invalidLocal = true;
     problem = 'blocked'; // storage blocked (privacy settings, some private modes)
     return fresh();
   }
-  try {
-    if (raw === ERASING) { wiped = true; return fresh(); }
-    if (raw) return readSnapshot(raw);
-  } catch { invalidLocal = true; }
-  return fresh();
+  if (raw === ERASING) { wiped = true; return fresh(); }
+  return readSnapshot(raw) ?? fresh();
 }
 
 // ---------- Saving (batched) ----------
@@ -363,30 +363,32 @@ onAppPause(() => { discardProgressRead(); flush(); });
 
 /**
  * Recover a missing or damaged WebView copy before displaying lessons.
- * False asks the startup screen to retry a failed read of the only copy.
+ * False asks the startup screen to retry both reads. A failed read could
+ * hide an erase marker even if the other copy contains readable lessons.
  */
 export async function init() {
   if (wiped || !prefs) { discardProgressRead(); return true; }
-  let local = null;
-  try { local = localStorage.getItem(KEY); } catch { /* only the mirror is available */ }
-  if (local === ERASING) { beginErase(); return true; }
-  const usable = !!local && !invalidLocal;
-  let value;
+  let local, value;
   try {
+    local = localStorage.getItem(KEY);
+    if (local === ERASING) { beginErase(); return true; }
     ({ value } = await readProgress());
   } catch {
-    return wiped || usable;
+    discardProgressRead();
+    return wiped;
   }
   if (wiped) return true;
   if (value === ERASING) { beginErase(); return true; }
-  if (!usable && value) {
-    try { state = readSnapshot(value); } catch { return true; } // no readable copy
-    gen++;
-    try {
-      localStorage.setItem(KEY, value);
-      invalidLocal = false;
-    } catch { /* keep going from the mirror */ }
-  } else if (usable && !value) {
+  if (value !== null && typeof value !== 'string') return false;
+
+  const web = readSnapshot(local);
+  const recovered = web ?? readSnapshot(value);
+  if (!recovered) return true; // no readable copy
+  state = recovered;
+  gen++;
+  if (!web) {
+    try { localStorage.setItem(KEY, value); } catch { /* keep going from the mirror */ }
+  } else if (value === null) {
     mirrorDirty = true;
     mirrorNow();
   }

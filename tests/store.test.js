@@ -48,6 +48,7 @@ local.set('lisan:v1', JSON.stringify({
 }));
 
 const store = await import('../js/store.js');
+await store.init();
 const { OLD_DEV } = await import('../js/sync.js');
 const goalEvents = () => events.filter((e) => e.type === 'lisan:goal-reached').length;
 
@@ -383,7 +384,7 @@ test('native mirror: when the WebView storage fills up, the next launch gets the
   } finally {
     globalThis.localStorage.setItem = set;
   }
-  // Next launch: load() reads the WebView, then init() checks the mirror.
+  // Next launch: init() checks the WebView and its mirror.
   store._resetAll();
   await store.init();
   assert.ok(store.getCard('tr', 'after'), 'the outdated WebView copy did not win');
@@ -756,6 +757,69 @@ test('a failed read of the only copy is retried before the learner can start ove
   window.Capacitor.nativePromise = bridge;
   assert.equal(await launched.init(), true);
   assert.equal(launched.getSettings().lang, 'ar');
+});
+
+for (const locked of ['Preferences', 'WebView']) {
+  test(`a failed ${locked} read cannot revive the other copy during an interrupted erase`, async t => {
+    const key = 'lisan:v1';
+    const marker = '{"erasing":true}';
+    const stale = JSON.stringify({ settings: { onboarded: true }, progress: { tr: { fav: { merhaba: { last: 100 } } } } });
+    const webValue = locked === 'WebView' ? marker : stale;
+    const nativeValue = locked === 'Preferences' ? marker : stale;
+    local.clear();
+    local.set(key, webValue);
+    native.set(key, nativeValue);
+    if (locked === 'WebView') {
+      t.mock.method(localStorage, 'getItem', () => { throw new Error('locked'); });
+    } else {
+      t.mock.method(window.Capacitor, 'nativePromise', async () => { throw new Error('locked'); });
+    }
+    const launched = await import(`../js/store.js?locked-erase-${locked}`);
+    assert.equal(await launched.init(), false);
+    launched.flush();
+    assert.equal(launched.getSettings().onboarded, false);
+    assert.equal(launched.isFav('tr', 'merhaba'), false);
+    assert.deepEqual([...local], [[key, webValue]], 'No profile write or device id during recovery');
+    assert.equal(native.get(key), nativeValue);
+    t.mock.restoreAll();
+    assert.equal(await launched.init(), true);
+    assert.equal(launched.erasurePending(), true);
+    assert.equal(launched.isFav('tr', 'merhaba'), false);
+    await launched.deleteAllData();
+    assert.equal(local.has(key) || native.has(key), false);
+  });
+}
+
+test('retry checks both stores again and keeps newer WebView progress', async t => {
+  const key = 'lisan:v1';
+  const newest = JSON.stringify({ settings: { lang: 'ja' }, progress: { tr: { fav: { merhaba: { last: 100 } } } } });
+  local.set(key, newest);
+  native.set(key, JSON.stringify({ settings: { lang: 'ar' }, progress: {} }));
+  t.mock.method(localStorage, 'getItem', () => { throw new Error('locked'); });
+  const launched = await import('../js/store.js?locked-newer-local');
+  assert.equal(await launched.init(), false);
+  t.mock.restoreAll();
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'ja');
+  assert.equal(launched.isFav('tr', 'merhaba'), true);
+  assert.equal(local.get(key), newest);
+  assert.equal(launched.storageProblem(), null);
+});
+
+test('an incomplete Preferences reply is not confirmation of an empty mirror', async t => {
+  const key = 'lisan:v1';
+  const latest = JSON.stringify({ settings: { lang: 'ja' }, progress: {} });
+  local.set(key, latest);
+  native.delete(key);
+  const bridge = window.Capacitor.nativePromise;
+  t.mock.method(window.Capacitor, 'nativePromise', async (...args) => args[1] === 'get' ? {} : bridge(...args));
+  const launched = await import('../js/store.js?incomplete-read');
+  assert.equal(await launched.init(), false);
+  launched.flush();
+  assert.equal(native.has(key), false);
+  t.mock.restoreAll();
+  assert.equal(await launched.init(), true);
+  assert.equal(JSON.parse(native.get(key)).settings.lang, 'ja');
 });
 
 function courseContext(t) {
