@@ -77,7 +77,11 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
   // WebKit can ignore assignments to the native getUserMedia method.
   const mediaDevices = {
     // A real track is enabled; the recorder ignores an input that is not.
-    getUserMedia: async () => ({ getTracks: () => [{ enabled: true, stop() { mock.released++; } }] }),
+    async getUserMedia() {
+      const track = { enabled: true, stop() { mock.released++; } };
+      if (mock.holdRecording) await new Promise(resolve => { mock.grantRecording = resolve; });
+      return { getTracks: () => [track] };
+    },
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: mediaDevices });
   if (simulateOffline) {
@@ -105,7 +109,12 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
       switch (plugin + '.' + method) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
-        case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
+        case 'TextToSpeech.speak':
+          mock.spoken++;
+          mock.voice = voices[opts.voice]?.voiceURI;
+          mock.rate = opts.rate;
+          if (mock.holdModel) return new Promise(resolve => { mock.finishModel = resolve; });
+          break;
         case 'SpeechRecognition.available': return { available: true };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
@@ -262,6 +271,145 @@ async function checkAndroidBack(p) {
   console.log('Android Back on pause, resume and returning to Search passed');
 }
 
+function phoneActions(p) {
+  const button = name => p.getByRole('button', { name, exact: true }).first();
+  const go = async route => {
+    await p.goto(site + '/#/' + route);
+    await p.locator('#boot').waitFor({ state: 'detached' });
+    await p.waitForFunction(() => window.__lisanBooted && document.querySelector('#view > *'));
+    await p.evaluate(() => document.fonts.ready);
+    assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
+  };
+  return { button, go };
+}
+
+const requestPractice = (p, detail = { action: 'practice', value: 0 }) => p.evaluate(detail => {
+  const accepted = !window.dispatchEvent(new CustomEvent('watch-quick-action', { cancelable: true, detail }));
+  if (accepted && (location.hash !== '#/practice' || !document.querySelector('#view .practice-modes'))) {
+    throw Error('Watch received an acknowledgement before Practice was ready');
+  }
+  return accepted;
+}, detail);
+
+// Exercise a watch request in a separate paired iPhone profile so a test
+// round cannot leak into the phone screenshot or transfer fixtures.
+async function checkWatch(browser) {
+  const { ctx, p, problems } = await openPhone(browser, 'ios');
+  const { button, go } = phoneActions(p);
+  try {
+    await go('');
+    const lesson = p.locator('a[href="#/learn/essentials"]').first();
+    await lesson.scrollIntoViewIfNeeded();
+    const box = await lesson.boundingBox();
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.down();
+    assert.equal(await requestPractice(p), false, 'the lesson press wins before its click changes the URL');
+    await p.mouse.up();
+    await p.locator('body.in-session').waitFor();
+    assert.equal(await requestPractice(p), false, 'cannot leave a lesson');
+    assert.equal(await p.evaluate(() => location.hash), '#/learn/essentials');
+    await go('mywords');
+    const draft = p.locator('#mw-tr');
+    await draft.fill('unfinished');
+    await draft.blur();
+    assert.equal(await requestPractice(p), false, 'a draft is still busy after the keyboard closes');
+    assert.equal(await draft.inputValue(), 'unfinished');
+    await go('');
+    await p.locator('.wotd').waitFor();
+    await p.keyboard.down('Space');
+    assert.equal(await requestPractice(p), false, 'an activation key is still held');
+    await p.keyboard.up('Space');
+    // Isolate the microphone guard from the separate route guard. A native
+    // permission prompt can still be open while the lesson is closing.
+    await p.evaluate(async () => {
+      const speech = await import('/js/speech.js');
+      mock.holdRecording = true;
+      mock.recording = speech.startRecording({ maxMs: 60000 });
+    });
+    assert.equal(await requestPractice(p), false, 'cannot interrupt a pending microphone grant');
+    await p.evaluate(async () => { mock.grantRecording(); await mock.recording; });
+    assert.equal(await requestPractice(p), false, 'a live recording owns the microphone');
+    await p.evaluate(() => { mock.background(); mock.foreground(); });
+    assert.equal(await p.evaluate(async () => (await mock.recording).stopped), null);
+    assert.equal(await p.evaluate(() => mock.released), 1);
+    assert.equal(await p.evaluate(() => location.hash), '#/', 'declined requests do not replay on resume');
+    await p.evaluate(() => {
+      const dialog = document.createElement('dialog');
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    assert.equal(await requestPractice(p), false, 'a modal on Home keeps focus');
+    await p.evaluate(() => {
+      document.querySelector('dialog').remove();
+      mock.background();
+    });
+    assert.equal(await requestPractice(p), false, 'inactive app stays put');
+    await p.evaluate(() => { mock.foreground(); mock.holdModel = true; });
+    await p.locator('button.play').first().tap();
+    await p.waitForFunction(() => !!mock.finishModel);
+    assert.equal(await requestPractice(p), false, 'playing word stays audible');
+    await p.evaluate(() => { mock.holdModel = false; mock.finishModel(); });
+    await p.waitForFunction(async () => !(await import('/js/speech.js')).nativeAudioBusy());
+    for (const request of [{ action: 'start', value: 0 }, { action: 'practice', value: 1 },
+      { action: 'practice', value: 0, route: '/practice/mixed' }]) assert.equal(await requestPractice(p, request), false);
+    const state = () => p.evaluate(() => [localStorage.getItem('lisan:v1'), mock.starts, mock.prompts, mock.clips, mock.spoken]);
+    const before = await state();
+    await p.dispatchEvent('.wotd', 'pointerdown', { pointerType: 'touch', pointerId: 7 });
+    assert.equal(await requestPractice(p), false, 'touch is still held');
+    await p.dispatchEvent('.wotd', 'pointercancel', { pointerType: 'touch', pointerId: 7 });
+    assert.equal(await requestPractice(p), true, 'a cancelled gesture no longer blocks Practice');
+    await p.waitForURL('**/#/practice');
+    await button('Start').waitFor();
+    assert.deepEqual(await state(), before, 'navigation alone never starts a round or changes progress');
+    const mode = p.locator('.practice-modes button').filter({ hasText: 'Listening' });
+    await mode.tap();
+    assert.equal(await requestPractice(p), true, 'already on Practice');
+    assert.equal(await mode.getAttribute('aria-pressed'), 'true', 'do not reset the selected exercise');
+    await p.goBack();
+    await p.locator('.wotd').waitFor();
+    assert.equal(await requestPractice(p), true, 'one Back returns to Home');
+    await button('Start').tap();
+    await p.locator('body.in-session').waitFor();
+    assert.equal(await requestPractice(p), false, 'active practice round remains in progress');
+
+    // On iPhone a touch can advance Quick recall without focusing its button.
+    await p.evaluate(async () => {
+      const store = await import('/js/store.js');
+      const { markKnown } = await import('/js/srs.js');
+      store.resetProgress('tr');
+      for (const id of ['merhaba', 'selam', 'evet']) store.setCard('tr', id, markKnown());
+      store.flush();
+    });
+    await go('');
+    const recall = p.locator('.recall-card');
+    const word = recall.locator('strong');
+    const first = await word.innerText();
+    await button('Reveal meaning').tap();
+    assert.equal(await requestPractice(p), false, 'a revealed meaning stays visible');
+    await button('Next word').tap();
+    await recall.locator('button').blur();
+    const second = await word.innerText();
+    assert.notEqual(second, first);
+    assert.equal(await recall.locator('.recall-answer').count(), 0);
+    assert.equal(await requestPractice(p), false, 'an unfocused middle word is still in progress');
+    assert.equal(await word.innerText(), second);
+    for (let i = 0; i < 2; i++) {
+      await button('Reveal meaning').tap();
+      await button('Next word').tap();
+    }
+    assert.equal(await word.innerText(), first);
+    assert.equal(await requestPractice(p), true, 'finishing the round releases Home');
+    await p.goBack();
+    await button('Reveal meaning').tap();
+    await p.locator('.tabbar a[href="#/me"]').tap();
+    await p.waitForURL('**/#/me');
+    await p.locator('.tabbar a[href="#/me"].active').waitFor();
+    assert.equal(await requestPractice(p), true, 'phone navigation can end Quick recall early');
+    assert.deepEqual(problems, []);
+    console.log('iPhone watch navigation and interruption checks passed');
+  } finally { await ctx.close(); }
+}
+
 async function check(browser, os) {
   verifyBundle(os);
   await checkInterruptedErase(browser, os);
@@ -276,14 +424,7 @@ async function check(browser, os) {
       window.dispatchEvent(new Event(value ? 'offline' : 'online'));
     }, offline);
   };
-  const button = name => p.getByRole('button', { name, exact: true }).first();
-  const go = async route => {
-    await p.goto(site + '/#/' + route);
-    await p.locator('#boot').waitFor({ state: 'detached' });
-    await p.waitForFunction(() => window.__lisanBooted && document.querySelector('#view > *'));
-    await p.evaluate(() => document.fonts.ready);
-    assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
-  };
+  const { button, go } = phoneActions(p);
   const shot = async (name, compare = false) => {
     await p.evaluate(() => document.fonts.ready);
     // Learn draws the trail in an animation frame after ResizeObserver.
@@ -326,6 +467,7 @@ async function check(browser, os) {
     await go(route);
     await shot(route || 'home');
   }
+  if (os === 'android') assert.equal(await requestPractice(p), false, 'Apple Watch navigation is iOS only');
   assert.deepEqual(screens.home.tabs, ['#/', '#/learn', '#/practice', '#/phrases', '#/me']);
   await go('settings/display');
   await p.locator('[data-preset="deep-sea"]').click();
@@ -586,6 +728,7 @@ async function check(browser, os) {
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
     console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    await checkWatch(browser);
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

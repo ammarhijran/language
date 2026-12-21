@@ -27,8 +27,15 @@ test('the iOS builds use the registered app ID and include the privacy manifest'
   const project = read('ios/App/App.xcodeproj/project.pbxproj');
   const { appId } = JSON.parse(read('capacitor.config.json'));
   assert.equal(appId, 'com.ammarmahdi.lisan');
-  const bundleIds = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(bundleIds, [appId, appId]);
+  const phoneBuilds = [...project.matchAll(/buildSettings = \{([^}]+)\};/g)]
+    .map(m => m[1]).filter(config => config.includes('INFOPLIST_FILE = App/Info.plist;'));
+  assert.equal(phoneBuilds.length, 2, 'iOS Debug and Release');
+  for (const config of phoneBuilds) {
+    assert.ok(config.includes(`PRODUCT_BUNDLE_IDENTIFIER = ${appId};`));
+    assert.match(config, /TARGETED_DEVICE_FAMILY = "1,2";/);
+    assert.match(config, /SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;/);
+    assert.match(config, /SUPPORTS_MACCATALYST = NO;/);
+  }
   assert.match(project, /isa = PBXResourcesBuildPhase;[^}]*PrivacyInfo\.xcprivacy in Resources/);
   const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
   assert.match(manifest, /NSPrivacyAccessedAPICategoryUserDefaults[\s\S]+?CA92\.1/);
@@ -74,4 +81,30 @@ test('iPad uses every orientation in a resizable window without changing iPhone 
   const bridge = read('ios/App/App/SceneDelegate.swift');
   assert.match(bridge, /rootViewController = VerbuzoViewController\(\)/);
   assert.match(bridge, /userInterfaceIdiom == \.pad \? \.all : super\.supportedInterfaceOrientations/);
+});
+
+test('the phone embeds its own Watch companion in both configurations', () => {
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  const { appId } = JSON.parse(read('capacitor.config.json'));
+  const ids = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map(m => m[1]);
+  assert.deepEqual(ids.sort(), [appId, appId, appId + '.watchkitapp', appId + '.watchkitapp']);
+  assert.match(project, /VerbuzoWatch.app in Embed Watch Content/);
+  assert.match(read('ios/App/Watch/Info.plist'), /WKCompanionAppBundleIdentifier<\/key>\s*<string>com\.ammarmahdi\.lisan<\/string>/);
+  assert.match(read('ios/App/Watch/PrivacyInfo.xcprivacy'), /NSPrivacyTracking<\/key>\s*<false\s*\/>/);
+});
+
+test('every Apple Watch card matches the Arabic course, reading and English meaning', async () => {
+  const { vocab } = await import('../js/languages/ar/vocab.js');
+  const essentials = new Map(vocab.filter(word => word.cat === 'essentials').map(word => [word.tr, word]));
+  const source = read('ios/App/Watch/WatchApp.swift').split('static let cards = [')[1].split(']')[0];
+  const cards = [...source.matchAll(/\("([^"]+)", "([^"]+)", "([^"]+)"\)/g)];
+  assert.equal(cards.length, source.trim().split('\n').length);
+  assert.equal(cards.length, 7);
+  assert.equal(new Set(cards.map(card => card[1])).size, cards.length);
+  for (const [, arabic, reading, english] of cards) {
+    const word = essentials.get(arabic);
+    assert.ok(word, arabic);
+    assert.equal(reading, word.tl);
+    assert.equal(english.toLowerCase(), word.en);
+  }
 });

@@ -1,5 +1,7 @@
 # Verbuzo on internal TestFlight
 
+This review branch embeds the [Apple Watch companion](../ios/WATCH.md). Install the iOS and watchOS platforms in Xcode. Register and provision the companion separately before any signed distribution. Review the Practice shortcut in the privacy disclosures. An iPhone, iPad or Mac can still study without a watch.
+
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Later candidates come from `main`. The iPad window adjustments in `b2044b6` and the startup recovery checks below need a newer build. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.

@@ -1,12 +1,12 @@
 import { loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks, topDialog } from './ui.js';
+import { h, icon, toast, set, applyLooks, topDialog, isComposingKey } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
+import { clearOldExports, nativePlatform, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
 import { bootDone, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
@@ -484,6 +484,53 @@ if (!store.getSettings().onboarded) {
   if (store.hasAnyProgress()) store.updateSettings({ onboarded: true });
   else if (!location.hash || location.hash === '#/') history.replaceState(null, '', '#/welcome');
 }
+// A paired watch can ask to show one menu. The native bridge validates its
+// sender. The DOM event carries no URL or authority to start a study round.
+function watchPractice(event) {
+  const request = event.detail;
+  if (!event.cancelable || event.defaultPrevented || request?.action !== 'practice' ||
+      request.value !== 0 || Object.keys(request).length !== 2) return;
+  if (paused || document.visibilityState !== 'visible' || !document.hasFocus() ||
+      !ctx.settings.onboarded || store.erasurePending() || speech.nativeAudioBusy()) return;
+
+  // Only navigate from idle tab roots. Block the gap between a new address
+  // and its render, so a simultaneous tap on a lesson always wins.
+  const path = currentPath();
+  if (stack[here]?.path !== path || !['', 'practice', 'me'].includes(path) && !path.startsWith('learn/g/')) return;
+  if (ctx.inSession || panelOpen() || document.querySelector(
+    '#boot, dialog[open], [role="dialog"], [role="alertdialog"], ' +
+    '.recall-card[data-recall="active"], .recall-card:not([data-recall]):focus-within',
+  ) || document.activeElement?.matches('input, textarea, select, [contenteditable]')) return;
+  if (path !== 'practice') {
+    // Finish in this dispatch. A queued hashchange could replace a new
+    // lesson after the phone had already acknowledged the request.
+    history.pushState(null, '', '#/practice');
+    render();
+  }
+  if (document.querySelector('#view .practice-modes')) event.preventDefault();
+}
+
+function listenForWatchPractice() {
+  // A press on the phone owns the screen before its click changes the
+  // address. Safari does not always focus the link or button on touch.
+  const held = new Set();
+  window.addEventListener('pointerdown', e => held.add(e.pointerId), true);
+  for (const name of ['pointerup', 'pointercancel']) {
+    window.addEventListener(name, e => held.delete(e.pointerId), true);
+  }
+  window.addEventListener('keydown', e => {
+    if (isComposingKey(e)) return;
+    if (e.key === 'Enter' || e.key === ' ') held.add(e.key);
+  }, true);
+  window.addEventListener('keyup', e => held.delete(e.key), true);
+  // A system interruption can swallow the release event.
+  window.addEventListener('blur', () => held.clear());
+  document.addEventListener('visibilitychange', () => held.clear());
+  window.addEventListener('watch-quick-action', event => {
+    if (!held.size) watchPractice(event);
+  });
+}
+
 initCelebrations(ctx);
 initSfx({ isOn: () => store.getSettings().sounds !== false, isSpeaking: () => typeof speechSynthesis !== 'undefined' && !!speechSynthesis.speaking });
 window.addEventListener('lisan:goal-reached', (e) => game.goalMet(e.detail?.lang || lang.code));
@@ -533,5 +580,6 @@ render();
 // register the service worker (offline files, update prompt).
 startupPhase('handoff');
 bootDone(ctx);
+if (nativePlatform() === 'ios') listenForWatchPractice();
 planReminders();
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());

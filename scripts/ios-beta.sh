@@ -41,6 +41,15 @@ inspect_app() {
   [[ $(plutil -extract CFBundleShortVersionString raw "$app/Info.plist") == "$version" ]] || fail "Unexpected version."
   [[ -s "$app/PrivacyInfo.xcprivacy" && -s "$app/Assets.car" ]] || fail "Check the target's privacy manifest and asset catalog."
   plutil -lint "$app/PrivacyInfo.xcprivacy"
+  local companions=("$app"/Watch/*.app)
+  [[ ${#companions[@]} == 1 && -d ${companions[0]} && ! -L ${companions[0]} ]] || fail "Expected one embedded Apple Watch app."
+  local wrist=${companions[0]} info=${companions[0]}/Info.plist
+  [[ $(plutil -extract WKCompanionAppBundleIdentifier raw "$info") == "$bundle" ]] || fail "Wrong companion app."
+  [[ $(plutil -extract CFBundleIdentifier raw "$info") == "$bundle.watchkitapp" ]] || fail "Wrong watch identifier."
+  [[ $(plutil -extract CFBundleShortVersionString raw "$info") == "$version" ]] || fail "Wrong watch version."
+  [[ $(plutil -extract CFBundleVersion raw "$info") == "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" ]] || fail "Wrong watch build."
+  [[ -s "$wrist/Assets.car" && -s "$wrist/PrivacyInfo.xcprivacy" ]] || fail "Missing watch resources."
+  plutil -lint "$wrist/PrivacyInfo.xcprivacy"
   [[ -s "$app/public/index.html" ]] || fail "Missing offline web bundle."
   # The entry point must be present in the signed product, even on a later upload.
   local entry
@@ -54,6 +63,7 @@ inspect_app() {
 }
 
 if [[ $mode == simulator || $mode == launch ]]; then
+  sh scripts/test-watch.sh
   destination="generic/platform=iOS Simulator"
   if [[ $mode == launch ]]; then
     device=${SIMULATOR_UDID:-booted}
@@ -70,7 +80,7 @@ if [[ $mode == simulator || $mode == launch ]]; then
   derived="${PHONE_SIMULATOR_DERIVED_DATA:-$root/Simulator}"
   [[ $derived == /* && $derived != / ]] || fail "Use an absolute directory for simulator DerivedData."
   prepare
-  xcodebuild "${project[@]}" -configuration Debug -sdk iphonesimulator \
+  xcodebuild "${project[@]}" -configuration Debug \
     -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
   product="$derived/Build/Products/Debug-iphonesimulator/$scheme.app"
   inspect_app "$product"
