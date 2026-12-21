@@ -22,9 +22,10 @@ globalThis.window = {
   Capacitor: {
     isNativePlatform: () => true,
     getPlatform: () => 'android',
-    PluginHeaders: [{ name: 'Preferences' }, { name: 'App' }],
+    PluginHeaders: [{ name: 'Preferences' }, { name: 'App' }, { name: 'Filesystem' }],
     addListener: (name, event, fn) => { appListeners[`${name}.${event}`] = fn; return { remove() {} }; },
     nativePromise: async (name, method, { key, value } = {}) => {
+      if (name === 'Filesystem' && method === 'readdir') return { files: [] };
       if (method === 'set') { nativeSets++; native.set(key, value); }
       if (method === 'get') return { value: native.get(key) ?? null };
       if (method === 'remove') native.delete(key);
@@ -947,4 +948,84 @@ test('failed course and speaker changes keep the current view, settings and prog
   await switchSpeaker(ctx, 'f');
   assert.deepEqual(reloaded, ['#/settings']);
   assert.equal(JSON.parse(native.get('lisan:v1')).settings.speakAs, 'f');
+});
+
+// Ported from Codex's review branch (7cec12a), December 2026.
+for (const locked of ['Preferences', 'WebView']) {
+  test(`an erase retries a transient marker write while ${locked} stays locked`, async t => {
+    const key = 'lisan:v1';
+    const marker = '{"erasing":true}';
+    store.setFav('tr', 'merhaba', true);
+    store.flush();
+    await settled();
+    const set = localStorage.setItem;
+    const bridge = window.Capacitor.nativePromise;
+    let first = true;
+    t.mock.method(localStorage, 'setItem', (k, v) => {
+      if (locked === 'WebView') throw new Error('locked');
+      if (first) { first = false; throw new Error('full'); }
+      return set(k, v);
+    });
+    if (locked === 'WebView') t.mock.method(localStorage, 'removeItem', () => { throw new Error('locked'); });
+    t.mock.method(window.Capacitor, 'nativePromise', async (name, method, options) => {
+      if (name === 'Preferences' && (method === 'set' || method === 'remove')) {
+        if (locked === 'Preferences') throw new Error('locked');
+        if (first) { first = false; throw new Error('temporary'); }
+      }
+      return bridge(name, method, options);
+    });
+    await assert.rejects(store.deleteAllData(), /retry/);
+    assert.equal((locked === 'WebView' ? native : local).get(key), marker);
+    t.mock.restoreAll();
+    const reopened = await import(`../js/store.js?transient-marker-${locked}`);
+    assert.equal(await reopened.init(), true);
+    assert.equal(reopened.erasurePending(), true);
+    assert.equal(reopened.isFav('tr', 'merhaba'), false);
+    await reopened.deleteAllData();
+    assert.equal(local.has(key) || native.has(key), false);
+  });
+}
+
+for (const failure of ['readdir', 'rmdir', 'deleteFile', 'incomplete listing', 'incomplete entry']) {
+  test(`private export cleanup failure (${failure}) keeps the erase pending until a retry`, async t => {
+    const key = 'lisan:v1';
+    const folder = '1796000000000-0123456789abcdef';
+    const legacy = 'four-tongues-progress-2026-11-30.json';
+    const cache = new Set([folder, legacy]);
+    const bridge = window.Capacitor.nativePromise;
+    let blocked = true;
+    t.mock.method(window.Capacitor, 'nativePromise', async (name, method, options) => {
+      if (name !== 'Filesystem') return bridge(name, method, options);
+      if (blocked && method === failure) throw new Error('cache unavailable');
+      if (method === 'readdir') {
+        if (blocked && failure === 'incomplete listing') return {};
+        if (blocked && failure === 'incomplete entry') return { files: [{ name: 'verbuzo-exports' }] };
+        const files = options.path ? [] : [{ name: 'verbuzo-exports', type: 'directory' }];
+        if (!options.path && cache.has(legacy)) files.push({ name: legacy, type: 'file' });
+        if (options.path && cache.has(folder)) files.push({ name: folder, type: 'directory' });
+        return { files };
+      }
+      if (method === 'rmdir' && options.path === 'verbuzo-exports/' + folder) cache.delete(folder);
+      if (method === 'deleteFile') cache.delete(options.path);
+    });
+    await assert.rejects(store.deleteAllData(), /retry/);
+    assert.ok(cache.size > 0);
+    assert.equal(local.get(key), '{"erasing":true}');
+    assert.equal(native.get(key), '{"erasing":true}');
+    blocked = false;
+    await store.deleteAllData();
+    assert.equal(cache.size, 0);
+    assert.equal(local.has(key) || native.has(key), false);
+  });
+}
+
+test('the website still opens and erases without native plugins', async t => {
+  t.mock.method(window.Capacitor, 'isNativePlatform', () => false);
+  t.mock.method(window.Capacitor, 'nativePromise', () => assert.fail('no native call on the web'));
+  local.set('lisan:v1', JSON.stringify({ settings: { onboarded: true }, progress: {} }));
+  const web = await import('../js/store.js?website-erase');
+  assert.equal(await web.init(), true);
+  assert.equal(web.getSettings().onboarded, true);
+  await web.deleteAllData();
+  assert.equal(local.size, 0);
 });

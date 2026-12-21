@@ -937,11 +937,17 @@ export const erasurePending = () => wiped;
 export async function deleteAllData() {
   beginErase();
   // Avoid a delayed Preferences.set writing old progress back after removal.
-  try { localStorage.setItem(KEY, ERASING); } catch { /* still try removal below */ }
+  // Each marker gets a second attempt: one transient failure in each store
+  // must not leave old progress in one copy and no marker in either.
+  const markLocal = () => {
+    try { localStorage.setItem(KEY, ERASING); return localStorage.getItem(KEY) === ERASING; } catch { return false; }
+  };
+  const markNative = async () => {
+    try { await prefs.set({ key: KEY, value: ERASING }); return true; } catch { return false; }
+  };
+  if (!markLocal()) markLocal();
   await Promise.allSettled([pendingMirror, nativeCommit]);
-  if (prefs) {
-    try { await prefs.set({ key: KEY, value: ERASING }); } catch { /* removal may still succeed */ }
-  }
+  if (prefs && !(await markNative())) await markNative();
 
   let failed = false;
   try {

@@ -477,7 +477,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   that try read (or `fresh()`). Erase also re-reads the export folder and fails (retry) if a
   stamped folder or an old-name file (four-tongues-progress, lisan-LANG-words, Verbuzo sync) is
   left or a listing is refused (only "does not exist", both platforms' wording, counts as clean); a finished share's copy still lasts up to ten minutes or until the
-  next launch, as privacy.html says. (4) The lesson meter
+  next launch, as privacy.html says. Third round (Codex's 7cec12a tests, ported): each erase
+  marker gets a second write, so one transient failure per store cannot leave old progress in
+  one copy and no marker in either; a listing without an array or with an entry lacking a
+  name or type proves nothing; a missing file is OS-PLUG-FILE-0008 on both plugins (message
+  "... does not exist."). Not taken: Codex's "missing Preferences plugin on a phone means Try
+  again" (every build bundles it and parity checks that; a build without it would never
+  start). (4) The lesson meter
   collapsed in a narrow iPad window with the inset and large text: `.session-head` is a size
   container (compact by its own width, 368 px), wraps, and the meter keeps 40 px, so phones
   without the inset look exactly as before. Codex's parity checks (blocked reads, the lesson

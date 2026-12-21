@@ -163,18 +163,29 @@ export async function clearOldExports({ all = false } = {}) {
   if (!all) return true;
   // Erase checks again. Only a missing folder counts as clean: a refused
   // listing could hide a copy, so the learner is asked to retry.
+  // An incomplete answer (no list, an entry without a name or type) proves nothing.
   const fs = plugin('Filesystem');
+  const listing = async (path) => {
+    const { files } = await fs.readdir({ directory: 'CACHE', path });
+    if (!Array.isArray(files) || files.some(f => typeof f?.name !== 'string' || typeof f?.type !== 'string')) {
+      throw new Error('Incomplete listing');
+    }
+    return files;
+  };
   try {
-    const { files } = await fs.readdir({ directory: 'CACHE', path: EXPORTS });
+    const files = await listing(EXPORTS);
     if (files.some(({ name, type }) => type === 'directory' && /^\d{13}-[a-f0-9]{16}$/.test(name))) return false;
   } catch (error) {
-    if (!/does not exist/i.test(error?.message ?? '')) return false;
+    if (!missingFile(error)) return false;
   }
   try {
-    const { files } = await fs.readdir({ directory: 'CACHE', path: '' });
-    return !files.some(({ name, type }) => type === 'file' && legacy.test(name));
+    return !(await listing('')).some(({ name, type }) => type === 'file' && legacy.test(name));
   } catch { return false; }
 }
+
+// Both Filesystem plugins report a missing file or folder as OS-PLUG-FILE-0008
+// ("... does not exist.").
+const missingFile = (error) => error?.code === 'OS-PLUG-FILE-0008' || /does not exist/i.test(error?.message ?? '');
 
 /**
  * Hand a text file to the learner: in the apps through the share sheet (save

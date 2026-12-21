@@ -334,3 +334,28 @@ test('cleanup recognises old Verbuzo cache filenames and leaves unrelated and re
   await clearOldExports({ all: true });
   assert.deepEqual(deleted, [...old, recent]);
 });
+
+// From Codex's review branch (7cec12a), rewritten for the re-listing check:
+// both plugins report a missing file as OS-PLUG-FILE-0008, whatever the message.
+test('erasing accepts a genuinely absent or already evicted export on either phone', async t => {
+  emptyStorage(t);
+  const { deleteAllData } = await import('../js/store.js');
+  const absent = () => Object.assign(new Error('not found'), { code: 'OS-PLUG-FILE-0008' });
+  const folder = Date.now() + '-0000000000000005';
+  const legacy = 'lisan-tr-words-2026-12-01.csv';
+  const cache = new Set([folder, legacy]);
+  t.mock.method(window.Capacitor, 'nativePromise', async (_, method, options) => {
+    if (method === 'readdir' && !options.path) {
+      return { files: [{ name: 'verbuzo-exports', type: 'directory' }, ...(cache.has(legacy) ? [{ name: legacy, type: 'file' }] : [])] };
+    }
+    if (method === 'readdir') {
+      if (!cache.has(folder)) throw absent();
+      return { files: [{ name: folder, type: 'directory' }] };
+    }
+    // The system evicted both before the app got to them.
+    if (method === 'rmdir') { cache.delete(folder); throw absent(); }
+    if (method === 'deleteFile') { cache.delete(legacy); throw absent(); }
+  });
+  await deleteAllData();
+  assert.equal(cache.size, 0);
+});
