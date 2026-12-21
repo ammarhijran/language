@@ -123,7 +123,16 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
           return { notifications: Object.values(mock.pending) };
         case 'LocalNotifications.schedule': for (const n of opts.notifications) mock.pending[n.id] = n; break;
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
-        case 'Filesystem.writeFile': mock.file = opts; return { uri: 'file:///cache/' + opts.path };
+        case 'Filesystem.writeFile':
+          mock.file = opts;
+          (mock.exports ||= new Set()).add(opts.path.split('/').slice(0, 2).join('/'));
+          return { uri: 'file:///cache/' + opts.path };
+        // Like the real plugin: a missing folder is an error, the cache root always lists.
+        case 'Filesystem.readdir':
+          if (!opts.path) return { files: [] };
+          if (!mock.exports?.size) throw new Error("'readdir' failed because file at '" + opts.path + "' does not exist.");
+          return { files: [...mock.exports].map(dir => ({ name: dir.split('/')[1], type: 'directory' })) };
+        case 'Filesystem.rmdir': mock.exports?.delete(opts.path); break;
         case 'Share.share': mock.share = opts; break;
         case 'Preferences.set': sessionStorage.setItem('mirror', opts.value); break;
         case 'Preferences.get':
