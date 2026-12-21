@@ -488,6 +488,24 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   container (compact by its own width, 368 px), wraps, and the meter keeps 40 px, so phones
   without the inset look exactly as before. Codex's parity checks (blocked reads, the lesson
   header at five sizes, Android Back during pause) were taken with the meter bound at 40 px.
+  All of it is main 659aa34 (Mac-checked by App on the simulators: the five storage cases,
+  planted export files gone after an erase, the narrow iPad header), Play bundle 466 (run
+  50766173723, artifact 17423461541), reported to App for upload on 21 December.
+- How a Codex review round works (21 December): App relays each finding with Codex's branch
+  as reading material. Confirm or refute each with a failing test first, fix it our own way,
+  port Codex's tests by hand (never merge its branches), push the working branch only, send
+  App the head and what to check, and push main after App's Mac check and green CI. Codex
+  keeps adding cases mid-round: fetch its branch again before reporting. Its later branches
+  `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d), both on
+  659aa34, carry the Watch (held for the owner), website-tab and speech-session changes; they
+  are not reviewed here and nothing in them has been asked for yet.
+- Lessons from that round: (1) read a check's output before committing; one push went to the
+  working branch while parity had timed out. (2) When a check is made stricter, look at every
+  fake that feeds it: the parity bridge answered Filesystem `readdir` with `{}`, which no phone
+  does, and only the stricter erase exposed it. Fakes should answer like the real plugin
+  (missing folder: OS-PLUG-FILE-0008). (3) When porting tests by slicing another branch's
+  file, grep the result for duplicate test names: a copied tail held a test twice, and the
+  second copy failed on a module the first had already erased.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
