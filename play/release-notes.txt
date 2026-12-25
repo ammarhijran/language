@@ -3,5 +3,7 @@ Listening quizzes now wait until the word has finished playing, and you can retr
 
 Speaking: tapping Listen turns the microphone off first, so Verbuzo can't score its own voice. Words that play by themselves stay silent while you speak.
 
-Backups: if part of a backup file is damaged, Verbuzo now restores the rest and first tells you what is left out. If saved progress is damaged, the app opens with everything it can still read.
+Backups: if part of a backup file is damaged, Verbuzo now restores the rest and first tells you what is left out. If saved progress is damaged, the app opens what it can still read.
+
+Narrow phones: words fit better.
 </en-US>

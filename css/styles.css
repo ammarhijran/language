@@ -234,10 +234,11 @@ button, a[href], summary, label, input, select, textarea { touch-action: manipul
 @media (max-width: 400px) { .topbar .brand-name { display: none; } }
 .lang-pill { min-width: 0; }
 .lang-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-2); }
+/* The narrowest card grows with the text (rem), so "Ukrainian" and "Українська" stay inside it. */
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10.45rem, 100%), 1fr)); gap: var(--sp-2); }
 .lang-card {
   display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; gap: .1rem var(--sp-3);
-  padding: .7rem .8rem; text-align: left; cursor: pointer;
+  padding: .7rem; text-align: left; cursor: pointer;
   background: var(--surface); border: 2px solid var(--border); border-radius: var(--r-md);
 }
 .lang-card:hover { border-color: var(--action); }
@@ -1379,8 +1380,8 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 .welcome .lang-card { grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-3); }
 .welcome .lang-card small { grid-column: 1 / -1; }
 .welcome .lang-card .icon { display: none; }
-/* Under 360px a name like "Ukrainian" doesn't fit beside the flag: the flag goes on top. */
-@media (max-width: 359px) {
+/* Under 375px a name like "Ukrainian" doesn't fit beside the flag at every text size: the flag goes on top. */
+@media (max-width: 374px) {
   .welcome .lang-card { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
   .welcome .lang-flag { grid-row: auto; line-height: 1.1; }
 }
