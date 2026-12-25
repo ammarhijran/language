@@ -1,3 +1,4 @@
+import { label as uiText } from '../labels.js';
 import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
 import { stressItem, beatItem, misreadItem, clozeItem } from '../exercises.js';
@@ -126,8 +127,8 @@ function notEnough(title, hint, primary = null) {
     h('h2', null, title),
     h('p', { class: 'muted' }, hint),
     primary
-      ? h('div', { class: 'actions stack' }, primary, h('a', { class: 'btn wide', href: '#/practice' }, 'Choose a topic'))
-      : h('a', { class: 'btn primary wide', href: '#/practice' }, 'Choose a topic')));
+      ? h('div', { class: 'actions stack' }, primary, h('a', { class: 'btn wide', href: '#/practice' }, uiText('Choose a topic')))
+      : h('a', { class: 'btn primary wide', href: '#/practice' }, uiText('Choose a topic'))));
 }
 
 function summary(ctx, right, answered, back = null, missed = []) {
@@ -139,7 +140,7 @@ function summary(ctx, right, answered, back = null, missed = []) {
     h('div', { class: 'actions stack' },
       h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round', icon('arrow', 18)),
       back || h('a', { class: 'btn wide', href: '#/practice' }, 'Change mode or topic'),
-      h('a', { class: 'btn ghost wide', href: '#/' }, 'Back home')),
+      h('a', { class: 'btn ghost wide', href: '#/' }, uiText('Back home'))),
     // Under the buttons, so “Another round” stays where the thumb is.
     missedChips(ctx, missed),
   );
@@ -205,7 +206,7 @@ function setup(ctx) {
     type: 'button', class: `choice${m.id === mode ? ' selected' : ''}`,
     'aria-pressed': String(m.id === mode),
     onclick: (e) => { mode = m.id; select(modeButtons, e.currentTarget); paintHint(); refreshScopes(); },
-  }, icon(m.icon, 20), h('b', null, m.name), h('small', null, m.desc)));
+  }, icon(m.icon, 20), h('b', null, uiText(m.name)), h('small', null, m.desc)));
   const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, 'Start', icon('arrow', 18));
   const drill = speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score');
   // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
@@ -298,7 +299,7 @@ function setup(ctx) {
   paintScope();
 
   return h('div', { class: 'view practice' },
-    h('h1', null, 'Practice'),
+    h('h1', null, uiText('Practice')),
     reviewCard(ctx),
     modeSwitch(ctx),
     weakLink(ctx),
@@ -306,7 +307,7 @@ function setup(ctx) {
     h('div', { class: 'shortcuts speak-links' },
       drill,
       speakLink('#/speak/ear', icon('ear', 22), 'Ear training', 'Hear the difference'),
-      speakLink('#/speak/alphabet', h('span', { class: 'sc-emoji', 'aria-hidden': 'true', lang: lang.code }, lang.code === 'ja' ? 'あ' : lang.code === 'ar' ? 'ع' : lang.code === 'uk' ? 'Ї' : 'Ğ'), 'Alphabet', lang.code === 'ja' ? 'Kana chart' : 'Letters & sounds'),
+      speakLink('#/speak/alphabet', h('span', { class: 'sc-emoji', 'aria-hidden': 'true', lang: lang.code }, lang.code === 'ja' ? 'あ' : lang.code === 'ar' ? 'ع' : lang.code === 'uk' ? 'Ї' : lang.code === 'en' ? 'A' : 'Ğ'), 'Alphabet', lang.code === 'ja' ? 'Kana chart' : 'Letters & sounds'),
       speakLink('#/speak/sounds', icon('wave', 22), 'Sounds', 'Tricky sounds explained')),
     // The language's own pronunciation rule, as a quiz (Speak → Alphabet has it too).
     RULE_QUIZ[lang.code] ? h('a', { class: 'quick-link rule-link', href: RULE_QUIZ[lang.code][0] },

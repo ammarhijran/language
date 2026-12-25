@@ -1,3 +1,4 @@
+import { label as uiText, useLabels } from './labels.js';
 import { loadCourse, loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
@@ -56,6 +57,7 @@ void clearOldExports();
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
 startupPhase('course');
 const lang = await loadCourse(store.getSettings().lang, store.getSettings().from);
+useLabels(lang.from);
 startupPhase('render');
 // The learner's own words join the pack as one more topic ("My words").
 // The learner's own words, and their own spellings for the voice.
@@ -183,7 +185,7 @@ const ctx = {
 function shell() {
   const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Main' },
     TABS.map((t) => h('a', { href: `#/${t.id}`, dataset: { tab: t.id } },
-      glyph(t.icon, 22), h('span', null, t.label),
+      glyph(t.icon, 22), h('span', { lang: lang.from, dir: 'auto' }, uiText(t.label)),
       t.badge ? h('i', { class: 'tab-badge', hidden: true }) : null,
       t.dot ? h('i', { class: 'tab-dot', hidden: true, title: 'New badges' }) : null)));
 

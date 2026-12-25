@@ -12,10 +12,11 @@ export function repeatPause(entry, factor = 1) {
   return Math.round(Math.min(7000, Math.max(1500, base)) * factor);
 }
 
-/** An English gloss as a voice should read it: “hi / hello (casual)” → “hi or hello, casual”. */
-export function englishFor(en) {
+/** A gloss as a voice should read it: “hi / hello (casual)” → “hi or hello, casual”. */
+export function englishFor(en, language = 'en') {
+  const or = { en: ' or ', tr: ' veya ', uk: ' або ', ja: '、または', ar: ' أو ' };
   return String(en ?? '')
-    .replace(/\s*\/\s*/g, ' or ')
+    .replace(/\s*\/\s*/g, or[language] ?? ', ')
     .replace(/\s*\(([^)]*)\)/g, ', $1')
     .replace(/[“”"]/g, '')
     .replace(/\s+/g, ' ')
@@ -36,7 +37,7 @@ export function englishFor(en) {
  * onItem(i), onHeard(i) once an item has played to its end, onState(playing),
  * onEnd(), onFail().
  */
-export function createHandsFree({ items, say, sayEnglish = null, opts = {}, wait = sleep, onStep, onItem, onHeard, onState, onEnd, onFail }) {
+export function createHandsFree({ items, say, sayEnglish = null, from = 'en', opts = {}, wait = sleep, onStep, onItem, onHeard, onState, onEnd, onFail }) {
   const o = Object.assign({ pause: 1, twice: true, english: true, sentence: false, recall: false }, opts);
   let seq = 0;
   const player = createPlayer({
@@ -46,11 +47,14 @@ export function createHandsFree({ items, say, sayEnglish = null, opts = {}, wait
       const my = ++seq;
       const live = () => my === seq;
       const entry = items[i];
-      // Meaning first: the English is said, a pause to recall the word, then the word.
-      const recall = !!o.recall && !!sayEnglish;
+      // Meaning first: the meaning is said, a pause to recall the word, then the word.
+      // Personal cards are shared across teaching languages. Older ones
+      // have no language tag, so never give them a newly chosen voice.
+      const canRead = !!sayEnglish && (!entry.own || from === 'en');
+      const recall = !!o.recall && canRead;
       if (recall) {
         onStep?.('ask', i);
-        await sayEnglish(englishFor(entry.en));
+        await sayEnglish(englishFor(entry.en, from), from);
         if (!live()) return true;
         onStep?.('recall', i);
         await wait(repeatPause(entry, o.pause));
@@ -67,9 +71,9 @@ export function createHandsFree({ items, say, sayEnglish = null, opts = {}, wait
         await say(entry);
         if (!live()) return true;
       }
-      if (o.english && sayEnglish && !recall) { // (meaning first: it has been said already)
+      if (o.english && canRead && !recall) { // (meaning first: it has been said already)
         onStep?.('meaning', i);
-        await sayEnglish(englishFor(entry.en));
+        await sayEnglish(englishFor(entry.en, from), from);
         if (!live()) return true;
       }
       // The word in a sentence: its example, when it has one.
@@ -83,7 +87,8 @@ export function createHandsFree({ items, say, sayEnglish = null, opts = {}, wait
         if (!live()) return true;
         if (o.english && sayEnglish && ex.en) {
           onStep?.('exampleMeaning', i);
-          await sayEnglish(englishFor(ex.en));
+          const language = ex.meaningLang || from;
+          await sayEnglish(englishFor(ex.en, language), language);
           if (!live()) return true;
         }
       }

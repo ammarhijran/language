@@ -24,7 +24,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (25 December 2026):**
 
 - **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 and 2 (13 and 14 December); build 3 was being made on the owner's Mac on 25 December, from `main` b179381. The store page, privacy answers and public review are still to do.
+- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight build 3 from `b179381` was in Testing on 25 December. The five-course update needs a new archive. Check App Store Connect for the next available build number, at least 4. The store page, privacy answers and public review are still to do.
 
 **New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -148,7 +148,7 @@ Additional checks for the release team
 - Confirm the microphone indicator turns off when leaving a speaking exercise, including during permission requests. Try a device with an unsupported recognition language and verify the fallback message.
 - Use **Settings > Support** offline. Verify the privacy and contact links, large text and VoiceOver navigation. Test iPad split view, rotation and the iPhone safe areas.
 - On a disposable profile, open and cancel the backup preview, then test restoring a known backup. Full imports replace local progress. Never attach backups, sync codes or recordings to a bug report.
-- Check local notification time, disabling reminders and switching between the four courses. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
+- Check local notification time, disabling reminders and switching between all five courses and reversing each language pair. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
 
 #### Manual TestFlight workflow
 

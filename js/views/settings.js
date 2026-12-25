@@ -3,7 +3,7 @@ import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
-import { loadLanguage, meta } from '../languages/index.js';
+import { loadCourse, meta } from '../languages/index.js';
 import { currentPair, languageCards, languageLabels, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, eraseReminders } from '../reminders.js';
 import { cancelExports, saveTextFile } from '../native.js';
@@ -188,7 +188,7 @@ export default function settings(ctx, section = '') {
         const switching = preview.lang !== lang.code || preview.from !== from || preview.speakAs !== s.speakAs;
         // Preflight the course before replacing a working offline diary.
         if (switching) {
-          try { await loadLanguage(preview.lang); }
+          try { await loadCourse(preview.lang, preview.from); }
           catch { throw new Error('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.'); }
           if (!current()) return;
         }

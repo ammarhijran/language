@@ -41,11 +41,12 @@ export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
     throw new Error('Choose two different languages.');
   }
   if (from === 'en') return loadLanguage(code);
-  const [base, { meanings }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
-  const meaning = (text) => {
+  const [base, { meanings, topicNames, englishExamples }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
+  const meaning = (text, example = false) => {
     if (!text) return null;
+    if (example && code === 'en' && Object.hasOwn(englishExamples, text)) return englishExamples[text];
     const key = senseKey(text);
     return Object.hasOwn(meanings, key) ? meanings[key] : null;
   };
-  return base.withMeanings(from, meta[from].nativeName, meaning);
+  return base.withMeanings(from, meta[from].nativeName, meaning, topicNames);
 }

@@ -9,6 +9,7 @@ const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim(
 
 runBrowser(async browser => {
   const { loadLanguage, meta } = await import('../js/languages/index.js');
+  const { label } = await import('../js/labels.js');
   const codes = Object.keys(water);
   assert.deepEqual(Object.keys(meta).sort(), [...codes].sort());
   const ids = {};
@@ -48,7 +49,7 @@ runBrowser(async browser => {
       assert.equal(plain(await detail.locator('.hero-en').innerText()), water[from], pair + ' gloss');
       const badge = detail.locator('.detail-meta .badge');
       if (!known.has(lang)) {
-        await detail.getByRole('button', { name: 'Already learned', exact: true }).click();
+        await detail.getByRole('button', { name: label('Already learned', from), exact: true }).click();
         await detail.locator('.badge.known').waitFor();
         await page.reload();
       }

@@ -1,6 +1,6 @@
 // Progress belongs to the language being studied, independently of the help language.
 import { h, icon, set } from '../ui.js';
-import { defaultLanguage, meta } from '../languages/index.js';
+import { defaultLanguage, loadCourse, meta } from '../languages/index.js';
 
 const labels = {
   en: {
@@ -56,6 +56,9 @@ export function chooseLanguage(pair, key, code) {
 
 async function changePack(ctx, key, value, path) {
   try {
+    // A missing or outdated offline file must not leave the next launch
+    // pointing at a course this device cannot open.
+    if (key === 'pair') await loadCourse(value.lang, value.from);
     const saved = ctx.store.setLanguageChoice(key, value);
     if (saved) await saved;
   } catch (err) {
@@ -70,8 +73,7 @@ async function changePack(ctx, key, value, path) {
 export function switchLanguage(ctx, code, path = '/') {
   if (code === ctx.lang.code) { ctx.go(path); return; }
   const pair = currentPair(ctx);
-  if (code === pair.from) return switchPair(ctx, chooseLanguage(pair, 'lang', code), path);
-  return changePack(ctx, 'lang', code, path);
+  return switchPair(ctx, chooseLanguage(pair, 'lang', code), path);
 }
 
 export function switchPair(ctx, pair, path) {

@@ -357,9 +357,9 @@ async function walk(browser, lang, pack, texts) {
     return JSON.stringify(store.getCards(lang));
   }, lang);
   const recall = page.locator('.recall-card');
-  await recall.getByText('Reveal meaning').click({ timeout: 5000 });
+  await recall.getByText(pack.from === 'tr' ? 'Anlamı göster' : 'Reveal meaning').click({ timeout: 5000 });
   if (!await recall.locator('.recall-answer').isVisible()) problems.push(lang + ': no meaning');
-  await recall.getByText('Next word').click({ timeout: 5000 });
+  await recall.getByText(pack.from === 'tr' ? 'Sonraki kelime' : 'Next word').click({ timeout: 5000 });
   if (await recall.locator('.recall-answer').count()) problems.push(lang + ': next meaning exposed');
   const current = await page.evaluate(async lang => JSON.stringify((await import('/js/store.js')).getCards(lang)), lang);
   if (schedule !== current) problems.push(lang + ': recall changed the review schedule');

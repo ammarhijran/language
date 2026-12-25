@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
+- English starts with 344 words and phrases, 27 topics, 16 grammar lessons and nine readings. Some examples, explanations and controls remain in English.
+
 - Listening quizzes wait for a complete word before accepting taps or keyboard shortcuts. Retry interrupted audio, leave ear training without scoring, or skip a letter that will not play. Without a voice for the course, the letter quiz asks by sight.
 - Restoring a backup shows the course first and reopens Verbuzo for a new course or speaker. An incomplete file cannot silently replace progress. When the app detects damaged lesson records at startup, it uses an intact device copy, and otherwise opens with everything it can still read.
 - Erasing progress also removes delivered study reminders from the phone. A warning appears if removal cannot be verified.

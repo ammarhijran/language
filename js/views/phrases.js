@@ -1,3 +1,4 @@
+import { label as uiText } from '../labels.js';
 // Phrasebook: every ready-made phrase and everyday expression, by situation,
 // with search, ★ saved entries first, the polite ⇄ everyday (Arabic: Standard
 // ⇄ Egyptian) form of each, and Show mode (big letters, to show someone).
@@ -118,14 +119,14 @@ export default function phrases(ctx, chipArg, queryArg = '') {
       set(note, h('p', { class: current.length ? 'hint' : 'muted empty-note' },
         current.length ? null : 'Nothing of your own yet. A phrase from a friend, a sign, a song? ',
         h('a', { href: '#/mywords' }, current.length ? 'Add or change them' : 'Add it here'),
-        current.length >= 4 ? [' · ', h('a', { href: `#/practice/mixed/${OWN_CATEGORY.id}` }, 'Practise'), ' · ', h('a', { href: `#/practice/handsfree/${OWN_CATEGORY.id}` }, 'Listen hands-free')] : null));
+        current.length >= 4 ? [' · ', h('a', { href: `#/practice/mixed/${OWN_CATEGORY.id}` }, uiText('Practise')), ' · ', h('a', { href: `#/practice/handsfree/${OWN_CATEGORY.id}` }, 'Listen hands-free')] : null));
     } else if (chip === 'kit') {
       current = kit;
       set(heading, '🎒 Trip essentials');
       const learnedKit = kit.filter((w) => store.getCard(lang.code, w.id)).length;
       set(note, h('p', { class: 'hint' }, `The ${kit.length} things to be able to say first, gathered from all topics (${learnedKit} learned). `,
         learnedKit < kit.length ? [h('a', { href: '#/learn/kit' }, learnedKit ? 'Continue learning them' : 'Learn them step by step'), ' · '] : null,
-        h('a', { href: '#/practice/mixed/kit' }, 'Practise'), ' · ',
+        h('a', { href: '#/practice/mixed/kit' }, uiText('Practise')), ' · ',
         h('a', { href: '#/practice/handsfree/kit' }, 'Listen hands-free')));
     } else {
       const cat = catOf(chip);
@@ -133,7 +134,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
       set(heading, `${cat.emoji} ${cat.name}`);
       set(note, h('p', { class: 'hint' }, h('span', { lang: lang.code }, cat.native), ' · ',
         h('a', { href: `#/topic/${encodeURIComponent(cat.id)}` }, 'Learn these'), ' · ',
-        h('a', { href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, 'Practise'), ' · ',
+        h('a', { href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, uiText('Practise')), ' · ',
         h('a', { href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, 'Listen hands-free')));
     }
     showBtn.disabled = !current.length;
@@ -154,7 +155,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
 
   return h('div', { class: 'view phrasebook' },
     h('div', { class: 'title-row' },
-      h('h1', null, 'Phrasebook'),
+      h('h1', null, uiText('Phrasebook')),
       h('a', { class: 'btn small', href: '#/search' }, icon('search', 16), 'All words')),
     h('p', { class: 'muted' }, `${entries.length} ready-to-use phrases and everyday expressions in ${cats.length} situations. Tap one to hear it, ☆ to save it.`),
     h('div', { class: 'search-bar' }, icon('search'), input),

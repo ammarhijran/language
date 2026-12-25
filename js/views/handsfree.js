@@ -39,7 +39,7 @@ export default function handsFree(ctx, pool) {
   const count = h('p', { class: 'kicker' });
   const word = h('p', { class: 'hero-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
   const reading = h('div');
-  const english = h('p', { class: 'hero-en' });
+  const english = h('p', { class: 'hero-en', lang: lang.from, dir: 'auto' });
   const step = h('p', { class: 'hf-step', 'aria-live': 'polite' }, 'Press play, then put your phone down.');
   const playBtn = h('button', { type: 'button', class: 'btn primary hf-play', onclick: () => round.player.toggle() });
   const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? 'Pause' : round.player.index < 0 ? 'Start' : 'Continue');
@@ -51,11 +51,12 @@ export default function handsFree(ctx, pool) {
     english.textContent = e.en;
     exBox.hidden = true;
     exTr.textContent = e.example?.tr || '';
+    exEn.lang = e.example?.meaningLang || lang.from;
     exEn.textContent = e.example?.en || '';
   };
   // The example sentence, shown while it is being said.
   const exTr = h('p', { class: 'hf-ex-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
-  const exEn = h('p', { class: 'hf-ex-en muted' });
+  const exEn = h('p', { class: 'hf-ex-en muted', dir: 'auto' });
   const exBox = h('div', { class: 'hf-example', hidden: true }, exTr, exEn);
   const card = h('section', { class: 'card hf-card' }, count, h('div', { class: 'word-hero' }, word, reading, english), exBox, step);
 
@@ -64,7 +65,11 @@ export default function handsFree(ctx, pool) {
     items,
     opts: { pause: prefs.pause, twice: prefs.twice, english: false, sentence: prefs.sentence, recall: false },
     say: (entry) => ctx.say(entry),
-    sayEnglish: (text) => speech.speak(text, { lang: regions[0], rate: 1, regions }),
+    from: lang.from,
+    sayEnglish: (text, code) => {
+      const voices = sourceVoices[code];
+      return speech.speak(text, { lang: voices[0], rate: 1, regions: voices });
+    },
     onItem: show,
     onStep: (name) => {
       step.textContent = STEPS[name];
@@ -118,7 +123,7 @@ export default function handsFree(ctx, pool) {
 
   const change = (patch) => { Object.assign(prefs, patch); Object.assign(round.opts, patch); savePrefs(prefs); };
   // Start can precede the first voice list. Keep playing the course audio,
-  // and apply the saved English choices only while an English voice is usable.
+  // and apply the saved choices only while a teaching language voice is usable.
   const englishStatus = h('span', { id: 'hf-english-status', role: 'status' });
   const meaning = h('input', { type: 'checkbox', id: 'hf-english', onchange: (e) => change({ english: e.target.checked }) });
   const recall = h('input', { type: 'checkbox', id: 'hf-recall', 'aria-describedby': 'hf-english-status', onchange: (e) => change({ recall: e.target.checked }) });
