@@ -530,7 +530,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   - Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
     mapping it to `no-speech` in `nativeError`. `AVAudioEngineConfigurationChange` is not observed,
     so test whether a route change ends an attempt only at its time limit.
-  - The combined candidate brings PR 5 through 7f9609f together with 27d6edd, including
+  - The combined candidate brings PR 5 through 95969a8 together with 27d6edd, including
     fix/ios-learning-recovery (58641a7, restores, reminders and listening questions scored only
     after playback). The earlier Mac results apply to 8b7450e. Check the merged revision before
     merging into main.
@@ -623,7 +623,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
-12. Verify speech, reminders and restore on the combined iPhone candidate (25 December).
+12. Codex is preparing the combined iPhone candidate on release/ios-merged-review (25 December).
+    The Mac coordinator handles simulator checks, signing and internal TestFlight. Verify speech,
+    reminders and restore on that candidate. Check the latest handoff before a second build.
+    Review the exact source revisions first. A branch name or a prior test does not identify a build.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
