@@ -278,10 +278,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. Next for the closed test: build 507 (main f28f22a, run
-  51809222022, artifact 17858445612), not uploaded yet: App asks the owner first. It replaces 491,
-  492 and 500; its notes are still true (507 adds only
-  an iPhone fix). The narrow-phone layout fix came after it: the next bundle from `main` replaces 507. App saw no crashes, policy
+  a production release needs the owner's yes. Next for the closed test: build 515 (main b711acd, PR 9,
+  run 51841759617, artifact 17870571485), not uploaded yet: App waits for the owner's yes in App's
+  own chat. It replaces 491, 492, 500 and 507. App saw no crashes, policy
   tasks or written tester feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -381,7 +380,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
   distribution; two more testers invited). Its first upload stopped on a Mac network drop
   with nothing sent; the retry went through. iOS build numbers are their own series, not
-  the Android run number: the next upload needs build 2 or higher. Support URL
+  the Android run number: `docs/IOS-BETA.md` lists the ones used, 7 is the
+  next free one (25 December), and that list is the only place to update after an upload. Support URL
   https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
   iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
   of build 1 is the first real-phone check (the list sent to App: audio per course, both
@@ -396,7 +396,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
   in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
-  comes from b179381, build 4 from 79f7b8d and build 5 from f28f22a (all 25 December). Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  comes from b179381, build 4 from 79f7b8d, build 5 from f28f22a and build 6 from b711acd (all 25 December). App makes
+  an iPhone build of finished work the same day, because the owner wants it on their phone. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
   `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
   practice recovered, search kept under Settings); both are unreviewed here. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
@@ -657,10 +658,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Builds 3, 4 and 5 are in internal TestFlight since 25 December;
-   5 is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   build 1 or 2 on an iPhone. Builds 3 to 6 are in internal TestFlight since 25 December;
+   6 is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
-   call, Turkish speech on an iPhone, a small iPhone's import question.
+   call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
+   (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
