@@ -373,7 +373,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
-  Android service (`tests/iphone-words.test.js`). Play still has the older listing text and pictures,
+  Android service (`tests/iphone-words.test.js`). Any wording that differs per phone on a screen
+  parity photographs fails its pixel pair: assert each phone's words there, then level that one line. Play still has the older listing text and pictures,
   and its content rating was answered "No" to everything: check both at the next listing change.
 - iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
   `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
