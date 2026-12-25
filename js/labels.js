@@ -87,6 +87,7 @@ const labels = {
 };
 
 let teaching = 'en';
+export const teachingLanguage = () => teaching;
 export function useLabels(from) { teaching = from; }
 export function label(text, from = teaching) {
   if (!Object.hasOwn(column, from) || !Object.hasOwn(labels, text)) return text;

@@ -1,3 +1,4 @@
+import { readingLabel as tr } from './readingLabels.js';
 import { label as uiText } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
@@ -535,8 +536,8 @@ const CASUAL = new Set(['casual', 'slang']);
 
 /** A small badge for an entry's register (nothing for neutral words). */
 export function regBadge(word) {
-  if (!word.reg || word.reg === 'neutral') return word.dialect ? h('span', { class: 'badge reg-casual' }, `🇪🇬 ${word.dialect}`) : null;
-  return h('span', { class: `badge reg-${word.reg}` }, REG_LABEL[word.reg] || word.reg, word.dialect ? ` · ${word.dialect}` : '');
+  if (!word.reg || word.reg === 'neutral') return word.dialect ? h('span', { class: 'badge reg-casual' }, `🇪🇬 ${tr(word.dialect)}`) : null;
+  return h('span', { class: `badge reg-${word.reg}` }, tr(REG_LABEL[word.reg] || word.reg), word.dialect ? ` · ${tr(word.dialect)}` : '');
 }
 
 /**
@@ -798,30 +799,30 @@ export function pairSides(lang, word) {
 
 /** The label of one side of a pair: 🗣️ Everyday / 🎩 Polite (Arabic: 🗣️ Egyptian / 📖 Standard Arabic). */
 export function sideLabel(lang, side, everyday) {
-  if (lang.code === 'ar' && (side.dialect || everyday === false)) return side.dialect ? `🗣️ ${side.dialect}` : '📖 Standard Arabic';
-  if (everyday) return side.reg === 'slang' ? '🗣️ Slang' : '🗣️ Everyday';
-  return side.reg === 'formal' ? '🎩 Formal' : side.reg === 'polite' ? '🎩 Polite' : '🎩 Proper';
+  if (lang.code === 'ar' && (side.dialect || everyday === false)) return side.dialect ? `🗣️ ${tr(side.dialect)}` : `📖 ${tr('Standard Arabic')}`;
+  if (everyday) return side.reg === 'slang' ? `🗣️ ${tr('Slang')}` : `🗣️ ${tr('Everyday')}`;
+  return side.reg === 'formal' ? `🎩 ${tr('Formal')}` : side.reg === 'polite' ? `🎩 ${tr('Polite')}` : `🎩 ${tr('Proper')}`;
 }
 
 /** The name of the switch that shows each entry's other-register form. */
-export const pairToggleLabel = (lang) => (lang.code === 'ar' ? 'MSA ⇄ Egyptian' : 'Polite ⇄ everyday');
+export const pairToggleLabel = (lang) => (lang.code === 'ar' ? tr('MSA ⇄ Egyptian') : tr('Polite ⇄ everyday'));
 
 /** ★ Save an entry to the phrasebook (per language, synced); `aria-pressed` tells whether it is saved. */
 export function favButton(ctx, word, { toast = true } = {}) {
   const { lang, store } = ctx;
   const btn = h('button', {
-    type: 'button', class: 'icon-btn fav-btn', 'aria-label': `Save ${word.tr}`,
+    type: 'button', class: 'icon-btn fav-btn', 'aria-label': tr('Save {0}', word.tr),
     onclick: (e) => {
       e.stopPropagation();
       const on = store.setFav(lang.code, word.id, !store.isFav(lang.code, word.id));
       paint(on);
-      if (toast) ctx.toast?.(on ? 'Saved to your phrasebook ★' : 'Removed from saved');
+      if (toast) ctx.toast?.(on ? tr('Saved to your phrasebook ★') : tr('Removed from saved'));
       window.dispatchEvent(new CustomEvent('lisan:fav', { detail: { lang: lang.code, id: word.id, on } }));
     },
   }, icon('star'));
   function paint(on) {
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? 'Saved - tap to remove' : 'Save to your phrasebook';
+    btn.title = on ? tr('Saved - tap to remove') : tr('Save to your phrasebook');
     btn.classList.toggle('on', on);
   }
   paint(store.isFav(lang.code, word.id));
@@ -847,7 +848,7 @@ function pairLine(ctx, word, sides) {
   const { other } = sides;
   const everyday = sides.everyday === other;
   return h('div', { class: `pr-pair ${everyday ? 'everyday' : 'proper'}` },
-    playButton(ctx, other),
+    playButton(ctx, other, { label: tr('Listen') }),
     h('span', { class: 'pr-pair-text' },
       h('span', { class: 'pr-pair-label' }, sideLabel(lang, other, everyday)),
       h('b', { lang: lang.code }, other.tr),
@@ -864,16 +865,16 @@ function pairLine(ctx, word, sides) {
 export function phraseRow(ctx, word, { pairs = false, onShow = null, status = null } = {}) {
   const { lang } = ctx;
   const sides = pairs ? pairSides(lang, word) : null;
-  const badges = [regBadge(word), status && status !== 'new' ? h('span', { class: `badge ${status}` }, STATUS_NAMES[status] || status) : null].filter(Boolean);
+  const badges = [regBadge(word), status && status !== 'new' ? h('span', { class: `badge ${status}` }, tr(STATUS_NAMES[status] || status)) : null].filter(Boolean);
   return h('li', { class: `phrase-row${sides ? ' with-pair' : ''}` },
-    playButton(ctx, word),
+    playButton(ctx, word, { label: tr('Listen') }),
     h('a', { class: 'pr-main', href: `#/word/${encodeURIComponent(word.id)}` },
       h('b', { class: 'pr-tr', lang: lang.code }, word.tr),
       readingNode(lang, word),
       h('span', { class: 'pr-en', lang: lang.from, dir: 'auto' }, word.en, badges.length ? ' ' : null, badges)),
     h('span', { class: 'pr-tools' },
       favButton(ctx, word),
-      onShow ? h('button', { type: 'button', class: 'icon-btn show-btn', 'aria-label': `Show big: ${word.tr}`, title: 'Show in big letters', onclick: () => onShow(word) }, glyph('expand', 18)) : null),
+      onShow ? h('button', { type: 'button', class: 'icon-btn show-btn', 'aria-label': tr('Show big: {0}', word.tr), title: tr('Show in big letters'), onclick: () => onShow(word) }, glyph('expand', 18)) : null),
     sides ? pairLine(ctx, word, sides) : null);
 }
 const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Mastered', known: 'Known' };
@@ -890,7 +891,7 @@ export function showMode(ctx, words, start = 0) {
   const opener = document.activeElement;
   let i = Math.max(0, Math.min(start, words.length - 1));
   let flipped = false;
-  const box = h('div', { class: 'show-mode', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Show this phrase', tabindex: '-1' });
+  const box = h('div', { class: 'show-mode', lang: lang.from, role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
 
   function close() {
     if (!box.isConnected) return;
@@ -924,21 +925,21 @@ export function showMode(ctx, words, start = 0) {
     set(box,
       h('div', { class: 'show-top' },
         h('span', { class: 'show-count' }, words.length > 1 ? `${i + 1} / ${words.length}` : ''),
-        h('button', { type: 'button', class: 'icon-btn show-close', 'aria-label': 'Close', onclick: close }, icon('x', 26))),
+        h('button', { type: 'button', class: 'icon-btn show-close', 'aria-label': tr('Close'), onclick: close }, icon('x', 26))),
       h('div', { class: 'show-body', 'aria-live': 'polite' },
         sides ? h('p', { class: 'show-label' }, sideLabel(lang, shown, shownEveryday)) : null,
         h('p', { class: `show-tr size-${size}`, lang: lang.code }, shown.tr),
         readingNode(lang, shown, 'show-reading'),
         h('p', { class: 'show-en', lang: lang.from, dir: 'auto' }, shown.en || w.en),
         sides ? h('button', {
-          type: 'button', class: 'btn small show-flip', 'aria-label': `Show the ${otherLabel} form`,
-          title: 'Show the other way to say it', onclick: () => { flipped = !flipped; paint(); },
+          type: 'button', class: 'btn small show-flip', 'aria-label': tr('Show the {0} form', otherLabel),
+          title: tr('Show the other way to say it'), onclick: () => { flipped = !flipped; paint(); },
         }, glyph('swap', 16), otherLabel) : null),
       h('div', { class: 'show-actions' },
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': 'Previous', onclick: () => step(-1) }, glyph('prev', 28)) : null,
-        h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), 'Play'),
-        h('button', { type: 'button', class: 'btn show-slow', 'aria-label': 'Play slowly', title: 'Play slowly', onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': 'Next', onclick: () => step(1) }, glyph('next', 28)) : null));
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28)) : null,
+        h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), tr('Play')),
+        h('button', { type: 'button', class: 'btn show-slow', 'aria-label': tr('Play slowly'), title: tr('Play slowly'), onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28)) : null));
     if (focusKey) {
       const again = [...box.querySelectorAll(focusKey.cls ? `.${focusKey.cls}` : 'button')]
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;
