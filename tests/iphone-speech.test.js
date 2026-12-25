@@ -402,6 +402,25 @@ test('leaving the app while the voice lets go never opens the microphone', async
   assert.equal(mic.tracks.length, 0);
 });
 
+test('losing focus during voice release cannot request a recording on return', async t => {
+  const mic = microphone(t);
+  const pending = speech.startRecording();
+  setActive(false);
+  setActive(true);
+  await flush();
+  assert.equal(mic.tracks.length, 0, 'no permission alert was open to resume');
+  assert.equal(await pending, null);
+
+  // The WebView can lose focus before a blur event reaches the page.
+  const next = speech.startRecording();
+  document.hasFocus = () => false;
+  t.after(() => { delete document.hasFocus; });
+  await flush();
+  assert.equal(mic.tracks.length, 0);
+  assert.equal(await next, null);
+  assert.equal(speech.micInUse(), false);
+});
+
 test('iPhone holds a recording grant through the permission alert and discards a later interruption', async t => {
   const mic = microphone(t);
   const pending = speech.startRecording();
