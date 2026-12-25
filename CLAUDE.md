@@ -280,7 +280,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
   a production release needs the owner's yes. Next for the closed test: build 492 (main b179381, run
-  51800126242). Build 491 (06f371c) is skipped at App's request, so testers get one update. App saw no crashes, policy tasks or written tester
+  51800126242), not uploaded yet: App asks the owner first. Build 491 (06f371c) is skipped at App's request, so testers get one update. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -333,7 +333,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
   so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
 - Work goes to `main` in small checked pull requests, with no long-lived branches (the owner's word
-  on 25 December, relayed by App; the same day the owner said "push everything" here). GitHub Pages
+  on 25 December, relayed by App; the same day the owner said "push everything" here). `main` is the
+  default branch. Delete a branch once it is merged. iPhone, iPad and saved-data changes go to App
+  for a Mac check before merging. GitHub Pages
   publishes from `main` (<https://ammarhijran.github.io/language/privacy.html>). `github.io` is not reachable from the cloud container, so a
   deployed page is confirmed by the workflow result and by someone opening it.
 - Both branches trigger the Android workflow. Only main and manual runs publish, and the
@@ -535,10 +537,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     4.0 s later, the app's own limit; the same after a long pause and for Record myself. Not tested:
     the iPad, and speaking for real.
   - Pinch does not zoom in the iPhone app: Capacitor turns it off. The website still pinches.
-  - Not fixed: Apple's error 203 "Retry" shows as "Something went wrong". Recognition itself works
-    ("Ya" heard for merhaba), and 203 came with the microphone open the full 4 s, probably in
-    near silence (not measured). `AVAudioEngineConfigurationChange` is not observed, so a lost
-    input ends an attempt only at its time limit.
+  - Apple's errors reach JS as `code` ("kAFAssistantErrorDomain 203"), because their text is in the
+    phone's language. 203 ("Retry") and 1110 mean nothing was heard and read as `no-speech`. That 203
+    is silence is App's finding in the simulator, not Apple's documentation. Not fixed:
+    `AVAudioEngineConfigurationChange` is not observed, so a lost input ends an attempt only at its
+    time limit.
   - The merge of 25 December (App, `main` b179381) joined our branch with
     `release/ios-merged-review`: restores (`prepareRestore`, `completeSnapshot`), reminders,
     listening questions scored only after playback (`quizAudio` in `components.js`), and iPhone
@@ -624,8 +627,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. App was archiving build 3 from b179381 on 25 December, on the owner's
-   word to App ("all the changes on my phone asap"). docs/IOS-BETA.md lists what to try.
+   build 1 or 2 on an iPhone. Build 3 (b179381) is in internal TestFlight since 25 December.
+   docs/IOS-BETA.md lists what to try.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
@@ -636,7 +639,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 8. Decided by the owner here on 25 December: account sync, the home-screen widgets and the Apple
    Watch app stay on hold, and their branches stay. Keep `work` (account sync, widgets) and
    `review/watch-integration`, `review/verbuzo-device-input` and `parity/iphone-features` (Watch);
-   do not merge or delete them. App deletes the other finished branches after a fresh backup.
+   do not merge or delete them. App backed up and deleted the others that day.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
@@ -646,16 +649,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 ## Next pieces (no decision needed; one small pull request each)
 
-App's list of 25 December. 1, 2, 3 and the `SMOKE_CHROMIUM` half of 5 match the code as read
-here; 4 and the leftover server are App's findings. Start each with a failing test.
+App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 3 match the code as read here; 2 and
+the leftover server are App's findings. Start each with a failing test. (Silence on iPhone and backups
+with unreadable rows, from the same list, are done: `progressFaults` in `sync.js` counts what a
+restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
 
-1. iPhone: silence can show "Something went wrong with speech recognition" (Apple's
-   kAFAssistantErrorDomain 203 "Retry"). `nativeError` in `js/speech.js` has no case for it.
-2. A backup with one unreadable row is refused whole (`prepareRestore` in `js/store.js`). It should
-   restore the rest and say in the preview what is left out.
-3. "I already use Verbuzo on another device", then going back, marks setup as done
+1. "I already use Verbuzo on another device", then going back, marks setup as done
    (`js/views/welcome.js`; a fix to read is in `parity/iphone-features` 1073cae).
-4. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
+2. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
-5. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
+3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch.

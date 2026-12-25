@@ -12,6 +12,18 @@ import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
 import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolveMode, accentKey, backgroundKey, backgroundName, hueOf, palette, presetOf } from '../themes.js';
 
+// What store.prepareRestore could not read in a backup, one and several.
+const DAMAGED = {
+  cards: ['review card', 'review cards'],
+  days: ['study day', 'study days'],
+  fav: ['saved entry', 'saved entries'],
+  notes: ['note', 'notes'],
+  words: ['of My words', 'of My words'],
+  mine: ['personal text', 'personal texts'],
+  say: ['voice spelling', 'voice spellings'],
+  other: ['other entry', 'other entries'],
+};
+
 // The same recovery screen handles an interrupted erase at startup. A partial
 // wipe must not silently resume lessons with storage writes disabled.
 export async function finishErasing(store) {
@@ -191,7 +203,9 @@ export default function settings(ctx, section = '') {
           if (!current()) return;
         }
         const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
-        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        const damaged = Object.entries(preview.leftOut).map(([kind, n]) => `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`).join(', ');
+        const warning = damaged && `\n\nDamaged in this file: ${damaged}. Anything that can’t be read is left out.`;
+        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\n${counts}${warning}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
         preview.restore();
         if (switching) {
           // The active lesson, speech callbacks and reminder planner close over

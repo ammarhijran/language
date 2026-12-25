@@ -10,6 +10,7 @@ protocol CAPBridgedPlugin {}
 final class CAPPluginCall {
     let options: [String: Any]
     var answer: String?
+    var code: String?
     var data: [String: Any] = [:]
     init(_ options: [String: Any] = [:]) { self.options = options }
     func getString(_ name: String) -> String? { options[name] as? String }
@@ -17,7 +18,7 @@ final class CAPPluginCall {
     func getBool(_ name: String) -> Bool? { options[name] as? Bool }
     func getFloat(_ name: String) -> Float? { options[name] as? Float }
     func resolve(_ data: [String: Any] = [:]) { settle("ok"); self.data = data }
-    func reject(_ reason: String) { settle(reason) }
+    func reject(_ reason: String, _ code: String? = nil) { settle(reason); self.code = code }
     private func settle(_ value: String) { precondition(answer == nil, "answered twice"); answer = value }
 }
 
@@ -38,7 +39,10 @@ final class UIApplication {
 
 // ---------- Microphone ----------
 
-struct Unavailable: LocalizedError { var errorDescription: String? { "Retry" } }
+/// What Apple answered to silence in the simulator (25 December).
+func Unavailable() -> Error {
+    NSError(domain: "kAFAssistantErrorDomain", code: 203, userInfo: [NSLocalizedDescriptionKey: "Retry"])
+}
 let AVAudioSessionInterruptionTypeKey = "type"
 
 final class AVAudioSession {

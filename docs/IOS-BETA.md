@@ -14,7 +14,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 
 ## Test this build
 
-- Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should leave the current progress unchanged.
+- Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should say "Damaged in this file: 1 review card" before you confirm, and restore the rest.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
 
@@ -24,7 +24,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
 - Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. (Pinching does not zoom in the iPhone app: Capacitor turns it off.)
 - Play a word, then speak or record straight away, and again after a pause of ten seconds. The microphone must keep hearing you for the whole attempt, not just the first two seconds. (On the iPhone simulator it stayed open for the full four seconds each time on 25 December; the iPad has not been tried.)
-- Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry".
+- Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry". Then stay silent for one attempt: it must say "I didn't catch that", also with the phone in another language.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.

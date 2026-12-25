@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- Restoring a backup with entries that can't be read now restores the rest. The question before it says how many of each kind are damaged and left out. Before, one such entry refused the whole file. A file with nothing readable is still refused.
+- iPhone: when Apple's recogniser hears nothing, speaking practice says "I didn't catch that" instead of "Something went wrong", whatever language the phone is in.
 - Listening quizzes wait for a complete word before accepting taps or keyboard shortcuts. Retry interrupted audio, leave ear training without scoring, or skip a letter that will not play. Without a voice for the course, the letter quiz asks by sight.
-- Restoring a backup shows the course first and reopens Verbuzo for a new course or speaker. An incomplete file cannot silently replace progress. When the app detects damaged lesson records at startup, it uses an intact device copy, and otherwise opens with everything it can still read.
+- Restoring a backup shows the course first and reopens Verbuzo for a new course or speaker. A damaged file cannot silently replace progress. When the app detects damaged lesson records at startup, it uses an intact device copy, and otherwise opens with everything it can still read.
 - Erasing progress also removes delivered study reminders from the phone. A warning appears if removal cannot be verified.
 
 - Speaking: playing a word while the microphone is open now closes the microphone first, so Verbuzo can't hear and score its own voice. The attempt or recording ends as "Stopped", and what it had heard is not kept. Autoplay stays silent while the microphone is in use. On the website, "Record myself" also stops a word that is still playing.

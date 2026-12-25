@@ -102,7 +102,7 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 ### Sync between devices - without accounts or servers
 A **full backup** from Settings > Data and backup includes all languages, settings, personal reading texts and pronunciation edits. Keep the unencrypted JSON file private and outside the device. The last full export date records a file handoff, not a guarantee that it was saved elsewhere. Creating a sync code does not advance this date.
 
-Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when the course or speaker changes. An unreadable progress entry stops the replacement. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
+Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when the course or speaker changes. Entries that can't be read are counted in the same question and left out; the rest is restored. A file with nothing readable is refused. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
 
 Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).

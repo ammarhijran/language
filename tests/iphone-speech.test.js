@@ -520,6 +520,21 @@ test('a phone call during a speaking attempt reads as stopped, not as a fault', 
   assert.equal(speech.RECOGNITION_ERRORS[result.error], 'Stopped.');
 });
 
+test('silence on an iPhone reads as not heard, whatever language the phone is in', async t => {
+  iosSession(t);
+  for (const [message, code, error] of [
+    ['Retry', 'kAFAssistantErrorDomain 203', 'no-speech'],
+    ['Aucune parole d\u00e9tect\u00e9e', 'kAFAssistantErrorDomain 1110', 'no-speech'],
+    ['No speech detected', undefined, 'no-speech'],
+    ['Retry', 'kLSRErrorDomain 203', 'unknown'], // another service's 203 is not silence
+    ['Broken', 'kAFAssistantErrorDomain 1101', 'unknown'],
+  ]) {
+    recognize = async () => { throw Object.assign(new Error(message), { code }); };
+    assert.deepEqual(await listen().result, { ok: false, error }, message + ' ' + code);
+  }
+  assert.match(speech.RECOGNITION_ERRORS['no-speech'], /didn.t catch that/);
+});
+
 test('iPhone never times out the permission alert but releases a grant if activation never arrives', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const mic = microphone(t);
