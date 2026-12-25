@@ -168,7 +168,8 @@ check(say("x").answer == "Speech interrupted", "answered, not held until the app
 UIApplication.shared.applicationState = .active
 
 let one = say("bir", ["voice": 1])
-let engine = AVSpeechSynthesizer.made[0]
+var held = AVSpeechSynthesizer.made[0].engine
+var engine: AVSpeechSynthesizer { held! }
 check(engine.reading?.voice?.language == "ar-EG" && engine.reading?.rate == 0.5, "voice and speed")
 engine.losesCancel = true
 let first = engine.reading!
@@ -191,5 +192,22 @@ hush()
 hush()
 check(three.answer == "ok" && engine.reading == nil, "stopped")
 check(AVSpeechSynthesizer.made.count == 1, "one engine throughout")
+
+// An engine that has spoken would close the next microphone.
+held = nil
+check(AVSpeechSynthesizer.closesMicrophone, "an ordinary stop keeps the engine")
+func release() {
+    let call = CAPPluginCall(["release": true])
+    voice.stop(call)
+    settle()
+    check(call.answer == "ok", "release is answered")
+}
+release()
+release()
+check(!AVSpeechSynthesizer.closesMicrophone, "released before the microphone opens")
+let four = say("dört")
+check(AVSpeechSynthesizer.made.count == 2 && four.answer == nil, "a word straight after gets a new engine")
+release()
+check(four.answer == "ok" && !AVSpeechSynthesizer.closesMicrophone, "released while reading")
 
 print("Replay passed")

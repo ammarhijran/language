@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const actions = [];
+const order = []; // the voice let go, and each microphone opened
 let locales;
 let allowed;
 // iOS can return several downloads with the same name and locale. The bridge
@@ -34,7 +35,7 @@ const bridge = {
     if (plugin === 'TextToSpeech') {
       if (method === 'getSupportedVoices') { voiceChecks++; return { voices }; }
       if (method === 'speak') { spoken.push(opts); return play?.() ?? {}; }
-      if (method === 'stop') return {};
+      if (method === 'stop') { if (opts?.release) order.push('voice released'); return {}; }
       throw new Error('Unexpected TTS call ' + method);
     }
     actions.push(method);
@@ -43,6 +44,7 @@ const bridge = {
     if (method === 'requestPermissions') return request?.() ?? { speechRecognition: allowed ? 'granted' : 'denied' };
     if (method === 'stop') return {};
     if (method === 'start') {
+      order.push('listen');
       assert.equal(opts.language, 'tr-TR');
       return recognize?.() ?? { matches: ['merhaba'] };
     }
@@ -241,6 +243,7 @@ function microphone(t) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: {
     getUserMedia() {
+      order.push('record');
       const track = { enabled: true, stop: t.mock.fn() };
       tracks.push(track);
       return new Promise(resolve => { allow = () => resolve({ getTracks: () => [track] }); });
@@ -261,9 +264,37 @@ function microphone(t) {
   return { grant: () => allow(), tracks, starts: () => starts };
 }
 
+test('a finished word gives up its audio before either microphone opens', async t => {
+  const mic = microphone(t);
+  t.after(() => { recognize = null; actions.length = spoken.length = 0; });
+  order.length = 0;
+  assert.equal(await speech.speak('こんにちは', { lang: 'ja-JP' }), true);
+  assert.equal(await speech.speak('こんにちは', { lang: 'ja-JP' }), true);
+  assert.deepEqual(order, [], 'playing and replaying keep one engine');
+  await listen().result;
+  assert.deepEqual(order, ['voice released', 'listen']);
+  order.length = 0;
+  const pending = speech.startRecording();
+  await flush();
+  assert.deepEqual(order, ['voice released', 'record']);
+  mic.grant();
+  URL.revokeObjectURL(await (await pending).stop());
+});
+
+test('leaving the app while the voice lets go never opens the microphone', async t => {
+  const mic = microphone(t);
+  const pending = speech.startRecording();
+  background();
+  setActive(true);
+  assert.equal(await pending, null);
+  await flush();
+  assert.equal(mic.tracks.length, 0);
+});
+
 test('iPhone holds a recording grant through the permission alert and discards a later interruption', async t => {
   const mic = microphone(t);
   const pending = speech.startRecording();
+  await flush(); // the alert is up
   setActive(false);
   mic.grant();
   await flush();
@@ -292,6 +323,7 @@ test('a recording grant waits for both native activation and WebView focus in ei
   for (const appFirst of [true, false]) {
     const before = mic.starts();
     const pending = speech.startRecording();
+    await flush(); // the alert is up
     focus(false);
     setActive(false);
     mic.grant();
@@ -317,6 +349,7 @@ test('a recording grant waits for both native activation and WebView focus in ei
 test('hiding a WebView during a permission prompt discards a late recording grant', async t => {
   const mic = microphone(t);
   const pending = speech.startRecording();
+  await flush(); // the alert is up
   document.visibilityState = 'hidden';
   document.dispatchEvent(new Event('visibilitychange'));
   document.visibilityState = 'visible';
@@ -332,6 +365,7 @@ test('iPhone backgrounding during recording permission discards grants before an
   const mic = microphone(t);
   for (const late of [true, false]) {
     const pending = speech.startRecording();
+    await flush(); // the alert is up
     setActive(false);
     if (!late) mic.grant();
     await flush();
@@ -379,6 +413,7 @@ test('iPhone never times out the permission alert but releases a grant if activa
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const mic = microphone(t);
   const pending = speech.startRecording();
+  await flush(); // the alert is up
   setActive(false);
   t.mock.timers.tick(60_000);
   mic.grant();

@@ -18,7 +18,8 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen while the microphone is on: the attempt says "Stopped" and the word plays. Tap the microphone twice quickly: the page must not zoom.
-- Say a word and check that it is recognised and scored: the simulator check of 25 December could not (Apple's service answered "Retry").
+- Play a word, then speak or record straight away, and again after a pause of ten seconds. The microphone must keep hearing you for the whole attempt, not just the first two seconds.
+- Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry".
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.

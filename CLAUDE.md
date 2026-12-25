@@ -276,10 +276,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 - **Google Play now (25 December 2026, from App):** production access was applied for on 25
   December at 14:39 on the owner's word; Google emails the owner, usually within 7 days. All three
-  conditions were met (a closed release, 12 testers, 14 days). Build 466 (659aa34) is live on
-  Closed testing, track Alpha, since 21 December, and the closed test goes on. Bundle 474 (main
-  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) was sent for
-  review by App on 25 December: ask App whether it went live. Nothing is public:
+  conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
+  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
+  Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
   a production release needs the owner's yes. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
@@ -518,17 +517,25 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
     workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5.
     App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
-    permissions, the microphone closing every time), but no word was recognised there, and calls,
+    permissions, the microphone closing every time), and App withdrew it the same day (below). Calls,
     Bluetooth and other apps' music need a real iPhone.
   - From that check, fixed the same day: `withVoices` in `speech.js` closes the microphone before
     any word plays (`auto: true` speech stays silent instead, through `micInUse`), and controls have
     `touch-action: manipulation` so two quick taps do not zoom an iPhone page. Desktop Chromium
     cannot show that zoom: App confirms it in the simulator. The other way round, `beginCapture`
     silences a word that is still playing (the website did not, until 25 December).
-  - From that check, not fixed: Apple's error 203 "Retry" shows as "Something went wrong" and may
-    mean silence (App's inference: confirm it before mapping it to `no-speech` in `nativeError`);
-    `AVAudioEngineConfigurationChange` is not observed, so a route change may end an attempt only at
-    its time limit (from reading, not seen).
+  - App's recheck of 10f19cd (25 December, simulator): the overlap and the double tap passed, but
+    the microphone went dead about 2 s into every attempt after a word, with the button still red.
+    An AVSpeechSynthesizer with its own audio session deactivates it about 2 s after its last
+    word, or after a `stop` even when idle, and that closes the recogniser's input. `stop` with
+    `release: true` now drops the engine; `listenNative` and `startRecording` send it before the
+    microphone opens, and nothing else does, so taps and lessons keep one engine. No unit test can show the real
+    timing: after any change here ask App for the input's open and close times, not only a pass.
+  - Pinch does not zoom in the iPhone app: Capacitor turns it off. The website still pinches.
+  - Not fixed: Apple's error 203 "Retry" shows as "Something went wrong". Recognition itself works
+    ("Ya" heard for merhaba), and 203 came with the microphone open the full 4 s, probably in
+    near silence (not measured). `AVAudioEngineConfigurationChange` is not observed, so a lost
+    input ends an attempt only at its time limit.
   - Someone else builds on our commits: `release/ios-merged-review` (8ec4bd9 at 13:56 UTC on 25
     December, made outside this session) holds our branch through 10f19cd and
     `fix/ios-learning-recovery` (58641a7: restores, reminders, listening questions scored only
