@@ -48,6 +48,8 @@ const ASSETS = [
   'js/handsfree.js',
   'js/kit.js',
   'js/labels.js',
+  'js/readingLabels.js',
+  'js/shelfLabels.js',
   'js/sounddrill.js',
   'js/news.js',
   'js/numbers.js',
