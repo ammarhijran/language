@@ -12,7 +12,7 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
-  background). It reads this folder's files as it runs: do other work in a separate worktree.
+  background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
 - `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
@@ -522,17 +522,24 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     Bluetooth and other apps' music need a real iPhone.
   - An explicit playback tap ends the attempt or recording before the word plays.
     Automatic examples stay silent during microphone use, including permission checks.
+    In speech.js, withVoices stops a live attempt. On iOS playback waits for the stop response.
+    In the other direction, beginCapture calls cancelSpeech on the website and interruptCapture
+    stops native speech. Starting a recording should silence an example already playing.
     Controls use `touch-action: manipulation`. Verify rapid taps, pinch zoom and double-tapping
     text in the simulator and on iPhone. Desktop Chromium cannot demonstrate iPhone zoom.
   - Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
     mapping it to `no-speech` in `nativeError`. `AVAudioEngineConfigurationChange` is not observed,
     so test whether a route change ends an attempt only at its time limit.
-  - The combined candidate brings PR 5 through 10f19cd together with 27d6edd, including
+  - The combined candidate brings PR 5 through 7f9609f together with 27d6edd, including
     fix/ios-learning-recovery (58641a7, restores, reminders and listening questions scored only
     after playback). The earlier Mac results apply to 8b7450e. Check the merged revision before
     merging into main.
 - While code waits on the working branch, put documentation that is already true on `main` first
   (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
+- Before starting a fix, `git fetch` and look for a new branch on top of our last commit: on
+  25 December the same overlap was fixed twice within ten minutes, in opposite ways.
+- A fix for "A must not overlap B" needs a test in both directions: Listen during the microphone
+  was fixed and called done while the microphone during Listen was still open on the website.
 - Lessons from that round: (1) read a check's output before committing; one push went to the
   working branch while parity had timed out. (2) When a check is made stricter, look at every
   fake that feeds it: the parity bridge answered Filesystem `readdir` with `{}`, which no phone

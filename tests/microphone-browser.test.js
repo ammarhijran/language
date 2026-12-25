@@ -87,6 +87,22 @@ test('playing a word ends a recording instead of being recorded', async t => {
   assert.deepEqual(said, [['merhaba', 'mic closed']]);
 });
 
+test('opening the microphone silences a word that is still playing or about to play', async t => {
+  fakeRecorder(t);
+  fakeVoice(t, () => false);
+  const { startRecording, listen, speak } = await import('../js/speech.js?reverse');
+  const cancel = t.mock.method(window.speechSynthesis, 'cancel', () => {});
+  window.speechSynthesis.speak = () => {}; // still talking
+  for (const open of [() => startRecording(), () => listen({ lang: 'tr-TR' })]) {
+    const word = speak('merhaba', { lang: 'tr-TR' });
+    const before = cancel.mock.callCount();
+    const attempt = await open();
+    assert.ok(cancel.mock.callCount() > before, 'the voice was cancelled');
+    attempt.stop();
+    void word;
+  }
+});
+
 test('autoplay never cuts off someone at the microphone, a tap does', async t => {
   const said = fakeVoice(t, () => !current.aborted);
   const { listen, sayFor } = await import('../js/speech.js?auto');
