@@ -5,7 +5,7 @@
 // on two lines. Japanese is skipped (it breaks between any two characters), and
 // so are breaks at a hyphen (bi-l-ʿarabiyya), which are allowed.
 //
-//   npm run words              # all four languages, about five minutes
+//   npm run words              # all five languages
 //   npm run words -- tr        # only these
 //
 // Starts its own server (WORDS_PORT, default 8178). Exits 1 if a word is cut.
@@ -13,16 +13,18 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { meta } from '../js/languages/index.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.WORDS_PORT) || 8178;
 const BASE = `http://localhost:${PORT}/`;
-const LANGS = process.argv.slice(2).filter((a) => ['tr', 'uk', 'ja', 'ar'].includes(a));
-const LIST = LANGS.length ? LANGS : ['tr', 'uk', 'ja', 'ar'];
+const LANGS = process.argv.slice(2);
+const LIST = LANGS.length ? LANGS : Object.keys(meta);
+for (const code of LIST) if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
 // [width, text size]: small phones with larger text, a phone, the 7-inch and 10-inch tablets, a desktop.
 const WIDTHS = [[320, 'm'], [320, 'xl'], [390, 'm'], [390, 'l'], [390, 'xl'], [600, 'm'], [640, 'm'], [640, 'xl'], [800, 'm'], [800, 'xl'], [1000, 'm'], [1000, 'l']];
-const SCREENS = ['#/', '#/learn', '#/practice', '#/phrases', '#/progress', '#/me', '#/journey', '#/speak', '#/read'];
+const SCREENS = ['#/', '#/learn', '#/practice', '#/phrases', '#/progress', '#/me', '#/journey', '#/speak', '#/read', '#/language'];
 
 function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -34,7 +36,10 @@ function serve() {
 }
 
 const server = await serve();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM }).catch(error => {
+  server.kill();
+  throw error;
+});
 const found = [];
 try {
   for (const lang of LIST) {
@@ -42,7 +47,8 @@ try {
       const phone = w < 700;
       const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: w, height: 900 }, isMobile: phone, hasTouch: phone });
       await ctx.addInitScript(([l, t]) => {
-        if (!localStorage.getItem('lisan:v1')) localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, lang: l, newsSeen: 'zzz', autoplay: false, motion: 'off', textSize: t } }));
+        const from = l === 'en' ? 'tr' : 'en';
+        if (!localStorage.getItem('lisan:v1')) localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, lang: l, from, newsSeen: 'zzz', autoplay: false, motion: 'off', textSize: t } }));
       }, [lang, size]);
       const page = await ctx.newPage();
       for (const hash of SCREENS) {

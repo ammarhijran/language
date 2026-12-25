@@ -4,7 +4,7 @@
 // hands-free listening, dictation and a lesson - and fails on any script
 // error, error screen or sideways scroll at phone width.
 //
-//   npm run smoke              # all four languages (about two minutes)
+//   npm run smoke              # all five languages
 //   MOBILE_BROWSER=webkit npm run smoke   # with Playwright WebKit installed
 //   npm run smoke -- tr ja     # only these
 //
@@ -24,12 +24,13 @@ const SAMPLE = {
   uk: 'Добрий день! Мене звати Алекс. Я вчу українську.',
   ja: '皆さん、こんにちは。アレックスです。日本語を勉強しています。',
   ar: 'مرحبا! اسمي أليكس. أتعلم العربية.',
+  en: 'Hello! My name is Alex. I am learning English.',
 };
 
-function stubs([lang, textSize]) {
+function stubs([lang, textSize, from = 'en']) {
   if (location.protocol === 'about:') return;
   if (!localStorage.getItem('lisan:v1')) {
-    localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, autoplay: false, lang, gameOn: false, textSize }, progress: {}, game: {} }));
+    localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, autoplay: false, lang, from, gameOn: false, textSize }, progress: {}, game: {} }));
   }
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   const voices = ['tr-TR', 'uk-UA', 'ja-JP', 'ar-SA', 'ar-EG', 'en-US'].map((l) => ({ name: `Test ${l}`, lang: l, localService: true, voiceURI: l, default: l === 'ar-EG' }));
@@ -152,7 +153,7 @@ async function checkReaderFocus(browser) {
 async function walk(browser, lang, pack, texts) {
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(stubs, [lang, TEXT]);
+  await ctx.addInitScript(stubs, [lang, TEXT, pack.from]);
   const page = await ctx.newPage();
   const where = () => decodeURIComponent(page.url().split('#')[1] || '/');
   page.on('pageerror', (e) => problems.push(`${lang} ${where()}: ${e.message}`));
@@ -172,6 +173,11 @@ async function walk(browser, lang, pack, texts) {
   const enc = encodeURIComponent;
 
   // The main screens.
+  await open('language', { selector: '.lang-card.selected' });
+  if (await page.locator('[data-language-from]').inputValue() !== pack.from ||
+      await page.locator('.lang-card.selected').getAttribute('data-lang') !== lang) {
+    problems.push(lang + ': unexpected source or course');
+  }
   for (const r of ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'review', 'practice', 'phrases', 'phrases/kit', 'phrases/mine', 'me', 'help',
     'progress', 'journey', 'settings', 'sync', 'search', 'known', 'speak', 'speak/drill', 'speak/ear', 'speak/alphabet', 'speak/sounds', 'grammar', 'read']) await open(r, { wait: 220 });
 
@@ -226,9 +232,9 @@ async function walk(browser, lang, pack, texts) {
 
   // My words: add one, see it as a topic and a word page, learn it, delete it.
   await open('mywords', { selector: '#mw-tr' });
-  const mine = { tr: ['zzqa kelime', ''], uk: ['ззюа слово', ''], ja: ['図書館員', 'としょかんいん'], ar: ['ززقا كلمة', 'zazqa kalima'] }[lang];
+  const mine = { tr: ['zzqa kelime', ''], uk: ['ззюа слово', ''], ja: ['図書館員', 'としょかんいん'], ar: ['ززقا كلمة', 'zazqa kalima'], en: ['zzqa word', ''] }[lang];
   await page.fill('#mw-tr', mine[0]);
-  await page.fill('#mw-en', 'smoke-test word');
+  await page.fill('#mw-en', lang === 'en' ? 'deneme kelimesi' : 'smoke-test word');
   if (mine[1]) await page.fill('#mw-read', mine[1]);
   await page.click('form button[type=submit]');
   if ((await page.locator('.own-words li').count()) !== 1) problems.push(`${lang} my words: the word was not added (${await page.locator('.form-message').innerText()})`);
@@ -362,7 +368,7 @@ async function walk(browser, lang, pack, texts) {
   return { pages, problems };
 }
 
-(async () => {
+async function runBrowser(check) {
   const engine = process.env.MOBILE_BROWSER || 'chromium';
   if (!['chromium', 'webkit'].includes(engine)) throw new Error('Choose chromium or webkit for MOBILE_BROWSER.');
   let playwright;
@@ -371,33 +377,41 @@ async function walk(browser, lang, pack, texts) {
     console.error(`Install Playwright with npm i -D playwright && npx playwright install ${engine}`);
     process.exit(2);
   }
-  const { languages } = await import(path.join(ROOT, 'tests', 'all-languages.js'));
-  const { loadTexts } = await import(path.join(ROOT, 'js', 'reader.js'));
-  const wanted = process.argv.slice(2).filter((a) => languages[a]);
-  const codes = wanted.length ? wanted : Object.keys(languages);
   const server = await serve();
   const executablePath = engine === 'webkit' ? process.env.SMOKE_WEBKIT : process.env.SMOKE_CHROMIUM;
   const browser = await playwright[engine].launch({ executablePath }).catch(error => {
     server.kill();
     throw error;
   });
-  const all = [];
-  try {
-    for (const code of codes) {
-      const started = Date.now();
-      if (code === 'ja') await checkReaderFocus(browser);
-      if (code === 'tr') { await checkTwoTabs(browser); await checkCourseRestore(browser); }
-      const { pages, problems } = await walk(browser, code, languages[code], await loadTexts(code));
-      console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
-      all.push(...problems);
-    }
-  } finally {
+  try { await check(browser); }
+  finally {
     await browser.close();
     server.kill();
+  }
+}
+
+module.exports = { BASE, runBrowser, stubs };
+
+if (require.main === module) runBrowser(async browser => {
+  const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
+  const { loadTexts } = await import(path.join(ROOT, 'js', 'reader.js'));
+  const codes = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(meta);
+  const all = [];
+  for (const code of codes) {
+    if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
+    const started = Date.now();
+    if (code === 'ja') await checkReaderFocus(browser);
+    if (code === 'tr') { await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    const from = code === 'en' ? 'tr' : 'en';
+    const pack = await loadCourse(code, from);
+    if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
+    const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));
+    console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
+    all.push(...problems);
   }
   if (all.length) {
     console.error(`\n${all.length} problem(s):\n${[...new Set(all)].slice(0, 60).join('\n')}`);
     process.exit(1);
   }
   console.log('Smoke test passed.');
-})().catch((e) => { console.error(e); process.exit(1); });
+}).catch((e) => { console.error(e); process.exit(1); });

@@ -10,14 +10,15 @@ import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { NEWS } from '../js/news.js';
-import { loadLanguage } from '../js/languages/index.js';
+import { loadLanguage, meta } from '../js/languages/index.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? Number(args[i + 1]) || fallback : fallback; };
 const CLICKS = flag('clicks', 400);
 const picked = args.filter((a, i) => /^[a-z]{2}$/.test(a) && !/^--/.test(args[i - 1] || ''));
-const codes = picked.length ? picked : ['tr', 'uk', 'ja', 'ar'];
+const codes = picked.length ? picked : Object.keys(meta);
+for (const code of codes) if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
 const PORT = Number(process.env.MONKEY_PORT) || 8178;
 const BASE = `http://localhost:${PORT}/`;
 
@@ -27,7 +28,10 @@ await new Promise((resolve, reject) => {
   server.on('exit', (code) => reject(new Error(`server exited (${code}) - is port ${PORT} in use? Set MONKEY_PORT.`)));
   setTimeout(() => reject(new Error('server did not start')), 8000);
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM }).catch(error => {
+  server.kill();
+  throw error;
+});
 let failed = 0;
 let seed = flag('seed', 12345);
 const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -42,11 +46,12 @@ for (const code of codes) {
   await context.addInitScript(([lang, seeded, newsId]) => {
     if (location.protocol === 'about:') return;
     if (!localStorage.getItem('lisan:v1')) {
-      const own = { ja: '図書館員', ar: 'فراشة', uk: 'метелик', tr: 'uğur böceği' }[lang];
+      const own = { ja: '図書館員', ar: 'فراشة', uk: 'метелик', tr: 'uğur böceği', en: 'ladybug' }[lang];
+      const from = lang === 'en' ? 'tr' : 'en';
       localStorage.setItem('lisan:v1', JSON.stringify({
-        settings: { onboarded: true, lang, newsSeen: newsId, autoplay: true, gameOn: true },
+        settings: { onboarded: true, lang, from, newsSeen: newsId, autoplay: true, gameOn: true },
         progress: { [lang]: { cards: seeded, days: {} } },
-        words: { [lang]: [{ id: 'mw-a1', tr: own, en: 'made up', read: '', note: '', at: 1, last: 1 }] },
+        words: { [lang]: [{ id: 'mw-a1', tr: own, en: lang === 'en' ? 'uğur böceği' : 'made up', read: '', note: '', at: 1, last: 1 }] },
       }));
     }
     window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
@@ -69,7 +74,7 @@ for (const code of codes) {
   page.on('dialog', (d) => (rnd() < 0.5 ? d.accept() : d.dismiss()).catch(() => {}));
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.view');
-  const starts = ['', 'learn', 'practice', 'phrases', 'me', 'review', 'read', 'settings', 'mywords', 'progress', 'speak', 'search/a', 'grammar', 'sync', 'journey', 'help', 'numbers/phone', 'review/ahead', 'grammar/review',
+  const starts = ['', 'learn', 'practice', 'phrases', 'me', 'review', 'read', 'settings', 'language', 'mywords', 'progress', 'speak', 'search/a', 'grammar', 'sync', 'journey', 'help', 'numbers/phone', 'review/ahead', 'grammar/review',
     'speak/alphabet', 'speak/alphabet/quiz', 'speak/alphabet/harmony', 'speak/alphabet/iotated', 'speak/alphabet/particles', 'speak/alphabet/sun'];
   let clicks = 0;
   for (let step = 0; step < CLICKS; step++) {
