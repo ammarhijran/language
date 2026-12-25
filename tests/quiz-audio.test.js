@@ -130,7 +130,7 @@ test('Alphabet holds taps and shortcuts until a successful replay and relocks on
     options?.auto ? Promise.reject(new Error('no voice')) : replay.promise);
   tryLocked(view);
   await flush();
-  assert.equal(view.byText('Back to the chart').href, '#/speak/alphabet');
+  assert.ok(view.byText('Skip this letter'));
   tryLocked(view);
   view.find(el => el.id === 'letter-hear').click();
   tryLocked(view);
@@ -145,6 +145,21 @@ test('Alphabet holds taps and shortcuts until a successful replay and relocks on
   tryLocked(view);
   assert.deepEqual(activity, [{ practiced: 1 }]);
   assert.equal(results.length, 1);
+});
+
+test('A round with no working voice still ends: each silent letter can be skipped unscored', async t => {
+  const { view, activity, results } = quiz(t, letters, () => Promise.resolve(false));
+  for (let i = 0; i < 10; i++) {
+    await flush();
+    tryLocked(view);
+    const skip = view.byText('Skip this letter');
+    skip.click();
+    skip.click(); // a double tap skips one letter, not two
+  }
+  assert.ok(view.byText('Round done'));
+  assert.ok(view.byText('0/0'));
+  assert.ok(view.byText('No letter was scored.'));
+  assert.deepEqual([activity, results], [[], []]);
 });
 
 test('Interrupted, timed out or retired words cannot unlock a question with a late success', async t => {
@@ -165,7 +180,7 @@ test('Interrupted, timed out or retired words cannot unlock a question with a la
   requests[1].resolve(true);
   await flush();
   tryLocked(view);
-  assert.ok(view.byText('Back to the chart'));
+  assert.ok(view.byText('Skip this letter'));
   play.click();
   close();
   requests[2].resolve(true);
