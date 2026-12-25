@@ -69,7 +69,16 @@ const RANGES = { rate: [0.5, 1.2, false], lessonSize: [3, 15, true], sessionSize
 const isObj = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const fresh = () => ({ settings: { ...DEFAULTS }, progress: {}, game: {}, mine: {}, words: {}, say: {}, skills: {} });
+// Only a new profile follows the device. Existing profiles, including old
+// backups without a teaching language, keep their original course direction.
+function fresh() {
+  const device = globalThis.navigator;
+  const locales = [device?.language, ...(device?.languages || [])];
+  const from = locales.map(tag => typeof tag === 'string' && tag.toLowerCase().split(/[-_]/, 1)[0])
+    .find(language) || DEFAULTS.from;
+  const lang = from === DEFAULTS.lang ? DEFAULTS.from : DEFAULTS.lang;
+  return { settings: { ...DEFAULTS, lang, from }, progress: {}, game: {}, mine: {}, words: {}, say: {}, skills: {} };
+}
 
 // The learner's own texts for Read & Listen ("My texts"): kept on this device
 // and in backup files, not in sync codes (they are personal, and can be long).

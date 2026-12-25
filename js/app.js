@@ -32,7 +32,7 @@ import { initCelebrations } from './celebrate.js';
 import known from './views/known.js';
 import myWords from './views/mywords.js';
 import helpView from './views/help.js';
-import language from './views/language.js';
+import language, { languageLabels } from './views/language.js';
 import topic from './views/topic.js';
 import phrases from './views/phrases.js';
 import search from './views/search.js';
@@ -172,6 +172,11 @@ const ctx = {
   /** The screen the learner came from, for back links: { href, title }, or null. */
   previous() {
     const p = stack[here - 1];
+    // Sync can be opened from setup, before there is a Me screen to return to.
+    if (p?.lang === lang.code && (p.path === 'welcome' || p.path === 'welcome/language')
+        && currentPath() === 'sync' && !store.getSettings().onboarded) {
+      return { href: `#/${p.path}`, title: languageLabels(lang.from).welcome };
+    }
     if (!p || p.lang !== lang.code || p.session || p.path === currentPath()) return null;
     return { href: `#/${p.path}`, title: p.title };
   },
@@ -199,7 +204,7 @@ function shell() {
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
       h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
-      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings',
+      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': uiText('Settings'),
         onclick: () => flushSearch?.() }, icon('settings'))),
     h('main', { id: 'view', tabindex: '-1' }),
     // Tells screen readers which screen they're on when no heading is read out.
@@ -364,8 +369,9 @@ function leaveSettings() {
 function openSettings(params) {
   enter();
   const tab = document.querySelector('.tabbar a.active')?.dataset.tab ?? null;
-  track('settings', params, 'Settings', tab);
-  showPanel({ title: 'Settings', build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
+  const title = uiText('Settings');
+  track('settings', params, title, tab);
+  showPanel({ title, build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
   const settingsBtn = document.querySelector('.top-settings');
   if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
 }
@@ -481,6 +487,10 @@ function onBack({ canGoBack }) {
   // Welcome steps 2-4: back means the previous step, not leaving the app.
   const step = name === 'welcome' && !dialog ? WELCOME_STEPS.indexOf(params[0]) : -1;
   if (step > 0) { location.replace(`#/welcome${step > 1 ? `/${WELCOME_STEPS[step - 1]}` : ''}`); return; }
+  if (name === 'sync' && !dialog && !canGoBack && !store.getSettings().onboarded) {
+    location.replace('#/welcome');
+    return;
+  }
   const action = backAction({ dialogOpen: !!dialog, atRoot: name === '' || name === 'welcome', canGoBack });
   const leave = () => { if (action === 'back') history.back(); else location.hash = '#/'; };
   if (action === 'close-dialog') dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));

@@ -160,11 +160,13 @@ const copy = {
   },
 };
 
+export const welcomeLabels = from => copy[from] || copy.en;
+
 export default function welcome(ctx, stepArg) {
   const { lang, store } = ctx;
   const step = Math.max(0, STEPS.indexOf(stepArg));
   const { from } = currentPair(ctx);
-  const text = copy[from];
+  const text = welcomeLabels(from);
   const prompts = languageLabels(from);
   const name = prompts.names[lang.code];
   const rtl = from === 'ar';
@@ -213,7 +215,9 @@ export default function welcome(ctx, stepArg) {
         }
       },
     });
-    const existing = h('button', { type: 'button', class: 'btn ghost wide', onclick: () => finish('/sync') });
+    // Opening Sync is reversible. Only an actual merge with progress
+    // (store.applySync) or the final welcome step completes setup.
+    const existing = h('button', { type: 'button', class: 'btn ghost wide', onclick: () => ctx.go('/sync') });
     function preview(pair) {
       chosen = pair;
       const text = languageLabels(pair.from);
