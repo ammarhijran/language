@@ -51,6 +51,12 @@ test('a partially readable file cannot turn missing rows into a confirmed replac
   }
 });
 
+test('a backup with more removed words than the app keeps still restores', () => {
+  const gone = Array.from({ length: 305 }, (_, i) => ({ id: 'mw-gone' + i, deleted: true, last: i + 1 }));
+  const words = { tr: [{ id: 'mw-1', tr: 'merhaba', en: 'hello', at: 1, last: 1 }, ...gone] };
+  assert.equal(inspect({ ...exportState(), words }).words, 1);
+});
+
 test('a valid legacy backup previews the course and speaker, including only active cards', () => {
   const preview = inspect({
     app: 'lisan', version: 1, settings: { lang: 'ar', speakAs: 'f' },

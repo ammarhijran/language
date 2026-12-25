@@ -22,9 +22,14 @@ export default function letterQuiz(ctx, setId) {
   const before = devicePref(prefKey, []);
   const wideGlyphs = chosen.items.some((x) => [...x.glyph].length > 3);
   const qs = letterQuestions(chosen, COUNT, Math.random, Array.isArray(before) ? before.filter((g) => typeof g === 'string').slice(0, COUNT) : []);
+  // Without a voice for this course the word cannot be heard: ask by sight.
+  for (const q of qs) {
+    if (q.dir === 'hear' && ctx.speech.canSpeak?.(lang.speech(q.item.letter.ex[0]).lang) === false) q.dir = 'read';
+  }
   const missed = [];
   let i = 0;
   let right = 0;
+  let skipped = 0;
   let answered = false;
   let pickOption = () => {};
   let goOn = () => {};
@@ -48,7 +53,14 @@ export default function letterQuiz(ctx, setId) {
     const prompt = h('p', { class: 'muted letter-quiz-ask', role: hear ? 'status' : null },
       hear ? 'Which one does the word start with?' : chosen.asks ? chosen.asks[read ? 0 : 1] : read ? 'How is it read?' : 'Which one is it?');
     const audio = hear ? quizAudio(round.ctx, word, buttons, prompt,
-      h('a', { class: 'btn small', href: '#/speak/alphabet' }, 'Back to the chart')) : null;
+      h('button', { type: 'button', class: 'btn small', onclick: () => skip() }, 'Skip this letter')) : null;
+    // A word that will not play must not end the round: go on without scoring it.
+    const skip = () => {
+      if (answered || qs[i] !== q) return;
+      answered = true;
+      skipped++;
+      goOn();
+    };
     pickOption = (k) => {
       if (answered || !q.options[k] || (audio && !audio.accept())) return;
       answered = true;
@@ -103,17 +115,18 @@ export default function letterQuiz(ctx, setId) {
     goOn = () => {};
     const others = sets.filter((s) => s !== chosen);
     const unique = [...new Set(missed)];
+    const total = qs.length - skipped;
     setDevicePref(prefKey, unique.map((x) => x.glyph));
     set(view,
       backLink(ctx, '#/speak/alphabet', lang.code === 'ja' ? 'Kana' : 'Alphabet'),
       h('div', { class: 'summary' },
-        h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === qs.length ? '🌟' : '🔤'),
+        h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, total && right === total ? '🌟' : '🔤'),
         h('h2', null, 'Round done'),
-        h('p', { class: 'big-number' }, `${right}/${qs.length}`),
+        h('p', { class: 'big-number' }, `${right}/${total}`),
         unique.length
           ? [h('p', { class: 'muted' }, 'Worth another look - they come up again next round:'),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, pair(x)))))]
-          : h('p', { class: 'muted' }, 'Every one right.'),
+          : h('p', { class: 'muted' }, total ? 'Every one right.' : 'No letter was scored.'),
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
           others.map((s) => h('a', { class: 'btn wide', href: `#/speak/alphabet/quiz/${s.id}` }, `Quiz: ${s.name}`)),

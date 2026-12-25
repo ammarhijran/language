@@ -788,6 +788,48 @@ test('a bad native snapshot cannot seed onboarding when no complete copy is avai
   assert.equal(launched.getDays('uk')['2026-11-01'].goalMet, true);
 });
 
+test('one odd row in both copies never locks a learner out', async () => {
+  const key = 'lisan:v1';
+  const good = { ease: 2.5, interval: 1, reps: 1, due: 100, last: 50 };
+  const cards = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['w' + i, good]));
+  const odd = [
+    { cards: { ...cards, odd: { ...good, interval: null } } },
+    { cards: { ...cards, w0: { ...good, lapses: null } } },
+    { cards, days: { '2026-11-01': {} } },
+    { cards, days: { '2026-11-01': { dev: { a: {} } } } },
+    { cards, notes: { w1: { last: 1, text: '' } } },
+  ];
+  for (const [i, tr] of odd.entries()) {
+    const raw = JSON.stringify({ settings: { lang: 'tr' }, progress: { tr } });
+    local.clear();
+    local.set(key, raw);
+    native.set(key, raw);
+    const launched = await import('../js/store.js?odd-row-' + i);
+    assert.equal(await launched.init(), true, 'case ' + i);
+    assert.ok(Object.keys(launched.getCards('tr')).length >= 29, 'case ' + i);
+  }
+  // A complete copy still wins, and otherwise the one with more readable rows.
+  const bad = { ...good, interval: null };
+  const raw = (rows) => JSON.stringify({ settings: { lang: 'tr' }, progress: { tr: { cards: rows } } });
+  local.set(key, raw({ a: good, b: good, odd: bad }));
+  native.set(key, raw({ only: good }));
+  const whole = await import('../js/store.js?odd-row-whole');
+  assert.equal(await whole.init(), true);
+  assert.deepEqual(Object.keys(whole.getCards('tr')), ['only']);
+  local.set(key, raw({ a: good, odd: bad }));
+  native.set(key, raw({ a: good, b: good, odd: bad }));
+  const more = await import('../js/store.js?odd-row-more');
+  assert.equal(await more.init(), true);
+  assert.deepEqual(Object.keys(more.getCards('tr')), ['a', 'b']);
+  // Settings alone are enough to open: there is nothing else to lose.
+  const settingsOnly = JSON.stringify({ settings: { lang: 'uk' }, progress: { uk: { days: { '2026-11-01': {} } } } });
+  local.set(key, settingsOnly);
+  native.set(key, settingsOnly);
+  const plain = await import('../js/store.js?odd-row-settings');
+  assert.equal(await plain.init(), true);
+  assert.equal(plain.getSettings().lang, 'uk');
+});
+
 test('startup never copies malformed native data to an empty WebView', async () => {
   local.clear();
   native.set('lisan:v1', '{broken');
