@@ -14,6 +14,7 @@ final class CAPPluginCall {
     init(_ options: [String: Any] = [:]) { self.options = options }
     func getString(_ name: String) -> String? { options[name] as? String }
     func getInt(_ name: String) -> Int? { options[name] as? Int }
+    func getBool(_ name: String) -> Bool? { options[name] as? Bool }
     func getFloat(_ name: String) -> Float? { options[name] as? Float }
     func resolve(_ data: [String: Any] = [:]) { settle("ok"); self.data = data }
     func reject(_ reason: String) { settle(reason) }
@@ -171,15 +172,21 @@ protocol AVSpeechSynthesizerDelegate: AnyObject {
 
 final class AVSpeechSynthesizer {
     enum Boundary { case immediate }
-    static var made = [AVSpeechSynthesizer]()
+    struct Made { weak var engine: AVSpeechSynthesizer? }
+    static var made = [Made]()
+    // About two seconds after its last word an engine deactivates its audio
+    // and closes any microphone with it (App's simulator logs, 25 December).
+    static var closesMicrophone: Bool { made.contains { $0.engine.map { $0.spoke && $0.reading == nil } ?? false } }
+    private var spoke = false
     weak var delegate: AVSpeechSynthesizerDelegate?
     var usesApplicationAudioSession = true
     var reading: AVSpeechUtterance?
     var losesCancel = false // iOS may say nothing about a text stopped before it began
-    init() { precondition(Thread.isMainThread); Self.made.append(self) }
+    init() { precondition(Thread.isMainThread); Self.made.append(Made(engine: self)) }
     func speak(_ utterance: AVSpeechUtterance) {
         precondition(Thread.isMainThread && !usesApplicationAudioSession && reading == nil)
         reading = utterance
+        spoke = true
     }
     func stopSpeaking(at: Boundary) {
         precondition(Thread.isMainThread)

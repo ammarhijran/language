@@ -449,7 +449,7 @@ test('topic names, their native names and word meanings wrap instead of being cu
   assert.ok(prop(':root .tt-native:lang(ja)', 'font-size'), 'Japanese native names have their own size');
 });
 
-test('two quick taps on a control do not zoom the page, pinching still does', () => {
+test('two quick taps on a control do not zoom the page, and pinching is not blocked', () => {
   // On iPhone the microphone button zoomed the whole page (App's check, 25 December).
   for (const sel of ['button', 'a[href]', 'input']) assert.equal(prop(sel, 'touch-action'), 'manipulation', sel);
   assert.equal(prop('body', 'touch-action'), null);

@@ -52,6 +52,13 @@ public class TextToSpeechPlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesize
     @objc public func stop(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             self.cancel()
+            // About two seconds after its last word an engine deactivates its
+            // audio, which closes any microphone opened meanwhile. Let it go
+            // before one opens; the next word makes a new engine.
+            if call.getBool("release") == true {
+                self.synthesizer?.delegate = nil
+                self.synthesizer = nil
+            }
             call.resolve()
         }
     }

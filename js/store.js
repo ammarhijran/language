@@ -222,6 +222,21 @@ function readSnapshot(raw) {
   try { return completeSnapshot(JSON.parse(raw)); } catch { return null; }
 }
 
+// When no copy is complete, one odd row must not keep a learner out for good:
+// open with every row that can be read. The app always saves its settings, so
+// a snapshot without them or any readable row is not one to start from.
+function salvageSnapshot(raw) {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (!isObj(data?.progress)) return null;
+    const next = fromData(data);
+    const rows = Object.values(next.progress).reduce((n, p) =>
+      n + ['cards', 'days', 'fav', 'notes'].reduce((m, k) => m + Object.keys(p[k] || {}).length, 0), 0);
+    return rows || isObj(data.settings) ? { next, rows } : null;
+  } catch { return null; }
+}
+
 function load() {
   let raw = null;
   try {
@@ -436,10 +451,16 @@ export async function init() {
   if (wiped) return true;
   if (value !== null && typeof value !== 'string') return false;
   if (value === ERASING) { beginErase(); return true; }
-  const web = readSnapshot(local);
-  const mirror = web ? null : readSnapshot(value);
-  // Both absent means a new installation. If bytes exist but neither copy
-  // is intact, keep them for recovery rather than let onboarding write over them.
+  let web = readSnapshot(local);
+  let mirror = web ? null : readSnapshot(value);
+  if (!web && !mirror) {
+    const a = salvageSnapshot(local);
+    const b = salvageSnapshot(value);
+    if (a && (!b || a.rows >= b.rows)) web = a.next;
+    else if (b) mirror = b.next;
+  }
+  // Both absent means a new installation. If bytes exist but nothing in them
+  // can be read, keep them for recovery rather than let onboarding write over them.
   if (!web && !mirror && (local !== null || value !== null)) return false;
   // Memory follows what this try found, never the snapshot read at module
   // load: both copies may have changed or gone since an earlier failed try.

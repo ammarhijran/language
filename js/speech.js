@@ -319,11 +319,13 @@ export function onComparisonInterrupt(stop) {
 // Android drops callbacks when the queue is flushed. iOS may complete a
 // cancelled utterance as if it played. Retire the JS caller on either OS
 // without imposing a time limit on long readings.
-function stopNativeSpeech() {
+// `release`: the microphone opens next (see TextToSpeechPlugin.swift; Android
+// has no such option and ignores it).
+function stopNativeSpeech(options) {
   speechGen++;
   interruptNativeSpeech?.(false);
   interruptNativeSpeech = null;
-  return TTS.stop().catch(() => {});
+  return TTS.stop(options).catch(() => {});
 }
 
 async function speakNative(text, { lang, rate, strict, localOnly }, v, gen) {
@@ -715,7 +717,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
       if (!hasAudioFocus() && permissionPrompt?.owner === owner) await waitForActivation(owner);
       finishPrompt(owner);
       if (stopped || !hasAudioFocus()) return aborted;
-      await stopNativeSpeech(); // never play a pending word over the recording
+      await stopNativeSpeech({ release: true }); // never play a pending word over the recording
       if (stopped) return aborted;
       started = true;
       nativeListener = owner;
@@ -925,6 +927,10 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
     // getUserMedia cannot be cancelled. Free the UI immediately on abort,
     // and release any late grant without letting it start a new recorder.
     if (NATIVE) permissionPrompt = { owner };
+    if (manualStop()) {
+      await Promise.race([stopNativeSpeech({ release: true }), stopped]);
+      if (settled) return null;
+    }
     const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
       stream = granted;
       if (settled) release();
