@@ -26,11 +26,16 @@ runBrowser(async browser => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.location().url + ' ' + m.text()); });
+  // Reloading the same URL in WebKit can unload a language pack while it is
+  // importing. A learner who is already on the picker only changes the selection.
+  const openPicker = async () => {
+    if (page.url() !== BASE + '#/language') await page.goto(BASE + '#/language');
+  };
   const source = page.locator('[data-language-from]');
   const known = new Map();
   let checked = 0;
   for (const from of codes) {
-    await page.goto(BASE + '#/language');
+    await openPicker();
     if (await source.inputValue() !== from) await source.selectOption(from);
     await page.locator(`.language-picker[lang="${from}"]:enabled`).waitFor();
     assert.equal(await source.inputValue(), from);
@@ -39,7 +44,7 @@ runBrowser(async browser => {
     assert.equal(await page.locator('.lang-card:not(.lang-swap)').count(), 4);
     for (const lang of codes.filter(code => code !== from)) {
       const pair = from + ' to ' + lang;
-      await page.goto(BASE + '#/language');
+      await openPicker();
       await page.locator(`.lang-card[data-lang="${lang}"]`).click();
       await page.waitForURL('**/#/');
       await page.locator(`.lang-pill [lang="${lang}"]`).waitFor({ state: 'attached' });
