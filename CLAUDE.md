@@ -186,9 +186,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
   minutes as one background script: four smoke runs in parallel, then four 320 px runs, then
   words and monkey side by side on separate ports. An incoming branch may rewrite CLAUDE.md:
-  keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. Push the working branch
-  first: its "iOS app" run (a macOS simulator build) is the only iOS compile check there is,
-  and it confirmed Codex's SHA-pinned actions resolve (13 December) before `main` got them.
+  keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. The iPhone compile check is
+  App's Mac build of the pushed branch (GitHub's "iOS app" workflow is off, see below).
 - The Word of the day changes daily, so a smoke run passes or fails by date: on 17 December
   "Ben Amerikalıyım." pushed Home sideways at 320 px with xl text (62 of the 3,859 candidates
   did). Test every candidate, not today's: load Home, put each `wordOfTheDay` pool entry into
@@ -279,9 +278,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. Next for the closed test: build 500 (main 79f7b8d, run
-  51804991137, artifact 17855854734), not uploaded yet: App asks the owner first. It replaces 491 and 492. App saw no crashes, policy tasks or written tester
-  feedback. This repository is public: keep usage numbers from the consoles out of it.
+  a production release needs the owner's yes. Next for the closed test: build 507 (main f28f22a, run
+  51809222022, artifact 17858445612), not uploaded yet: App asks the owner first. It replaces 491,
+  492 and 500; its notes are still true (507 adds only an iPhone fix). App saw no crashes, policy
+  tasks or written tester feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
@@ -395,7 +395,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
   in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
-  comes from b179381 (25 December). Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  comes from b179381 and build 4 from 79f7b8d (both 25 December); App makes build 5 from f28f22a. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
   `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
   practice recovered, search kept under Settings); both are unreviewed here. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
@@ -417,8 +417,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   listing, STORE.md and privacy text. Review hardest: `scripts/patch-ios-speech.mjs`, which
   patches a dependency in node_modules at install. Each piece: cherry-pick with `-n`, keep our
   docs and drop Codex's status lines, new release notes, tests and smoke, push the working
-  branch and wait for its "iOS app" run, then main; report the commit to App, who builds it on
-  the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
+  branch, have App build it on the Mac and run the iPhone tests, then main. A piece is not done until App reports. App gets every
   report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
   (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e (Mac-checked,
   in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone (Mac-checked, bundle 423).
@@ -519,8 +518,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     community plugins, on iPhone only, through `ios.includePlugins` in `capacitor.config.json`: a
     new Capacitor plugin must be listed there too. Nothing is patched at install. It holds one
     class per Swift file because `cap sync` reads only the first `@objc(Name)` in each.
-    `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
-    workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5, on `main`
+    `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` in the CI workflow
+    (GitHub's Ubuntu has Swift), and here when `swiftc` is on the PATH. It was PR 5, on `main`
     since 25 December. Calls, Bluetooth and other apps' music need a real iPhone.
   - From that check, fixed the same day: `withVoices` in `speech.js` closes the microphone before
     any word plays (`auto: true` speech stays silent instead, through `micInUse`), and controls have
@@ -571,13 +570,25 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   second copy failed on a module the first had already erased.
 - A Swift compiler for the cloud container: download.swift.org is blocked, but the official
   `library/swift:6.1-noble` image can be pulled layer by layer from mirror.gcr.io; put its
-  `usr/bin` on the PATH. It compiles plain Swift, not Apple's frameworks: the iOS workflow is
-  still the check for those. When a replay passes at once, break the code on purpose (one fault
+  `usr/bin` on the PATH. It compiles plain Swift, not Apple's frameworks: App's Mac build
+  is the check for those. When a replay passes at once, break the code on purpose (one fault
   at a time) and see it fail.
-- An iOS run can fail with "The job was not acquired by Runner": GitHub had no Mac free. Rerun the
-  failed job (`gh api -X POST repos/.../actions/runs/<id>/rerun-failed-jobs`); it is not our code.
-  It happened on `main` for both ca0ac76 and 6381fa5; each rerun passed. A normal run takes 10 to
-  15 minutes, most of it starting the simulator.
+- GitHub's "iOS app" workflow is switched off since 25 December (App did it: the owner wanted its
+  failure emails to stop). It often failed with "The job was not acquired by Runner": GitHub had no
+  Mac free, nothing to do with the code. So no cloud check compiles the iPhone app any more: every
+  change under `ios/`, to a plugin or to `capacitor.config.json` needs App's Mac build of the exact
+  commit before `main`. Do not switch it back on or wait for it without the owner's word.
+- A red check that never ran is not a pass either. Read why (`check-runs/<job id>/annotations`),
+  then find what else covers the same code before merging, and say so to the owner.
+- Reviewing a big incoming pull request (the recipe used for PR 7): in a separate worktree, compare
+  every course's word IDs with `main`; write an old save, backup and sync code with today's `main`,
+  open each in the new version and compare, then the reverse; run its own `checks.sh`; look at
+  screens in the new languages; and check what it does to CLAUDE.md, `play/release-notes.txt`,
+  STORE.md and `privacy.html`. Checks passing says nothing about those files.
+- A Node script that calls `process.exit()` right after a large `process.stdout.write` to a pipe
+  loses all but the first 64 KB. It looked like a damaged sync code: wait for the write's callback.
+- App deletes merged branches on GitHub. This session reuses one branch name, so say when it holds
+  new work, and check it with `git ls-remote` before relying on it.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -631,8 +642,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Build 3 (b179381) is in internal TestFlight since 25 December.
-   docs/IOS-BETA.md lists what to try.
+   build 1 or 2 on an iPhone. Builds 3 and 4 are in internal TestFlight since 25 December.
+   docs/IOS-BETA.md lists what to try. Never tried anywhere: the first microphone question, a phone
+   call, Turkish speech on an iPhone, a small iPhone's import question.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
@@ -650,6 +662,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not).
+12. PR 7 (`feature/verbuzo-courses`, ChatGPT's, reviewed read only at 8f897a6 on 25 December):
+    English as a fifth course and all 20 teaching directions (`settings.from`). Saves, backups and
+    sync codes from today's app survive, and `checks.sh` passes. Not merged: the owner was asked
+    whether to fix five points on our own copy first. (a) Practice, Me, Phrases, Grammar, Read and
+    Settings are still largely English for other teaching languages; (b) the first screen ignores
+    the phone's language; (c) no release notes; (d) it rewrites CLAUDE.md and drops the owner's
+    rules: keep ours; (e) piece 1 below. Its translations (about 3,500 per language) and English
+    course are AI-written and only sampled here. Merging it makes the Play listing out of date.
 
 ## Next pieces (no decision needed; one small pull request each)
 

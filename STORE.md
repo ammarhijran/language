@@ -24,7 +24,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (25 December 2026):**
 
 - **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1, 2 and 3 (13, 14 and 25 December; build 3 is `main` b179381). The store page, privacy answers and public review are still to do.
+- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 to 4 (13 and 14 December, then two on 25 December; build 3 is `main` b179381 and build 4 is 79f7b8d). Build 5 is next. The store page, privacy answers and public review are still to do.
 
 **New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -156,7 +156,7 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
 2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
-3. Enter a fresh build number between 1 and 9999. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+3. Enter a build number above the latest upload (9999 at most). Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 
