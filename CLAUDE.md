@@ -279,8 +279,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. Next for the closed test: build 492 (main b179381, run
-  51800126242), not uploaded yet: App asks the owner first. Build 491 (06f371c) is skipped at App's request, so testers get one update. App saw no crashes, policy tasks or written tester
+  a production release needs the owner's yes. Next for the closed test: build 500 (main 79f7b8d, run
+  51804991137, artifact 17855854734), not uploaded yet: App asks the owner first. It replaces 491 and 492. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -334,7 +334,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
 - Work goes to `main` in small checked pull requests, with no long-lived branches (the owner's word
   on 25 December, relayed by App; the same day the owner said "push everything" here). `main` is the
-  default branch. Delete a branch once it is merged. iPhone, iPad and saved-data changes go to App
+  default branch. Merged branches are deleted, but this session's `git push --delete` is refused (403):
+  tell the owner or App. iPhone, iPad and saved-data changes go to App
   for a Mac check before merging. GitHub Pages
   publishes from `main` (<https://ammarhijran.github.io/language/privacy.html>). `github.io` is not reachable from the cloud container, so a
   deployed page is confirmed by the workflow result and by someone opening it.
@@ -536,12 +537,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     App's timing of the fix (iPhone simulator, 6ef22f3): opened 0.7 s after a word ended and closed
     4.0 s later, the app's own limit; the same after a long pause and for Record myself. Not tested:
     the iPad, and speaking for real.
+    `permissionPrompt` protects an attempt from a brief interruption, so set it only when the
+    permission is really being asked for: set earlier, a recording started by itself on return.
   - Pinch does not zoom in the iPhone app: Capacitor turns it off. The website still pinches.
   - Apple's errors reach JS as `code` ("kAFAssistantErrorDomain 203"), because their text is in the
     phone's language. 203 ("Retry") and 1110 mean nothing was heard and read as `no-speech`. That 203
     is silence is App's finding in the simulator, not Apple's documentation. Not fixed:
     `AVAudioEngineConfigurationChange` is not observed, so a lost input ends an attempt only at its
-    time limit.
+    time limit. App confirmed the silence text in the simulator (Japanese); Turkish fails there because
+    Apple's Turkish model does not load on that simulator.
   - The merge of 25 December (App, `main` b179381) joined our branch with
     `release/ios-merged-review`: restores (`prepareRestore`, `completeSnapshot`), reminders,
     listening questions scored only after playback (`quizAudio` in `components.js`), and iPhone

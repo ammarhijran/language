@@ -24,6 +24,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
 - Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. (Pinching does not zoom in the iPhone app: Capacitor turns it off.)
 - Play a word, then speak or record straight away, and again after a pause of ten seconds. The microphone must keep hearing you for the whole attempt, not just the first two seconds. (On the iPhone simulator it stayed open for the full four seconds each time on 25 December; the iPad has not been tried.)
+- Tap Record myself and at once pull down Control Centre, then return. No recording may start by itself; tapping again must work.
 - Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry". Then stay silent for one attempt: it must say "I didn't catch that", also with the phone in another language.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
