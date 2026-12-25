@@ -2,7 +2,8 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds 1 through 4 of version 1.0.0 used `0298a41f`, `44da4a40`, `b1793815` and `79f7b8dd`. Builds 3 and 4 reached **Testing** on 25 December. The Mac reported build **5** (`f28f22a`) **Processing**. Check App Store Connect for its current status before retrying an upload.
+Internal TestFlight builds 1 through 5 of version 1.0.0 used `0298a41f`, `44da4a40`, `b1793815`, `79f7b8dd` and `f28f22ac`. Builds 3 through 5 reached internal testing on 25 December.
+
 
 Builds 1 through 5 predate PR 7. To test English and all 20 learning directions, use a later build from a tested `main` revision containing the course changes. You can test a branch locally without uploading. The existing internal group uses automatic distribution, so a new upload may reach testers.
 

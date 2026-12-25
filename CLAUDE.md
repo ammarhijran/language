@@ -78,7 +78,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 The GitHub iOS simulator workflow was switched off on 25 December. For the five-course
 candidate, [run the Mac checks](docs/IOS-BETA.md#on-the-mac) on the exact revision.
-The Mac reported TestFlight build 5 (`f28f22a`) processing after build 4 reached Testing.
+Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December.
 Builds 1 through 5 predate the PR 7 courses. Check App Store Connect for an unused number
 above every previous upload before signing a later build. Android bundle 507 is separate.
 
@@ -434,8 +434,7 @@ above every previous upload before signing a later build. Android bundle 507 is 
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
   in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
-  comes from b179381 and build 4 from 79f7b8d (both 25 December); App reported build 5 from
-  f28f22a processing in App Store Connect. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  comes from b179381, build 4 from 79f7b8d and build 5 from f28f22a (all 25 December). Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
   `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
   practice recovered, search kept under Settings); both are unreviewed here. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
@@ -638,7 +637,9 @@ above every previous upload before signing a later build. Android bundle 507 is 
 - A Node script that calls `process.exit()` right after a large `process.stdout.write` to a pipe
   loses all but the first 64 KB. It looked like a damaged sync code: wait for the write's callback.
 - App deletes merged branches on GitHub. This session reuses one branch name, so say when it holds
-  new work, and check it with `git ls-remote` before relying on it.
+  new work, and check it with `git ls-remote` before relying on it. While that branch exists, the
+  stop hook compares with it, not with `main`: after a push to `main` alone it asks for one more push,
+  which costs another CI and Android run. Have a merged branch deleted before the next notes push.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -698,8 +699,9 @@ above every previous upload before signing a later build. Android bundle 507 is 
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Builds 3 and 4 are in internal TestFlight since 25 December.
-   docs/IOS-BETA.md lists what to try. Never tried anywhere: the first microphone question, a phone
+   build 1 or 2 on an iPhone. Builds 3, 4 and 5 are in internal TestFlight since 25 December;
+   5 is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
@@ -720,8 +722,10 @@ above every previous upload before signing a later build. Android bundle 507 is 
 11. The App Store privacy label (declare Audio Data to match Play, or not).
 12. PR 7 (`feature/verbuzo-courses`, ChatGPT's, reviewed read only at 8f897a6 on 25 December):
     English as a fifth course and all 20 teaching directions (`settings.from`). Saves, backups and
-    sync codes from today's app survive, and `checks.sh` passes. Not merged: the owner was asked
-    whether to fix five points on our own copy first. (a) Practice, Me, Phrases, Grammar, Read and
+    sync codes from today's app survive, and `checks.sh` passes. Not merged. It left draft at 15:51 with the same code,
+    which is not an approval: it needs the owner's yes. App also sent the five points to ChatGPT, so
+    the owner was asked who fixes them (ChatGPT with our review, or us on our own copy): start only
+    on that answer, and fetch the branch first. (a) Practice, Me, Phrases, Grammar, Read and
     Settings are still largely English for other teaching languages; (b) the first screen ignores
     the phone's language; (c) no release notes; (d) it rewrites CLAUDE.md and drops the owner's
     rules: keep ours; (e) piece 1 below. Its translations (about 3,500 per language) and English

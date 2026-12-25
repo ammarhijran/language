@@ -24,9 +24,11 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (25 December 2026):**
 
 - **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight builds 1 and 2 were uploaded on 13 and 14 December. Builds 3 (`b179381`) and 4 (`79f7b8d`) reached Testing on 25 December. The Mac reported build 5 (`f28f22a`) processing. All five predate the English course in PR 7. Check App Store Connect for a higher unused number before signing a five-course build. The store page, privacy answers and public review are still to do.
+- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 to 5 (13 and 14 December, then three on 25 December). The newest, build 5, is `main` f28f22a. The store page, privacy answers and public review are still to do.
 
-**Google Play handoff.** A push that changes app files on `main` can produce a signed Play bundle for the owner's uploader. The Android workflow packages `play/release-notes.txt` and `build.txt` beside the `.aab`. A change limited to notes, docs or tests normally produces only the test APK. Check the build number and commit before using the notes. Android bundle 507 is from `f28f22a`. The draft notes in PR 7 describe a later five-course build. Review the four-course listing and screenshots with the owner before publishing any update.
+**How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+
+Android bundle 507 and iPhone build 5 predate the new courses. The draft notes in PR 7 describe a later five-course build. Review the four-course listing and screenshots before release.
 
 ---
 
