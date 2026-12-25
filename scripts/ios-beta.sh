@@ -1,5 +1,7 @@
 #!/bin/bash
-# Xcode's local account signs the archive. Only 'upload' can send a build to Apple.
+# Xcode's local account signs the archive. Only the two upload modes send a build to Apple:
+#   upload        internal TestFlight only. Apple does not accept that build for public review.
+#   upload-store  a build that can be submitted to the App Store. It submits and releases nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -8,12 +10,12 @@ scheme=App
 project=(-workspace ios/App/App.xcworkspace -scheme "$scheme")
 
 fail() { printf 'Error - %s\n' "$*" >&2; exit 1; }
-usage() { echo "Usage: $0 simulator | launch | archive BUILD | upload BUILD"; }
+usage() { echo "Usage: $0 simulator | launch | archive BUILD | upload BUILD | upload-store BUILD"; }
 mode=${1:-}
 case "$mode" in
   --help|-h) usage; exit 0 ;;
   simulator|launch) [[ $# == 1 ]] || { usage; exit 2; } ;;
-  archive|upload)
+  archive|upload|upload-store)
     [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 2 to 9999."
     (( $2 >= 2 )) || fail "Build 1 went to TestFlight. Use 2 or higher, above the latest build in App Store Connect."
     [[ ${APPLE_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]] || fail "Set APPLE_TEAM_ID to the ten-character identifier for your Apple Developer team."
@@ -46,7 +48,8 @@ inspect_app() {
   local entry
   entry=$(sed -En 's@.*<script[[:space:]][^>]*src="(\.?/)?((assets|js)/[A-Za-z0-9_.-]+\.js)".*@\2@p' "$app/public/index.html")
   [[ -n "$entry" && -f "$app/public/$entry" && -s "$app/public/$entry" ]] || fail "Missing web app JavaScript entry point."
-  if [[ $mode != upload ]]; then
+  # An upload starts from a finished archive, with no synced web files beside it to compare.
+  if [[ $mode != upload && $mode != upload-store ]]; then
     # Freshly synced assets must all survive the Xcode copy phase, including lazy chunks.
     cmp -s ios/App/App/capacitor.config.json "$app/capacitor.config.json" || fail "Packaged Capacitor configuration differs."
     diff -qr ios/App/App/public "$app/public" || fail "Packaged web assets differ."
@@ -121,12 +124,15 @@ trap 'rmdir "$folder/upload.lock"' EXIT
 [[ ! -e "$folder/uploaded" ]] || fail "This build was already uploaded."
 check_archive "$archive"
 options="$folder/ExportOptions.plist"
+# Apple refuses public review for a build exported with this key, so only 'upload' sets it.
+internal=
+[[ $mode == upload ]] && internal='<key>testFlightInternalTestingOnly</key><true/>'
 cat > "$options" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
-  <key>testFlightInternalTestingOnly</key><true/>
+  $internal
   <key>signingStyle</key><string>automatic</string>
   <key>teamID</key><string>$APPLE_TEAM_ID</string>
   <key>manageAppVersionAndBuildNumber</key><false/>
@@ -134,5 +140,9 @@ cat > "$options" <<PLIST
 PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
   -exportPath "$folder/Export" -allowProvisioningUpdates
-touch "$folder/uploaded"
-echo "Upload finished. Check processing and internal tester access in App Store Connect."
+printf '%s\n' "$mode" > "$folder/uploaded"
+if [[ $mode == upload-store ]]; then
+  echo "Upload finished. Nothing is submitted: choose this build for the App Store version in App Store Connect."
+else
+  echo "Upload finished. Check processing and internal tester access in App Store Connect."
+fi

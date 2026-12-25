@@ -160,22 +160,57 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 ### 3.3 Prepare the store page
 
-Internal testing and public submission are separate. An internal-only build needs a new distribution build for App Store review. Confirm that the App Store version matches the selected release build before attempting to attach it.
+Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The draft in App Store Connect was created as version 1.0 and the app says 1.0.0: set the draft to 1.0.0 so the two match.
 
 | Field | Source |
 | --- | --- |
-| Screenshots | Compare `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/` against the current UI. Regenerate if needed. |
+| Screenshots | `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/`. Compare them with the current app; regenerate only these with `STORE_ONLY=ios-iphone-6.9,ios-ipad-13 node scripts/store-screenshots.cjs`. |
 | Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (live since 13 December 2026). |
-| App Review information | No sign-in required. See [review notes](store/listing.md). |
+| App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
 | Copyright | Enter the actual rights holder and year. |
 
-### 3.4 Privacy and release decisions
+### 3.4 Answers for App Store Connect
 
-- Verify `https://ammarhijran.github.io/language/privacy.html` against the version in the release. Review the privacy report from the Xcode archive including bundled SDKs.
-- The app keeps progress locally. System speech recognition may send audio to Apple for transcription. The separate recording feature keeps a temporary clip in memory. Online voices may send text to their provider. Confirm the applicable App Privacy responses using the current [Apple guidance](https://developer.apple.com/app-store/app-privacy-details/) and the selected service behavior before publishing. Review the Audio Data classification and align the manifest and disclosures if needed.
-- `PrivacyInfo.xcprivacy` declares UserDefaults and file timestamp access. `Info.plist` describes microphone and speech recognition use and sets `ITSAppUsesNonExemptEncryption` to false. Reassess that answer before adding any encryption feature.
-- Complete the age rating, pricing, countries and availability from the actual build. Confirm the support URL, privacy answers and release build with the release owner before requesting public review.
+Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages. They are proposals until entered: note here what was submitted, and when. If the form asks something different from what is written here, answer from the app, not from this page.
+
+**App Privacy: "Data Not Collected".** Apple counts data as collected when it leaves the device in a way that lets the developer, or partners whose code is in the app, keep access to it beyond serving the request. It also says "You are not responsible for disclosing data collected by Apple" ([Apple](https://developer.apple.com/app-store/app-privacy-details/)).
+
+| Data | What the app does | Answer |
+| --- | --- | --- |
+| Speech for scoring | `ios/plugins/speech` hands the microphone to Apple's `SFSpeechRecognizer`. Apple may process it on its servers. Verbuzo gets the text, scores it and drops it | Not collected by the developer |
+| Record myself | Held in memory for playback, never written or sent | Not collected |
+| Text read aloud | Apple's voices on the device | Not collected |
+| Progress, notes, own words and texts | On the device; in the person's own device backup if they keep one | Not collected |
+| Sync codes and backup files | Made on the device and moved by the person through the share sheet | Not collected |
+| Crash and usage data | No crash or analytics SDK, and no network request in the app's code. Reports people share with Apple are Apple's | Not collected |
+| Tracking | None | No |
+
+`PrivacyInfo.xcprivacy` says the same (nothing collected, no tracking; UserDefaults CA92.1, file timestamps C617.1), and so do `privacy.html` and the listing. Google Play's form declares voice recordings because Google counts data an app hands to another service; the two stores ask different questions. The owner has not settled this answer personally (see CLAUDE.md, "Still open").
+
+**Age rating: expect 13+, not 4+.** The questionnaire works out the rating.
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| Alcohol, tobacco or drug use or references | Infrequent | Vocabulary such as wine, rakı and "A beer to start with!", glasses raised in a toast, "I've quit smoking" |
+| Profanity or crude humor | Infrequent | A few notes say that a word is also a mild insult; no swear words are taught |
+| Cartoon or fantasy violence | Infrequent | In the Japanese folk tale Momotaro fights ogres |
+| Realistic violence, weapons, horror, sexual content, nudity | None | |
+| Medical or treatment information; health or wellness | None / No | Phrases for a pharmacy or a doctor, no advice |
+| Gambling, simulated gambling, contests | None | Weekly challenges are personal goals |
+| Loot boxes | No | The daily chest always gives the same 40 XP; nothing can be bought |
+| User-generated content, messaging, social media, advertising, shared location, dating | No | Own words and texts stay on the device |
+| Unrestricted web access | No | Links go only to the support and privacy pages, email, and Apple's and Google's privacy policies |
+| Parental controls, age assurance | No | |
+| Made for Kids | No | |
+
+**Export compliance: exempt.** The only encryption is the optional passphrase on a sync code (`js/sync.js`: PBKDF2 and AES-256-GCM through `crypto.subtle`), which WebKit in iOS provides; the app ships no encryption code of its own. Apple asks for no documents when encryption is limited to that within its operating system, so `ITSAppUsesNonExemptEncryption` stays false. Reading WebKit's Web Crypto as part of the operating system is our interpretation. Reassess before adding an encryption library.
+
+**Content rights: no third-party content.** The lessons, dialogues, speeches and stories were written for Verbuzo with AI help. Proverbs and tongue twisters are traditional. Eight texts retell folk tales in simple words (Nasreddin Hoca, Keloğlan, The Mitten, Kolobok, Momotaro, Urashima Taro, Juha, Ali Baba). They have not been compared with published versions. The Inter font is under the SIL Open Font License, whose text ships with it. The human recordings and voice clips in `scripts/voice-samples/` are not in the app.
+
+**Only the owner can say:** the copyright name; the App Review contact; whether they are a trader under the EU Digital Services Act (Apple needs the answer to sell in the EU, and a trader's contact details are shown publicly); and any country to leave out.
+
+**Known gaps to weigh before release:** the microphone, scoring, voices and phone interruptions have not been checked on a real iPhone, and no native speaker has reviewed the lessons. The listing and Settings > About the lessons say the second.
 
 ---
 

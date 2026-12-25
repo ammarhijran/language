@@ -42,7 +42,7 @@ turkish,ukrainian,japanese,arabic,learn,vocabulary,pronunciation,phrases,flashca
 ```
 
 ## Full description (App Store & Google Play)
-_3071 / 4000 characters_
+_3129 / 4000 characters_
 
 ```
 Learn Turkish, Ukrainian, Japanese or Arabic: the words people really use, and how to say them properly.
@@ -59,8 +59,8 @@ HOW PEOPLE REALLY TALK
 • Polite and everyday forms side by side: what the textbook says, and what people actually say
 • Slang and casual speech, clearly labelled
 • Arabic: Modern Standard Arabic next to everyday Egyptian
-• A phrasebook for 31 situations with favourites and a big-text mode to show your phone to someone
-• Trip essentials: the 40 phrases to learn first, as a crash course before you travel
+• A phrasebook for 31 to 35 situations with favourites and a big-text mode to show your phone to someone
+• Trip essentials: about 40 phrases to learn first, as a crash course before you travel
 
 READ, LISTEN AND SPEAK
 • 27 graded dialogues, stories and speeches per language with line-by-line audio, translations and tap-a-word meanings
@@ -73,7 +73,8 @@ READ, LISTEN AND SPEAK
 • 16 grammar lessons per language, from first sentences to everyday speech, each with a quick quiz
 
 PRONUNCIATION YOU CAN SEE
-• Every word split into syllables with the stress marked, IPA and an easy "say it like" guide
+• Every word split into syllables or beats, with IPA and an easy "say it like" guide
+• Word stress highlighted in Turkish, Ukrainian and Arabic
 • Kana and rōmaji for Japanese; full vowel marks and transliteration for Arabic, and you can hide them when you are ready to read the script
 • Say a word and get an instant score that shows which letters to work on
 • Alphabet and kana charts, sound guides and ear training
@@ -97,7 +98,7 @@ The words, phrases, grammar lessons and texts were written and checked with AI a
 ```
 
 ## App Review notes (App Store Connect → App Review Information)
-_812 / 4000 characters_
+_1038 / 4000 characters_
 
 ```
 All features are available without signing in. Choose one of four languages at first launch. The language button in the top bar lets you switch later.
@@ -106,7 +107,9 @@ For pronunciation scoring, choose Practice > Speak or open any word and tap the 
 
 The optional daily reminder (Settings → Daily reminder) is a local notification scheduled on the device. Notification permission is requested only when the user switches it on.
 
-All learning content ships inside the app and works offline. Speech recognition may require a network connection and may send audio to Apple for transcription.
+All lessons, texts and grammar ship inside the app and work offline. On the device the app also uses speech recognition, voice recording and playback, local notifications, haptics, and file export through the share sheet. There are no purchases, ads, accounts or user-to-user features.
+
+Speech recognition may require a network connection and may send audio to Apple for transcription.
 ```
 
 ## Other listing fields
@@ -115,8 +118,8 @@ All learning content ships inside the app and works offline. Speech recognition 
 | --- | --- |
 | Category | **Education** (both stores). App Store secondary category: Reference |
 | Price | Free, no in-app purchases |
-| Age rating | App Store: **4+** · Google Play (IARC questionnaire): **Everyone**: no violence, mature content, gambling, user-generated content, chat or location sharing |
+| Age rating | App Store: **13+** expected (the lessons mention wine, beer and rakı; answers in [STORE.md](../STORE.md) 3.4) · Google Play (IARC questionnaire): **Everyone**: no violence, mature content, gambling, user-generated content, chat or location sharing |
 | Contains ads | No |
 | Privacy policy URL | `https://ammarhijran.github.io/language/privacy.html` (GitHub Pages is on; see STORE.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |
-| Copyright (App Store) | `2026 <your name or company>` |
+| Copyright (App Store) | The year and the rights holder's legal name, for example `2026 Name`. Only the owner can confirm the name; it is not written here. |

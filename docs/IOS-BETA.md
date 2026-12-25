@@ -52,3 +52,14 @@ scripts/ios-beta.sh upload N
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.
 
 If an upload stops midway, check App Store Connect before retrying. The script refuses a duplicate locally recorded upload. An internal-only build cannot be used for public review or external testing. Those require a separate distribution build.
+
+## A build for the App Store
+
+Use this only when the owner has asked for a public release. A build number can be uploaded once, so take a new one: a build already sent with `upload` cannot be sent again.
+
+```sh
+scripts/ios-beta.sh archive N
+scripts/ios-beta.sh upload-store N
+```
+
+`upload-store` makes the same checks as `upload` and leaves out `testFlightInternalTestingOnly`. Nothing is submitted for review or released by it. The build also appears in TestFlight, where the existing group may receive it automatically. In App Store Connect choose it for the App Store version, whose number must match the app's (1.0.0). The answers for the forms are in [STORE.md](../STORE.md), section 3.4.
