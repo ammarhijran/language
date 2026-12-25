@@ -59,6 +59,41 @@ async function serve() {
   return child;
 }
 
+// The website in two tabs: after one erases everything, the other loads again
+// as new instead of writing the old lessons back.
+async function checkTwoTabs(browser) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    const open = async () => {
+      const page = await ctx.newPage();
+      await page.goto(BASE);
+      await page.locator('#boot').waitFor({ state: 'detached' });
+      return page;
+    };
+    const eraser = await open();
+    await eraser.evaluate(async () => {
+      const store = await import('/js/store.js');
+      store.setFav('tr', 'merhaba', true);
+      store.flush();
+    });
+    const old = await open();
+    await old.evaluate(async () => {
+      // An edit made as the old page goes away is the hardest case.
+      const store = await import('/js/store.js');
+      window.addEventListener('pagehide', () => { store.setCard('tr', 'merhaba', { last: Date.now() }); store.flush(); });
+    });
+    await ctx.addInitScript(() => { window.reopened = true; });
+    const again = old.waitForFunction(() => window.reopened, null, { timeout: 10000 });
+    await eraser.evaluate(async () => (await import('/js/store.js')).deleteAllData());
+    await again;
+    await eraser.waitForTimeout(500);
+    if (await eraser.evaluate(() => Object.values(localStorage).some((v) => v.includes('merhaba')))) throw new Error('An old tab brought erased lessons back.');
+  } finally {
+    await ctx.close();
+  }
+}
+
 // Japanese adds a reading toggle. With XL text its wrapped player used to
 // cover the glossary even after the browser scrolled a word into view.
 async function checkReaderFocus(browser) {
@@ -322,6 +357,7 @@ async function walk(browser, lang, pack, texts) {
     for (const code of codes) {
       const started = Date.now();
       if (code === 'ja') await checkReaderFocus(browser);
+      if (code === 'tr') await checkTwoTabs(browser);
       const { pages, problems } = await walk(browser, code, languages[code], await loadTexts(code));
       console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
       all.push(...problems);

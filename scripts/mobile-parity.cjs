@@ -254,6 +254,41 @@ async function checkAndroidBack(p) {
   console.log('Android Back on pause, resume and returning to Search passed');
 }
 
+// A key that arrives while the app is covered, hidden or paused leaves the
+// open dialog alone. Typing with an input method is never interrupted.
+async function checkCoveredKeys(p, os) {
+  await p.locator('.top-settings').click();
+  const panel = p.locator('aside.panel');
+  await panel.waitFor();
+  const reached = await p.evaluate(() => {
+    const seen = [];
+    let name;
+    const listen = () => seen.push(name);
+    document.addEventListener('keydown', listen);
+    const press = (label, init = {}) => {
+      name = label;
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: init.isComposing ? 'Enter' : 'Escape', bubbles: true, cancelable: true, ...init }));
+    };
+    document.hasFocus = () => false;
+    press('unfocused');
+    press('composing', { isComposing: true });
+    delete document.hasFocus;
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    press('hidden');
+    delete document.hidden;
+    mock.emit('pause');
+    press('paused');
+    mock.foreground();
+    document.removeEventListener('keydown', listen);
+    return seen;
+  });
+  assert.deepEqual(reached, ['composing']);
+  assert.ok(await panel.isVisible());
+  await p.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  console.log(os, 'keys while covered, hidden or paused leave Settings open');
+}
+
 async function check(browser, os) {
   verifyBundle(os);
   await checkInterruptedErase(browser, os);
@@ -313,7 +348,8 @@ async function check(browser, os) {
   if (os === 'android') {
     await go('search');
     await checkAndroidBack(p);
-  }
+  } else await go('');
+  await checkCoveredKeys(p, os);
   for (const route of tabs) {
     await go(route);
     await shot(route || 'home');

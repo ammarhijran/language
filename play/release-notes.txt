@@ -1,3 +1,3 @@
 <en-US>
-Safer saved progress: if the phone's storage cannot be read when Verbuzo starts, it now shows Try again instead of opening an older copy, so lessons you erased cannot come back. On iPad, the lesson progress bar no longer shrinks to nothing in a narrow window with large text. Nothing else changes on Android.
+If you use a keyboard with your phone or tablet, a key pressed while a system panel or another app is in front no longer closes what you had open in Verbuzo. The rest of this update is for the website version. Lessons, sounds and reminders work as before.
 </en-US>

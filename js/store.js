@@ -149,6 +149,11 @@ function cleanSkills(raw) {
 export { OWN_WORDS_MAX, OWN_WORD_LIMITS };
 
 let memDeviceId = null;
+const onWebsite = !prefs && !isNative(); // an app has one page, so no other tab
+// Website only: which saved profile this tab is working on. Another tab may
+// erase it, or erase it and start over, while this one still shows the old one.
+let webProfile = null; // its device id, once known
+let webSaved = false; // it has been seen in localStorage
 let wiped = false; // set by deleteAllData(): nothing may be written back before the reload
 let problem = null; // why progress can't be saved: null, 'blocked' (no storage) or 'full'
 let invalidLocal = false; // a damaged WebView snapshot cannot take precedence over Preferences
@@ -220,9 +225,48 @@ function load() {
   }
   try {
     if (raw === ERASING) { wiped = true; return fresh(); }
+    webSaved = onWebsite && raw !== null;
     if (raw) return readSnapshot(raw);
   } catch { invalidLocal = true; }
   return fresh();
+}
+
+// ---------- Two tabs of the website ----------
+
+// Everything was erased in another tab: drop the old lessons and all waiting
+// writes, then load again. If the page can't reload it still never saves.
+function letGo() {
+  if (wiped) return;
+  beginErase();
+  try { window.location.reload(); } catch { /* stays unable to save */ }
+}
+
+// A tab in the background can save (as it is hidden or closed) before the
+// browser tells it about the erase, so every website write checks first.
+function checkWebProfile() {
+  if (!onWebsite) return;
+  if (!wiped) {
+    const raw = localStorage.getItem(KEY);
+    if (raw === ERASING || (webSaved && raw === null) ||
+      (webProfile && localStorage.getItem(DEVICE_KEY) !== webProfile)) letGo();
+  }
+  if (wiped) throw new Error('Reopen Verbuzo before saving progress.');
+}
+
+if (onWebsite && typeof window !== 'undefined') {
+  window.addEventListener?.('storage', (e) => {
+    // `key` is null when all of the site's storage was cleared at once.
+    const erased = e.key === null || (e.key === KEY && (e.newValue === null || e.newValue === ERASING));
+    try { if (erased && e.storageArea === localStorage) letGo(); } catch { /* storage blocked: saving fails too */ }
+  });
+}
+
+function saveLocal(value) {
+  checkWebProfile();
+  localStorage.setItem(KEY, value);
+  if (!onWebsite) return;
+  webSaved = true;
+  if (!webProfile) deviceId(); // from now on a different profile can be told apart
 }
 
 // ---------- Saving (batched) ----------
@@ -284,9 +328,10 @@ function writeNow() {
   dirty = false;
   lastWrite = clock();
   try {
-    localStorage.setItem(KEY, serialized());
+    saveLocal(serialized());
     setProblem(null);
   } catch (err) {
+    if (wiped) return; // erased in another tab
     const kind = isQuota(err) ? 'full' : 'blocked';
     if (!prefs) {
       dirty = true; // another flush can retry even without another edit
@@ -419,6 +464,7 @@ export async function requestPersistence() {
   const sm = typeof navigator !== 'undefined' ? navigator.storage : undefined;
   if (prefs || isNative() || wiped || problem || !sm?.persist || !hasAnyProgress()) return null;
   try {
+    checkWebProfile();
     if (localStorage.getItem(PERSIST_KEY)) return null;
     localStorage.setItem(PERSIST_KEY, String(Date.now()));
     if (await sm.persisted?.()) return true;
@@ -437,11 +483,13 @@ export async function requestPersistence() {
 export function deviceId() {
   try {
     if (wiped) throw new Error('wiped');
+    if (webProfile) checkWebProfile();
     let id = localStorage.getItem(DEVICE_KEY);
     if (!id) {
       id = Math.random().toString(36).slice(2, 10);
       localStorage.setItem(DEVICE_KEY, id);
     }
+    if (onWebsite) webProfile = id;
     return id;
   } catch {
     memDeviceId ??= Math.random().toString(36).slice(2, 10);
@@ -834,7 +882,8 @@ function commitReplacement(next, label) {
   if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
   if (nativeCommit) throw new Error('Wait for the current merge or language change to finish.');
   const value = JSON.stringify(next);
-  try { localStorage.setItem(KEY, value); } catch (err) {
+  try { saveLocal(value); } catch (err) {
+    if (wiped) throw new Error('Reopen Verbuzo before importing progress.'); // erased in another tab
     if (prefs && (label === 'language change' || (label === 'merge' && isQuota(err)))) {
       nativeCommit = commitInPreferences(next, value, label).finally(() => {
         nativeCommit = null;
@@ -1022,7 +1071,7 @@ export function syncLog(entry) {
   if (!Array.isArray(log)) log = [];
   if (entry && !wiped) {
     log = [{ ...entry, at: Date.now() }, ...log].slice(0, 10);
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch { /* ignore */ }
+    try { checkWebProfile(); localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch { /* ignore */ }
   }
   return log;
 }
@@ -1030,7 +1079,7 @@ export function syncLog(entry) {
 /** Remember that a backup file has just been saved somewhere else. */
 export function noteBackup(at = Date.now()) {
   if (wiped) return;
-  try { localStorage.setItem(BACKUP_KEY, String(at)); } catch { /* blocked: the reminder simply stays */ }
+  try { checkWebProfile(); localStorage.setItem(BACKUP_KEY, String(at)); } catch { /* blocked: the reminder simply stays */ }
 }
 /**
  * Most recent full export on this device. A code can be created without ever
@@ -1053,6 +1102,8 @@ function cancelWrites() {
 /** Tests only: start from a clean in-memory state (nothing waiting to be written). */
 export function _resetAll() {
   wiped = false;
+  webProfile = null;
+  webSaved = false;
   state = fresh();
   cancelWrites();
   lastWrite = lastMirror = -Infinity;

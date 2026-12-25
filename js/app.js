@@ -1,7 +1,7 @@
 import { loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks, topDialog } from './ui.js';
+import { h, icon, toast, set, applyLooks, topDialog, isComposingKey } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
@@ -458,12 +458,22 @@ if (hasPlugin('App')) {
   }).catch(() => {});
 }
 
+// A system panel or another window can cover a page that is still visible. A key
+// that arrives then must not close or answer what is underneath, so it is
+// stopped before any screen or dialog hears it (each listens on document).
+const inFront = () => !paused && !document.hidden && document.hasFocus();
+window.addEventListener('keydown', (e) => {
+  if (isComposingKey(e) || inFront()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
 // Android's back button / gesture: close an open dialog first, otherwise go
 // back a screen; only the home screen (or the welcome screen) leaves the app.
 // In a lesson that would lose answers, it first asks "Leave this lesson?",
 // like the lesson's ✕.
 function onBack({ canGoBack }) {
-  if (paused || document.hidden || !document.hasFocus() || store.erasurePending()) return;
+  if (!inFront() || store.erasurePending()) return;
   const dialog = topDialog();
   const { name, params } = parse();
   // Welcome steps 2-4: back means the previous step, not leaving the app.
