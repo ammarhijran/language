@@ -18,8 +18,8 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
-- `npm run words` — no word cut in two by the layout, every language at 320 to 1000 px and
-  text sizes m, l, xl (about five minutes). Run it after any change to widths, grids or type.
+- `npm run words` — no word cut in two by the layout and no screen scrolling sideways, every
+  language at 320 to 1000 px and text sizes m, l, xl (about five minutes). Run it after any change to widths, grids or type.
   Running it beside the monkey run needs separate ports (`WORDS_PORT=8180`, `MONKEY_PORT`); both
   default to 8178. Smoke also checks Quick recall (reveal, next, schedules unchanged) in each language.
 - A new file under `js/` or `css/` must be listed in `sw.js` (a test enforces it).
@@ -280,7 +280,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
   a production release needs the owner's yes. Next for the closed test: build 507 (main f28f22a, run
   51809222022, artifact 17858445612), not uploaded yet: App asks the owner first. It replaces 491,
-  492 and 500; its notes are still true (507 adds only an iPhone fix). App saw no crashes, policy
+  492 and 500; its notes are still true (507 adds only
+  an iPhone fix). The narrow-phone layout fix came after it: the next bundle from `main` replaces 507. App saw no crashes, policy
   tasks or written tester feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -585,6 +586,18 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   open each in the new version and compare, then the reverse; run its own `checks.sh`; look at
   screens in the new languages; and check what it does to CLAUDE.md, `play/release-notes.txt`,
   STORE.md and `privacy.html`. Checks passing says nothing about those files.
+- Second reviews: ask first whether the head is final, and name the exact commit in every message.
+  Repeat the whole recipe on the new head, not only the points that were sent back: at e976dd4 all
+  23 checks passed and the five new faults were seen only in screenshots and inside lessons. Undo each
+  fix on purpose in a copy to see its test fail, and open odd old saves (no settings, no `from`).
+- A check covers only the combinations it runs. `npm run words` jumped from 320 to 390 px, so it passed
+  while Home cut "Phrasebook" at 341 to 374 px (360 is the usual Android width) and language names
+  ran out of their cards; it now has 345, 360 and 375 px, the Languages screen and a sideways test.
+  On PR 7 it also knows only English (or Turkish) as the learner's own language, and missed a cut
+  "Тренування". Add a new dimension to the checks first. To choose a breakpoint, sweep: load a screen
+  once and resize it from 320 to 440 px in steps of 3 (a minute for everything), not a few widths.
+- In a translated or right-to-left screen, look inside a lesson as well as at the menus, and at arrows
+  and mixed numbers. A test script that finds a control by its English text breaks there: use a class.
 - A Node script that calls `process.exit()` right after a large `process.stdout.write` to a pipe
   loses all but the first 64 KB. It looked like a damaged sync code: wait for the write's callback.
 - App deletes merged branches on GitHub. This session reuses one branch name, so say when it holds
@@ -665,16 +678,19 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not).
-12. PR 7 (`feature/verbuzo-courses`, ChatGPT's, reviewed read only at 8f897a6 on 25 December):
-    English as a fifth course and all 20 teaching directions (`settings.from`). Saves, backups and
-    sync codes from today's app survive, and `checks.sh` passes. Not merged. It left draft at 15:51 with the same code,
-    which is not an approval: it needs the owner's yes. App also sent the five points to ChatGPT, so
-    the owner was asked who fixes them (ChatGPT with our review, or us on our own copy): start only
-    on that answer, and fetch the branch first. (a) Practice, Me, Phrases, Grammar, Read and
-    Settings are still largely English for other teaching languages; (b) the first screen ignores
-    the phone's language; (c) no release notes; (d) it rewrites CLAUDE.md and drops the owner's
-    rules: keep ours; (e) piece 1 below. Its translations (about 3,500 per language) and English
-    course are AI-written and only sampled here. Merging it makes the Play listing out of date.
+12. PR 7 (`feature/verbuzo-courses`, ChatGPT's): English as a fifth course and all 20 teaching
+    directions (`settings.from`). Not merged: it needs the owner's yes. Decided by the owner here on
+    25 December: ChatGPT fixes, this session reviews, so change nothing on that branch. Reviewed read
+    only at 8f897a6 and again at e976dd4 the same day. Good at e976dd4: all 23 of its checks, old
+    saves, backups and sync codes, the first screen in the phone's language, going back from Sync
+    during setup, release notes, and our CLAUDE.md rules kept. Sent back through App: (a) words cut in
+    two for Ukrainian speakers (Practice at 375 px, Read at 320 px xl); (b) in Arabic some arrows
+    point the wrong way (Read, the back link, the level card); (c) English prompts in the speaking
+    exercise and a few buttons; (d) the level card on Me; (e) the Sync screen, opened from setup.
+    Allowed to wait: Progress, Journey, Help, Speak, Search, My words, grammar explanations and
+    reading texts. Next: review the head App names, then App's iPhone check of that commit, then
+    the owner's yes. Its translations (about 3,500 per language) and English course are AI-written
+    and only sampled here. Merging it makes the Play listing out of date.
 
 ## Next pieces (no decision needed; one small pull request each)
 
@@ -684,8 +700,8 @@ with unreadable rows, from the same list, are done: `progressFaults` in `sync.js
 restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
 
 1. "I already use Verbuzo on another device", then going back, marks setup as done
-   (`js/views/welcome.js`; a fix to read is in `parity/iphone-features` 1073cae).
+   (`js/views/welcome.js`). Fixed on PR 7: do it here only if that is not going to be merged.
 2. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
-   browser fails to launch.
+   browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.

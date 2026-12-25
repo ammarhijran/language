@@ -463,3 +463,8 @@ test('the top bar never pushes Search off a narrow screen: a long language name 
   assert.match(prop('.topbar .top-search', 'flex') || '', /^none$/);
   assert.match(prop('.topbar .brand', 'flex') || '', /^none$/);
 });
+
+test('language cards widen with the text size, so a long name stays inside its card', () => {
+  // A fixed 160px let "Ukrainian" and "Українська" run past the card's edge at 362 to 437px.
+  assert.match(prop('.lang-grid', 'grid-template-columns') || '', /auto-fill, minmax\(min\([\d.]+rem, 100%\), 1fr\)/);
+});

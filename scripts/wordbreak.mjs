@@ -2,8 +2,9 @@
 // system's rule: let things grow taller, never cut a word). Opens the main
 // screens in every language at phone and tablet widths and text sizes, walks
 // every visible text node word by word, and lists each word whose letters land
-// on two lines. Japanese is skipped (it breaks between any two characters), and
-// so are breaks at a hyphen (bi-l-ʿarabiyya), which are allowed.
+// on two lines, and each screen that scrolls sideways. Japanese is skipped (it
+// breaks between any two characters), and so are breaks at a hyphen
+// (bi-l-ʿarabiyya), which are allowed.
 //
 //   npm run words              # all four languages, about five minutes
 //   npm run words -- tr        # only these
@@ -21,8 +22,8 @@ const BASE = `http://localhost:${PORT}/`;
 const LANGS = process.argv.slice(2).filter((a) => ['tr', 'uk', 'ja', 'ar'].includes(a));
 const LIST = LANGS.length ? LANGS : ['tr', 'uk', 'ja', 'ar'];
 // [width, text size]: small phones with larger text, a phone, the 7-inch and 10-inch tablets, a desktop.
-const WIDTHS = [[320, 'm'], [320, 'xl'], [390, 'm'], [390, 'l'], [390, 'xl'], [600, 'm'], [640, 'm'], [640, 'xl'], [800, 'm'], [800, 'xl'], [1000, 'm'], [1000, 'l']];
-const SCREENS = ['#/', '#/learn', '#/practice', '#/phrases', '#/progress', '#/me', '#/journey', '#/speak', '#/read'];
+const WIDTHS = [[320, 'm'], [320, 'xl'], [345, 'm'], [360, 'l'], [360, 'xl'], [375, 'm'], [375, 'l'], [375, 'xl'], [390, 'm'], [390, 'l'], [390, 'xl'], [600, 'm'], [640, 'm'], [640, 'xl'], [800, 'm'], [800, 'xl'], [1000, 'm'], [1000, 'l']];
+const SCREENS = ['#/', '#/learn', '#/practice', '#/phrases', '#/progress', '#/me', '#/journey', '#/speak', '#/read', '#/language'];
 
 function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -65,13 +66,15 @@ try {
               if (lines.size > 1) out.push(`"${m[0]}" in .${[...el.classList].join('.') || el.tagName.toLowerCase()}`);
             }
           }
+          const root = document.documentElement;
+          if (root.scrollWidth > root.clientWidth + 1) out.push(`the screen scrolls sideways by ${root.scrollWidth - root.clientWidth}px`);
           return [...new Set(out)];
         });
         for (const c of cut) found.push(`${lang} ${w}px ${size} ${hash}: ${c}`);
       }
       await ctx.close();
     }
-    console.log(`${lang}: ${found.filter((f) => f.startsWith(lang)).length ? 'words cut' : 'ok'}`);
+    console.log(`${lang}: ${found.filter((f) => f.startsWith(lang)).length ? 'problems found' : 'ok'}`);
   }
 } finally {
   await browser.close();
@@ -79,7 +82,7 @@ try {
 }
 if (found.length) {
   console.log(found.join('\n'));
-  console.log(`\n${found.length} word(s) cut in two.`);
+  console.log(`\n${found.length} word(s) cut in two or screen(s) that scroll sideways.`);
   process.exit(1);
 }
-console.log('No word is cut in two.');
+console.log('No word is cut in two and no screen scrolls sideways.');

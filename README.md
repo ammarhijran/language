@@ -156,7 +156,7 @@ npm run voices   # build an offline comparison page with ten clips and three spe
 bash scripts/checks.sh   # all of the checks below and npm test, side by side (about 5 minutes)
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
-npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
+npm run words    # no word cut in two and no sideways scrolling, 320 to 1000 px, three text sizes (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 

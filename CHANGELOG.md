@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Narrow phones: Home no longer cuts "Phrasebook" in two with standard or large text, and language names stay inside their cards on Languages, in Settings and during setup. The Languages screen no longer slides sideways.
 - Restoring a backup with entries that can't be read now restores the rest. The question before it says how many of each kind are damaged and left out. Before, one such entry refused the whole file. A file with nothing readable is still refused.
 - iPhone: when Apple's recogniser hears nothing, speaking practice says "I didn't catch that" instead of "Something went wrong", whatever language the phone is in.
 - iPhone: if something briefly interrupts Verbuzo just after you tap Record myself, recording no longer starts by itself when you come back.
