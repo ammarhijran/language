@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Every check before a push to main, side by side on separate ports (about 5
-# minutes). Prints one line per check and exits 1 if any failed.
+# Run the pre-push checks on separate ports. Each result is reported.
+# Any failure makes the script exit 1 after the remaining checks finish.
 #   bash scripts/checks.sh            # private logs under $CHECK_LOGS or the temporary directory
 # Work on something else in another worktree meanwhile: these read the files
 # of this one as they run. Needs `npm ci` (parity) and Playwright's Chromium.
@@ -43,13 +43,18 @@ each() { # label, port setting, first port, npm script, extra settings...
   done
 }
 
-# Two waves: all of it at once would starve the browsers on four cores.
+# At nine jobs per wave a small-screen check timed out on the four-core
+# builder. Keep at most one four-language browser group active at a time.
+# Finish parity's bundle generation before any other browser reads the app.
 start_check test npm test
+start_check parity npm run parity
+finish_wave
 each smoke SMOKE_PORT 8181 smoke
+finish_wave
 each small SMOKE_PORT 8191 smoke SMOKE_WIDTH=320 SMOKE_TEXT=xl
 finish_wave
-start_check parity npm run parity
 each monkey MONKEY_PORT 8201 monkey
+finish_wave
 each words WORDS_PORT 8211 words
 finish_wave
 
