@@ -633,16 +633,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
-8. Branches: App deletes the finished ones after a fresh backup. Account sync and widgets (`work`)
-   and the Apple Watch app (`review/watch-integration`, `review/verbuzo-device-input`) wait for the
-   owner's decision by name; do not merge or delete those before it.
+8. Decided by the owner here on 25 December: account sync, the home-screen widgets and the Apple
+   Watch app stay on hold, and their branches stay. Keep `work` (account sync, widgets) and
+   `review/watch-integration`, `review/verbuzo-device-input` and `parity/iphone-features` (Watch);
+   do not merge or delete them. App deletes the other finished branches after a fresh backup.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
-11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
-    widgets come in now that TestFlight works.
+11. The App Store privacy label (declare Audio Data to match Play, or not).
 
 ## Next pieces (no decision needed; one small pull request each)
 
