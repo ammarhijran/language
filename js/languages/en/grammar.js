@@ -1,0 +1,138 @@
+// Each row pairs a listening example with a new sentence to complete.
+// Refer to the correct form by spelling so reordering the options is safe.
+function lesson(level, id, title, summary, body, options, rows) {
+  const examples = rows.map(([tr, en]) => ({ tr, en }));
+  const quiz = rows.map(([, , q, key, explain]) => ({ q, options: [...options], answer: options.indexOf(key), explain }));
+  return { id, level, title, summary, sections: [{ heading: 'How it works', body, examples }], quiz };
+}
+
+export const lessons = [
+  lesson('A1', 'be', 'Introducing yourself', 'Choose am, is or are to talk about people and places.',
+    'Use **am** after I, **is** after he, she or it, and **are** after you, we or they. A name works like he or she. Put the verb first to ask a question.',
+    ['is', 'am', 'are', 'be'], [
+      ['I am a student.', 'I study.', 'I ___ new here.', 'am', 'Only I takes am.'],
+      ['Mia is from London.', 'London is her home city.', 'My friend ___ at home.', 'is', 'One friend takes is.'],
+      ['We are neighbors.', 'We live near each other.', 'You ___ very kind.', 'are', 'You takes are even for one person.'],
+      ['Are they ready?', 'Can they start?', 'Where ___ the children?', 'are', 'Children means more than one child.'],
+    ]),
+  lesson('A1', 'articles', 'A, an and the', 'Introduce a new thing and refer to it again.',
+    'Use **a** before a consonant sound and **an** before a vowel sound. Listen to the first sound, even if the spelling surprises you. Use **the** when the listener knows which thing you mean.',
+    ['a', 'the', 'an', 'some'], [
+      ['I need a ticket.', 'Any suitable ticket will do.', 'Pick a or an. She is ___ nurse.', 'a', 'Nurse begins with the consonant n.'],
+      ['We saw an island.', 'We noticed land in the water.', 'Pick a or an. Give me ___ hour.', 'an', 'The h in hour is silent.'],
+      ['The island was green.', 'The island just mentioned had green plants.', 'I saw a dog. ___ dog was wet.', 'the', 'We know which dog from the first sentence.'],
+      ['He works at a university.', 'His job is at a place of higher learning.', 'Pick a or an. I have ___ umbrella.', 'an', 'Umbrella begins with a vowel sound. University begins with a y sound.'],
+    ]),
+  lesson('A1', 'pointing', 'This one or those?', 'Point to one thing or several things.',
+    'Use **this** and **these** for things near you. Use **that** and **those** for things farther away. This and that go with one thing. These and those go with more than one.',
+    ['these', 'that', 'those', 'this'], [
+      ['This bag is mine.', 'The bag here belongs to me.', 'Near you, one item. I like ___ shirt.', 'this', 'One shirt is close.'],
+      ['Those seats are empty.', 'The seats over there are free.', 'Far away, several items. Look at ___ trees.', 'those', 'The trees are distant and plural.'],
+      ['These eggs are fresh.', 'The eggs here are fresh.', 'Near you, several items. Try ___ apples.', 'these', 'Use these for apples at hand.'],
+      ['That house is old.', 'The house over there was built long ago.', 'Far away, one item. Can you see ___ train?', 'that', 'There is just one distant train.'],
+    ]),
+  lesson('A1', 'possessives', 'Whose keys?', 'Put the owner before the thing.',
+    'Say **my key** for something I own and **your key** for something you own. We becomes **our** and they becomes **their** before a noun. The form depends on the owner, even with several keys.',
+    ['their', 'my', 'your', 'our'], [
+      ['My phone is new.', 'I have a new phone.', 'I have a bike. It is ___ bike.', 'my', 'The speaker owns the bike.'],
+      ['Is this your bag?', 'Does this bag belong to you?', 'You have a room. It is ___ room.', 'your', 'The listener owns it.'],
+      ['Our train leaves soon.', 'We will depart shortly.', 'We have tickets. They are ___ tickets.', 'our', 'We becomes our before tickets.'],
+      ['Their house is small.', 'They live in a small house.', 'They have a cat. It is ___ cat.', 'their', 'They becomes their before cat.'],
+    ]),
+  lesson('A1', 'routines', 'Daily routines', 'Talk about things you do regularly.',
+    'Use the plain verb with I, you, we and they. Add **s** for he, she or it. In questions and negatives, **does** carries the ending and the next verb stays plain.',
+    ['work', 'working', 'works', 'worked'], [
+      ['I walk to school.', 'I go to school on foot.', 'Present routine. They ___ here.', 'work', 'Use the plain form with they.'],
+      ['He walks every day.', 'He goes for a daily walk.', 'Present routine. My sister ___ at home.', 'works', 'My sister is one person, like she.'],
+      ['Does she walk far?', 'Is her walk long?', 'Does he ___ on Sundays?', 'work', 'Does already carries the ending.'],
+      ["He doesn't walk alone.", 'He walks with someone.', "She doesn't ___ at night.", 'work', 'Use the plain verb after does not.'],
+    ]),
+  lesson('A1', 'time', 'At six, on Friday, in June', 'Give a time, day or month.',
+    'Use **at** for a clock time, **on** for a day or date and **in** for months, years or parts of the day. Learn **at night** as a fixed expression.',
+    ['in', 'to', 'at', 'on'], [
+      ['We leave at noon.', 'Departure is at twelve.', 'Meet me ___ six.', 'at', 'Six is a clock time here.'],
+      ['He arrives on Sunday.', 'Sunday is his arrival day.', 'The shop closes ___ Friday.', 'on', 'Friday is a named day.'],
+      ['Classes begin in May.', 'May is the first month of classes.', 'Her birthday is ___ June.', 'in', 'Use in before a month.'],
+      ['I read at night.', 'I read after dark.', 'We study ___ the morning.', 'in', 'Use in the morning but at night.'],
+    ]),
+  lesson('A2', 'progressive', 'What is happening now?', 'Describe an action in progress.',
+    'Combine **am**, **is** or **are** with a verb ending in **ing**. For a question, move the first verb before the subject. Keep the ing ending.',
+    ['is', 'am', 'do', 'are'], [
+      ['I am waiting outside.', 'I am still outside waiting.', 'I ___ reading your email.', 'am', 'I takes am.'],
+      ['We are making soup.', 'We are cooking now.', 'What ___ you cooking?', 'are', 'Move are before you.'],
+      ['The baby is sleeping.', 'The baby is asleep now.', 'My phone ___ ringing.', 'is', 'Phone is singular.'],
+      ['Is he coming too?', 'Will he join us?', 'Where ___ they going?', 'are', 'They takes are.'],
+    ]),
+  lesson('A2', 'past', 'Yesterday and last week', 'Describe a finished trip.',
+    'A completed journey takes the past tense. **Go** becomes **went**. Questions and negatives put the past on **did** instead, followed by **go**.',
+    ['gone', 'goes', 'went', 'go'], [
+      ['We went by train.', 'We took the train.', 'Yesterday I ___ home early.', 'went', 'The event is in the past.'],
+      ['When did you go?', 'When was your trip?', 'Did she ___ alone?', 'go', 'Did carries the past tense.'],
+      ["They didn't go far.", 'They stayed close by.', "He didn't ___ to work.", 'go', 'The negative uses did and a plain verb.'],
+      ['She goes there often.', 'She visits regularly.', 'Present routine. He ___ every year.', 'goes', 'Add es for a routine with he.'],
+    ]),
+  lesson('A2', 'amounts', 'How much or how many?', 'Ask for a quantity in a shop.',
+    'Use **many** or **a few** with things you count separately. Use **much** or **a little** with a substance measured as a quantity. You can count bottles even though you measure water.',
+    ['much', 'a few', 'many', 'a little'], [
+      ['How much water is left?', 'What quantity of water remains?', 'How ___ milk is there?', 'much', 'Milk is measured as a substance.'],
+      ['How many bottles do we need?', 'What number of bottles do we need?', 'How ___ eggs do you need?', 'many', 'Eggs are countable.'],
+      ['Only a few apples remain.', 'There are some apples left.', 'Only ___ tickets are left.', 'a few', 'A few is a small number of separate tickets.'],
+      ['Add a little salt.', 'Use a small amount of salt.', 'Add ___ butter to taste.', 'a little', 'Butter is measured by amount.'],
+    ]),
+  lesson('A2', 'comparison', 'Choosing between two options', 'Compare size, price and quality.',
+    'Short adjectives often take **er**. Longer ones usually take **more**. Use **than** before the second item. Good has a special comparative, **better**.',
+    ['more', 'cheaper', 'better', 'than'], [
+      ['This seat is cheaper.', 'This seat costs less.', 'Use cheap. A bus is ___ than a taxi.', 'cheaper', 'Add er to cheap.'],
+      ['The red bag is more expensive.', 'The red bag costs more.', 'This room is ___ comfortable.', 'more', 'Comfortable takes more.'],
+      ['Her English is getting better.', 'Her English is improving.', 'Use good. This one is ___.', 'better', 'The comparative of good is better.'],
+      ['She is taller than me.', 'Her height is greater than mine.', 'It is colder here ___ at home.', 'than', 'Than introduces the second place.'],
+    ]),
+  lesson('A2', 'requests', 'Making a request', 'Ask someone to help without sounding abrupt.',
+    'Use **could you** and a plain verb. To make a softer request, follow **would you mind** with an ing form. A simple yes can be ambiguous after mind, so try **Of course I can**.',
+    ['helped', 'help', 'helps', 'helping'], [
+      ['Could you open the window?', 'Please open the window.', 'Could you ___ me?', 'help', 'Could takes a plain verb.'],
+      ['Would you mind waiting outside?', 'Please wait outside.', 'Would you mind ___ us?', 'helping', 'Mind takes the ing form.'],
+      ['Can you call a taxi?', 'Please get me a taxi.', 'Can you ___ my friend?', 'help', 'A request with can uses the plain verb.'],
+      ['Would you show me the way?', 'Please give me directions.', 'Would you ___ with dinner?', 'help', 'Would alone takes the plain verb.'],
+    ]),
+  lesson('A2', 'plans', 'Plans and intentions', 'Describe what you plan to do next.',
+    'Use **be going to** for an intention. Choose am, is or are for the person. Follow to with the plain action verb.',
+    ['are', 'going', 'to', 'is'], [
+      ['I am going to study.', 'I plan to study.', 'We ___ going to travel.', 'are', 'We takes are.'],
+      ['She is going to call.', 'She plans to call.', 'He ___ going to visit us.', 'is', 'He takes is.'],
+      ['They are going to move.', 'They plan to change homes.', 'I am ___ to write.', 'going', 'Going introduces the intention.'],
+      ['Are you going to stay?', 'Do you plan to stay?', 'Are you going ___ cook?', 'to', 'Use to before the action.'],
+    ]),
+  lesson('B1', 'experience', 'Experiences up to now', 'Distinguish experience from a dated past event.',
+    'Use **have** or **has** plus the past participle for experience up to now. If you give a finished time such as last year, use the simple past. The three forms include see, saw and seen.',
+    ['seen', 'see', 'saw', 'seeing'], [
+      ['I have seen that film.', 'I know the film from watching it.', 'Have you ever ___ snow?', 'seen', 'Have needs the participle.'],
+      ['We saw it last Friday.', 'We watched it on Friday.', 'She ___ him yesterday.', 'saw', 'Yesterday is a finished time.'],
+      ['Has she seen the sea?', 'Has she ever visited the coast?', 'He has never ___ the sea.', 'seen', 'Never goes between has and the participle.'],
+      ["I didn't see the ending.", 'I missed the final part.', 'Did they ___ the show?', 'see', 'Did is followed by a plain verb.'],
+    ]),
+  lesson('B1', 'conditions', 'If the weather changes', 'State a real possibility and its result.',
+    'For a possible future event, use the present tense after **if**. Put **will** and the plain verb in the result. When the if part comes first, separate the two parts with a comma.',
+    ['rains', 'rained', 'rain', 'raining'], [
+      ['If it rains, we will stay home.', 'Rain will change our plans.', 'If it ___ tomorrow, we will wait.', 'rains', 'It takes present tense rains in the condition.'],
+      ['We will walk if it stays dry.', 'Dry weather means we can walk.', 'We will leave if it does not ___.', 'rain', 'Does not takes the plain verb.'],
+      ['If we hurry, we will catch it.', 'Hurrying will get us there in time.', 'If the wind changes, it will ___.', 'rain', 'Use the plain verb after will.'],
+      ["I'll call if the train is late.", 'A delay will prompt a call.', 'I will call you if it ___.', 'rains', 'Use the present tense after if.'],
+    ]),
+  lesson('B1', 'relatives', 'Which person or place?', 'Add details with a relative clause.',
+    'Use **who** for a person, **which** for a thing, **where** for a place in which something happens, and **whose** to show who owns something.',
+    ['whose', 'where', 'who', 'which'], [
+      ['I know the nurse who called.', 'The caller is a nurse I know.', 'The driver ___ helped me lives here.', 'who', 'The driver is a person.'],
+      ['This is the key which fits.', 'This key works.', 'The book ___ fell is mine.', 'which', 'The book is a thing.'],
+      ['Here is the place where we met.', 'We first met here.', 'This is the town ___ I grew up.', 'where', 'The town is the location of the event.'],
+      ['She is the student whose bag was lost.', 'The lost bag belonged to her.', 'I met the man ___ son won.', 'whose', 'The son belongs to the family of the man.'],
+    ]),
+  lesson('B1', 'indirect', 'Asking indirectly', 'Make questions softer when speaking to strangers.',
+    'After **Could you tell me** or **Do you know**, keep the subject before the verb. For a yes or no question, start the second part with **if** or **whether**.',
+    ['is it', 'it is', 'does it', 'it does'], [
+      ['Could you tell me where the bus stops?', 'Where is the bus stop?', 'Do you know where ___?', 'it is', 'The subject it comes before is.'],
+      ['Do you know if the bank is open?', 'Is the bank open?', 'Could you tell me if ___ open?', 'it is', 'Keep the subject before the verb after if.'],
+      ['Can you tell me how it works?', 'How does it work?', 'Ask directly. Where ___?', 'is it', 'A direct question puts is before it.'],
+      ['I wonder how much it costs.', 'What is its price?', 'Ask directly. How much ___ cost?', 'does it', 'A direct question with cost uses does before it.'],
+    ]),
+];
