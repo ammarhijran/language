@@ -1,9 +1,12 @@
 import { label as uiText } from '../labels.js';
+import { shelfLabels } from '../shelfLabels.js';
+import { welcomeLabels } from './welcome.js';
 import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
+import { startOfDay } from '../srs.js';
 import { stressItem, beatItem, misreadItem, clozeItem } from '../exercises.js';
 import { learnedWords, dueWords, trickyWords, nextReviews, studyMode, typeInMode, STUDY_MODES } from '../stats.js';
-import { observeRecognition, recognitionSupported, RECOGNITION_ERRORS } from '../speech.js';
+import { observeRecognition, recognitionSupported } from '../speech.js';
 import { GROUPS, missedChips, devicePref } from '../components.js';
 import { sentencesFor, textSentences, MIN_SENTENCES } from '../sentences.js';
 import { cachedTexts, loadTexts } from '../reader.js';
@@ -44,16 +47,19 @@ const RULE_QUIZ = {
 };
 
 const ROUND = 10;
+const forward = (lang, size) => icon(lang.from === 'ar' ? 'back' : 'arrow', size);
 
 /** The skill that is clearly behind the others (Progress → Your skills), one tap from a round of it - or nothing. */
 function weakLink(ctx) {
   const { rows, weakest } = skillSummary(ctx.store.getSkills(ctx.lang.code), ctx.lang);
   const weak = rows.find((r) => r.id === weakest);
   if (!weak || !(weak.mode || weak.href)) return null;
+  const t = shelfLabels(ctx.lang.from);
+  const skill = !ctx.lang.from || ctx.lang.from === 'en' ? weak.name.toLowerCase() : t(weak.name);
   return h('a', { class: 'quick-link weak-link', href: weak.href || `#/practice/${weak.mode}` },
     h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, weak.emoji),
-    h('span', null, h('b', null, `Work on ${weak.name.toLowerCase()}`), h('small', null, `${weak.pct}% right lately - your other skills are ahead`)),
-    icon('arrow', 18));
+    h('span', null, h('b', null, t('Work on {skill}', { skill })), h('small', null, t('{n}% right lately - your other skills are ahead', { n: weak.pct }))),
+    forward(ctx.lang, 18));
 }
 
 function wordsFor(ctx, scope) {
@@ -197,6 +203,10 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
 
 function setup(ctx) {
   const { lang } = ctx;
+  const t = shelfLabels(lang.from);
+  const unsupported = welcomeLabels(lang.from).unsupported;
+  const speakLink = (href, ic, title, sub) => h('a', { class: 'shortcut', href, title: t(sub) },
+    ic, h('span', null, h('b', null, t(title)), h('small', null, t(sub))));
   const learned = learnedWords(ctx).length;
   let mode = 'mixed';
   let scope = learned >= 4 ? 'learned' : ctx.lang.categories[0].id;
@@ -206,15 +216,17 @@ function setup(ctx) {
     type: 'button', class: `choice${m.id === mode ? ' selected' : ''}`,
     'aria-pressed': String(m.id === mode),
     onclick: (e) => { mode = m.id; select(modeButtons, e.currentTarget); paintHint(); refreshScopes(); },
-  }, icon(m.icon, 20), h('b', null, uiText(m.name)), h('small', null, m.desc)));
-  const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, 'Start', icon('arrow', 18));
+  }, icon(m.icon, 20), h('b', null, t(m.name)), h('small', null, t(m.desc))));
+  const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, t('Start'), forward(lang, 18));
   const drill = speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score');
   // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
   const modeHint = h('p', { class: 'hint mode-hint', 'aria-live': 'polite' });
   function paintHint() {
     const i = modes.findIndex(m => m.id === mode);
     start.disabled = modeButtons[i].disabled;
-    modeHint.textContent = start.disabled ? RECOGNITION_ERRORS.unsupported : modes[i].desc + '.';
+    const hint = t(modes[i].desc);
+    const ending = /[.?!؟。？]$/.test(hint) ? '' : lang.from === 'ja' ? '。' : '.';
+    modeHint.textContent = start.disabled ? unsupported : hint + ending;
   }
   // Keep the chosen topic and mode if the speech service changes in Settings.
   ctx.onCleanup(observeRecognition(available => {
@@ -223,10 +235,10 @@ function setup(ctx) {
       const button = modeButtons[i];
       button.disabled = !available;
       if (available) button.removeAttribute('title');
-      else button.title = RECOGNITION_ERRORS.unsupported;
-      button.querySelector('small').textContent = available ? m.desc : 'Not supported here';
+      else button.title = unsupported;
+      button.querySelector('small').textContent = t(available ? m.desc : 'Not supported here');
     });
-    drill.title = drill.querySelector('small').textContent = available ? 'Say words, get a score' : 'Listen & repeat';
+    drill.title = drill.querySelector('small').textContent = t(available ? 'Say words, get a score' : 'Listen & repeat');
     paintHint();
   }));
 
@@ -235,11 +247,11 @@ function setup(ctx) {
   const savedCount = ctx.store.getFavs(lang.code).filter((id) => lang.byId(id)).length;
   const trickyCount = trickyWords(ctx).length;
   const pills = [
-    { id: 'learned', name: `Words I’ve learned (${learned})`, disabled: learned < 4 },
-    { id: 'all', name: `All words (${lang.words.length})` },
-    { id: 'saved', name: `★ Saved (${savedCount})`, disabled: savedCount < 4, why: 'Save at least 4 words or phrases (☆) first' },
+    { id: 'learned', name: `${t('Words I’ve learned')} (${learned})`, disabled: learned < 4 },
+    { id: 'all', name: `${t('All words')} (${lang.words.length})` },
+    { id: 'saved', name: `★ ${t('Saved')} (${savedCount})`, disabled: savedCount < 4, why: t('Save at least 4 words or phrases (☆) first') },
     // Shown once there is something in it: the words you keep forgetting in reviews.
-    ...(trickyCount ? [{ id: 'tricky', name: `Tricky words (${trickyCount})`, disabled: trickyCount < 4, why: 'Needs at least 4 words you have missed in reviews' }] : []),
+    ...(trickyCount ? [{ id: 'tricky', name: `${t('Tricky words')} (${trickyCount})`, disabled: trickyCount < 4, why: t('Needs at least 4 words you have missed in reviews') }] : []),
   ];
   const isPill = (id) => pills.some((p) => p.id === id);
   const pillButtons = pills.map((s) => h('button', {
@@ -249,11 +261,11 @@ function setup(ctx) {
   const grouped = GROUPS.map((g) => ({ g, cats: lang.categories.filter((c) => (c.group || 'words') === g.id) }))
     .filter(({ cats }) => cats.length);
   const topicSelect = h('select', {
-    class: 'select topic-select', 'aria-label': 'Or one topic',
+    class: 'select topic-select', 'aria-label': t('Or one topic'),
     onchange: (e) => { if (e.target.value) { scope = e.target.value; paintScope(); } },
   },
-    h('option', { value: '' }, 'Or one topic…'),
-    grouped.map(({ g, cats }) => h('optgroup', { label: g.title }, cats.map((c) => h('option', { value: c.id }, `${c.emoji} ${c.name}`)))));
+    h('option', { value: '' }, t('Or one topic') + '…'),
+    grouped.map(({ g, cats }) => h('optgroup', { label: t(g.title) }, cats.map((c) => h('option', { value: c.id }, `${c.emoji} ${c.own ? t('My words') : c.name}`)))));
   function paintScope() {
     pillButtons.forEach((b, i) => {
       const on = pills[i].id === scope;
@@ -263,7 +275,7 @@ function setup(ctx) {
     topicSelect.value = isPill(scope) ? '' : scope;
     topicSelect.classList.toggle('chosen', !isPill(scope));
   }
-  const scopeTitle = h('h2', { class: 'section-title' }, 'What to practise');
+  const scopeTitle = h('h2', { class: 'section-title' }, t('What to practise'));
   const scopeRows = [h('div', { class: 'pill-row' }, pillButtons), topicSelect];
 
   // Sentences mode: scopes with too few sentences can't be picked (Japanese word
@@ -279,11 +291,11 @@ function setup(ctx) {
   };
   function refreshScopes() {
     const build = mode === 'build' || mode === 'dictation';
-    scopeTitle.textContent = build ? 'Sentences from' : 'What to practise';
+    scopeTitle.textContent = t(build ? 'Sentences from' : 'What to practise');
     pills.forEach((s, i) => {
       const few = build && sentenceCount(s.id) < MIN_SENTENCES;
       pillButtons[i].disabled = !!s.disabled || few;
-      if (few) pillButtons[i].title = 'Too few sentences to build';
+      if (few) pillButtons[i].title = t('Too few sentences to build');
       else if (s.disabled && s.why) pillButtons[i].title = s.why;
       else pillButtons[i].removeAttribute('title');
     });
@@ -298,12 +310,12 @@ function setup(ctx) {
   }
   paintScope();
 
-  return h('div', { class: 'view practice' },
-    h('h1', null, uiText('Practice')),
+  return h('div', { class: 'view practice', lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' },
+    h('h1', null, t('Practice')),
     reviewCard(ctx),
     modeSwitch(ctx),
     weakLink(ctx),
-    h('h2', { class: 'section-title' }, 'Speak & listen'),
+    h('h2', { class: 'section-title' }, t('Speak & listen')),
     h('div', { class: 'shortcuts speak-links' },
       drill,
       speakLink('#/speak/ear', icon('ear', 22), 'Ear training', 'Hear the difference'),
@@ -312,14 +324,14 @@ function setup(ctx) {
     // The language's own pronunciation rule, as a quiz (Speak → Alphabet has it too).
     RULE_QUIZ[lang.code] ? h('a', { class: 'quick-link rule-link', href: RULE_QUIZ[lang.code][0] },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, RULE_QUIZ[lang.code][1]),
-      h('span', null, h('b', null, RULE_QUIZ[lang.code][2]), h('small', null, RULE_QUIZ[lang.code][3])),
-      icon('arrow', 18)) : null,
+      h('span', null, h('b', null, t(RULE_QUIZ[lang.code][2])), h('small', null, t(RULE_QUIZ[lang.code][3]))),
+      forward(lang, 18)) : null,
     h('a', { class: 'quick-link', href: '#/numbers' },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🔢'),
-      h('span', null, h('b', null, 'Numbers by ear'), h('small', null, 'Hear a number, type its digits')),
-      icon('arrow', 18)),
-    h('h2', { class: 'section-title' }, 'Quick round'),
-    h('p', { class: 'hint' }, `${ROUND} questions in the mode you like. Practice doesn’t change your review schedule.`),
+      h('span', null, h('b', null, t('Numbers by ear')), h('small', null, t('Hear a number, type its digits'))),
+      forward(lang, 18)),
+    h('h2', { class: 'section-title' }, t('Quick round')),
+    h('p', { class: 'hint' }, t('{n} questions in the mode you like. Practice doesn’t change your review schedule.', { n: ROUND })),
     h('div', { class: 'choice-grid practice-modes' }, modeButtons),
     modeHint,
     scopeTitle,
@@ -328,42 +340,54 @@ function setup(ctx) {
   );
 }
 
-/** Reviews come first: due words (spaced repetition), or when the next ones are due. */
 /**
  * "How can you practise right now?" - everything, listening only (can't talk)
  * or speaking only. It applies to reviews, lessons and Mixed rounds until it
  * is switched back; a round in a mode chosen below stays what was chosen.
  */
 export function modeSwitch(ctx, { rerender = true } = {}) {
+  const t = shelfLabels(ctx.lang.from);
   const now = studyMode(ctx.settings);
-  const hint = h('p', { class: 'hint study-hint' }, STUDY_MODES.find((m) => m.id === now).hint, now === 'all' ? '' : ' Applies to reviews, lessons and Mixed rounds until you switch back.');
+  const hint = h('p', { class: 'hint study-hint' }, t(STUDY_MODES.find((m) => m.id === now).hint),
+    now === 'all' ? '' : ' ' + t('Applies to reviews, lessons and Mixed rounds until you switch back.'));
   return h('section', { class: 'study-mode', 'aria-labelledby': 'study-mode-title' },
-    h('h2', { class: 'kicker', id: 'study-mode-title' }, 'Right now I can do'),
+    h('h2', { class: 'kicker', id: 'study-mode-title' }, t('Right now I can do')),
     h('div', { class: 'pill-row', role: 'group', 'aria-labelledby': 'study-mode-title' }, STUDY_MODES.map((m) => h('button', {
       type: 'button', class: `pill${m.id === now ? ' selected' : ''}`, 'aria-pressed': String(m.id === now), dataset: { mode: m.id },
       onclick: () => { ctx.store.updateSettings({ studyMode: m.id }); if (rerender) ctx.rerender(); },
-      'aria-label': m.id === 'all' ? 'All exercise types' : m.name,
-    }, h('span', { 'aria-hidden': 'true' }, `${m.emoji} `), m.id === 'all' ? 'All' : m.name))),
+      'aria-label': t(m.id === 'all' ? 'All exercise types' : m.name),
+    }, h('span', { 'aria-hidden': 'true' }, `${m.emoji} `), t(m.id === 'all' ? 'All' : m.name)))),
     hint);
 }
 
+/** Show the same scheduled words and local calendar days in each teaching language. */
 function reviewCard(ctx) {
+  const { from = 'en' } = ctx.lang;
+  const t = shelfLabels(from);
   const due = dueWords(ctx).length;
   if (due) {
     return h('a', { class: 'cta', href: '#/review' },
       h('span', { class: 'cta-icon' }, icon('repeat', 26)),
-      h('span', null, h('b', null, `Review ${due} word${due === 1 ? '' : 's'}`), h('small', null, 'Due now · spaced repetition')),
-      icon('arrow'));
+      h('span', null, h('b', null, t(due === 1 ? 'Review {n} word' : 'Review {n} words', { n: due })), h('small', null, t('Due now · spaced repetition'))),
+      forward(ctx.lang));
   }
-  const next = nextReviews(ctx.lang, ctx.store.getCards(ctx.lang.code));
+  const now = Date.now();
+  const next = nextReviews(ctx.lang, ctx.store.getCards(ctx.lang.code), now);
+  let hint = t('Learn a lesson and its words come back here');
+  if (next) {
+    if (from === 'en') hint = `Next: ${next.text}`;
+    else {
+      const date = new Date(startOfDay(now, next.days));
+      const when = next.days === 0 ? t('later today')
+        : next.days === 1 ? new Intl.RelativeTimeFormat(from, { numeric: 'auto' }).format(1, 'day')
+          : date.toLocaleDateString(from, next.days < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'short', day: 'numeric' });
+      hint = t('Next: {n} · {when}', { n: next.n, when });
+    }
+  }
   return h('a', { class: 'quick-link review-idle', href: '#/review' },
     icon('check', 22),
-    h('span', null, h('b', null, 'No reviews due'), h('small', null, next ? `Next: ${next.text}` : 'Learn a lesson and its words come back here')),
-    icon('arrow', 18));
-}
-
-function speakLink(href, ic, title, sub) {
-  return h('a', { class: 'shortcut', href, title: sub }, ic, h('span', null, h('b', null, title), h('small', null, sub)));
+    h('span', null, h('b', null, t('No reviews due')), h('small', null, hint)),
+    forward(ctx.lang, 18));
 }
 
 function select(buttons, el) {
