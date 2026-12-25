@@ -70,6 +70,9 @@ async function checkCourseRestore(browser) {
     await page.waitForSelector('.lang-pill [lang="tr"]', { state: 'attached' });
     const backup = await page.evaluate(async () => JSON.parse((await import('/js/store.js')).exportData()));
     backup.settings.lang = 'ja';
+    // One unreadable card must not stop the rest from coming back.
+    const card = { ease: 2.5, interval: 1, reps: 1, due: 100, last: null };
+    backup.progress.ja = { cards: { kept: card, broken: null }, days: {} };
     const input = page.locator('input[type=file][accept*="json"]');
     const select = () => input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     for (const accepted of [false, true]) {
@@ -80,9 +83,12 @@ async function checkCourseRestore(browser) {
       await (accepted ? dialog.accept() : dialog.dismiss());
       await chosen;
       if (!message.includes('Course: Japanese')) throw new Error('Restore omitted the course.');
+      if (!message.includes('Review cards: 1 ') || !message.includes('Damaged in this file: 1 review card. ')) throw new Error('Restore hid a damaged card: ' + message);
       if (!accepted && await page.locator('.lang-pill [lang="tr"]').count() !== 1) throw new Error('Cancelled restore changed course.');
     }
     await page.waitForSelector('.lang-pill [lang="ja"]', { state: 'attached' });
+    const cards = await page.evaluate(async () => Object.keys((await import('/js/store.js')).getCards('ja')).join());
+    if (cards !== 'kept') throw new Error('Restore kept the wrong cards: ' + cards);
     await page.evaluate(() => { location.hash = '#/settings/audio'; });
     await page.locator('#voice-test').click();
     if (await page.evaluate(() => window.lastSpeech?.[0]) !== 'ja-JP') throw new Error('Restore retained the previous voice.');

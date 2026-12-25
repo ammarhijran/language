@@ -13,7 +13,7 @@ import {
   cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause,
   PROGRESS_KEY as KEY, discardProgressRead, readProgress,
 } from './native.js';
-import { sanitize, progressIntact, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
+import { sanitize, progressFaults, progressIntact, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 // Overwrite the previous snapshot before deleting it. A failed removal or
 // interrupted erase must never be mistaken for a missing WebView copy.
@@ -956,30 +956,41 @@ export function setLanguageChoice(key, value) {
   return commitReplacement({ ...state, settings }, 'language change');
 }
 
-/** Inspect the full export before letting a file replace the current device. */
+/**
+ * Inspect the full export before letting a file replace the current device.
+ * Entries that cannot be read are counted by kind in `leftOut`, for the learner
+ * to see before confirming; the rest can be restored.
+ */
 export function prepareRestore(text) {
   if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
-  if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) ||
+  if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) || !isObj(data.progress) ||
       ('lang' in data.settings && (typeof data.settings.lang !== 'string' || !Object.hasOwn(meta, data.settings.lang))) ||
       ('from' in data.settings && (!language(data.settings.from) || data.settings.from === (data.settings.lang ?? DEFAULTS.lang))) ||
       ('speakAs' in data.settings && !['m', 'f'].includes(data.settings.speakAs))) {
     throw new Error('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.');
   }
-  const next = completeSnapshot(data);
-  if (!next) throw new Error('This backup contains unreadable progress. Your progress is unchanged.');
-  for (const section of ['mine', 'words', 'say', 'skills']) {
-    for (const [lang, entries] of Object.entries(data[section] || {})) {
-      const list = section === 'mine' || section === 'words';
+  const next = fromData(data);
+  const leftOut = progressFaults(data.progress, next.progress);
+  const leave = (kind, n = 1) => { if (n > 0) leftOut[kind] = (leftOut[kind] || 0) + n; };
+  if ('game' in data && !isObj(data.game)) leave('other');
+  for (const [section, kind] of [['mine', 'mine'], ['words', 'words'], ['say', 'say'], ['skills', 'other']]) {
+    if (!(section in data)) continue;
+    if (!isObj(data[section])) { leave(kind); continue; }
+    const list = section === 'mine' || section === 'words';
+    for (const [lang, entries] of Object.entries(data[section])) {
       const kept = Object.hasOwn(next[section], lang) ? next[section][lang] : {};
       // A removed word is only a marker, and the app keeps the newest few hundred of them.
       const count = (all) => Object.values(all).filter((entry) => entry?.deleted !== true).length;
-      if (!(list ? Array.isArray(entries) : isObj(entries)) || count(entries) !== count(kept)) {
-        throw new Error('This backup contains unreadable personal entries. Your progress is unchanged.');
-      }
+      if (!(list ? Array.isArray(entries) : isObj(entries))) leave(kind);
+      else leave(kind, count(entries) - count(kept));
     }
   }
+  const readable = [...Object.values(next.progress).flatMap((p) => [p.cards, p.days, p.fav, p.notes]),
+    ...[next.mine, next.words, next.say, next.skills].flatMap((all) => Object.values(all))]
+    .some((rows) => Object.keys(rows || {}).length);
+  if (!readable && Object.keys(leftOut).length) throw new Error('Nothing in this backup is readable. Your progress is unchanged.');
   const cards = Object.values(next.progress).flatMap((entry) => Object.values(entry.cards || {}));
   const active = (items) => items.filter((item) => !item.deleted).length;
   return {
@@ -989,6 +1000,7 @@ export function prepareRestore(text) {
     cards: active(cards),
     words: active(Object.values(next.words).flat()),
     texts: Object.values(next.mine).flat().length,
+    leftOut,
     restore() { commitReplacement(next, 'backup'); },
   };
 }

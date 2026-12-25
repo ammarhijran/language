@@ -27,28 +27,46 @@ test('preview is read-only and rejects partial, wrong-version and broken files',
   assert.deepEqual(exportState().settings, before.settings);
 });
 
-test('a partially readable file cannot turn missing rows into a confirmed replacement', () => {
+test('a backup with unreadable rows says what is left out and restores the rest', () => {
   store.setFav('tr', 'merhaba', true);
   store.flush();
   const before = memory.get('lisan:v1');
   const base = exportState();
   const card = { ease: 2.5, interval: 1, reps: 1, due: 100, last: null };
   const progress = { ar: { cards: { ok: card } } };
-  for (const partial of [
-    { progress: { ...progress, tr: { cards: { a: card, b: null } } } },
-    { progress: { ...progress, uk: { cards: { removed: { deleted: true } } } } },
-    { progress: { ...progress, uk: { days: { '2026-11-17': { dev: { a: { learned: 1, correct: 'x' } } } } } } },
-    { progress: { ...progress, tr: { fav: { x: { last: '1' } } } } },
-    { progress: { ...progress, tr: { notes: { x: { last: 1, text: '' } } } } },
-    { mine: { tr: [{ id: 'my-1', body: 'Hello' }, null] } },
-    { words: { tr: [{ id: 'mw-1', tr: 'merhaba', en: 'hello' }, { id: 'mw-2', tr: 'x' }] } },
-    { say: { ja: { hello: false } } }, { skills: { tr: { speak: 'abc' } } },
-    { settings: { lang: 'constructor' } }, { settings: { speakAs: 'unknown' } },
+  for (const [partial, leftOut] of [
+    [{}, {}],
+    [{ progress: { ...progress, tr: { cards: { a: card, b: null } } } }, { cards: 1 }],
+    [{ progress: { ...progress, tr: { cards: { a: card, b: null, c: { ...card, last: 'x' } } } } }, { cards: 2 }],
+    [{ progress: { ...progress, uk: { cards: { removed: { deleted: true } } } } }, { cards: 1 }],
+    [{ progress: { ...progress, uk: { cards: [1] } } }, { cards: 1 }],
+    [{ progress: { ...progress, uk: null } }, { other: 1 }],
+    [{ progress: { ...progress, NOPE: { cards: { a: card, b: card }, notes: { a: { last: 1, text: 'x' } } } } }, { cards: 2, notes: 1 }],
+    [{ progress: { ...progress, uk: { days: { '2026-11-17': { dev: { a: { learned: 1, correct: 'x' } } } } } } }, { days: 1 }],
+    [{ progress: { ...progress, tr: { fav: { x: { last: '1' } } } } }, { fav: 1 }],
+    [{ progress: { ...progress, tr: { notes: { x: { last: 1, text: '' } } } } }, { notes: 1 }],
+    [{ progress: { ...progress, tr: { resetAt: 'x' } } }, { other: 1 }],
+    [{ mine: { tr: [{ id: 'my-1', body: 'Hello' }, null] } }, { mine: 1 }],
+    [{ words: { tr: [{ id: 'mw-1', tr: 'merhaba', en: 'hello' }, { id: 'mw-2', tr: 'x' }] } }, { words: 1 }],
+    [{ words: { tr: null } }, { words: 1 }], [{ words: 7 }, { words: 1 }], [{ game: [] }, { other: 1 }],
+    [{ say: { ja: { hello: false } } }, { say: 1 }], [{ skills: { tr: { speak: 'abc' } } }, { other: 1 }],
   ]) {
-    assert.throws(() => inspect({ ...base, progress, ...partial }), /backup/);
-    assert.equal(memory.get('lisan:v1'), before);
-    assert.equal(store.isFav('tr', 'merhaba'), true);
+    const preview = inspect({ ...base, progress, ...partial });
+    assert.deepEqual(preview.leftOut, leftOut, JSON.stringify(partial));
+    assert.equal(memory.get('lisan:v1'), before, 'looking changes nothing');
   }
+  // Which course it is for cannot be guessed.
+  for (const settings of [{ lang: 'constructor' }, { speakAs: 'unknown' }]) {
+    assert.throws(() => inspect({ ...base, progress, settings }), /backup/);
+  }
+  assert.equal(store.isFav('tr', 'merhaba'), true);
+  inspect({
+    ...base, progress: { tr: { cards: { a: card, b: null } } },
+    words: { tr: [{ id: 'mw-1', tr: 'merhaba', en: 'hello' }, { id: 'mw-2', tr: 'x' }] },
+  }).restore();
+  assert.deepEqual(Object.keys(store.getCards('tr')), ['a']);
+  assert.equal(JSON.parse(memory.get('lisan:v1')).words.tr.length, 1);
+  assert.equal(store.isFav('tr', 'merhaba'), false);
 });
 
 test('a backup with more removed words than the app keeps still restores', () => {

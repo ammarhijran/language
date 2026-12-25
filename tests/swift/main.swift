@@ -126,7 +126,7 @@ for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterB
 let failed = listen()
 task.reply(nil, Unavailable())
 settle()
-check(failed.answer == "Retry", "the recognizer's own error")
+check(failed.answer == "Retry" && failed.code == "kAFAssistantErrorDomain 203", "the recognizer's own error and its code")
 open(false)
 
 let silent = listen()

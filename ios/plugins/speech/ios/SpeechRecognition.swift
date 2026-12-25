@@ -93,7 +93,9 @@ final class VoiceCapture {
             let limit = max(0, call.getInt("maxResults") ?? 5)
             finish(matches: result.transcriptions.prefix(limit).map { $0.formattedString })
         } else if let error {
-            finish(error: error.localizedDescription)
+            // The text is translated and often vague ("Retry"): js/speech.js reads the code.
+            let apple = error as NSError
+            finish(error: apple.localizedDescription, code: "\(apple.domain) \(apple.code)")
         }
     }
 
@@ -120,7 +122,7 @@ final class VoiceCapture {
     }
 
     /// Answers the call once; whatever arrives later is ignored.
-    func finish(matches: [String] = [], error: String? = nil) {
+    func finish(matches: [String] = [], error: String? = nil, code: String? = nil) {
         guard let plugin, plugin.capture === self else { return }
         plugin.capture = nil
         observers.forEach { NotificationCenter.default.removeObserver($0) }
@@ -128,7 +130,7 @@ final class VoiceCapture {
         closeInput()
         if let error {
             task?.cancel()
-            call.reject(error)
+            call.reject(error, code)
         } else {
             call.resolve(["matches": matches])
         }

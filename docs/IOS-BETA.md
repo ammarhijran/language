@@ -28,7 +28,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ### Regression checks
 
-- Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should leave the current progress unchanged.
+- Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should say "Damaged in this file: 1 review card" before you confirm, and restore the rest.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
@@ -40,6 +40,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Play a word and immediately start speaking or recording. Repeat after waiting ten seconds. Continue past two seconds and verify the input stays open until you finish. Record input start and end times. The red button alone cannot show whether iOS is receiving sound.
 - On a physical iPhone, verify a transcript and score. The 25 December simulator recheck at `10f19cd` returned one transcript and Apple's "Retry" error on other attempts. Report recurring errors with their code and language. Keep audio and personal transcripts private.
 - On December 25, both four-second simulator attempts kept the microphone active. Repeat on iPad and iPhone with an actual spoken answer. A simulator launch and a timer cannot establish that speech will be recognised on the phone.
+- Stay silent for one attempt. Check for “I didn’t catch that” with the iPhone set to a different language.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.

@@ -333,38 +333,49 @@ function sanitizeProgress(progress, legacyGoalMet) {
   return out;
 }
 
-// A merge can ignore an unreadable row. Replacing an entire profile cannot:
-// even one dropped card or tombstone could destroy progress on the next save.
+// A merge can ignore an unreadable row. Replacing an entire profile must not do
+// so in silence: even one dropped card or tombstone is lost on the next save.
 // Check the sanitizer's result so its limits, legacy conversions and key rules
 // remain the same for backups and both native snapshots.
-export function progressIntact(raw, clean) {
-  if (!isObj(raw)) return false;
-  const retained = (map, kept) => map === undefined ||
-    (isObj(map) && Object.keys(map).every((id) => Object.hasOwn(kept || {}, id)));
+/** The rows of `raw` that `clean` lost or could keep only in part, by kind: { cards, days, fav, notes, other }. */
+export function progressFaults(raw, clean) {
+  const faults = {};
+  const fault = (kind, n = 1) => { if (n) faults[kind] = (faults[kind] || 0) + n; };
+  if (!isObj(raw)) { fault('other'); return faults; }
   const intactTally = (row) => DAY_FIELDS.every((k) => row[k] === undefined || num(row[k]) !== undefined);
-  for (const [code, p] of Object.entries(raw)) {
-    if (!Object.hasOwn(clean, code)) return false;
-    const kept = clean[code];
-    for (const field of ['cards', 'days', 'fav', 'notes']) {
-      if (!retained(p[field], kept[field])) return false;
-    }
-    for (const card of Object.values(p.cards || {})) {
+  const intact = {
+    cards: (card) => {
       if (card.deleted !== undefined && typeof card.deleted !== 'boolean') return false;
-      if (card.deleted) continue;
-      if (card.last != null && num(card.last, MAX_TIME) === undefined) return false;
-      if (card.added !== undefined && num(card.added, MAX_TIME) === undefined) return false;
-      if (card.lapses !== undefined && num(card.lapses) === undefined) return false;
-      if (card.known !== undefined && typeof card.known !== 'boolean') return false;
+      return card.deleted || !((card.last != null && num(card.last, MAX_TIME) === undefined) ||
+        (card.added !== undefined && num(card.added, MAX_TIME) === undefined) ||
+        (card.lapses !== undefined && num(card.lapses) === undefined) ||
+        (card.known !== undefined && typeof card.known !== 'boolean'));
+    },
+    days: (day, kept) => intactTally(day) && (day.dev === undefined || (isObj(day.dev) &&
+      Object.entries(day.dev).every(([id, row]) => Object.hasOwn(kept.dev || {}, id) && isObj(row) && intactTally(row)))),
+    fav: () => true,
+    notes: () => true,
+  };
+  for (const [code, p] of Object.entries(raw)) {
+    const kept = Object.hasOwn(clean, code) ? clean[code] : null;
+    let rows = 0;
+    for (const kind of Object.keys(intact)) {
+      const map = p?.[kind];
+      if (map === undefined) continue;
+      if (!isObj(map)) { fault(kind); rows++; continue; }
+      const bad = Object.entries(map).filter(([id, row]) => !Object.hasOwn(kept?.[kind] || {}, id) || !intact[kind](row, kept[kind][id])).length;
+      fault(kind, bad);
+      rows += bad;
     }
-    for (const [date, day] of Object.entries(p.days || {})) {
-      if (!retained(day.dev, kept.days[date].dev) || !intactTally(day)) return false;
-      if (Object.values(day.dev || {}).some((row) => !isObj(row) || !intactTally(row))) return false;
-    }
-    if (p.resetAt !== undefined && num(p.resetAt, MAX_TIME) === undefined) return false;
-    if (p.lastCat != null && !kept.lastCat) return false;
+    if (!kept) { if (!rows) fault('other'); continue; }
+    if (p.resetAt !== undefined && num(p.resetAt, MAX_TIME) === undefined) fault('other');
+    if (p.lastCat != null && !kept.lastCat) fault('other');
   }
-  return true;
+  return faults;
 }
+
+/** Whether `clean` kept every row of `raw`, whole. */
+export const progressIntact = (raw, clean) => !Object.keys(progressFaults(raw, clean)).length;
 
 /** A saved entry: { last }, or a { deleted, last } tombstone once it was unsaved. */
 function sanitizeFav(f) {
