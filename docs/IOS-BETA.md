@@ -2,7 +2,7 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. The Mac team reported preparing build 3 from `b179381` on December 25. Confirm its processing status before assigning another build. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Build **3** from `b179381` reached **Testing** in App Store Connect. It predates the English course and 20 language directions. To test those features, use a later build containing the course changes. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## Before signing
 
@@ -17,6 +17,16 @@ From the repository root, run `scripts/ios-beta.sh launch`. This installs the pr
 Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:mobile` to compare both bundled interfaces. Inspect the app in Simulator to check the native WebView. Both wrappers disable web inspection and native logging.
 
 ## Test this build
+
+### Five-course candidate
+
+- Start a fresh profile. Choose Japanese under **I speak**, then English under **I want to learn** and continue. Open *water*, check for *水* and mark it learned.
+- In **Languages**, change only **I speak** to Arabic. Confirm *ماء* appears, the picker runs right to left and the same English card remains learned after reopening. Swap the languages and check that the Arabic course has separate progress.
+- Export a full backup of that test profile. Change the active pair, restore the backup and verify both the selected languages and the card. Older backups without a teaching language should keep the original target and review dates.
+- Download an English voice on the phone. Compare *sit* with *seat*, then listen to the English clinic dialogue and take a speaking turn. Try hands-free meanings with the other language’s voice installed. Repeat offline. Some services require a network connection.
+- Some controls, grammar explanations and story translations remain in English. When reporting a missing vocabulary meaning, include the direction, topic and entry.
+
+### Regression checks
 
 - Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should leave the current progress unchanged.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
@@ -39,7 +49,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 and 2 have been used. Build 3 was reserved on the Mac. The examples below assume 4 is free. Confirm it before archiving. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 through 3 have been used. Check App Store Connect before archiving. Use build 4 only if it is still free and greater than every previous upload. Otherwise substitute the next available higher number throughout the examples below. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
 scripts/ios-beta.sh archive 4

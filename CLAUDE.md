@@ -6,15 +6,38 @@ file is about how to work on it without repeating mistakes already made.
 ## What it is
 
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
-step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
-Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
+step for development) wrapped with Capacitor for Android and iOS. The five language packs cover English, Turkish,
+Ukrainian, Japanese and Arabic (MSA and Egyptian). Each lives under `js/languages/<code>/` and uses
+`makePack()` in `js/languages/common.js`.
+
+## Course directions
+
+- Setup previews `{ from, lang }` until Continue. Languages and Settings apply changes immediately.
+  `from` selects the teaching language and `lang` is the target. Selecting the other side swaps
+  the pair. Keep the codes distinct. There are 20 valid directions.
+- Use `loadCourse(lang, from)` for a learner and `loadLanguage(code)` for a base pack. Preserve
+  target IDs and canonical glosses. `senseKey()` indexes the dictionaries in
+  `js/languages/meanings/` by the English gloss, or the target text for English. Look up whole
+  phrases. Matching one word such as “please” can silently discard the rest of a request.
+- The five courses have 5,388 entries, 80 grammar lessons and 117 readings. English contributes
+  344 entries across 27 topics, 16 lessons and nine readings. Update its pronunciation dictionary
+  when adding headwords. Its guide uses US English and its audio comes from the device speech
+  service. Keep the separate voice trial scoped to the five existing pairs of recordings, including
+  two Arabic varieties.
+- Progress uses target IDs regardless of the teaching language. A full backup includes the active
+  pair. Sync merges progress by target and preserves the receiving device’s settings. Keep older
+  exports readable. Changing only `from` should leave the card and its review timestamp intact.
+- Test each direction with `node scripts/language-pairs.cjs` and
+  `MOBILE_BROWSER=webkit node scripts/language-pairs.cjs`. Include the target and dictionary files
+  in `sw.js`. Review vocabulary in context, including ambiguous words and alternate registers.
+  Some controls, grammar notes, examples and reading translations still use English.
 
 ## Checks before every commit
 
 - Use Node 22.12 or newer, `npm ci`, and the [Playwright setup](docs/mobile-parity.md#local-verification).
   Run `bash scripts/checks.sh` in a stable worktree. It starts unit tests and parity together,
   then runs normal smoke, narrow smoke, random navigation and word layout in separate groups.
-  Each browser group runs four languages on separate ports. Inspect the final exit status and
+  The runner covers five courses and a language-pair pass on separate ports, with at most four browser jobs active. Inspect the final exit status and
   any failed logs in the new directory printed at startup. `CHECK_LOGS` selects its parent.
 - `npm test` includes content checks and the Swift speech replay. Check the skipped count.
   Without `swiftc`, the replay skips outside macOS. It exercises simulated audio.
@@ -387,7 +410,7 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
   in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
-  comes from b179381 (25 December). Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  from b179381 (25 December) reached Testing in App Store Connect. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
   `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
   practice recovered, search kept under Settings); both are unreviewed here. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
@@ -611,10 +634,10 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
-   App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. App was archiving build 3 from b179381 on 25 December, on the owner's
-   word to App ("all the changes on my phone asap"). docs/IOS-BETA.md lists what to try.
+3. Check a real phone. Internal TestFlight build 3 from `b179381` reached **Testing** before the
+   five-course changes. Verify the latest App Store Connect number before archiving build 4 or
+   higher. Follow the [iOS device checklist](docs/IOS-BETA.md) on the exact candidate, including
+   recognition, switching directions, offline voices and restoring the active pair.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the

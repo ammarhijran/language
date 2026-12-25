@@ -2,9 +2,19 @@
 
 *(Called Lisan, then Four Tongues, until 29 November 2026; the repository, the package ID `com.ammarmahdi.lisan` and internal names keep the old word, so existing installs keep updating.)*
 
-A language-learning app focused on **vocabulary** and **pronunciation** in four languages: **Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**.
+Build vocabulary and practise pronunciation in **English 🇺🇸, Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**. Choose any two different languages for **20 learning directions**.
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
+
+## Choose your languages
+
+1. On the first setup screen, set **I speak** to the language you want to use for meanings. Each option appears in its own script.
+2. Under **I want to learn**, choose the language you will read, type and speak. Tap **Continue**. For example, choose **日本語** and then English to see *water* with the meaning *水*.
+3. To change either choice later, tap the language button in the top bar or open **Settings > Languages**. Changes there apply immediately. **Swap languages** reverses the direction.
+
+Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
+
+Topic names, vocabulary and phrase meanings, and key controls use the language you speak. Some interface text, grammar explanations, example notes and story translations still appear in English. English readings use simpler English paraphrases. The translations are bundled with the app and still need native-speaker review.
 
 ## Quick recall
 
@@ -16,8 +26,8 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 ### Getting around
 - **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, already learned, language, sync, tips). Settings open from the top bar. On wide screens such as an iPad the tabs become a side menu.
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
-- The **Phrasebook** groups about 400 entries into 33 situations in Ukrainian, Japanese and Arabic. Turkish has 450 entries in 37 situations. Search, switch between polite and everyday speech (MSA and Egyptian in Arabic), or use **Show** for large text. ★ favourites are included in manual sync.
-- **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
+- The **Phrasebook** groups about 400 entries into 33 situations in Ukrainian, Japanese and Arabic. Turkish has 450 entries in 37 situations. English has 78 entries in nine situations. Search, switch between polite and everyday speech (MSA and Egyptian in Arabic), or use **Show** for large text. ★ favourites are included in manual sync.
+- **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by spelling, reading or meaning.
 - **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Appearance).
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
 - **Tips:** an in-app guide (Me → Tips) to every feature, with links.
@@ -34,24 +44,26 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 
 
 ### Languages
-| | Words | Pronunciation help | Typing accepts |
+| Course | Words and phrases | Pronunciation help | Typing accepts |
 | --- | --- | --- | --- |
+| 🇺🇸 English | 344 | US English syllables, stress, IPA and respelling for course entries | Course spellings, supported variants such as *neighbour* and expanded contractions such as *I am* |
 | 🇹🇷 Turkish | 1483 | Syllables, stress, IPA, respelling (rule-based) | Turkish, with ç ğ ı ö ş ü keys |
 | 🇺🇦 Ukrainian | 1194 | Syllables, stress on every word, IPA, respelling | Cyrillic or Latin transliteration (`dyakuyu`) |
 | 🇯🇵 Japanese | 1182 | Morae (beats), IPA, Hepburn rōmaji, kana reading under kanji | Kanji, kana or rōmaji (`tōkyō` / `toukyou`) |
 | 🇸🇦 Arabic (MSA + Egyptian) | 1185 | Fully vowelled script, transliteration, syllables, MSA stress, IPA; right-to-left | Arabic with or without vowel marks, or transliteration (`shukran`) |
 
-Each language has its own alphabet/kana chart, sound guides and minimal-pair ear training. Progress, streak and daily goal are kept separately for each language. Switch from the language pill in the top bar.
+The five courses contain **5,388 words and phrases**, **80 grammar lessons** and **117 readings**. Each has an alphabet or kana chart, sound guides and minimal-pair ear training. The same course serves all four choices of language for meanings.
 
 ### Vocabulary
-- **77 topics per language (87 in Turkish), chosen by everyday frequency**, in three groups:
+- **English** has 27 topics. Its 18 word topics include 266 entries with example sentences. Eight situations give you 66 phrases for introductions, meals, asking for help, getting around, shopping, emergencies, work and opinions. The everyday speech topic adds 12 expressions.
+- **Ukrainian, Japanese and Arabic** have 77 topics each. **Turkish** has 87. These four courses group their vocabulary as follows.
   - **Words** (44 topics with 781-795 entries, or 50 topics with 1,033 entries in Turkish) covers Essentials, Numbers, People & Family, Food & Drink, Time & Days, Colors & Descriptions, Places & Travel, Home & Things, Body & Health, Common Verbs, Questions & Little Words, Nature & Animals, More Everyday Verbs, Daily Routine, Feelings & Opinions, Shopping & Money, Connecting Words, Work & Study, Months & Dates, Family & Relationships, Clothes, Free Time & Hobbies, Countries & Languages, Weather, Fruit/Vegetables & Groceries, Doctor & Pharmacy, Phone & Internet, Around Town, Kitchen & Cooking, Jobs, Animals, School & Study, Money & Bank, Eating Out, Sports & Fitness, Arts & Entertainment, Personality & People, More Useful Verbs, Housework & Repairs, Cars & Driving, Holidays & Celebrations, News & Media, Landscape & Environment and More Describing Words. Turkish adds six more: Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail.
   - **Phrases** (31 situations with 354-356 entries, or 35 situations with 405 entries in Turkish) covers Small Talk, Café & Restaurant, Shopping, Getting Around, Making Plans, Reactions, Problems & Help, Polite Requests, Language Help, Introducing Yourself, At Someone's Home, Wishes & Occasions, Doctor & Pharmacy, Phone & Messages (including real texting forms), Hotel, Emergencies, Trains/Planes/Taxis, At Work, Opinions, Friends & Compliments, At a Restaurant, Renting & Home, Bank/Post & Paperwork, Airport & Border, Problems & Complaints, Feelings & Support, Handy Extras, Sightseeing & Tickets, Dates/Times & Appointments, Hairdresser/Repairs & Services, Getting to Know People. Turkish adds four: At the Market & Bakery, Talking About the Weather, Around the House and On the Road.
   - **Talk like a local** (2 topics, 45 entries): everyday spoken forms and slang - Turkish *naber, kanka, aynen*; Ukrainian *норм, класно*; Japanese *やばい, マジで, めっちゃ*; Egyptian Arabic *يلا، خلاص، معلش*.
   Most entries have an example sentence and a usage note.
-- **Trip essentials** in the Phrasebook: the 37-41 things to be able to say first (hello, thank you, “I don’t understand”, “Where is the toilet?”, “How much is this?”, “I need a doctor”…), gathered from all topics - to learn as a short crash course, practise or play hands-free.
+- The Phrasebook’s **Trip essentials** collect 35 useful entries in English and 39 to 41 in each of the other courses (hello, thank you, “I don’t understand”, “Where is the toilet?”, “How much is this?”, “I need a doctor”…), gathered from all topics - to learn as a short crash course, practise or play hands-free.
 - **Polite vs everyday speech, side by side.** Words and phrases carry a register (formal, polite, neutral, casual, slang) and, where people say it differently, the other version: *"What people say"* next to *"Proper / polite"* (in Arabic: the Egyptian everyday form next to Modern Standard Arabic). Both sides can be played.
-- **Grammar:** 16 short lessons per language (A1 → B1), each with explanations, tables, playable examples and a 4-question quiz - from Turkish vowel harmony, Ukrainian cases and Japanese particles to Arabic attached pronouns, on to “can / must / want”, commands, comparing, “if” and “when” - and a final lesson on how the spoken language differs from the written one. Lessons earn XP and have their own achievements.
+- Each course has **16 grammar lessons** from A1 to B1 with explanations, playable examples and a four-question quiz. English starts with introductions and articles and builds up to conditional sentences, relative clauses and indirect questions. Other courses cover Turkish vowel harmony, Ukrainian cases, Japanese particles and Arabic attached pronouns. Lessons earn XP and have their own achievements.
 - **Lessons** introduce 5 words at a time (you can change this). Each word comes with audio, a pronunciation breakdown and an example, then a quick quiz checks you remember them.
 - **Placement check:** 24 quick questions over the first eight topics; the topics you clearly know can be marked as already learned in one tap.
 - **Already learned:** tick off words you already know, during a lesson, in bulk per topic, or on a word's page. Lessons skip them, and they come back once after about a month for a quick check.
@@ -65,18 +77,20 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 - **Word stress** (Ukrainian, Arabic): see a word in syllables and tap the stressed one - stress is unwritten in both, and in Ukrainian phone voices sometimes misplace it. Reviews of known words ask for it now and then too.
 - **Numbers by ear:** hear a number, type its digits - from 0-10 up to 10,000, plus years and phone numbers said digit by digit.
 - **Dictation:** the sentence builder by ear - hear a sentence and build it from tiles; the meaning comes with the answer.
-- **Hands-free listening:** a round that plays by itself - the word, a pause to say it aloud, the word again, then its meaning in English. For walking, cooking or commuting. Options: add each word’s example sentence, **meaning first** (hear the English, say the word, then hear it - audio flashcards), and **keep going** (round follows round, up to eight).
+- **Hands-free listening** plays a word, pauses for you to repeat it and plays it again. A matching voice can read the meaning in the language you speak. Choose **Meaning first** to hear the meaning before recalling the word, add examples or use **Keep going** for up to eight rounds.
 - **Letter quizzes** (Speak → Alphabet): kana (hiragana, katakana, the two against each other, voiced and combined kana), Arabic letters and their joined shapes, Ukrainian letters - by sight both ways and by ear (hear a word, pick the letter it starts with); missed letters come back next round.
-- **Rule quizzes**, one per language, on rules without exceptions: Turkish vowel harmony (-lar/-ler, mı/mi/mu/mü, -da/-de/-ta/-te), Ukrainian я ю є (two sounds or one), Japanese は and へ (particle or part of a word, on the course’s own sentences), Arabic sun and moon letters (how al- is said).
+- **Rule quizzes** for four courses cover Turkish vowel harmony (-lar/-ler, mı/mi/mu/mü, -da/-de/-ta/-te), Ukrainian я ю є (two sounds or one), Japanese は and へ (particle or part of a word, on the course’s own sentences), Arabic sun and moon letters (how al- is said).
 - **Review ahead:** with nothing due, tomorrow’s words can be reviewed today. **Practise these again:** a round of just the words missed in the last session.
 - **Lesson options** (Settings → Lessons): switch typing or speaking questions off, flip flashcards (word first), and go on by itself after a right multiple-choice answer.
 - **Grammar mixed review:** ten questions drawn from the lessons already done.
-- **Sentence builder:** see the English, hear the sentence if you like, and put shuffled word tiles in the right order. It practises the phrases, example sentences and grammar examples (Practice → Sentences, "Practise these sentences" at the end of a grammar lesson, and now and then in reviews of phrases you know well). Japanese is built from kana tiles; Arabic reads right to left.
+- In **Sentence builder**, read the prompt, listen if you like and put shuffled word tiles in order. It practises the phrases, example sentences and grammar examples (Practice → Sentences, "Practise these sentences" at the end of a grammar lesson, and now and then in reviews of phrases you know well). Japanese is built from kana tiles; Arabic reads right to left.
 - **Progress:** streak, a 14-day activity chart, a six-week calendar, the reviews coming up, **Your skills** (how the last answers of each kind went - listening, reading, recall, spelling, speaking, sentences, sounds, letters, numbers - with a round of the weakest one tap away), mastery per topic, and a searchable word list with filters (status, missed before, with a note). A word’s page shows its record and can start it over.
 - **Copy and share:** a word or phrase, the saved phrases, a topic, or My words as text (My words pastes back in on another device).
 
 ### Read & Listen - longer texts and speeches
-- **27 graded texts per language** (A1 → B1): dialogues, short stories, everyday texts (text messages, signs, a café menu), short speeches (introducing yourself, a toast, a short talk), a set of **proverbs** people really use and a set of classic **tongue twisters** (traditional sayings, each with a word-for-word translation and a note on what it means or which sounds it trains) - plus nine **long reads** of 20-26 lines each: two folk tales (Nasreddin Hoca and Keloğlan; The Mitten and Kolobok; Momotarō and Urashima Tarō; Juha and Ali Baba), a letter to a friend, a job interview, viewing a flat to rent, and four longer speeches: a talk about a dish and how to make it (menemen, borscht, onigiri, hummus), a “Why I’m learning …” talk you can adapt and give yourself, a farewell speech to colleagues, and a short presentation about a holiday (Bayram, Ukrainian Easter, Japanese New Year, Eid al-Fitr). Arabic includes everyday Egyptian dialogues. Every line has a translation, and Japanese and Arabic lines their kana / transliteration.
+- **English** has nine graded texts from A1 to B1, including six longer readings. Order breakfast before a train ride, make a clinic appointment, read a reporter’s assignment or rehearse a proposal for a repair club. The two dialogues let you take either part.
+- **Turkish, Ukrainian, Japanese and Arabic** each have 27 graded texts (A1 → B1). These include dialogues, stories, everyday texts, speeches, **proverbs** and **tongue twisters**. Each course has nine **long reads** of 20 to 26 lines, including two folk tales, a personal letter, a job interview, a flat viewing and four longer speeches about cooking, language learning, saying goodbye and a holiday. Arabic includes everyday Egyptian dialogues. Each line has an English translation. Japanese adds kana and Arabic adds transliteration.
+  - The folk tales include Nasreddin Hoca and Keloğlan in Turkish, The Mitten and Kolobok in Ukrainian, Momotarō and Urashima Tarō in Japanese, and Juha and Ali Baba in Arabic. The recipe talks cover menemen, borscht, onigiri and hummus.
 - **Player:** Play all (line by line, current line highlighted), slow mode, a speed control, translation shown / on tap / hidden, readings on or off, "Listen first" with the text hidden, tap any line to hear it, **Keep playing** on to the next text, a **sleep timer**, and **continue where you stopped** (in the text, in the list and from Home).
 - **Tap-a-word glossary:** key words are underlined in the text; tap one for its meaning, reading and audio, and add it to your reviews.
 - **Fill the gaps:** each line with one glossary word left out and four words of the text to choose from - up to ten gaps a round, different ones each time; also for your own texts.
@@ -102,7 +116,7 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 ### Sync between devices - without accounts or servers
 A **full backup** from Settings > Data and backup includes all languages, settings, personal reading texts and pronunciation edits. Keep the unencrypted JSON file private and outside the device. The last full export date records a file handoff, not a guarantee that it was saved elsewhere. Creating a sync code does not advance this date.
 
-Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when the course or speaker changes. An unreadable progress entry stops the replacement. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
+Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when either language or the speaker changes. An unreadable progress entry stops the replacement. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
 
 Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
@@ -119,19 +133,20 @@ Merge rules
 
 Every code is checked before merging: malformed or absurd values are dropped, so a damaged or crafted code can't break the app.
 
-A typical code is under 1 kB. Even every word in all four languages fits in about 20 kB.
+A sync code transfers progress by target course. Each device keeps its own language choices and voice settings. To restore those settings too, use a full backup.
 
 ### Pronunciation
 - **Native-voice audio** at normal and slow speed, using your device's text-to-speech voices - chosen carefully:
   - **Compare voices** in Settings > Audio. Keep a speaking speed per course and pick separate Standard and Egyptian Arabic voices. [Voice selection, eight human samples, the original Egyptian Arabic pair and an optional Azure trial](docs/voices.md)
   - the best installed voice for the language (enhanced/neural voices first; novelty voices last), and **never a voice of another language** - if none is installed you get a clear hint instead of the word read in English or Russian;
+  - **English** uses the device or browser speech service. Install a US English voice to match the pronunciation guide. The separate comparison recordings and optional Azure trial do not include English.
   - **Arabic** is spoken in the pausal form the transliteration shows (no unspoken case endings), and Egyptian entries use an Egyptian voice when the device has one;
   - **Japanese** words whose kanji have several readings (counters, 開く, 辛い, 明日…) are given to the voice with the right reading;
   - slow mode keeps the voice natural and adds pauses between words in phrases instead of stretching every sound;
   - **Voice says it wrong?** - on a word’s page, under its example sentence and for any line of a text (🔧 in the player), respell it for the voice only; kept on the device and in backups, listed in Settings → Audio;
   - two switches to try in Settings → Audio: **Ukrainian** entries sent with their stress marked (молоко́), **Japanese** single words sent in kana so the reading is always the course’s.
 - **Breakdown for every word:**
-  - syllables, with the stressed syllable highlighted (tap any syllable to hear it alone)
+  - syllables, with stress highlighted where available. In English, tapping a part plays the word in context.
   - IPA
   - an English-friendly "say it like" respelling (e.g. *merhaba* → `MEHR-hah-bah`)
   - tips on surprising letters (c, ç, ğ, ı, ö, ş, ü, j)
@@ -139,8 +154,8 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
 - **Record yourself** and hear your attempt played straight after the voice’s version.
 - **While the mic is open**, automatic examples stay silent. Tap **Listen** or **Slowly** to discard the attempt and hear the example. Starting a new attempt stops the example. To keep your answer for scoring on iPhone, tap the mic again when you finish speaking.
 - **Speak (pronunciation lab):**
-  - **Alphabet:** every letter (or kana) with its sound and an example word, plus the letter and rule quizzes
-  - **Sounds:** guides to ı, ö, ü, ğ, the tapped r, double consonants, word stress and vowel harmony
+  - The **Alphabet** chart shows a sound and example for each letter or kana. Additional quizzes depend on the course.
+  - **Sounds** covers English contrasts such as *sit/seat*, *west/vest* and the two sounds of *th*. Each course has its own guides.
   - Ear training and listening questions in the alphabet quiz wait for playback to finish. If the voice fails, replay the word or leave the question unscored.
   - **Ear training:** minimal pairs such as *kır/kir*, *on/ön*, *cam/çam* and *eli/elli*, with a quiz
   - **Speaking drill**
@@ -157,9 +172,10 @@ npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build an offline comparison page with ten clips and three speeds
 bash scripts/checks.sh   # unit tests, smoke at two sizes, parity, monkey and word layout
-npm run smoke    # Chromium walkthrough of all four courses (needs Playwright)
+npm run smoke    # Chromium walkthrough of all five courses (needs Playwright)
+node scripts/language-pairs.cjs  # all 20 directions on a shared test profile
 SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic at the narrowest test width
-MOBILE_BROWSER=webkit npm run smoke                # all four courses in WebKit
+MOBILE_BROWSER=webkit npm run smoke                # all five courses in WebKit
 npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
@@ -249,16 +265,22 @@ js/languages/common.js         makePack(): shared defaults for language packs
 js/languages/tr/ uk/ ja/ ar/   language packs: vocab.js (core), more.js (everyday words, phrases, talk like a local),
                                grammar.js (lessons), texts.js (Read & Listen), sounds.js (alphabet, ear training),
                                phonetics; feminine.js (uk, ar: what a woman says)
-js/languages/index.js, meta.js loads the pack being learned · generated names and counts of all packs
+js/languages/en/               English topics, words, pronunciation, sounds, grammar and readings
+js/languages/meanings/         source-language dictionaries for Turkish, Ukrainian, Japanese and Arabic
+js/languages/index.js, meta.js loadCourse(target, from) · generated names and counts of all packs
+js/views/language.js           setup and language selection, including swaps
+js/labels.js                   translated interface labels
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
-scripts/                       serve.js (npm start), checks.sh (grouped local checks), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
+scripts/                       language-pairs.cjs, serve.js (npm start), checks.sh (grouped local checks), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
                                wordbreak.mjs (npm run words), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```
 
 ## Adding a language
 
-Each language is a pack in `js/languages/<code>/`, built with `makePack()` from `js/languages/common.js` (documented at the top of that file). The app loads only the pack being learned; names, flags and counts for the others come from the generated `js/languages/meta.js`. To add a language: create its folder, add it to `tests/all-languages.js`, and run `node scripts/lang-meta.mjs`.
+Each course uses `makePack()` in `js/languages/common.js`. Create its folder, register it in `tests/all-languages.js` and run `node scripts/lang-meta.mjs`. The registry loads the target pack and, when needed, a dictionary for the selected teaching language. Give a new course a stable code and stable entry IDs. Include its files in the offline cache in `sw.js`.
+
+Call `loadCourse(target, from)` with two different registered codes. For English as the teaching language, the other packs already contain English meanings. For other teaching languages, `senseKey()` looks up the canonical English gloss, or the target spelling when learning English. Keep that key separate from the displayed translation. Add both directions of the new language to the dictionaries, voice locales, picker, labels and test matrix. See the [developer checks](CLAUDE.md#course-directions).
 
 A pack provides:
 - `categories` (each in a `group`: words, phrases or talk) and `vocab` (with optional `reg` and `pair` for register comparisons)
@@ -273,7 +295,7 @@ Optional hooks cover:
 - romanised typing (`acceptedAnswers`)
 - several spoken forms, such as kanji and kana (`spokenTargets`)
 
-Turkish and Ukrainian sounds are derived from spelling. Japanese is derived from kana. Arabic is derived from a stored transliteration, because short vowels aren't written in everyday Arabic. The test suite checks every pack: unique ids, script, analysis, accepted answers and alphabet.
+English uses an explicit pronunciation dictionary. Turkish and Ukrainian sounds are derived from spelling. Japanese is derived from kana. Arabic is derived from a stored transliteration, because short vowels aren't written in everyday Arabic. The test suite checks every pack: unique ids, script, analysis, accepted answers and alphabet.
 
 ## How the content was made
 
