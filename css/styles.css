@@ -150,8 +150,8 @@ h1 { font-size: var(--fs-2xl); letter-spacing: -.01em; }
 p { margin: 0 0 .75rem; }
 a { color: var(--action); }
 button, input, select { font: inherit; color: inherit; }
-/* Two quick taps on a control are two taps, not a zoom (iPhone). Double-tap on
-   text and pinching anywhere still zoom. */
+/* Two quick taps on a control are two taps, not a zoom (iPhone). A
+   browser still zooms by pinching; Capacitor turns that off in the app. */
 button, a[href], summary, label, input, select, textarea { touch-action: manipulation; }
 [hidden] { display: none !important; }
 

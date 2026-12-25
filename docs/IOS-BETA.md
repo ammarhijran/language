@@ -25,8 +25,9 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
-- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. Pinch zoom and double-tapping plain text should still work.
-- On a physical iPhone, say a word and verify the transcript and score. On 25 December, Apple’s service returned "Retry" on the simulator at `8b7450e`. Record a recurring error with its code and the selected language. Keep audio and personal transcripts private.
+- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and verify that the page stays at the same scale. Capacitor disables pinch zoom in the iPhone app. Check pinch zoom separately on the website.
+- Play a word and immediately start speaking or recording. Repeat after waiting ten seconds. Continue past two seconds and verify the input stays open until you finish. Record input start and end times. The red button alone cannot show whether iOS is receiving sound.
+- On a physical iPhone, verify a transcript and score. The 25 December simulator recheck at `10f19cd` returned one transcript and Apple's "Retry" error on other attempts. Report recurring errors with their code and language. Keep audio and personal transcripts private.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.

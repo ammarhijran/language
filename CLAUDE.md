@@ -280,10 +280,9 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
 
 - **Google Play now (25 December 2026, from App):** production access was applied for on 25
   December at 14:39 on the owner's word; Google emails the owner, usually within 7 days. All three
-  conditions were met (a closed release, 12 testers, 14 days). Build 466 (659aa34) is live on
-  Closed testing, track Alpha, since 21 December, and the closed test goes on. Bundle 474 (main
-  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) was sent for
-  review by App on 25 December: ask App whether it went live. Nothing is public:
+  conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
+  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
+  Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
   a production release needs the owner's yes. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
@@ -506,23 +505,31 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
     class per Swift file because `cap sync` reads only the first `@objc(Name)` in each.
     `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
     workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5.
-    App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
-    permissions, the microphone closing every time), but no word was recognised there, and calls,
-    Bluetooth and other apps' music need a real iPhone.
-  - An explicit playback tap ends the attempt or recording before the word plays.
-    Automatic examples stay silent during microphone use, including permission checks.
-    In speech.js, withVoices stops a live attempt. On iOS playback waits for the stop response.
-    In the other direction, beginCapture calls cancelSpeech on the website and interruptCapture
-    stops native speech. Starting a recording should silence an example already playing.
-    Controls use `touch-action: manipulation`. Verify rapid taps, pinch zoom and double-tapping
-    text in the simulator and on iPhone. Desktop Chromium cannot demonstrate iPhone zoom.
-  - Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
-    mapping it to `no-speech` in `nativeError`. `AVAudioEngineConfigurationChange` is not observed,
-    so test whether a route change ends an attempt only at its time limit.
+    The initial Mac report on `8b7450e` covered unit tests, simulator launch, an unsigned
+    Release build, voices and permissions. Calls, Bluetooth and music need a real phone.
+  - A later simulator check of `10f19cd` on 25 December confirmed that explicit playback
+    interrupted the mic and two quick taps no longer zoomed the page. However, the input
+    closed about two seconds after playback while the mic button stayed red. The earlier
+    Mac sign-off was withdrawn. The app disables pinch zoom through Capacitor. Verify pinch
+    zoom separately on the website.
+  - The combined code handles both directions. A manual tap interrupts the attempt or
+    recording. On iOS, `withVoices` waits for native input to close before speaking.
+    Automatic examples leave an active mic or pending permission request alone.
+    `beginCapture` stops playback on the website and in the app. Starting in `06f371c`,
+    `listenNative` and `startRecording` use `stop({ release: true })` to release the iOS
+    synthesizer before opening input. Ordinary replays reuse the engine. The suspected
+    cause was a delayed audio session shutdown from the old synthesizer. Verify on the
+    exact revision with the input's start and stop times, immediately after a word and
+    again after ten seconds. The Swift replay can check object lifetime but cannot reproduce
+    Apple's audio timing.
+  - One transcript arrived in the simulator. Other attempts returned error 203 "Retry",
+    including one with the microphone open for the full four seconds. Silence was not
+    measured. Keep the existing error mapping until confirmed. The plugin does not observe
+    `AVAudioEngineConfigurationChange`, so check a route change during recognition.
   - The combined candidate at `afe3a68` included PR 5 through `95969a8`, the playback
     safeguards from `27d6edd`, and recovery work from `58641a7` (restores, reminders and
     scoring after playback). See [the verification record](docs/mobile-parity.md#verification-record-for-afe3a68).
-    Mac results from `8b7450e` cover the earlier code. Repeat on the exact candidate.
+    The follow-up merge includes `06f371c`. Repeat the Mac and device checks on this revision.
 - When a browser test times out, retain the failed log and replay the same course, width,
   text size and revision in isolation. With nine jobs running together, Arabic at 320 px XL
   timed out waiting for `.cloze-sentence .gap-blank` in `/practice/cloze/all`. All 383 screens
@@ -587,8 +594,8 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
 3. Verify actual speech recognition and scoring on an iPhone, including permission prompts,
-   calls, Bluetooth, and resuming other audio. The simulator returned "Retry" during the
-   earlier check. Use the [device checklist](docs/IOS-BETA.md#test-this-build).
+   calls, Bluetooth, and resuming other audio. Verify that input stays open after a word
+   even when the button still appears active. Use the [device checklist](docs/IOS-BETA.md#test-this-build).
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the

@@ -11,6 +11,8 @@ What they correct:
 - The microphone is not opened with an input that has no sound format, which crashed the app.
 - The audio session is given back when listening ends.
 - A phone call or leaving the app ends the attempt. The end of an interruption does not.
+- A voice that has spoken no longer closes the microphone two seconds later: `stop` with
+  `release: true` lets its engine go before the microphone opens.
 - A text cut short is answered at once, and a late report about it cannot answer for the next.
 
 A playback tap discards an open speaking attempt. On iOS, `stop` acknowledges that input has closed. The final transcript can arrive later and must never score the discarded attempt. If that acknowledgement fails or takes more than two seconds, the requested word stays silent. Automatic examples skip playback while the microphone is in use, including permission checks. Starting a new attempt also stops ongoing playback.
