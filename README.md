@@ -14,7 +14,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 ## Features
 
 ### Getting around
-- **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, settings, sync).
+- **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, already learned, language, sync, tips). Settings open from the top bar. On wide screens such as an iPad the tabs become a side menu.
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
 - **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
 - **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
@@ -154,6 +154,7 @@ npm run parity   # compare both Capacitor bundles and exercise simulated phone f
 npm run voices   # build an offline comparison page with ten clips and three speeds
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
+npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 
@@ -170,6 +171,8 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 | Audio | Web Speech API | Native text-to-speech (`@capacitor-community/text-to-speech`) |
 | Speaking scores | Web Speech API | Native speech recognition (`@capacitor-community/speech-recognition`) |
 | Progress storage | localStorage | localStorage, mirrored to native storage (`@capacitor/preferences`) |
+| Daily reminder | not available | local notifications (`@capacitor/local-notifications`) |
+| Tap felt on a wrong answer or a reward | web vibration, where the browser has it | web vibration on Android, `@capacitor/haptics` on iPhone |
 | Keeping the screen on while audio plays | Screen Wake Lock API | `@capacitor-community/keep-awake` |
 | Saving a backup or word list | download | share sheet (`@capacitor/filesystem` + `@capacitor/share`) |
 
@@ -211,7 +214,8 @@ See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE
 
 ```
 index.html, css/               app shell & styles (styles.css, dark.css and one file per area)
-js/app.js                      router + app context
+js/app.js, boot.js             router + app context · start-up, the start screen and update prompt
+js/panel.js, ui.js             the settings side panel · small DOM helpers and line icons
 js/views/                      one file per screen: home, learn, topic, review, practice, phrases, read, pronounce, numbers,
                                handsfree, placement, progress, grammar, journey, sync, settings, word, mywords, help,
                                letterquiz, and the rule quizzes (harmony, iotated, particles, sunquiz), welcome…
@@ -226,10 +230,11 @@ js/sounddrill.js               which course words contain the sound of a sound t
 js/reminders.js, news.js       daily reminders (apps) · the “New in Verbuzo” card
 js/components.js               pronunciation panel, speak-and-score, recorder
 js/srs.js                      spaced-repetition scheduler
-js/game.js, celebrate.js       XP, levels, achievements, challenges, goals · reward overlays
+js/game.js, celebrate.js       XP, levels, badges, daily quests, challenges, goals · reward overlays
+js/sfx.js, stats.js            the short sounds · numbers shared by several screens
 js/sync.js                     sync codes: compress, encrypt, merge (no server)
 js/compare.js                  scoring for typed and spoken answers
-js/speech.js                   text-to-speech, recognition, recording
+js/speech.js, voiceProfiles.js text-to-speech, recognition, recording · preferred voices per course
 js/store.js                    on-device persistence, export/import
 js/native.js                   access to native plugins inside the Android/iOS apps
 android/, ios/                 native app projects (Capacitor)
@@ -240,7 +245,8 @@ js/languages/tr/ uk/ ja/ ar/   language packs: vocab.js (core), more.js (everyda
                                phonetics; feminine.js (uk, ar: what a woman says)
 js/languages/index.js, meta.js loads the pack being learned · generated names and counts of all packs
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
-scripts/                       serve.js (npm start), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey), store-screenshots.cjs
+scripts/                       serve.js (npm start), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
+                               wordbreak.mjs (npm run words), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```
 

@@ -21,7 +21,10 @@ This repository contains store assets and the source for a TestFlight candidate.
 
 To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (24 November 2026):** the Google Play app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") has passed account verification, the upload key and its four repository secrets are set (2.2), and build 206 (version 1.0.0) is approved on **Closed testing**, track Alpha, with testers invited through a Google Group. Still to do: twelve testers opted in for 14 days (2.3 step 5), then production. Build 216 (with Listening only and Speaking only) was approved and published to the closed test on 25 November. Build 228 (ready-made themes and more looks) is live on the closed test since 28 November. Build 240 (settings panel, start screen) followed the merge of PR #1 the same evening, with eight new phone screenshots and 7 and 10 inch tablet sets; check Play Console for whether it has been sent for review. The App Store (section 3) is on hold.
+**Where things stand (25 December 2026):**
+
+- **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 466 (1.0.0) is live there since 21 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
+- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 and 2 (13 and 14 December); build 3 waits for the owner's yes. The store page, privacy answers and public review are still to do.
 
 **New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -179,6 +182,6 @@ Internal testing and public submission are separate. An internal-only build need
 ## 4. Shipping updates
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. Download the new `.aab` and upload it to a new Play release.
+   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test; to do it by hand, download the `.aab` and upload it to a new Play release.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
