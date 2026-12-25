@@ -118,7 +118,7 @@ Speech recognition may require a network connection and may send audio to Apple 
 | --- | --- |
 | Category | **Education** (both stores). App Store secondary category: Reference |
 | Price | Free, no in-app purchases |
-| Age rating | App Store: **13+** expected (the lessons mention wine, beer and rakı; answers in [STORE.md](../STORE.md) 3.4) · Google Play (IARC questionnaire): **Everyone**: no violence, mature content, gambling, user-generated content, chat or location sharing |
+| Age rating | App Store: **13+** (the lessons mention wine, beer and rakı; answers in [STORE.md](../STORE.md) 3.4) · Google Play (IARC questionnaire): **Everyone**: no violence, mature content, gambling, user-generated content, chat or location sharing |
 | Contains ads | No |
 | Privacy policy URL | `https://ammarhijran.github.io/language/privacy.html` (GitHub Pages is on; see STORE.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |

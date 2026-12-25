@@ -357,19 +357,20 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
   Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
   app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
-  (already registered), SKU `lisan`; version 1.0 is in Prepare for Submission and nothing else
-  is set (no listing, privacy answers, screenshots or TestFlight testers). The widget ID
+  (already registered), SKU `lisan`; since 26 December version 1.0.0 is
+  in review (next point). The widget ID
   `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
   an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
   `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
   run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
-  owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
-  privacy label (STORE.md 3.4).
+  owner says go; it has never run, so expect a round or two of fixes. The App Store answers are in STORE.md 3.4.
 - **App Store, public release (25 December 2026):** the owner told App, in App's chat, to launch the
   iPhone apps for everybody. App builds, submits and answers the forms; this session prepares the
   repository. `scripts/ios-beta.sh upload-store N` makes a build Apple accepts for review (`upload` is
-  internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. What
-  was really submitted, and Apple's verdict, are App's to report: ask before writing it down.
+  internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
+  (63fb31c) was submitted on 26 December, 01:00 on the Mac's clock, and waits for review; it releases by
+  itself, in 147 countries (not the EU or mainland China). What was entered: STORE.md 3.3. Apple's
+  verdict comes from App. If Apple rejects it, fix only what it names and take build 8.
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -378,7 +379,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and its content rating was answered "No" to everything: check both at the next listing change.
 - iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
   `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
-  (`simulator`, `launch`, `archive N`, `upload N`; the owner's own Xcode account signs, team
+  (`simulator`, `launch`, `archive N`, `upload N`, later `upload-store N`; the owner's own Xcode account signs, team
   from `APPLE_TEAM_ID`, no API key needed; it archives only committed files at HEAD and
   uploads as internal-testing only) and `docs/IOS-BETA.md`; the workflow route now needs a
   `build_number` input and pinned action SHAs. Also `support.html` (shipped in the app and on
@@ -391,8 +392,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
   distribution; two more testers invited). Its first upload stopped on a Mac network drop
   with nothing sent; the retry went through. iOS build numbers are their own series, not
-  the Android run number: `docs/IOS-BETA.md` lists the ones used, 7 is the
-  next free one (25 December), and that list is the only place to update after an upload. Support URL
+  the Android run number: `docs/IOS-BETA.md` lists the ones used, 8 is the
+  next free one (26 December), and that list is the only place to update after an upload. Support URL
   https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
   iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
   of build 1 is the first real-phone check (the list sent to App: audio per course, both
@@ -670,7 +671,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
    build 1 or 2 on an iPhone. Builds 3 to 6 are in internal TestFlight since 25 December;
-   6 is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   6 is the one to try, with docs/IOS-BETA.md (7, the App Store build, differs only in two sentences and
+   goes public by itself once Apple approves). Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
@@ -690,9 +692,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
-11. The App Store privacy label: "Data Not Collected" was proposed to App on 25 December (Apple: "You are
+11. The App Store privacy label: "Data Not Collected" was entered on 26 December (Apple: "You are
     not responsible for disclosing data collected by Apple"; reasons in STORE.md 3.4). The owner has not
-    settled it personally. Also theirs: EU trader status (the EU is left out until then) and China.
+    settled it personally. Also theirs: whether they are a trader under EU law (the 27 EU countries
+    are left out until then) and mainland China.
 12. PR 7 (`feature/verbuzo-courses`, ChatGPT's): English as a fifth course and all 20 teaching
     directions (`settings.from`). Not merged: it needs the owner's yes. Decided by the owner here on
     25 December: ChatGPT fixes, this session reviews, so change nothing on that branch. Reviewed read
@@ -720,3 +723,5 @@ restore leaves out, `prepareRestore` returns it as `leftOut`, and the import que
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
+4. `scripts/store-screenshots.cjs`: render iPhone pictures at 1206x2622, the size Apple requires since
+   December 2026 (App scaled ours for the first submission).

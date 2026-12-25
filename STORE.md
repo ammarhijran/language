@@ -129,7 +129,7 @@ The release coordinator reported an active Apple Developer membership and the fo
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | App Store draft 1.0, candidate 1.0.0 from `package.json` |
+| Version | 1.0.0 (build 7), submitted on 26 December 2026 |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
@@ -160,7 +160,7 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 ### 3.3 Prepare the store page
 
-Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The draft in App Store Connect was created as version 1.0 and the app says 1.0.0: set the draft to 1.0.0 so the two match.
+Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The version in App Store Connect must match the app's, as 1.0.0 does.
 
 | Field | Source |
 | --- | --- |
@@ -170,11 +170,22 @@ Internal testing and public submission are separate. An internal-only build cann
 | App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
 | Copyright | Enter the actual rights holder and year. |
 
-Asked for by the owner on 25 December 2026 (in App's chat: launch the iPhone apps "on production to be available to download for everybody"). App's plan for the first submission: build 7, version 1.0.0, released automatically after approval, without the EU countries and mainland China until the owner has answered the trader question below. Record here what was really submitted and what Apple answered.
+**Submitted on 26 December 2026, 01:00 (UTC+3): version 1.0.0, build 7, "Waiting for Review".** The owner asked for it in App's chat on 25 December: launch the iPhone apps "on production to be available to download for everybody". Built from main 63fb31c5. As reported by App, which entered it:
+
+| Field | Entered |
+| --- | --- |
+| Texts and review notes | As in `store/listing.md` at that commit; the four long ones compared by checksum |
+| Category | Education, second Reference |
+| Price and release | Free; released by itself after approval |
+| Countries | 147: all except the 27 EU countries (until the owner answers the trader question below) and mainland China (extra filings). Mac and Vision Pro off |
+| Age rating, privacy, content rights | 13+; Data Not Collected, published; no third-party content |
+| Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
+
+Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. App made the first from ours; `scripts/store-screenshots.cjs` does not render it yet. The version is locked while it is in review.
 
 ### 3.4 Answers for App Store Connect
 
-Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages. They are proposals until entered: note here what was submitted, and when. If the form asks something different from what is written here, answer from the app, not from this page.
+Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and used for the submission in 3.3. For the next version check them against the app again. If the form asks something different from what is written here, answer from the app, not from this page.
 
 **App Privacy: "Data Not Collected".** Apple counts data as collected when it leaves the device in a way that lets the developer, or partners whose code is in the app, keep access to it beyond serving the request. It also says "You are not responsible for disclosing data collected by Apple" ([Apple](https://developer.apple.com/app-store/app-privacy-details/)).
 
@@ -190,7 +201,7 @@ Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages. They ar
 
 `PrivacyInfo.xcprivacy` says the same (nothing collected, no tracking; UserDefaults CA92.1, file timestamps C617.1), and so do `privacy.html` and the listing. Google Play's form declares voice recordings because Google counts data an app hands to another service; the two stores ask different questions. The owner has not settled this answer personally (see CLAUDE.md, "Still open").
 
-**Age rating: expect 13+, not 4+.** The questionnaire works out the rating.
+**Age rating: 13+.** The questionnaire works out the rating.
 
 | Question | Answer | Why |
 | --- | --- | --- |
