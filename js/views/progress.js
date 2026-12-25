@@ -86,7 +86,7 @@ export default function progress(ctx, catFilter) {
   ctx.onCleanup(() => { searchLater.cancel(); stopList(); });
 
   const search = h('input', {
-    type: 'search', class: 'search', placeholder: `Search ${lang.name} or English…`, 'aria-label': 'Search words',
+    type: 'search', class: 'search', placeholder: `Search ${lang.name} or ${lang.sourceName}…`, 'aria-label': 'Search words',
     oninput: (e) => { query = e.target.value.trim(); searchLater(); },
   });
   const statusSelect = h('select', { class: 'select', 'aria-label': 'Filter by status', onchange: (e) => { filter = e.target.value; renderList(); } },

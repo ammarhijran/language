@@ -1,3 +1,4 @@
+import { sourceVoices } from '../languages/index.js';
 // Practice → Hands-free: listen and repeat a round of words without tapping.
 import { h, icon, set, shuffle } from '../ui.js';
 import * as speech from '../speech.js';
@@ -27,6 +28,8 @@ const savePrefs = (p) => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(
 
 export default function handsFree(ctx, pool) {
   const { lang } = ctx;
+  const regions = sourceVoices[lang.from || 'en'];
+  const sourceName = lang.sourceName || 'English';
   const items = shuffle(pool).slice(0, COUNT);
   const prefs = loadPrefs();
   const heard = new Set();
@@ -36,7 +39,7 @@ export default function handsFree(ctx, pool) {
   const count = h('p', { class: 'kicker' });
   const word = h('p', { class: 'hero-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
   const reading = h('div');
-  const english = h('p', { class: 'hero-en' });
+  const english = h('p', { class: 'hero-en', lang: lang.from, dir: 'auto' });
   const step = h('p', { class: 'hf-step', 'aria-live': 'polite' }, 'Press play, then put your phone down.');
   const playBtn = h('button', { type: 'button', class: 'btn primary hf-play', onclick: () => round.player.toggle() });
   const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? 'Pause' : round.player.index < 0 ? 'Start' : 'Continue');
@@ -48,11 +51,12 @@ export default function handsFree(ctx, pool) {
     english.textContent = e.en;
     exBox.hidden = true;
     exTr.textContent = e.example?.tr || '';
+    exEn.lang = e.example?.meaningLang || lang.from;
     exEn.textContent = e.example?.en || '';
   };
   // The example sentence, shown while it is being said.
   const exTr = h('p', { class: 'hf-ex-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
-  const exEn = h('p', { class: 'hf-ex-en muted' });
+  const exEn = h('p', { class: 'hf-ex-en muted', dir: 'auto' });
   const exBox = h('div', { class: 'hf-example', hidden: true }, exTr, exEn);
   const card = h('section', { class: 'card hf-card' }, count, h('div', { class: 'word-hero' }, word, reading, english), exBox, step);
 
@@ -61,7 +65,11 @@ export default function handsFree(ctx, pool) {
     items,
     opts: { pause: prefs.pause, twice: prefs.twice, english: false, sentence: prefs.sentence, recall: false },
     say: (entry) => ctx.say(entry),
-    sayEnglish: (text) => speech.speak(text, { lang: 'en-US', rate: 1, regions: ['en-US', 'en-GB'] }),
+    from: lang.from,
+    sayEnglish: (text, code) => {
+      const voices = sourceVoices[code];
+      return speech.speak(text, { lang: voices[0], rate: 1, regions: voices });
+    },
     onItem: show,
     onStep: (name) => {
       step.textContent = STEPS[name];
@@ -115,16 +123,16 @@ export default function handsFree(ctx, pool) {
 
   const change = (patch) => { Object.assign(prefs, patch); Object.assign(round.opts, patch); savePrefs(prefs); };
   // Start can precede the first voice list. Keep playing the course audio,
-  // and apply the saved English choices only while an English voice is usable.
+  // and apply the saved choices only while a teaching language voice is usable.
   const englishStatus = h('span', { id: 'hf-english-status', role: 'status' });
   const meaning = h('input', { type: 'checkbox', id: 'hf-english', onchange: (e) => change({ english: e.target.checked }) });
   const recall = h('input', { type: 'checkbox', id: 'hf-recall', 'aria-describedby': 'hf-english-status', onchange: (e) => change({ recall: e.target.checked }) });
   const updateEnglish = () => {
-    const available = speech.canSpeak('en-US');
+    const available = speech.canSpeak(regions[0]);
     meaning.disabled = recall.disabled = available !== true;
     meaning.checked = round.opts.english = available === true && prefs.english;
     recall.checked = round.opts.recall = available === true && prefs.recall;
-    englishStatus.textContent = available === true ? '' : available === false ? ' (no English voice available)'
+    englishStatus.textContent = available === true ? '' : available === false ? ` (no ${sourceName} voice available)`
       : speech.voiceLookupFailed() ? ' (couldn’t check voices)' : ' (checking voices…)';
   };
   updateEnglish();
@@ -132,7 +140,7 @@ export default function handsFree(ctx, pool) {
   const options = h('section', { class: 'card form' },
     h('h2', { class: 'card-title' }, 'Options'),
     h('label', { class: 'field inline' }, meaning,
-      h('span', null, 'Say the meaning in English', englishStatus)),
+      h('span', null, `Say the meaning in ${sourceName}`, englishStatus)),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', checked: prefs.twice, onchange: (e) => change({ twice: e.target.checked }) }),
       h('span', null, 'Say each word a second time after the pause')),
@@ -140,7 +148,7 @@ export default function handsFree(ctx, pool) {
       h('input', { type: 'checkbox', checked: prefs.sentence, onchange: (e) => change({ sentence: e.target.checked }) }),
       h('span', null, 'Then say its example sentence too')),
     h('label', { class: 'field inline' }, recall,
-      h('span', null, 'Meaning first: hear the English, say the word, then hear it')),
+      h('span', null, 'Meaning first: hear the meaning, say the word, then hear it')),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', id: 'hf-loop', checked: prefs.loop, onchange: (e) => change({ loop: e.target.checked }) }),
       h('span', null, `Keep going: start the next round by itself (up to ${ROUNDS_MAX} rounds)`)),

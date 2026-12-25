@@ -4,6 +4,10 @@
 
 Open **Settings > Audio > Find a more natural voice** for the device's install steps. On iPhone, look in Accessibility under Read & Speak or Spoken Content, then Voices. Try an Enhanced or Premium download for the course language if available. On Android, use Install voice data. Return to Verbuzo, choose Automatic or compare individual voices. The labels come from system names and identifiers. Sound quality still needs a listening check.
 
+English lessons use the speech engine on your device or in your browser. The pronunciation guide follows US English (`en-US`). Select a matching voice in **Settings > Audio** and try *sit* and *seat* in the sound drills. English has no bundled comparison clips or Azure trial entry. A device speech engine may itself use a network voice.
+
+In hands-free practice the course voice reads the word. To hear the meaning as well, install a voice for the language selected under **I speak**. Changing that language keeps the target course’s speed and progress.
+
 **Compare voices**, choosing an individual voice and tapping **Use** request just that voice. If it is unavailable or playback fails, Verbuzo shows a message. The main sample button demonstrates lesson playback, including a local fallback if an online voice fails. The offline comparison page below plays fixed recordings separately.
 
 On both phones, choosing a second sample or taking over the microphone ends the first playback request. A cancelled comparison should never start the learner’s recording later, even when the speech engine completes late. Test the installed voices separately from the fixed comparison recordings. Changing how a sample stops does not change the voice model or its quality.
@@ -65,7 +69,7 @@ The checked-in MP3s are sufficient for `npm run voices`. The page generator chec
 
 ## Optional Azure trial
 
-The same offline command also prints the five Azure trial inputs and counts unique course headword readings per locale. One reading can serve multiple entries. Counts exclude markup, example sentences, alternate speakers and slow playback. Provider billing counts may differ.
+The same offline command also prints the five Azure trial inputs (Turkish, Ukrainian, Japanese and two varieties of Arabic) and counts unique course headword readings per locale. One reading can serve multiple entries. Counts exclude markup, example sentences, alternate speakers and slow playback. Provider billing counts may differ.
 
 Only after approving provider terms, text transfer and costs, use a dedicated Azure Speech resource with a small spending limit. Set SPEECH_KEY and SPEECH_REGION in the local process environment. Run `npm run voices -- --render` from the repository root. The command sends the five fixed course samples to the named Azure region, one at a time, and saves WAV files under ignored dist/voice-trial. It reuses files with the same voice and input. These extra players are labelled with the Azure voice and word. Keep their WAV files beside the HTML file. No credentials, trial script or generated audio ship in the app. No user text, recording, personal voice or cloned voice is involved.
 

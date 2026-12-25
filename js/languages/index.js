@@ -25,3 +25,28 @@ export function loadLanguage(code) {
   if (packs.has(c)) return Promise.resolve(packs.get(c));
   return import(`./${c}/index.js`).then((m) => register(m.default));
 }
+
+export const sourceVoices = {
+  en: ['en-US', 'en-GB'], tr: ['tr-TR'], uk: ['uk-UA'], ja: ['ja-JP'], ar: ['ar-SA', 'ar-EG'],
+};
+
+// Meanings belong to the teaching language. Keep the target IDs and canonical
+// English glosses intact for scheduling, grading and cross-device transfers.
+export function senseKey(text) {
+  return text.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ').replace(/[.?!…]+$/u, '');
+}
+
+export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
+  if (!Object.hasOwn(meta, code) || !Object.hasOwn(meta, from) || from === code) {
+    throw new Error('Choose two different languages.');
+  }
+  if (from === 'en') return loadLanguage(code);
+  const [base, { meanings, topicNames, englishExamples }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
+  const meaning = (text, example = false) => {
+    if (!text) return null;
+    if (example && code === 'en' && Object.hasOwn(englishExamples, text)) return englishExamples[text];
+    const key = senseKey(text);
+    return Object.hasOwn(meanings, key) ? meanings[key] : null;
+  };
+  return base.withMeanings(from, meta[from].nativeName, meaning, topicNames);
+}

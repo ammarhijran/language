@@ -1,3 +1,4 @@
+import { label as uiText } from '../labels.js';
 import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
 import { newCard, review as schedule, missedToday, AGAIN, startOfDay } from '../srs.js';
@@ -57,7 +58,7 @@ export default function review(ctx, mode) {
             ? h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Keep reviewing', icon('arrow', 18))
             : h('a', { class: 'btn primary wide', href: nextCategory(ctx) ? `#/learn/${nextCategory(ctx).id}` : '#/practice' }, 'Learn something new'),
           h('a', { class: 'btn wide', href: '#/speak/drill' }, icon('mic', 18), 'Speaking drill'),
-          h('a', { class: 'btn ghost wide', href: '#/' }, 'Back home')),
+          h('a', { class: 'btn ghost wide', href: '#/' }, uiText('Back home'))),
         missedChips(ctx, [...firstTry].filter(([, ok]) => !ok).map(([id]) => lang.byId(id))),
       );
     },

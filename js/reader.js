@@ -1,3 +1,4 @@
+import { readingLabel as tr } from './readingLabels.js';
 // Read & Listen helpers: loading texts on demand, glossary matching, the
 // line-by-line player, shadowing fades, recording / scoring a line, and the
 // entry card on Learn. The screens live in js/views/read.js; everything here
@@ -61,20 +62,20 @@ export function loadTexts(code) {
 /** The "Read & Listen" card on the Learn screen; the text count fills in once loaded. */
 export function readLink(ctx) {
   const { lang } = ctx;
-  const small = h('small', null, 'Dialogues, stories, speeches and proverbs');
+  const small = h('small', null, tr('Dialogues, stories, speeches and proverbs'));
   const fill = (texts) => {
     ctx.game.registerTexts?.(lang.code, texts.map((t) => t.id));
     const done = texts.filter((t) => ctx.game.textBest(lang.code, t.id) != null).length;
     small.textContent = texts.length
-      ? `${texts.length} texts · dialogues, stories, speeches, proverbs${done ? ` · ${done} done` : ''}`
-      : 'Coming soon: dialogues, stories and speeches';
+      ? tr('{0} texts · dialogues, stories, speeches, proverbs', texts.length) + (done ? ' · ' + tr('{0} done', done) : '')
+      : tr('Coming soon: dialogues, stories and speeches');
   };
   const cached = cachedTexts(lang.code);
   if (cached) fill(cached);
   else loadTexts(lang.code).then(fill, () => {});
   return h('a', { class: 'quick-link read-link', href: '#/read' },
     h('span', { class: 'read-link-icon', 'aria-hidden': 'true' }, '🎧'),
-    h('span', null, h('b', null, 'Read & Listen'), small),
+    h('span', null, h('b', null, tr('Read & Listen')), small),
     icon('arrow'));
 }
 

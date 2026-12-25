@@ -58,11 +58,12 @@ function spelling(lang, w) {
 
 /** Does this word contain the sound a tip is about? */
 export function hasSound(lang, tipId, w) {
+  if (lang.hasSound) return lang.hasSound(tipId, w);
   const re = PATTERNS[lang.code]?.[tipId];
   if (!re) return false;
   const s = spelling(lang, w);
   if (!s) return false;
-  if (lang.code === 'ja' && tipId === 'long' && /^to /.test(w.en)) {
+  if (lang.code === 'ja' && tipId === 'long' && /^to /.test(w.gloss ?? w.en)) {
     // 思う, 吸う: the final う is the verb ending, a beat of its own.
     return re.test(s.replace(/う$/, ''));
   }
@@ -70,7 +71,7 @@ export function hasSound(lang, tipId, w) {
 }
 
 /** Tips that can be drilled in a language. */
-export const drillableTips = (lang) => Object.keys(PATTERNS[lang.code] || {});
+export const drillableTips = (lang) => lang.hasSound ? lang.soundTips.map((tip) => tip.id) : Object.keys(PATTERNS[lang.code] || {});
 
 /**
  * Up to `n` words for a tip's drill: single words of the word topics, the ones already learned first, then in course order.

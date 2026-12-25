@@ -330,7 +330,7 @@ test('Phrasebook: every language has a trip-essentials kit, each entry once, str
     assert.ok(kit.length >= 34, `${lang.code}: ${kit.length} essentials`);
     assert.equal(new Set(kit.map((w) => w.id)).size, kit.length, `${lang.code}: no entry twice`);
     assert.equal(tripKit(lang), kit, 'computed once');
-    const en = kit.map((w) => w.en).join(' | ');
+    const en = kit.map((w) => lang.code === 'en' ? w.tr : w.en).join(' | ');
     for (const must of [/hello/i, /thank/i, /please/i, /don.?t understand/i, /where is the toilet/i, /how much/i, /help/i]) assert.match(en, must, `${lang.code}: ${must}`);
     assert.ok(kit.every((w) => [...w.tr].length <= 45), `${lang.code}: short enough to say`);
     assert.ok(kit.filter((w) => ['casual', 'slang'].includes(w.reg)).length <= 4, `${lang.code}: not the casual forms`);

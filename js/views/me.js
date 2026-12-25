@@ -4,6 +4,8 @@
 import { h, icon } from '../ui.js';
 import { computeStats } from '../stats.js';
 import { levelCard } from './journey.js';
+import { languageLabels } from './language.js';
+import { shelfLabels } from '../shelfLabels.js';
 import { devicePref, setDevicePref } from '../components.js';
 
 /** Days after which a reminder to back up is shown, and how much there must be to lose first. */
@@ -24,9 +26,13 @@ export function backupNudge(last, learned, now = Date.now(), snoozed = 0) {
 }
 
 /** "today", "yesterday", "12 days ago", "3 months ago" - or "never". */
-export function agoText(at, now = Date.now()) {
-  if (at == null) return 'never';
+export function agoText(at, now = Date.now(), from = 'en') {
+  if (at == null) return shelfLabels(from)('never');
   const days = Math.max(0, Math.floor((now - at) / 86400000));
+  if (from !== 'en') {
+    const relative = new Intl.RelativeTimeFormat(from, { numeric: 'auto' });
+    return days < 60 ? relative.format(-days, 'day') : relative.format(-Math.floor(days / 30), 'month');
+  }
   if (days === 0) return 'today';
   if (days === 1) return 'yesterday';
   if (days < 60) return `${days} days ago`;
@@ -35,52 +41,61 @@ export function agoText(at, now = Date.now()) {
 
 export default function me(ctx) {
   const { lang } = ctx;
+  const { from = 'en' } = lang;
+  const t = shelfLabels(from);
+  const name = languageLabels(from).names[lang.code] || lang.name;
   const s = computeStats(ctx);
   const gameOn = ctx.settings.gameOn;
   const fresh = gameOn ? ctx.game.unseenCount() : 0;
   const goal = ctx.game.personalGoal(lang.code);
-  const goalLine = goal.goal && !goal.goal.doneAt
-    ? `${Math.min(goal.learned, goal.goal.words)} / ${goal.goal.words} words${goal.goal.by ? ` by ${new Date(`${goal.goal.by}T12:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}`
-    : null;
+  let goalLine = '';
+  if (goal.goal && !goal.goal.doneAt) {
+    const progress = `${Math.min(goal.learned, goal.goal.words)} / ${goal.goal.words}`;
+    goalLine = t('Goal: {progress} words', { progress });
+    if (goal.goal.by) {
+      const date = new Date(`${goal.goal.by}T12:00`).toLocaleDateString(from === 'en' ? undefined : from, { month: 'short', day: 'numeric' });
+      goalLine += ' ' + t('by {date}', { date });
+    }
+  }
 
   // Everything lives on this device: after a while, a reminder to keep a copy elsewhere.
   const learnedAll = Object.keys(ctx.store.getCards(lang.code)).length;
   const nudge = backupNudge(ctx.store.lastBackup(), learnedAll, Date.now(), Number(devicePref('backupSnooze', 0)) || 0);
   const backupBanner = nudge ? h('div', { class: 'banner backup-nudge', role: 'note' },
-    h('b', null, '💾 Keep a copy of your progress. '),
+    h('b', null, '💾 ' + t('Keep a copy of your progress.') + ' '),
     nudge.never
-      ? 'No full backup has been exported on this device. '
-      : `Your last full backup export was ${agoText(ctx.store.lastBackup())}. `,
-    'Keep a full backup somewhere private outside this device. A sync code leaves out personal texts and settings.',
+      ? t('No full backup has been exported on this device.') + ' '
+      : t('Your last full backup export was {when}.', { when: agoText(ctx.store.lastBackup(), Date.now(), from) }) + ' ',
+    t('Keep a full backup somewhere private outside this device. A sync code leaves out personal texts and settings.'),
     h('div', { class: 'button-row' },
-      h('a', { class: 'btn small', href: '#/settings/data' }, 'Export a backup'),
-      h('a', { class: 'btn small', href: '#/sync' }, 'Make a sync code'),
-      h('button', { type: 'button', class: 'link-btn', onclick: () => { setDevicePref('backupSnooze', Date.now()); backupBanner.remove(); } }, 'Not now'))) : null;
+      h('a', { class: 'btn small', href: '#/settings/data' }, t('Export a backup')),
+      h('a', { class: 'btn small', href: '#/sync' }, t('Make a sync code')),
+      h('button', { type: 'button', class: 'link-btn', onclick: () => { setDevicePref('backupSnooze', Date.now()); backupBanner.remove(); } }, t('Not now')))) : null;
 
   const row = (href, ic, title, sub, extra = null) => h('li', null, h('a', { class: 'me-row', href },
     h('span', { class: 'me-icon', 'aria-hidden': 'true' }, ic),
     h('span', { class: 'me-text' }, h('b', null, title, extra), h('small', null, sub)),
-    icon('arrow', 18)));
+    icon(from === 'ar' ? 'back' : 'arrow', 18)));
 
-  return h('div', { class: 'view me' },
-    h('h1', null, 'Me'),
+  return h('div', { class: 'view me', lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' },
+    h('h1', null, t('Me')),
     h('div', { class: 'stat-row' },
-      stat(icon('flame'), s.streak, 'day streak'),
-      stat(icon('book'), s.learned, `of ${s.total} learned`),
-      stat(icon('star'), s.counts.mastered, 'mastered'),
-      stat(icon('repeat'), s.due, 'due now')),
+      stat(icon('flame'), s.streak, t('day streak')),
+      stat(icon('book'), s.learned, t('of {n} learned', { n: s.total })),
+      stat(icon('star'), s.counts.mastered, t('mastered')),
+      stat(icon('repeat'), s.due, t('due now'))),
     gameOn ? levelCard(ctx, { compact: true }) : null,
     backupBanner,
     h('ul', { class: 'me-list' },
-      row('#/progress', icon('chart', 22), 'Progress', 'Activity, mastery by topic and the full word list'),
+      row('#/progress', icon('chart', 22), t('Progress'), t('Activity, mastery by topic and the full word list')),
       gameOn
-        ? row('#/journey', icon('trophy', 22), 'Journey', goalLine ? `Goal: ${goalLine} · badges` : 'Level, goals and badges',
-          fresh ? h('span', { class: 'badge me-new' }, `${fresh} new`) : null)
-        : row('#/journey', icon('target', 22), 'Goals', goalLine ? `Goal: ${goalLine}` : 'Daily goal, streak and your personal goal'),
-      row('#/known', icon('check', 22), 'Already learned', 'Tick words you already know so lessons skip them'),
-      row('#/language', h('span', { class: 'me-flag' }, lang.flag), 'Language', `Learning ${lang.name} · switch to another`),
-      row('#/sync', icon('repeat', 22), 'Sync between devices', 'Move your progress to another phone or computer'),
-      row('#/help', h('span', { class: 'me-flag' }, '💡'), 'Tips', 'What Verbuzo can do, and where each thing is')),
+        ? row('#/journey', icon('trophy', 22), t('Journey'), goalLine ? goalLine + ' · ' + t('badges') : t('Level, goals and badges'),
+          fresh ? h('span', { class: 'badge me-new' }, t('{n} new', { n: fresh })) : null)
+        : row('#/journey', icon('target', 22), t('Goals'), goalLine || t('Daily goal, streak and your personal goal')),
+      row('#/known', icon('check', 22), t('Already learned'), t('Tick words you already know so lessons skip them')),
+      row('#/language', h('span', { class: 'me-flag' }, lang.flag), t('Language'), t('Learning {name} · switch to another', { name })),
+      row('#/sync', icon('repeat', 22), t('Sync between devices'), t('Move your progress to another phone or computer')),
+      row('#/help', h('span', { class: 'me-flag' }, '💡'), t('Tips'), t('What Verbuzo can do, and where each thing is'))),
   );
 }
 

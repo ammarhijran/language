@@ -412,8 +412,9 @@ test('speech speeds follow the course, retain the old default and survive a back
   backup.settings.rates.ar = 30;
   backup.settings.rates.uk = 'fast';
   backup.settings.rates.en = 1;
+  backup.settings.rates.xx = 1;
   store.importData(JSON.stringify(backup));
-  assert.deepEqual(store.getSettings().rates, { tr: 1.05, ja: 0.65 });
+  assert.deepEqual(store.getSettings().rates, { tr: 1.05, ja: 0.65, en: 1 });
   assert.equal(store.speechRate('tr'), 1.05);
   assert.equal(store.speechRate('ja'), 0.65);
   assert.equal(store.speechRate('ar'), 0.8);

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
+- Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
+- English starts with 344 words and phrases, 27 topics, 16 grammar lessons and nine readings. Some examples, explanations and controls remain in English.
+
 - Restoring a backup with entries that can't be read now restores the rest. The question before it says how many of each kind are damaged and left out. Before, one such entry refused the whole file. A file with nothing readable is still refused.
 - iPhone: when Apple's recogniser hears nothing, speaking practice says "I didn't catch that" instead of "Something went wrong", whatever language the phone is in.
 - iPhone: if something briefly interrupts Verbuzo just after you tap Record myself, recording no longer starts by itself when you come back.
@@ -11,7 +15,7 @@
 
 - Speaking: playing a word while the microphone is open now closes the microphone first, so Verbuzo can't hear and score its own voice. The attempt or recording ends as "Stopped", and what it had heard is not kept. Autoplay stays silent while the microphone is in use. On the website, "Record myself" also stops a word that is still playing.
 - iPhone: two quick taps on a button no longer zoom the page.
-- iPhone: the microphone no longer goes silent about two seconds into an attempt after a word has played.
+- On iPhone, Verbuzo releases the speech engine before listening so the end of playback cannot close an active microphone. Switching away during that transition cancels recording before any permission request.
 - iPhone: Verbuzo now has its own microphone and voice plugins (`ios/plugins/speech`, based on the Capacitor Community ones; Android keeps those). A speaking attempt that never got an answer no longer cuts off the next one, an input without a sound format no longer reaches the call that would crash the app, the audio session is given back after listening, a phone call reads as "Stopped", and a word cut short can't leave Play all or hands-free waiting. Not tried on a real iPhone yet.
 - Website: erasing all data in one tab no longer lets another open tab write the old lessons back. The other tab drops them and loads again, and it can't replace the progress of whoever starts over (found in Codex's review branch).
 - Keyboards: a key that arrives while Verbuzo is covered, hidden or paused no longer closes the open dialog or reaches the screen underneath (found in Codex's review branch).

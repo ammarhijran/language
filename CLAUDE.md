@@ -6,16 +6,50 @@ file is about how to work on it without repeating mistakes already made.
 ## What it is
 
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
-step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
-Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
+step for development) wrapped with Capacitor for Android and iOS. The five language packs cover English, Turkish,
+Ukrainian, Japanese and Arabic (MSA and Egyptian). Each lives under `js/languages/<code>/` and uses
+`makePack()` in `js/languages/common.js`.
+
+## Course directions
+
+- For a new profile, `fresh()` picks the first supported device language for instructions.
+  Turkish speakers start with English as the target. The other languages start with Turkish.
+  A stored pair always wins. A legacy profile without `from` keeps its English meanings.
+- Opening Sync from setup and going Back must leave setup pending. Only a confirmed merge
+  with active cards or the final setup choice completes it. See `tests/onboarding.test.js`.
+- Setup previews `{ from, lang }` until Continue. Languages and Settings apply changes immediately.
+  `from` selects the teaching language and `lang` is the target. Selecting the other side swaps
+  the pair. Keep the codes distinct. There are 20 valid directions.
+- Use `loadCourse(lang, from)` for a learner and `loadLanguage(code)` for a base pack. Preserve
+  target IDs and canonical glosses. `senseKey()` indexes the dictionaries in
+  `js/languages/meanings/` by the English gloss, or the target text for English. Look up whole
+  phrases. Matching one word such as “please” can silently discard the rest of a request.
+- The five courses have 5,388 entries, 80 grammar lessons and 117 readings. English contributes
+  344 entries across 27 topics, 16 lessons and nine readings. Update its pronunciation dictionary
+  when adding headwords. Its guide uses US English and its audio comes from the device speech
+  service. Keep the separate voice trial scoped to the five existing pairs of recordings, including
+  two Arabic varieties.
+- Progress uses target IDs regardless of the teaching language. A full backup includes the active
+  pair. Sync merges progress by target and preserves the receiving device’s settings. Keep older
+  exports readable. Changing only `from` should leave the card and its review timestamp intact.
+- Test each direction with `node scripts/language-pairs.cjs` and
+  `MOBILE_BROWSER=webkit node scripts/language-pairs.cjs`. Include the target and dictionary files
+  in `sw.js`. Review vocabulary in context, including ambiguous words and alternate registers.
+  Some controls, grammar notes, examples and reading translations still use English.
 
 ## Checks before every commit
 
-- `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
-  background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
+- Use Node 22.12 or newer, `npm ci` and the [Playwright setup](docs/mobile-parity.md#local-verification).
+  Start `bash scripts/checks.sh` in the background. Logs go to a new folder it names under
+  `CHECK_LOGS` or the temporary directory. It reads this folder's files as it runs: do other work in a separate worktree.
+  Unit tests and mobile parity run together. Smoke, narrow smoke, random navigation and word
+  layout run in groups with at most four browsers at a time. Check the exit code and any failed logs.
+- Check that the Swift speech replay ran. Without `swiftc` it skips outside macOS. Run
+  `MOBILE_BROWSER=webkit npm run smoke` and `MOBILE_BROWSER=webkit npm run check:mobile`
+  separately for WebKit coverage. Both engines use simulated speech.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
-- `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
+- `npm run smoke` — every screen in all five languages. For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
 - `npm run words` — no word cut in two by the layout, every language at 320 to 1000 px and
@@ -41,6 +75,12 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 ## Builds
 
 Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
+
+The GitHub iOS simulator workflow was switched off on 25 December. For the five-course
+candidate, [run the Mac checks](docs/IOS-BETA.md#on-the-mac) on the exact revision.
+Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December.
+Builds 1 through 5 predate the PR 7 courses. Check App Store Connect for an unused number
+above every previous upload before signing a later build. Android bundle 507 is separate.
 
 ## Content rules
 
@@ -183,9 +223,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   abandoned recordings, identity scopes, release privileges); they are not reviewed or merged.
 - Merging from `work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
   branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
-  `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
-  minutes as one background script: four smoke runs in parallel, then four 320 px runs, then
-  words and monkey side by side on separate ports. An incoming branch may rewrite CLAUDE.md:
+  `capacitor/browser`, `lisan.sync`) before committing. Use the [current check groups](#checks-before-every-commit)
+  for this branch. An incoming branch may rewrite CLAUDE.md:
   keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. The iPhone compile check is
   App's Mac build of the pushed branch (GitHub's "iOS app" workflow is off, see below).
 - The Word of the day changes daily, so a smoke run passes or fails by date: on 17 December
@@ -551,6 +590,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     playback that waits for the plugin's `stop`. Our review found that its `init()` locked a learner
     out ("Try again" for ever) when both copies held one odd row. `salvageSnapshot` in `store.js`
     now opens with every readable row when no copy is intact; unreadable JSON still means Try again.
+- The close of a speech engine is asynchronous. Marking a permission dialog as open before
+  that wait allowed the app to request audio after losing focus. Check focus again when
+  release finishes. Set the prompt flag only for the actual microphone request. Keep the two
+  cases in `tests/iphone-speech.test.js` separate, including an interruption with no blur event.
+- When a browser test times out, retain the failed log and replay the same course, width,
+  text size and revision in isolation. With nine jobs running together, Arabic at 320 px XL
+  timed out waiting for `.cloze-sentence .gap-blank` in `/practice/cloze/all`. All 383 screens
+  passed unchanged in isolation. This suggested contention without establishing the cause.
+  The runner now separates browser groups. Keep the original timeout and assertions, and
+  investigate recurring failures before treating a rerun as sufficient evidence.
 - A stricter check on saved data needs a test with old, slightly odd data in every copy, not only
   with broken data: "refuse what is not perfect" reads as safe and can lock people out of lessons.
 - Before pushing to `main`, fetch, and if App said it is merging, read its latest events
@@ -595,6 +644,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
   not request it.
+
+- On a separate machine with JDK 21, an Android SDK and the Gradle dependencies, verify locally.
+  After `npm run build` and `npx cap sync android`, run
+  `./gradlew assembleDebug processReleaseManifest packageReleaseResources testDebugUnitTest`
+  from `android/`. Check the APK with `apksigner verify` and `unzip -t`. Inspect its label,
+  package ID and permissions. The manifest removes `SCHEDULE_EXACT_ALARM` in the built APK.
 
 ## Working with the owner's other sessions
 
@@ -676,15 +731,24 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     rules: keep ours; (e) piece 1 below. Its translations (about 3,500 per language) and English
     course are AI-written and only sampled here. Merging it makes the Play listing out of date.
 
+### PR 7 follow-up after the review of `8f897a6`
+
+The findings above describe the reviewed snapshot. At `2bcb538` a fresh profile starts in
+the phone's first supported language. Back from Sync returns to setup. This branch also
+carries draft Play release notes and the owner's working rules from `be6015c`. Check the
+remaining English prompts and the listing separately before release. Native review of
+the translations and real-device checks remain open.
+
 ## Next pieces (no decision needed; one small pull request each)
 
-App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 3 match the code as read here; 2 and
-the leftover server are App's findings. Start each with a failing test. (Silence on iPhone and backups
+App's list of 25 December records the original findings. The first item was fixed on the
+five-course branch after that review. Start each with a failing test. (Silence on iPhone and backups
 with unreadable rows, from the same list, are done: `progressFaults` in `sync.js` counts what a
 restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
 
-1. "I already use Verbuzo on another device", then going back, marks setup as done
-   (`js/views/welcome.js`; a fix to read is in `parity/iphone-features` 1073cae).
+1. Fixed on PR 7 in `2bcb538`. Opening "I already use Verbuzo on another device" and
+   going back used to mark setup as done. Test both the visible link and system Back,
+   including after previewing a code without a passphrase.
 2. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the

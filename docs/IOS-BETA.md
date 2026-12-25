@@ -2,30 +2,51 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`) and 5 (`f28f22ac`). Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight builds 1 through 5 of version 1.0.0 used `0298a41f`, `44da4a40`, `b1793815`, `79f7b8dd` and `f28f22ac`. Builds 3 through 5 reached internal testing on 25 December.
+
+
+Builds 1 through 5 predate PR 7. To test English and all 20 learning directions, use a later build from a tested `main` revision containing the course changes. You can test a branch locally without uploading. The existing internal group uses automatic distribution, so a new upload may reach testers.
+
+## Before signing
+
+Record the tested revision, simulator model, OS, build configuration and result together. The [combined check record](mobile-parity.md#verification-record-for-afe3a68) distinguishes the earlier simulator run from the merged candidate. Repeat the Mac checks on the exact revision selected for release. Browser comparisons and a Swift replay with simulated input cannot establish recognition on a real iPhone.
 
 ## On the Mac
 
-Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
+The GitHub iOS simulator workflow has been disabled since 25 December. Use a fresh Mac checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
-Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
+Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:mobile` to compare both bundled interfaces. Inspect the app in Simulator to check the native WebView. Both wrappers disable web inspection and native logging.
 
 ## Test this build
+
+### Five-course candidate
+
+- Start with a fresh profile and the phone set to Turkish. Expect Turkish instructions and English as the suggested target. Try Arabic and check right-to-left setup. A profile with a saved pair should keep it when the phone language changes.
+- Open Sync from the first screen, preview a test code and go back. Setup should still appear after reopening. Repeat and confirm a merge containing review cards. Verify the imported cards after relaunch.
+- Choose Japanese under **I speak**, then English under **I want to learn** and continue. Open *water*, check for *水* and mark it learned.
+- In **Languages**, change only **I speak** to Arabic. Confirm *ماء* appears, the picker runs right to left and the same English card remains learned after reopening. Swap the languages and check that the Arabic course has separate progress.
+- Export a full backup of that test profile. Change the active pair, restore the backup and verify both the selected languages and the card. Older backups without a teaching language should keep the original target and review dates.
+- Download an English voice on the phone. Compare *sit* with *seat*, then listen to the English clinic dialogue and take a speaking turn. Try hands-free meanings with the other language’s voice installed. Repeat offline. Some services require a network connection.
+- Some controls, grammar explanations and story translations remain in English. When reporting a missing vocabulary meaning, include the direction, topic and entry.
+
+### Regression checks
 
 - Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should say "Damaged in this file: 1 review card" before you confirm, and restore the rest.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
-
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
+- Play a word, tap Record and switch away immediately, before the permission prompt appears. Returning must leave the microphone off until you tap Record again. Repeat with a real system permission alert. A prompt that is still active should let you finish granting access.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
-- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. (Pinching does not zoom in the iPhone app: Capacitor turns it off.)
-- Play a word, then speak or record straight away, and again after a pause of ten seconds. The microphone must keep hearing you for the whole attempt, not just the first two seconds. (On the iPhone simulator it stayed open for the full four seconds each time on 25 December; the iPad has not been tried.)
-- Tap Record myself and at once pull down Control Centre, then return. No recording may start by itself; tapping again must work.
-- Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry". Then stay silent for one attempt: it must say "I didn't catch that", also with the phone in another language.
+- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and verify that the page stays at the same scale. Capacitor disables pinch zoom in the iPhone app. Check pinch zoom separately on the website.
+- Play a word and immediately start speaking or recording. Repeat after waiting ten seconds. Continue past two seconds and verify the input stays open until you finish. Record input start and end times. The red button alone cannot show whether iOS is receiving sound.
+- On a physical iPhone, verify a transcript and score. The 25 December simulator recheck at `10f19cd` returned one transcript and Apple's "Retry" error on other attempts. Report recurring errors with their code and language. Keep audio and personal transcripts private.
+- On December 25, both four-second simulator attempts kept the microphone active. Repeat on iPad and iPhone with an actual spoken answer. A simulator launch and a timer cannot establish that speech will be recognised on the phone.
+- Stay silent for one attempt. Check for “I didn’t catch that” with the iPhone set to a different language.
+- Tap Record myself and immediately open Control Centre. Return to the app and verify it stays idle until you tap Record again.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.
@@ -35,18 +56,18 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 and 2 have been used. The examples below assume 3 is still free. Confirm it before archiving. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Builds 1 through 5 have been used. Check App Store Connect before archiving. The examples use **6** only if it is unused and higher than every previous upload. Otherwise use the next available higher number throughout. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
-scripts/ios-beta.sh archive 3
+scripts/ios-beta.sh archive 6
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/3/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/6/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
 ```sh
-scripts/ios-beta.sh upload 3
+scripts/ios-beta.sh upload 6
 ```
 
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.

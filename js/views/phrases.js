@@ -1,3 +1,5 @@
+import { readingLabel as tr } from '../readingLabels.js';
+import { languageLabels } from './language.js';
 // Phrasebook: every ready-made phrase and everyday expression, by situation,
 // with search, ★ saved entries first, the polite ⇄ everyday (Arabic: Standard
 // ⇄ Egyptian) form of each, and Show mode (big letters, to show someone).
@@ -13,6 +15,7 @@ const PHRASE_GROUPS = new Set(['phrases', 'talk']);
 
 export default function phrases(ctx, chipArg, queryArg = '') {
   const { lang, store } = ctx;
+  const target = languageLabels(lang.from).names[lang.code] || lang.name;
   const cats = lang.categories.filter((c) => PHRASE_GROUPS.has(c.group));
   const entries = lang.words.filter((w) => cats.some((c) => c.id === w.cat));
   const saved = () => store.getFavs(lang.code).map((id) => lang.byId(id)).filter(Boolean);
@@ -48,16 +51,16 @@ export default function phrases(ctx, chipArg, queryArg = '') {
     chipButtons.set(id, b);
     return b;
   };
-  const savedLabel = () => `★ Saved (${saved().length})`;
-  const chips = h('div', { class: 'chip-scroll', role: 'group', 'aria-label': 'Situations' },
+  const savedLabel = () => `★ ${tr('Saved')} (${saved().length})`;
+  const chips = h('div', { class: 'chip-scroll', role: 'group', 'aria-label': tr('Situations') },
     chipFor('saved', savedLabel(), { class: 'pill chip-tab saved-chip' }),
-    kit.length ? chipFor('kit', '🎒 Trip essentials') : null,
-    chipFor('mine', `${OWN_CATEGORY.emoji} Mine`),
+    kit.length ? chipFor('kit', `🎒 ${tr('Trip essentials')}`) : null,
+    chipFor('mine', `${OWN_CATEGORY.emoji} ${tr('Mine')}`),
     cats.map((c) => chipFor(c.id, `${c.emoji} ${c.name}`)));
 
   const input = h('input', {
-    type: 'search', class: 'search', value: query, enterkeyhint: 'search',
-    placeholder: `Find a phrase in ${lang.name} or English…`, 'aria-label': 'Search the phrasebook',
+    type: 'search', class: 'search', dir: 'auto', value: query, enterkeyhint: 'search',
+    placeholder: tr('Find a phrase in {0} or {1}…', target, lang.sourceName), 'aria-label': tr('Search the phrasebook'),
     autocomplete: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
@@ -73,7 +76,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
 
   const pairBtn = h('button', {
     type: 'button', class: 'pill toggle',
-    title: lang.code === 'ar' ? 'Show the Egyptian / Standard Arabic form of each phrase' : 'Show the polite / everyday form of each phrase',
+    title: lang.code === 'ar' ? tr('Show the Egyptian / Standard Arabic form of each phrase') : tr('Show the polite / everyday form of each phrase'),
     onclick: () => { pairs = !pairs; setDevicePref('pairs', pairs); paintPairBtn(); paintList(); },
   }, glyph('swap', 16), pairToggleLabel(lang));
   function paintPairBtn() {
@@ -82,9 +85,9 @@ export default function phrases(ctx, chipArg, queryArg = '') {
   }
   paintPairBtn();
   const showBtn = h('button', {
-    type: 'button', class: 'pill', title: 'Show these one by one in big letters, to show someone',
+    type: 'button', class: 'pill', title: tr('Show these one by one in big letters, to show someone'),
     onclick: () => showMode(ctx, current, 0),
-  }, glyph('expand', 16), 'Show');
+  }, glyph('expand', 16), tr('Show'));
 
   function paintList() {
     set(list, current.map((w) => phraseRow(ctx, w, { pairs, onShow: (word) => showMode(ctx, current, current.indexOf(word)) })));
@@ -97,44 +100,44 @@ export default function phrases(ctx, chipArg, queryArg = '') {
     if (q) {
       const favs = saved().filter((w) => !entries.includes(w) && !w.own);
       current = rankEntries(lang, q, { among: [...entries, ...mine(), ...favs] }).map((r) => r.word);
-      set(heading, current.length ? `${current.length} found for “${q}”` : `Nothing in the phrasebook for “${q}”`);
-      set(note, h('a', { class: 'small', href: `#/search/${encodeURIComponent(q)}` }, icon('search', 14), ` Search all words for “${q}”`));
+      set(heading, current.length ? tr('{0} found for “{1}”', current.length, q) : tr('Nothing in the phrasebook for “{0}”', q));
+      set(note, h('a', { class: 'small', href: `#/search/${encodeURIComponent(q)}` }, icon('search', 14), ' ', tr('Search all words for “{0}”', q)));
     } else if (chip === 'saved') {
       current = saved();
-      set(heading, '★ Saved');
+      set(heading, `★ ${tr('Saved')}`);
       // The list as text: to a notes app, a message to yourself, or paper.
       const asText = () => listText(lang, saved());
       const listLinks = current.length ? [
-        h('button', { type: 'button', class: 'link-btn', id: 'saved-copy', onclick: async () => ctx.toast(await copyText(asText()) ? `Copied ${saved().length} saved` : 'Couldn’t copy the list.') }, 'Copy the list'),
+        h('button', { type: 'button', class: 'link-btn', id: 'saved-copy', onclick: async () => ctx.toast(await copyText(asText()) ? tr('Copied {0} saved', saved().length) : tr('Couldn’t copy the list.')) }, tr('Copy the list')),
         canShareText() ? h('button', {
           type: 'button', class: 'link-btn', id: 'saved-share',
-          onclick: async () => { if (await shareText(asText(), { title: `${lang.name}: my saved phrases`, dialogTitle: 'Share my saved phrases' }) === 'failed') ctx.toast('Couldn’t open the share sheet - use Copy instead.'); },
-        }, 'Share') : null,
+          onclick: async () => { if (await shareText(asText(), { title: tr('{0}: my saved phrases', target), dialogTitle: tr('Share my saved phrases') }) === 'failed') ctx.toast(tr('Couldn’t open the share sheet - use Copy instead.')); },
+        }, tr('Share')) : null,
       ] : null;
-      set(note, current.length ? h('p', { class: 'hint saved-links' }, current.length >= 4 ? h('a', { href: '#/practice/handsfree/saved' }, 'Listen to them hands-free') : null, listLinks) : h('p', { class: 'muted empty-note' }, 'Nothing saved yet. Tap ☆ next to any phrase (or any word in a topic) to keep it here - handy before a trip.'));
+      set(note, current.length ? h('p', { class: 'hint saved-links' }, current.length >= 4 ? h('a', { href: '#/practice/handsfree/saved' }, tr('Listen to them hands-free')) : null, listLinks) : h('p', { class: 'muted empty-note' }, tr('Nothing saved yet. Tap ☆ next to any phrase (or any word in a topic) to keep it here - handy before a trip.')));
     } else if (chip === 'mine') {
       current = mine();
-      set(heading, `${OWN_CATEGORY.emoji} My words and phrases`);
+      set(heading, `${OWN_CATEGORY.emoji} ${tr('My words and phrases')}`);
       set(note, h('p', { class: current.length ? 'hint' : 'muted empty-note' },
-        current.length ? null : 'Nothing of your own yet. A phrase from a friend, a sign, a song? ',
-        h('a', { href: '#/mywords' }, current.length ? 'Add or change them' : 'Add it here'),
-        current.length >= 4 ? [' · ', h('a', { href: `#/practice/mixed/${OWN_CATEGORY.id}` }, 'Practise'), ' · ', h('a', { href: `#/practice/handsfree/${OWN_CATEGORY.id}` }, 'Listen hands-free')] : null));
+        current.length ? null : tr('Nothing of your own yet. A phrase from a friend, a sign, a song?') + ' ',
+        h('a', { href: '#/mywords' }, current.length ? tr('Add or change them') : tr('Add it here')),
+        current.length >= 4 ? [' · ', h('a', { href: `#/practice/mixed/${OWN_CATEGORY.id}` }, tr('Practise')), ' · ', h('a', { href: `#/practice/handsfree/${OWN_CATEGORY.id}` }, tr('Listen hands-free'))] : null));
     } else if (chip === 'kit') {
       current = kit;
-      set(heading, '🎒 Trip essentials');
+      set(heading, `🎒 ${tr('Trip essentials')}`);
       const learnedKit = kit.filter((w) => store.getCard(lang.code, w.id)).length;
-      set(note, h('p', { class: 'hint' }, `The ${kit.length} things to be able to say first, gathered from all topics (${learnedKit} learned). `,
-        learnedKit < kit.length ? [h('a', { href: '#/learn/kit' }, learnedKit ? 'Continue learning them' : 'Learn them step by step'), ' · '] : null,
-        h('a', { href: '#/practice/mixed/kit' }, 'Practise'), ' · ',
-        h('a', { href: '#/practice/handsfree/kit' }, 'Listen hands-free')));
+      set(note, h('p', { class: 'hint' }, tr('The {0} things to be able to say first, gathered from all topics ({1} learned).', kit.length, learnedKit), ' ',
+        learnedKit < kit.length ? [h('a', { href: '#/learn/kit' }, learnedKit ? tr('Continue learning them') : tr('Learn them step by step')), ' · '] : null,
+        h('a', { href: '#/practice/mixed/kit' }, tr('Practise')), ' · ',
+        h('a', { href: '#/practice/handsfree/kit' }, tr('Listen hands-free'))));
     } else {
       const cat = catOf(chip);
       current = lang.wordsIn(chip);
       set(heading, `${cat.emoji} ${cat.name}`);
       set(note, h('p', { class: 'hint' }, h('span', { lang: lang.code }, cat.native), ' · ',
-        h('a', { href: `#/topic/${encodeURIComponent(cat.id)}` }, 'Learn these'), ' · ',
-        h('a', { href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, 'Practise'), ' · ',
-        h('a', { href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, 'Listen hands-free')));
+        h('a', { href: `#/topic/${encodeURIComponent(cat.id)}` }, tr('Learn these')), ' · ',
+        h('a', { href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, tr('Practise')), ' · ',
+        h('a', { href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, tr('Listen hands-free'))));
     }
     showBtn.disabled = !current.length;
     paintList();
@@ -152,11 +155,11 @@ export default function phrases(ctx, chipArg, queryArg = '') {
   // The chosen situation in view in the scrolling row.
   setTimeout(() => chipButtons.get(chip)?.scrollIntoView?.({ block: 'nearest', inline: 'center' }), 0);
 
-  return h('div', { class: 'view phrasebook' },
+  return h('div', { class: 'view phrasebook', lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' },
     h('div', { class: 'title-row' },
-      h('h1', null, 'Phrasebook'),
-      h('a', { class: 'btn small', href: '#/search' }, icon('search', 16), 'All words')),
-    h('p', { class: 'muted' }, `${entries.length} ready-to-use phrases and everyday expressions in ${cats.length} situations. Tap one to hear it, ☆ to save it.`),
+      h('h1', null, tr('Phrasebook')),
+      h('a', { class: 'btn small', href: '#/search' }, icon('search', 16), tr('All words'))),
+    h('p', { class: 'muted' }, tr('{0} ready-to-use phrases and everyday expressions in {1} situations. Tap one to hear it, ☆ to save it.', entries.length, cats.length)),
     h('div', { class: 'search-bar' }, icon('search'), input),
     chips,
     h('div', { class: 'list-head' }, heading, h('div', { class: 'button-row' }, pairBtn, showBtn)),
@@ -164,7 +167,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
     list,
     h('a', { class: 'quick-link', href: `#/read/${lang.code}-proverbs` },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🪶'),
-      h('span', null, h('b', null, 'Proverbs'), h('small', null, 'Sayings people really use, with what they mean')),
+      h('span', null, h('b', null, tr('Proverbs')), h('small', null, tr('Sayings people really use, with what they mean'))),
       icon('arrow', 18)),
   );
 }

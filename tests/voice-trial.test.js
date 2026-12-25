@@ -6,13 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inventory, renderTrial, reviewPage, trial } from '../scripts/voice-trial.mjs';
 
-test('the five trials use course readings and cover the inventory', () => {
+test('the five sample voices and device-only English account for every course voice', () => {
   const rows = trial();
   assert.deepEqual(rows.map((r) => r.voice), [
     'tr-TR-EmelNeural', 'uk-UA-PolinaNeural', 'ja-JP-NanamiNeural', 'ar-SA-ZariyahNeural', 'ar-EG-SalmaNeural',
   ]);
   assert.deepEqual(rows.map((r) => r.text), ['ağaç', 'молоко', 'ふたりです。', 'مِنْ فَضْلِكْ', 'عَامِل إيه؟']);
-  assert.deepEqual(inventory().map((r) => r.lang).sort(), rows.map((r) => r.voice.slice(0, 5)).sort());
+  assert.deepEqual(inventory().map((r) => r.lang).sort(), ['en-US', ...rows.map((r) => r.voice.slice(0, 5))].sort());
 });
 
 test('render is limited to the samples, refuses redirects and reuses completed reviews', async (t) => {

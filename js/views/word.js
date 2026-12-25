@@ -1,3 +1,4 @@
+import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
 import { audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton } from '../components.js';
 import { status, STATUS_LABEL, markKnown } from '../srs.js';
@@ -43,20 +44,20 @@ export default function word(ctx, id) {
     backLink(ctx, '#/progress', 'Word list'),
     h('article', { class: 'card word-detail' },
       h('div', { class: 'detail-meta' },
-        h('span', { class: `badge ${st}` }, STATUS_LABEL[st]),
+        h('span', { class: `badge ${st}` }, uiText(STATUS_LABEL[st])),
         cat ? h('a', { href: `#/topic/${encodeURIComponent(cat.id)}`, class: 'detail-topic' }, `${cat.emoji} ${cat.name}`) : null,
         favButton(ctx, w)),
       h('div', { class: 'word-hero' },
         h('h1', { class: 'hero-tr', lang: lang.code }, w.tr),
         readingLine(ctx, w, 'reading', { full: true }),
-        h('p', { class: 'hero-en' }, w.en, ' ', regBadge(w))),
+        h('p', { class: 'hero-en', lang: lang.from, dir: 'auto' }, w.en, ' ', regBadge(w))),
       audioControls(ctx, w),
       // To paste it into a message, a search, a note.
       h('div', { class: 'word-send' },
         h('button', {
           type: 'button', class: 'link-btn copy-btn',
           onclick: async () => ctx.toast((await copyText(w.tr)) ? `Copied “${w.tr}”` : 'Couldn’t copy - select the word and copy it by hand.'),
-        }, 'Copy'),
+        }, uiText('Copy')),
         // The word with its meaning, through the phone's share sheet.
         canShareText() ? h('button', {
           type: 'button', class: 'link-btn share-btn',
@@ -65,7 +66,7 @@ export default function word(ctx, id) {
             const result = await shareText(`${w.tr}${reading ? ` (${reading})` : ''} - ${w.en}`, { title: `${lang.name}: ${w.tr}`, dialogTitle: 'Share this word' });
             if (result === 'failed') ctx.toast('Couldn’t open the share sheet - use Copy instead.');
           },
-        }, 'Share') : null),
+        }, uiText('Share')) : null),
       pronunciationPanel(ctx, w),
       // Where stress follows rules (Arabic): the rule behind this word's stress.
       stressNote ? h('p', { class: 'hint stress-note' }, h('b', null, 'Why the stress is there: '), stressNote) : null,
@@ -81,14 +82,14 @@ export default function word(ctx, id) {
         ? h('button', {
           type: 'button', class: 'btn small',
           onclick: () => { store.setCard(lang.code, w.id, markKnown()); ctx.toast('Marked as already learned'); ctx.rerender(); },
-        }, icon('check', 16), 'Already learned')
+        }, icon('check', 16), uiText('Already learned'))
         : null,
       st === 'known'
-        ? h('p', { class: 'hint' }, 'You marked this as already learned. ',
+        ? h('p', { class: 'hint' }, uiText('You marked this as already learned. '),
           h('button', {
             type: 'button', class: 'link-btn',
             onclick: () => { store.deleteCard(lang.code, w.id); ctx.toast('Moved back to new words'); ctx.rerender(); },
-          }, 'Undo - I want to learn it'))
+          }, uiText('Undo - I want to learn it')))
         : null,
       cardHistory(card) ? h('p', { class: 'hint card-history' }, cardHistory(card)) : null,
       // A word that never stuck can be taken back to the start: it becomes new, and its lesson teaches it again.
@@ -100,7 +101,7 @@ export default function word(ctx, id) {
           ctx.toast('Back among the new words');
           ctx.rerender();
         },
-      }, 'Learn it again from the start') : null,
+      }, uiText('Learn it again from the start')) : null,
       card ? h('p', { class: 'hint' }, card.due <= Date.now()
         ? 'Due for review now.'
         : `Next review: ${new Date(card.due).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}.`) : null,
@@ -166,7 +167,7 @@ export function voiceFix(ctx, w, { ask = 'Voice says it wrong?', idBase = 'voice
     set(box, mine
       ? [h('p', { class: 'voice-fix-text' }, h('span', { 'aria-hidden': 'true' }, '🔧 '), 'The voice reads your spelling: ', h('b', { lang: lang.code }, mine)),
         h('button', { type: 'button', class: 'link-btn', onclick: edit }, 'Change it')]
-      : h('button', { type: 'button', class: 'link-btn', onclick: edit }, ask));
+      : h('button', { type: 'button', class: 'link-btn', onclick: edit }, uiText(ask)));
   };
   function edit() {
     const mine = lang.ownSay(w);
@@ -188,7 +189,7 @@ export function voiceFix(ctx, w, { ask = 'Voice says it wrong?', idBase = 'voice
       h('label', { class: 'field', for: `${idBase}-input` }, h('span', null, 'Spell it for the voice')),
       input,
       h('div', { class: 'button-row' },
-        h('button', { type: 'button', class: 'btn small', onclick: () => { if (input.value.trim()) ctx.say(spoken(input.value.trim())); } }, icon('volume', 16), 'Listen'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => { if (input.value.trim()) ctx.say(spoken(input.value.trim())); } }, icon('volume', 16), uiText('Listen')),
         h('button', { type: 'submit', class: 'btn small primary' }, 'Use this'),
         mine ? h('button', { type: 'button', class: 'btn small', onclick: () => { apply(''); back(); ctx.toast('The voice reads the course’s spelling.'); } }, 'Back to the course’s') : null,
         h('button', { type: 'button', class: 'btn small', onclick: () => back() }, 'Cancel')),

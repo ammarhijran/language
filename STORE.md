@@ -1,6 +1,6 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-This repository contains store assets and the source for a TestFlight candidate. Apple still needs a signed build, correctly configured app record and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
+This repository contains store assets and the source for a TestFlight candidate. Before distribution, verify the existing app record, the signed build and the disclosures for the intended audience. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
 
 | Prepared | Where |
 | --- | --- |
@@ -27,6 +27,8 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 - **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 to 5 (13 and 14 December, then three on 25 December). The newest, build 5, is `main` f28f22a. The store page, privacy answers and public review are still to do.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+
+Android bundle 507 and iPhone build 5 predate the new courses. The draft notes in PR 7 describe a later five-course build. Review the four-course listing and screenshots before release.
 
 ---
 
@@ -139,24 +141,24 @@ Follow the [Mac build and signing guide](docs/IOS-BETA.md) in this branch. On a 
 
 After Apple processes a signed build, check for compliance prompts and inspect the version, build number and bundle ID in App Store Connect. Under **TestFlight**, add the build to the internal test group and enable the intended tester. Install it through the TestFlight app. An unsigned simulator artifact cannot be installed through TestFlight.
 
-**What to Test** for the first build
+**What to Test** for the five-course candidate
 
-> Choose a course, finish one exercise and reopen the app in airplane mode to check progress. Compare the available voices in Settings > Audio. Try a speaking exercise, decline microphone access and continue learning. Allow access in Settings, then try again and tap the microphone a second time to finish. Test recording and playback. Try a daily reminder and export a full backup to Files. Use only practice data. Report the course, iOS version and steps that led to any problem.
+> Start in your phone’s language. Choose English as a course, finish one exercise and reopen the app in airplane mode to check progress. Compare the available voices in Settings > Audio. Try a speaking exercise, decline microphone access and continue learning. Allow access in Settings, then try again and tap the microphone a second time to finish. Test recording and playback. Try a daily reminder and export a full backup to Files. Use only practice data. Report the course, iOS version and steps that led to any problem.
 
 Additional checks for the release team
 
 - Confirm the microphone indicator turns off when leaving a speaking exercise, including during permission requests. Try a device with an unsupported recognition language and verify the fallback message.
 - Use **Settings > Support** offline. Verify the privacy and contact links, large text and VoiceOver navigation. Test iPad split view, rotation and the iPhone safe areas.
 - On a disposable profile, open and cancel the backup preview, then test restoring a known backup. Full imports replace local progress. Never attach backups, sync codes or recordings to a bug report.
-- Check local notification time, disabling reminders and switching between the four courses. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
+- Check local notification time, disabling reminders and switching between all five courses and reversing each language pair. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
 
-#### iOS: automatic uploads
+#### Manual TestFlight workflow
 
 The alternative **iOS → TestFlight** workflow runs only on manual dispatch. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
-2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
-3. Enter a build number above the latest upload (9999 at most). Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` and verify its exact commit against the tested revision. The job only runs on `main`.
+3. Enter an unused build number above the latest upload. The workflow accepts 2 through 9999. Builds 1 through 5 are already used. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 

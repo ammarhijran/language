@@ -108,5 +108,32 @@ export const meta = {
       "comparing",
       "msa-vs-egyptian"
     ]
+  },
+  "en": {
+    "code": "en",
+    "name": "English",
+    "nativeName": "English",
+    "flag": "🇺🇸",
+    "words": 344,
+    "topics": 27,
+    "alphabet": 26,
+    "grammar": [
+      "be",
+      "articles",
+      "pointing",
+      "possessives",
+      "routines",
+      "time",
+      "progressive",
+      "past",
+      "amounts",
+      "comparison",
+      "requests",
+      "plans",
+      "experience",
+      "conditions",
+      "relatives",
+      "indirect"
+    ]
   }
 };

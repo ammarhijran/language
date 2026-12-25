@@ -152,7 +152,7 @@ export function acceptedOrders(lang, sentence) {
   const twoSentences = /[。！？!?](?=.)/u.test((sentence.display || '').trim());
   if (!twoSentences) ruleOrders(lang, want, sentence.tokens).forEach(add);
   for (const o of sentence.orders || []) add(tokenize(o).map((t) => tileKey(lang, t)));
-  courseOrders(lang, bag, sentence.en).forEach(add);
+  courseOrders(lang, bag, sentence.audio?.gloss || sentence.en).forEach(add);
   return out;
 }
 
@@ -289,7 +289,7 @@ function courseOrders(lang, bag, en) {
       const keys = x.tokens.map((t) => tileKey(lang, t));
       const k = [...keys].sort().join(' ');
       if (!index.has(k)) index.set(k, []);
-      index.get(k).push({ keys, meaning: meaningKey(x.en) });
+      index.get(k).push({ keys, meaning: meaningKey(x.audio?.gloss || x.en) });
     }
     COURSE.set(lang, index);
   }

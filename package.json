@@ -2,7 +2,7 @@
   "name": "lisan",
   "version": "1.0.0",
   "private": true,
-  "description": "Language learning app for Turkish, Ukrainian, Japanese and Arabic: vocabulary, phrases, grammar, reading and pronunciation.",
+  "description": "Language learning app for English, Turkish, Ukrainian, Japanese and Arabic: vocabulary, phrases, grammar, reading and pronunciation.",
   "type": "module",
   "scripts": {
     "check:mobile": "npm run parity",

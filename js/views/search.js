@@ -1,5 +1,5 @@
 // Search everything: words and phrases (in the script, a reading or
-// romanisation, or English, including each entry's other-register form),
+// romanisation, or the teaching language, including each entry's other-register form),
 // topics, grammar lessons and Read & Listen texts. Opened from the search
 // button in the top bar; recent searches are kept on this device.
 import { h, icon, set, growList, debounce, searchEvents } from '../ui.js';
@@ -70,6 +70,16 @@ function keysOf(lang, entry, withAnswers) {
   return { keys: [...keys], starts: [...starts] };
 }
 
+// Keyboard layouts often omit Arabic vowel marks, Ukrainian stress and
+// Turkish diacritics. Never strip Japanese voicing marks from the source.
+function meaningKey(text, from) {
+  const s = String(text || '').normalize('NFC');
+  if (from === 'ar') return s.replace(/[ً-ٰٟـ]/gu, '');
+  if (from === 'tr') return s.toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/\p{M}/gu, '');
+  if (from === 'uk') return s.toLowerCase().replaceAll('́', '').replace(/[’ʼ]/gu, "'");
+  return s.toLowerCase();
+}
+
 function formsOf(lang, w) {
   let map = formsCache.get(lang);
   if (!map) formsCache.set(lang, (map = new Map()));
@@ -83,8 +93,10 @@ function formsOf(lang, w) {
       mainStarts: main.starts,
       pair: other.keys,
       pairStarts: other.starts,
-      en: String(w.en || '').toLowerCase(),
-      pairEn: pair && pair.en !== w.en ? String(pair.en).toLowerCase() : '',
+      en: meaningKey(w.en, lang.from),
+      gloss: w.gloss?.toLowerCase(),
+      pairGloss: pair?.gloss?.toLowerCase(),
+      pairEn: pair && pair.en !== w.en ? meaningKey(pair.en, lang.from) : '',
     };
     map.set(w.id, f);
   }
@@ -139,15 +151,17 @@ export function scoreEntry(lang, w, query) {
   const q = String(query || '').trim();
   if (!q) return null;
   const qs = [...new Set(keysFor(lang, q))];
-  const lq = q.toLowerCase();
+  const lq = meaningKey(q, lang.from);
   const f = formsOf(lang, w);
   const scores = [
     qs.length ? formScore(f.main, f.mainStarts, qs) : null,
     englishScore(f.en, lq),
     qs.length && f.pair.length ? formScore(f.pair, f.pairStarts, qs) : null,
     englishScore(f.pairEn, lq),
+    englishScore(f.gloss, q.toLowerCase()),
+    englishScore(f.pairGloss, q.toLowerCase()),
   ];
-  const pairOff = [0, 0, 0.5, 0.5];
+  const pairOff = [0, 0, 0.5, 0.5, 0.25, 0.75];
   let best = null;
   scores.forEach((s, i) => { if (s != null && (best == null || s + pairOff[i] < best)) best = s + pairOff[i]; });
   return best;
@@ -276,7 +290,7 @@ export default function search(ctx, initial = '') {
   const tell = (q) => set(statusLine, !q ? '' : found ? `${found} result${found === 1 ? '' : 's'} for “${q}”` : `Nothing found for “${q}”`);
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
-    placeholder: `Search ${lang.name} or English…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
+    placeholder: `Search ${lang.name} or ${lang.sourceName}…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
@@ -306,7 +320,7 @@ export default function search(ctx, initial = '') {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
           }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
         : null,
-      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in English.`),
+      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in ${lang.sourceName}.`),
       h('div', { class: 'button-row' },
         h('a', { class: 'btn small', href: '#/phrases' }, 'Browse the phrasebook'),
         h('a', { class: 'btn small', href: '#/learn' }, 'All topics')),
