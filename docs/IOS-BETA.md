@@ -2,7 +2,7 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`) and 4 (`79f7b8dd`). Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`) and 5 (`f28f22ac`). Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
