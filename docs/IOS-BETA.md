@@ -41,6 +41,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - On a physical iPhone, verify a transcript and score. The 25 December simulator recheck at `10f19cd` returned one transcript and Apple's "Retry" error on other attempts. Report recurring errors with their code and language. Keep audio and personal transcripts private.
 - On December 25, both four-second simulator attempts kept the microphone active. Repeat on iPad and iPhone with an actual spoken answer. A simulator launch and a timer cannot establish that speech will be recognised on the phone.
 - Stay silent for one attempt. Check for “I didn’t catch that” with the iPhone set to a different language.
+- Tap Record myself and immediately open Control Centre. Return to the app and verify it stays idle until you tap Record again.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.
