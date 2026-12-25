@@ -348,8 +348,7 @@ test('controls are at least 48px tall (or wide and tall), the shared design syst
   }
 });
 
-test('rapid mic taps suppress double-tap zoom while preserving pinch zoom', () => {
-  assert.equal(prop('.mic-btn', 'touch-action'), 'manipulation');
+test('the viewport keeps pinch zoom available', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1\b/i);
 });
@@ -448,6 +447,12 @@ test('topic names, their native names and word meanings wrap instead of being cu
   // Arabic and Japanese topic names are larger than the 12px label size.
   assert.ok(prop(':root .tt-native:lang(ar)', 'font-size'), 'Arabic native names have their own size');
   assert.ok(prop(':root .tt-native:lang(ja)', 'font-size'), 'Japanese native names have their own size');
+});
+
+test('two quick taps on a control do not zoom the page, pinching still does', () => {
+  // On iPhone the microphone button zoomed the whole page (App's check, 25 December).
+  for (const sel of ['button', 'a[href]', 'input']) assert.equal(prop(sel, 'touch-action'), 'manipulation', sel);
+  assert.equal(prop('body', 'touch-action'), null);
 });
 
 test('the top bar never pushes Search off a narrow screen: a long language name is cut instead', () => {

@@ -389,8 +389,10 @@ function utter(text, { lang, rate, voice }, onFail) {
 // Resolve the dialect, text and native index against the same list. A new
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
-  // Drop the tap before starting a lookup. Never queue a word for after Stop.
-  if (inactive || captureBusy() || !ttsSupported()) return Promise.resolve(false);
+  if (inactive || !ttsSupported() || (micInUse() && !hasAudioFocus())) return Promise.resolve(false);
+  // The microphone would hear the word and score it as the learner's own.
+  captureRevision++; // nor may a second try in another dialect open it again
+  microphone?.abort();
   comparisonListeners.forEach(stop => stop('voice'));
   if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
@@ -402,7 +404,9 @@ function withVoices(play, onLookupFailure) {
     // On the first tap, share the in-flight list with the picker and its
     // retry loop. Playback only waits for this bounded lookup.
     requestVoices();
-    const playback = fetchNativeVoices().then((fresh) => {
+    const stopped = pendingIOSStop;
+    const playback = fetchNativeVoices().then(async (fresh) => {
+      if (stopped && !await stopped) return false;
       if (fresh) return ready(); // [] still permits a checked language fallback.
       if (gen === speechGen) onLookupFailure?.();
       return false;
@@ -478,12 +482,10 @@ export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
  * as the pack's `alt` by another voice of the language. `slow` uses the
  * pause-chunked text for phrases and a floor on the rate for single words.
  * `onNoVoice(message)` hears about a missing voice (at most every few seconds).
+ * `auto`: not asked for by a tap, so it never cuts off someone at the microphone.
  */
-export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice, onCapture } = {}) {
-  if (captureBusy()) {
-    onCapture?.('Stop the microphone before playing audio.');
-    return Promise.resolve(false);
-  }
+export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice, auto = false } = {}) {
+  if (auto && micInUse()) return Promise.resolve(false);
   const sp = pack.speech(target);
   const go = (v, gen, localOnly = false) => {
     const phrase = slow && v.slow && v.slow !== v.text ? v.slow : null;
@@ -538,6 +540,24 @@ function nativeError(err) {
 let microphone;
 let captureRevision = 0;
 let nativeListener;
+let pendingIOSStop;
+
+// The iOS plugin resolves stop after closing audio input. Its final transcript
+// arrives separately. Android posts the stop and never resolves the bridge call.
+function stopNativeMic() {
+  const stopped = STT.stop().then(() => true, () => false);
+  if (nativePlatform() !== 'ios') return;
+  let timer;
+  const pending = Promise.race([
+    stopped,
+    new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000); }),
+  ]).finally(() => {
+    clearTimeout(timer);
+    if (pendingIOSStop === pending) pendingIOSStop = null;
+  });
+  pendingIOSStop = pending;
+}
+
 // A system permission sheet can interrupt either phone. Keep only that
 // request through temporary inactivity, never live input or a comparison.
 let inactive = false;
@@ -549,12 +569,12 @@ function hasAudioFocus() {
   const doc = globalThis.document;
   return !inactive && !doc?.hidden && doc?.visibilityState !== 'hidden' && doc?.hasFocus?.() !== false;
 }
-// Ownership covers permission checks, live input and the final result after Stop.
-const captureBusy = () => !!(microphone || permissionPrompt);
-export const canPlayRecording = () => hasAudioFocus() && !captureBusy();
+/** Includes permission checks, live input and the final result after Stop. */
+export const micInUse = () => !!(microphone || permissionPrompt || pendingIOSStop);
+export const canPlayRecording = () => hasAudioFocus() && !micInUse();
 
 // Count pending voice lookups and permission prompts as well as live audio.
-export const nativeAudioBusy = () => !!(inactive || captureBusy() || interruptNativeSpeech);
+export const nativeAudioBusy = () => !!(inactive || micInUse() || interruptNativeSpeech);
 function finishPrompt(owner) {
   if (permissionPrompt?.owner !== owner) return;
   permissionPrompt.resume?.();
@@ -577,7 +597,7 @@ if (NATIVE && hasPlugin('SpeechRecognition')) {
   // The plugin does not tag these events with a session ID. Only stop a late
   // engine when no current attempt is expecting it.
   STT.addListener('listeningState', (event) => {
-    if (event?.status === 'started' && !nativeListener) STT.stop().catch(() => {});
+    if (event?.status === 'started' && !nativeListener) stopNativeMic();
   }).catch(() => {});
 }
 function interruptCapture(reason) {
@@ -657,7 +677,7 @@ function listenNative({ lang, maxAlternatives, timeout, long }) {
     if (nativeListener === owner) nativeListener = null;
     clearTimeout(timer);
     if (!started) { finish(aborted); return; }
-    STT.stop().catch(() => {});
+    stopNativeMic();
     // Give the recogniser a chance to return the final words. A missing callback
     // must not leave the mic button stuck or stop a later exercise.
     timer = setTimeout(() => finish({ ok: false, error: 'no-speech' }), 2000);

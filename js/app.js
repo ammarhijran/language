@@ -137,8 +137,7 @@ const ctx = {
   // With no voice for the language it stays silent and says why (not for autoplay).
   say(target, { slow = false, auto = false } = {}) {
     const s = store.getSettings();
-    const notify = auto ? null : toast;
-    return speech.sayFor(lang, target, { slow, rate: store.speechRate(lang.code), voices: s.voices, onNoVoice: notify, onCapture: notify });
+    return speech.sayFor(lang, target, { slow, rate: store.speechRate(lang.code), voices: s.voices, auto, onNoVoice: auto ? null : toast });
   },
   go(path) { location.hash = path; },
   /** Show `path` in place of the current screen, without a new history entry (e.g. a section of Learn). */

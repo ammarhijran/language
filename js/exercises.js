@@ -886,7 +886,7 @@ export function build(ctx, word, onDone, meta = {}) {
   const byEar = !!meta.byEar && canSpeak(lang.speech(s.audio ?? s.audioText).lang) !== false;
   const meaning = h('p', { class: 'prompt-word en build-en', hidden: byEar }, s.en, ' ', regBadge(s));
   if (byEar) {
-    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText)).then((ok) => { if (ok === false) meaning.hidden = false; }), 350);
+    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) meaning.hidden = false; }), 350);
     ctx.onCleanup(() => clearTimeout(t));
   }
   const el = h('div', { class: `exercise build${byEar ? ' by-ear' : ''}` },

@@ -520,14 +520,17 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
     permissions, the microphone closing every time), but no word was recognised there, and calls,
     Bluetooth and other apps' music need a real iPhone.
-  - The combined candidate blocks Listen, voice previews and autoplay while the microphone is
-    in use. Rapid taps on the mic use touch-action manipulation. Repeat both checks on iPhone.
-    Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
-    mapping it to no-speech in nativeError. AVAudioEngineConfigurationChange is not observed,
+  - An explicit playback tap ends the attempt or recording before the word plays.
+    Automatic examples stay silent during microphone use, including permission checks.
+    Controls use `touch-action: manipulation`. Verify rapid taps, pinch zoom and double-tapping
+    text in the simulator and on iPhone. Desktop Chromium cannot demonstrate iPhone zoom.
+  - Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
+    mapping it to `no-speech` in `nativeError`. `AVAudioEngineConfigurationChange` is not observed,
     so test whether a route change ends an attempt only at its time limit.
-  - release/ios-merged-review combines PR 5 through 05545c0 with fix/ios-learning-recovery
-    (58641a7, restores, reminders and listening questions scored only after playback).
-    The earlier Mac results apply to 8b7450e. Check this combined revision before a main merge.
+  - The combined candidate brings PR 5 through 10f19cd together with 27d6edd, including
+    fix/ios-learning-recovery (58641a7, restores, reminders and listening questions scored only
+    after playback). The earlier Mac results apply to 8b7450e. Check the merged revision before
+    merging into main.
 - While code waits on the working branch, put documentation that is already true on `main` first
   (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
 - Lessons from that round: (1) read a check's output before committing; one push went to the

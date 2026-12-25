@@ -49,6 +49,70 @@ test('losing visibility, leaving the page and recording cancel recognition witho
   assert.equal((await next.result).alternatives[0].transcript, 'selam');
 });
 
+// A voice that notes whether a microphone was still open when it began.
+function fakeVoice(t, micOpen) {
+  const saved = [window.speechSynthesis, globalThis.SpeechSynthesisUtterance];
+  const said = [];
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  window.speechSynthesis = Object.assign(new EventTarget(), {
+    getVoices: () => [{ lang: 'tr-TR', name: 'Test', voiceURI: 'tr', localService: true }],
+    cancel() {},
+    speak(u) { said.push([u.text, micOpen() ? 'mic open' : 'mic closed']); queueMicrotask(() => u.onend()); },
+  });
+  t.after(() => { [window.speechSynthesis, globalThis.SpeechSynthesisUtterance] = saved; });
+  return said;
+}
+
+test('playing a word closes the microphone first, and what it had heard is not scored', async t => {
+  const said = fakeVoice(t, () => !current.aborted);
+  const { listen, speak } = await import('../js/speech.js?voice');
+  for (const maxMs of [undefined, 12000]) {
+    const attempt = listen({ lang: 'tr-TR', maxMs });
+    if (maxMs) current.onresult({ results: [[{ transcript: 'merhaba' }]] });
+    assert.equal(await speak('merhaba', { lang: 'tr-TR' }), true);
+    assert.deepEqual(await attempt.result, { ok: false, error: 'aborted' });
+  }
+  assert.deepEqual(said, [['merhaba', 'mic closed'], ['merhaba', 'mic closed']]);
+});
+
+test('playing a word ends a recording instead of being recorded', async t => {
+  const { tracks } = fakeRecorder(t);
+  const said = fakeVoice(t, () => !tracks[0].stop.mock.callCount());
+  const { startRecording, speak, micInUse } = await import('../js/speech.js?recording');
+  const clip = await startRecording();
+  assert.equal(micInUse(), true);
+  assert.equal(await speak('merhaba', { lang: 'tr-TR' }), true);
+  assert.equal(await clip.stopped, null);
+  assert.equal(micInUse(), false);
+  assert.deepEqual(said, [['merhaba', 'mic closed']]);
+});
+
+test('autoplay never cuts off someone at the microphone, a tap does', async t => {
+  const said = fakeVoice(t, () => !current.aborted);
+  const { listen, sayFor } = await import('../js/speech.js?auto');
+  const pack = { code: 'tr', speechLang: 'tr-TR', speech: (text) => ({ text, lang: 'tr-TR' }) };
+  const attempt = listen({ lang: 'tr-TR' });
+  assert.equal(await sayFor(pack, 'merhaba', { auto: true }), false);
+  assert.ok(!current.aborted);
+  assert.deepEqual(said, []);
+  assert.equal(await sayFor(pack, 'merhaba'), true);
+  assert.equal((await attempt.result).error, 'aborted');
+  assert.equal(await sayFor(pack, 'merhaba', { auto: true }), true, 'free again');
+});
+
+test('a word played between two dialect attempts leaves the microphone closed', async t => {
+  fakeVoice(t, () => false);
+  const { listenFor, speak } = await import('../js/speech.js?dialect');
+  const pack = { speechLang: 'ar-SA', speech: () => ({ lang: 'ar-EG' }) };
+  const attempt = listenFor(pack, 'x');
+  const first = current;
+  first.onerror({ error: 'language-not-supported' });
+  const said = speak('x', { lang: 'tr-TR' });
+  assert.deepEqual(await attempt.result, { ok: false, error: 'aborted' });
+  assert.equal(await said, true);
+  assert.equal(current, first, 'no second recognizer');
+});
+
 function fakeRecorder(t) {
   const previous = globalThis.MediaRecorder;
   t.after(() => { globalThis.MediaRecorder = previous; });

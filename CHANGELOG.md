@@ -6,6 +6,8 @@
 - Restoring a backup shows the course first and reopens Verbuzo for a new course or speaker. An incomplete file cannot silently replace progress. When the app detects damaged lesson records at startup, it checks the device copy before opening.
 - Erasing progress also removes delivered study reminders from the phone. A warning appears if removal cannot be verified.
 
+- Speaking: playing a word while the microphone is open now closes the microphone first, so Verbuzo can't hear and score its own voice. The attempt or recording ends as "Stopped", and what it had heard is not kept. Autoplay stays silent while the microphone is in use.
+- iPhone: two quick taps on a button no longer zoom the page. Pinching, and double-tapping text, still zoom.
 - iPhone: Verbuzo now has its own microphone and voice plugins (`ios/plugins/speech`, based on the Capacitor Community ones; Android keeps those). A speaking attempt that never got an answer no longer cuts off the next one, an input without a sound format no longer reaches the call that would crash the app, the audio session is given back after listening, a phone call reads as "Stopped", and a word cut short can't leave Play all or hands-free waiting. Not tried on a real iPhone yet.
 - Website: erasing all data in one tab no longer lets another open tab write the old lessons back. The other tab drops them and loads again, and it can't replace the progress of whoever starts over (found in Codex's review branch).
 - Keyboards: a key that arrives while Verbuzo is covered, hidden or paused no longer closes the open dialog or reaches the screen underneath (found in Codex's review branch).
