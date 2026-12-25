@@ -520,15 +520,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
     permissions, the microphone closing every time), but no word was recognised there, and calls,
     Bluetooth and other apps' music need a real iPhone.
-  - Reported by App in that check and not fixed yet, in the order to take them: (a) tapping Listen
-    while the microphone is open plays the word into it; (b) two quick taps on the mic zoom the
-    page on iPhone (only the settings panel has a `touch-action` rule); (c) Apple's error 203 "Retry" shows as
-    "Something went wrong" and may mean silence (App's inference: confirm it before mapping it to
-    `no-speech` in `nativeError`); (d) `AVAudioEngineConfigurationChange` is not observed, so a
-    route change may end an attempt only at its time limit (from reading, not seen).
-  - `fix/ios-learning-recovery` (58641a7, 25 December, on top of 8b7450e; restores, reminders,
-    listening questions scored only after playback) came from elsewhere, not this session. It is
-    not reviewed or merged.
+  - The combined candidate blocks Listen, voice previews and autoplay while the microphone is
+    in use. Rapid taps on the mic use touch-action manipulation. Repeat both checks on iPhone.
+    Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
+    mapping it to no-speech in nativeError. AVAudioEngineConfigurationChange is not observed,
+    so test whether a route change ends an attempt only at its time limit.
+  - release/ios-merged-review combines PR 5 through 05545c0 with fix/ios-learning-recovery
+    (58641a7, restores, reminders and listening questions scored only after playback).
+    The earlier Mac results apply to 8b7450e. Check this combined revision before a main merge.
 - While code waits on the working branch, put documentation that is already true on `main` first
   (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
 - Lessons from that round: (1) read a check's output before committing; one push went to the
@@ -614,7 +613,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
-12. Whether to review `fix/ios-learning-recovery` (25 December).
+12. Verify speech, reminders and restore on the combined iPhone candidate (25 December).
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.

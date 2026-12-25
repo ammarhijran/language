@@ -348,6 +348,12 @@ test('controls are at least 48px tall (or wide and tall), the shared design syst
   }
 });
 
+test('rapid mic taps suppress double-tap zoom while preserving pinch zoom', () => {
+  assert.equal(prop('.mic-btn', 'touch-action'), 'manipulation');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /user-scalable\s*=\s*(?:no|0)|maximum-scale\s*=\s*1\b/i);
+});
+
 // ---------- Script text: Arabic and Japanese ----------
 
 /** Specificity (ids, classes/attributes/pseudo-classes, types) of a simple selector list. */

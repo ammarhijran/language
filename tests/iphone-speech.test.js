@@ -195,6 +195,39 @@ function iosSession(t) {
   });
 }
 
+test('iPhone Listen and previews stay silent from the mic tap through the final callback', async t => {
+  iosSession(t);
+  t.after(() => { spoken.length = 0; });
+  const { default: ja } = await import('../js/languages/ja/index.js');
+  let grant, finish;
+  request = () => new Promise(resolve => { grant = resolve; });
+  recognize = () => new Promise(resolve => { finish = resolve; });
+  const onCapture = t.mock.fn();
+  const onNoVoice = t.mock.fn();
+  const say = (slow = false) => speech.sayFor(ja, ja.sampleSentence, { slow, onCapture, onNoVoice });
+  const checks = voiceChecks;
+  const session = listen();
+  assert.equal(await say(), false);
+  await flush();
+  assert.equal(await say(true), false);
+  grant({ speechRecognition: 'granted' });
+  await flush();
+  assert.equal(actions.at(-1), 'start');
+  assert.equal(await say(), false);
+  assert.equal(await speech.previewVoice('こんにちは', enhanced, 1, onNoVoice), false);
+  session.stop();
+  assert.equal(await say(), false);
+  finish({ matches: ['merhaba'] });
+  assert.equal((await session.result).alternatives[0].transcript, 'merhaba');
+  await flush();
+  assert.equal(onCapture.mock.callCount(), 4);
+  assert.equal(onNoVoice.mock.callCount(), 0);
+  assert.equal(voiceChecks, checks);
+  assert.deepEqual(spoken, []);
+  assert.equal(await say(), true);
+  assert.equal(spoken.length, 1);
+});
+
 test('iPhone stops active scoring and private comparisons on loss of focus without a pause', async t => {
   iosSession(t);
   let finish;
@@ -260,6 +293,20 @@ function microphone(t) {
   });
   return { grant: () => allow(), tracks, starts: () => starts };
 }
+
+test('recording blocks model audio while permission is pending and until the clip is closed', async t => {
+  const mic = microphone(t);
+  t.after(() => { spoken.length = 0; });
+  const play = () => speech.speak('こんにちは', { lang: 'ja-JP' });
+  const pending = speech.startRecording();
+  assert.equal(await play(), false);
+  mic.grant();
+  const clip = await pending;
+  assert.equal(await play(), false);
+  URL.revokeObjectURL(await clip.stop());
+  assert.deepEqual(spoken, []);
+  assert.equal(await play(), true);
+});
 
 test('iPhone holds a recording grant through the permission alert and discards a later interruption', async t => {
   const mic = microphone(t);

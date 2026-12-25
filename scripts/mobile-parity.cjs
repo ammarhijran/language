@@ -388,15 +388,24 @@ async function check(browser, os) {
   await p.getByText(/speaking scores usually need internet/).waitFor();
   await setOffline(false);
   const mic = button('Speak now');
+  assert.equal(await mic.evaluate(el => getComputedStyle(el).touchAction), 'manipulation');
+  const checkMicIsolation = async () => {
+    await p.evaluate(() => { mock.voice = null; });
+    await button('Listen').click();
+    await p.getByText('Stop the microphone before playing audio.', { exact: true }).waitFor();
+    assert.equal(await p.evaluate(() => mock.voice), null);
+  };
   await mic.click();
   await p.getByText(/Microphone or speech recognition access is off/).waitFor();
   await p.evaluate(() => { mock.mic = 'pending'; });
   await mic.click();
   await p.waitForFunction(() => !!mock.allow);
+  await checkMicIsolation();
   await button('Next').click();
   await p.evaluate(() => { mock.allow(); mock.mic = 'granted'; });
   await mic.click();
   await p.waitForFunction(() => mock.starts === 1);
+  await checkMicIsolation();
   await p.evaluate(() => { mock.background(); mock.respond(); });
   await mic.waitFor();
   assert.equal(await p.evaluate(() => mock.stops), 1);
@@ -404,11 +413,14 @@ async function check(browser, os) {
   await p.evaluate(() => mock.foreground());
   await button('Record myself').click();
   await p.locator('.recording').waitFor();
+  await checkMicIsolation();
   await p.evaluate(() => mock.background());
   await button('Record myself').waitFor();
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
   await p.evaluate(() => mock.foreground());
+  await button('Listen').click();
+  await p.waitForFunction(() => !!mock.voice);
 
   await go('settings/reminder');
   const toggle = p.locator('#set-group-reminder input[type=checkbox]');

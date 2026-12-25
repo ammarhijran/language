@@ -756,6 +756,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .speak-side { flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .speak-status { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 .mic-btn {
+  touch-action: manipulation; /* Rapid start/stop taps still allow pinch zoom. */
   width: 72px; height: 72px; flex-shrink: 0; border-radius: 50%; border: 0; cursor: pointer;
   background: var(--action); color: var(--action-ink); display: grid; place-items: center;
   box-shadow: 0 6px 18px color-mix(in srgb, var(--action) 35%, transparent);

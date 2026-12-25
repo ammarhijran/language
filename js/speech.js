@@ -389,7 +389,8 @@ function utter(text, { lang, rate, voice }, onFail) {
 // Resolve the dialect, text and native index against the same list. A new
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
-  if (inactive || !ttsSupported()) return Promise.resolve(false);
+  // Drop the tap before starting a lookup. Never queue a word for after Stop.
+  if (inactive || captureBusy() || !ttsSupported()) return Promise.resolve(false);
   comparisonListeners.forEach(stop => stop('voice'));
   if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
@@ -478,7 +479,11 @@ export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
  * pause-chunked text for phrases and a floor on the rate for single words.
  * `onNoVoice(message)` hears about a missing voice (at most every few seconds).
  */
-export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice } = {}) {
+export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice, onCapture } = {}) {
+  if (captureBusy()) {
+    onCapture?.('Stop the microphone before playing audio.');
+    return Promise.resolve(false);
+  }
   const sp = pack.speech(target);
   const go = (v, gen, localOnly = false) => {
     const phrase = slow && v.slow && v.slow !== v.text ? v.slow : null;
@@ -544,10 +549,12 @@ function hasAudioFocus() {
   const doc = globalThis.document;
   return !inactive && !doc?.hidden && doc?.visibilityState !== 'hidden' && doc?.hasFocus?.() !== false;
 }
-export const canPlayRecording = () => hasAudioFocus() && !microphone && !permissionPrompt;
+// Ownership covers permission checks, live input and the final result after Stop.
+const captureBusy = () => !!(microphone || permissionPrompt);
+export const canPlayRecording = () => hasAudioFocus() && !captureBusy();
 
 // Count pending voice lookups and permission prompts as well as live audio.
-export const nativeAudioBusy = () => !!(inactive || microphone || permissionPrompt || interruptNativeSpeech);
+export const nativeAudioBusy = () => !!(inactive || captureBusy() || interruptNativeSpeech);
 function finishPrompt(owner) {
   if (permissionPrompt?.owner !== owner) return;
   permissionPrompt.resume?.();
@@ -585,6 +592,7 @@ function interruptCapture(reason) {
 }
 function beginCapture() {
   interruptCapture();
+  if (!NATIVE) cancelSpeech();
   microphone = new AbortController();
   return microphone;
 }
@@ -744,7 +752,6 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
   if (!Recognition) {
     return { result: Promise.resolve({ ok: false, error: 'unsupported' }), stop() {} };
   }
-  cancelSpeech();
   const r = new Recognition();
   r.lang = lang;
   r.interimResults = false;

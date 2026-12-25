@@ -21,6 +21,7 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
+- Tap Listen and Slowly while waiting for microphone access, while speaking and while recording your own voice. No example should play. Stop the attempt and wait for the result, then confirm Listen works. Tap the microphone twice quickly and check that the page stays at the same scale. Pinch zoom must still work.
 - Say a word and check that it is recognised and scored: the simulator check of 25 December could not (Apple's service answered "Retry").
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
