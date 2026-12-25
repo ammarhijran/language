@@ -530,6 +530,10 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
     safeguards from `27d6edd`, and recovery work from `58641a7` (restores, reminders and
     scoring after playback). See [the verification record](docs/mobile-parity.md#verification-record-for-afe3a68).
     The follow-up merge includes `06f371c`. Repeat the Mac and device checks on this revision.
+- The close of a speech engine is asynchronous. Marking a permission dialog as open before
+  that wait allowed the app to request audio after losing focus. Check focus again when
+  release finishes. Set the prompt flag only for the actual microphone request. Keep the two
+  cases in `tests/iphone-speech.test.js` separate, including an interruption with no blur event.
 - When a browser test times out, retain the failed log and replay the same course, width,
   text size and revision in isolation. With nine jobs running together, Arabic at 320 px XL
   timed out waiting for `.cloze-sentence .gap-blank` in `/practice/cloze/all`. All 383 screens

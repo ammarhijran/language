@@ -20,14 +20,15 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 | Packaged screens | The iOS and Android bundles matched on 15 screen pairs in Chromium and again on 15 pairs in WebKit. Each comparison used one engine for both bundles. |
 | WebKit walkthrough | All 1,566 screens passed across the four courses. Turkish covered 417 screens. Ukrainian, Japanese and Arabic covered 383 each. |
 | Narrow Arabic layout | During concurrent checks, one 320 px XL run timed out waiting for the missing-word exercise. With the same code and settings, all 383 screens passed in isolation. The cause remains unconfirmed. |
-| Android | CI and the Android app workflow passed. Local checks on `8ec4bd9` used the same app files and passed debug assembly, unit tests, release manifest and resource processing, APK signature verification and ZIP integrity checks. |
+| Hosted checks | CI, the Android app workflow and the [iOS simulator job](https://github.com/ammarhijran/language/actions/runs/51796413181) passed on `afe3a68`. |
+| Android | Local checks on `8ec4bd9` used the same app files and passed debug assembly, unit tests, release manifest and resource processing, APK signature verification and ZIP integrity checks. |
 | Apple devices | The initial report on `8b7450e` was withdrawn after a follow-up simulator check found an early microphone shutdown. |
 
 ### iPhone audio follow-up
 
 The simulator at `10f19cd` confirmed the playback and double-tap changes. It also showed that input could close about two seconds after a spoken word while the mic button stayed red. The merge with `06f371c` releases the iOS speech engine before starting recognition or recording. All 206 focused checks passed, including the Swift replay with simulated audio. The exact combined revision still needs a Mac run, input timing checks and recognition on a real iPhone.
 
-The browser checks use simulated speech and native services. See the [iOS beta checklist](IOS-BETA.md) for permissions, physical audio and device testing.
+At `ec57f91`, leaving during voice release cancels the attempt before any microphone request. All 735 unit tests passed, including the Swift replay. Chromium and WebKit each matched all 15 Android and iPhone screen pairs. The browser checks use simulated speech and native services. See the [iOS beta checklist](IOS-BETA.md) for permissions, physical audio and device testing.
 
 ## Local verification
 

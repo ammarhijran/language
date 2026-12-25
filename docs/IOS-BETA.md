@@ -22,6 +22,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
+- Play a word, tap Record and switch away immediately, before the permission prompt appears. Returning must leave the microphone off until you tap Record again. Repeat with a real system permission alert. A prompt that is still active should let you finish granting access.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
