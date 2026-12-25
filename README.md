@@ -16,7 +16,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 ### Getting around
 - **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, already learned, language, sync, tips). Settings open from the top bar. On wide screens such as an iPad the tabs become a side menu.
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
-- **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
+- The **Phrasebook** groups about 400 entries into 33 situations in Ukrainian, Japanese and Arabic. Turkish has 450 entries in 37 situations. Search, switch between polite and everyday speech (MSA and Egyptian in Arabic), or use **Show** for large text. ★ favourites are included in manual sync.
 - **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
 - **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Appearance).
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
@@ -45,8 +45,8 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 
 ### Vocabulary
 - **77 topics per language (87 in Turkish), chosen by everyday frequency**, in three groups:
-  - **Words** (44 topics, 781-913 words): Essentials, Numbers, People & Family, Food & Drink, Time & Days, Colors & Descriptions, Places & Travel, Home & Things, Body & Health, Common Verbs, Questions & Little Words, Nature & Animals, More Everyday Verbs, Daily Routine, Feelings & Opinions, Shopping & Money, Connecting Words, Work & Study, Months & Dates, Family & Relationships, Clothes, Free Time & Hobbies, Countries & Languages, Weather, Fruit/Vegetables & Groceries, Doctor & Pharmacy, Phone & Internet, Around Town, Kitchen & Cooking, Jobs, Animals, School & Study, Money & Bank, Eating Out, Sports & Fitness, Arts & Entertainment, Personality & People, More Useful Verbs, Housework & Repairs, Cars & Driving, Holidays & Celebrations, News & Media, Landscape & Environment and More Describing Words. Turkish adds six more: Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail.
-  - **Phrases** (31 situations, about 355 ready-to-use sentences): Small Talk, Café & Restaurant, Shopping, Getting Around, Making Plans, Reactions, Problems & Help, Polite Requests, Language Help, Introducing Yourself, At Someone's Home, Wishes & Occasions, Doctor & Pharmacy, Phone & Messages (including real texting forms), Hotel, Emergencies, Trains/Planes/Taxis, At Work, Opinions, Friends & Compliments, At a Restaurant, Renting & Home, Bank/Post & Paperwork, Airport & Border, Problems & Complaints, Feelings & Support, Handy Extras, Sightseeing & Tickets, Dates/Times & Appointments, Hairdresser/Repairs & Services, Getting to Know People. Turkish adds four: At the Market & Bakery, Talking About the Weather, Around the House and On the Road.
+  - **Words** (44 topics with 781-795 entries, or 50 topics with 1,033 entries in Turkish) covers Essentials, Numbers, People & Family, Food & Drink, Time & Days, Colors & Descriptions, Places & Travel, Home & Things, Body & Health, Common Verbs, Questions & Little Words, Nature & Animals, More Everyday Verbs, Daily Routine, Feelings & Opinions, Shopping & Money, Connecting Words, Work & Study, Months & Dates, Family & Relationships, Clothes, Free Time & Hobbies, Countries & Languages, Weather, Fruit/Vegetables & Groceries, Doctor & Pharmacy, Phone & Internet, Around Town, Kitchen & Cooking, Jobs, Animals, School & Study, Money & Bank, Eating Out, Sports & Fitness, Arts & Entertainment, Personality & People, More Useful Verbs, Housework & Repairs, Cars & Driving, Holidays & Celebrations, News & Media, Landscape & Environment and More Describing Words. Turkish adds six more: Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail.
+  - **Phrases** (31 situations with 354-356 entries, or 35 situations with 405 entries in Turkish) covers Small Talk, Café & Restaurant, Shopping, Getting Around, Making Plans, Reactions, Problems & Help, Polite Requests, Language Help, Introducing Yourself, At Someone's Home, Wishes & Occasions, Doctor & Pharmacy, Phone & Messages (including real texting forms), Hotel, Emergencies, Trains/Planes/Taxis, At Work, Opinions, Friends & Compliments, At a Restaurant, Renting & Home, Bank/Post & Paperwork, Airport & Border, Problems & Complaints, Feelings & Support, Handy Extras, Sightseeing & Tickets, Dates/Times & Appointments, Hairdresser/Repairs & Services, Getting to Know People. Turkish adds four: At the Market & Bakery, Talking About the Weather, Around the House and On the Road.
   - **Talk like a local** (2 topics, 45 entries): everyday spoken forms and slang - Turkish *naber, kanka, aynen*; Ukrainian *норм, класно*; Japanese *やばい, マジで, めっちゃ*; Egyptian Arabic *يلا، خلاص، معلش*.
   Most entries have an example sentence and a usage note.
 - **Trip essentials** in the Phrasebook: the 37-41 things to be able to say first (hello, thank you, “I don’t understand”, “Where is the toilet?”, “How much is this?”, “I need a doctor”…), gathered from all topics - to learn as a short crash course, practise or play hands-free.
@@ -137,6 +137,7 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
   - tips on surprising letters (c, ç, ğ, ı, ö, ş, ü, j)
 - **Speak & score:** say a word into the microphone. Speech recognition transcribes it, the app gives you a score, and the letters you missed are highlighted with tips. Scoring is word-aware: saying a different word (or the opposite, like *anlıyorum* for *anlamıyorum*) never counts as right, while valid spellings and homophones (多分/たぶん, hala/hâlâ, Egyptian spellings) do.
 - **Record yourself** and hear your attempt played straight after the voice’s version.
+- **While the mic is open**, automatic examples stay silent. Tap **Listen** or **Slowly** to discard the attempt and hear the example. Starting a new attempt stops the example. To keep your answer for scoring on iPhone, tap the mic again when you finish speaking.
 - **Speak (pronunciation lab):**
   - **Alphabet:** every letter (or kana) with its sound and an example word, plus the letter and rule quizzes
   - **Sounds:** guides to ı, ö, ü, ğ, the tapped r, double consonants, word stress and vowel harmony
@@ -147,15 +148,18 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
 
 ## Running it
 
+The development server needs only Node. For the full checks, use Node 22.12 or newer, run `npm ci` and follow the [Playwright setup](docs/mobile-parity.md#local-verification). The check runner prints a new log directory for each run. It groups browser checks to limit contention. Run the WebKit checks separately.
+
 ```bash
 npm start        # serves the website at http://localhost:8000 (no install needed)
-npm test         # unit tests (Node 22+)
+npm test         # unit tests, including the iOS speech replay when swiftc is available
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build an offline comparison page with ten clips and three speeds
-bash scripts/checks.sh   # all of the checks below and npm test, side by side (about 5 minutes)
-npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
-                 #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
+bash scripts/checks.sh   # unit tests, smoke at two sizes, parity, monkey and word layout
+npm run smoke    # Chromium walkthrough of all four courses (needs Playwright)
+SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic at the narrowest test width
+MOBILE_BROWSER=webkit npm run smoke                # all four courses in WebKit
 npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
@@ -182,13 +186,13 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 ### Getting a build
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
-- **iOS:** every push compiles the app for the iOS Simulator to prove it builds. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
+- **Android** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs on `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
+- **iOS** checks queue an unsigned simulator build and two launches on a Mac runner. To install on an iPhone, use Xcode or the [internal TestFlight guide](docs/IOS-BETA.md).
 
 ### Running on your phone yourself
 
 ```bash
-npm install
+npm ci
 npm run cap:sync          # copies the web app into android/ and ios/
 npm run android:open      # opens Android Studio → press Run with your phone plugged in
 npm run ios:open          # opens Xcode (Mac only) → pick your iPhone → Run
@@ -247,7 +251,7 @@ js/languages/tr/ uk/ ja/ ar/   language packs: vocab.js (core), more.js (everyda
                                phonetics; feminine.js (uk, ar: what a woman says)
 js/languages/index.js, meta.js loads the pack being learned · generated names and counts of all packs
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
-scripts/                       serve.js (npm start), checks.sh (every check at once), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
+scripts/                       serve.js (npm start), checks.sh (grouped local checks), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
                                wordbreak.mjs (npm run words), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```

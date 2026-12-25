@@ -12,6 +12,19 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 | Reminders | Local schedule for up to two weeks, tap to review, cancel in Settings | Delivery time depends on notification permissions, focus modes and battery policy. Android uses inexact alarms. |
 | Progress | Local storage mirrored to Capacitor Preferences. Code or file transfer merges after preview. A full backup replaces data only after confirmation. | Each OS supplies the share sheet, destinations, cache retention and optional device backups. |
 
+## Verification record for `afe3a68`
+
+| Check | Evidence |
+| --- | --- |
+| Unit tests | All 732 passed, including the Swift replay against simulated audio. |
+| Packaged screens | The iOS and Android bundles matched on 15 screen pairs in Chromium and again on 15 pairs in WebKit. Each comparison used one engine for both bundles. |
+| WebKit walkthrough | All 1,566 screens passed across the four courses. Turkish covered 417 screens. Ukrainian, Japanese and Arabic covered 383 each. |
+| Narrow Arabic layout | During concurrent checks, one 320 px XL run timed out waiting for the missing-word exercise. With the same code and settings, all 383 screens passed in isolation. The cause remains unconfirmed. |
+| Android | CI and the Android app workflow passed. Local checks on `8ec4bd9` used the same app files and passed debug assembly, unit tests, release manifest and resource processing, APK signature verification and ZIP integrity checks. |
+| Apple devices | The earlier Mac run covered `8b7450e`. At this checkpoint the combined revision still needed a Mac run and a real iPhone recognition check. |
+
+The browser checks use simulated speech and native services. See the [iOS beta checklist](IOS-BETA.md) for permissions, physical audio and device testing.
+
 ## Local verification
 
 Run `npm run check:mobile` to build once, package both phone interfaces and compare them locally. Set `PARITY_SHOTS` to a directory for the Android and iPhone screenshots. The check uses synthetic profiles and does not sign or upload an app.
@@ -26,7 +39,8 @@ For a second rendering check, run `npx playwright install webkit` followed by `M
 - The device-size checks compare route labels, tab targets, palette and horizontal fit. They change theme and language, reload offline with a network voice selected, exercise both Arabic voice controls, interrupt recording and scoring, check notification denial and cancellation, merge encrypted codes in both directions, reload an iPhone profile after a simulated WebView quota error and retry an erase after simulated native storage failure. They also block each progress store in turn during an interrupted erase, fit the lesson header at five window sizes with extra-large text and press Android Back while the app is paused. A key pressed while either app is covered, hidden or paused must leave Settings open.
 - After the merge, both apps use the same test clock, records and 390 by 844 viewport. The script compares 15 pairs of PNGs byte for byte, including the saved phrase list, full-screen Show mode, Arabic audio, offline audio, display settings, reminders, all four setup steps after erase and all five tabs. A mismatch fails the run and identifies the screen. This compares the two packaged apps using one browser engine. Native font rendering, safe areas and permission sheets still need phone checks.
 - Use `PARITY_SHOTS=/tmp/verbuzo-screens npm run parity` to retain the pairs as `ios-<screen>.png` and `android-<screen>.png`. The original-size captures are in `devices/`. Set `SMOKE_CHROMIUM` to use an installed Chromium executable.
-- `npm run smoke` walks the website in all four languages. `node scripts/voice-smoke.cjs` checks the separate [voice comparison clips](voices.md).
+- `bash scripts/checks.sh` runs unit tests, both smoke sizes, package parity, random navigation and word layout. It prints a unique log directory under `CHECK_LOGS` or the temporary directory. Check the exit status and each failed log. To isolate the narrow Arabic case, run `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar` on the same revision.
+- `npm run smoke` walks the website in all four languages. Use `MOBILE_BROWSER=webkit npm run smoke` for a separate WebKit pass. `node scripts/voice-smoke.cjs` checks the [voice comparison clips](voices.md).
 
 ## Device checks
 
@@ -34,9 +48,9 @@ Use a test profile with synthetic progress on each phone. Use the [iOS beta guid
 
 1. Launch after installation in light and dark modes. Check the launch mark, safe areas and bottom tabs in both orientations. Enable Reduce Motion, try extra-large text, then check persistent theme and readable status icons after relaunch.
 2. Download a voice, set a speed and try normal and slow playback in each course. Check both Arabic varieties, speaker and headphones. Try a lesson and Read & Listen in airplane mode.
-3. Open Practice > Speak. Deny microphone access, then grant it in system settings. Tap Next during listening. Repeat with Record myself, switch apps, lock the screen, or interrupt with a call. Verify that the mic indicator goes out, an interrupted clip never plays, and a fresh attempt works. Repeat in a long reading exercise. Try switching apps during permission approval and starting a fresh attempt immediately afterward. Native start events carry no session ID. Verbuzo stops an unexpected start while idle and leaves a newly requested session alone. Verify this timing on each device.
+3. Open Practice > Speak. Deny microphone access, then grant it in system settings. Tap Next during listening. Repeat with Record myself, switch apps, lock the screen, or interrupt with a call. Verify that the mic indicator goes out, an interrupted clip never plays, and a fresh attempt works. Repeat in a long reading exercise. Try switching apps during permission approval and starting a fresh attempt immediately afterward. Native start events carry no session ID. Verbuzo stops an unexpected start while idle and leaves a newly requested session alone. Verify this timing on each device. Tap Listen during recording and check that the attempt ends before playback. In the reverse order, the mic should silence the word. An automatic example must leave the mic running.
 4. Enable a reminder and change the time twice. On Android, confirm that enabling study reminders does not ask for special exact-alarm access. Restart the phone and check for one reminder at the last chosen time, allowing for operating system delays. Tap it to open Review, then turn reminders off and check for fresh notifications the next day. Previously delivered notifications can remain in the notification center.
-5. Save a different word on each device. Exchange encrypted codes both ways. Verify both words and each device's own settings survive a restart. Share a backup through the system sheet, try cancellation, then import only into a disposable profile. Check that an erased test profile has no reminders or saved progress.
+5. Save a different word on each device. Exchange encrypted codes both ways. Verify both words and each device's own settings survive a restart. Share a backup through the system sheet, try cancellation, then import only into a disposable profile. Erase the test profile. Confirm that both pending and delivered study reminders disappear along with saved progress. Other notifications should remain. If the device cannot confirm cleanup, look for a warning.
 
 ## Recovery and transfer limits
 

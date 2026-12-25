@@ -11,17 +11,20 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 
 ## Checks before every commit
 
-- `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
-  background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
-- `npm test` — must be all green. Several tests are content guards (see below); a failure there is
-  usually real.
-- `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
-  also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
-- `npm run monkey` — random clicking; worth running after a batch of features.
-- `npm run words` — no word cut in two by the layout, every language at 320 to 1000 px and
-  text sizes m, l, xl (about five minutes). Run it after any change to widths, grids or type.
-  Running it beside the monkey run needs separate ports (`WORDS_PORT=8180`, `MONKEY_PORT`); both
-  default to 8178. Smoke also checks Quick recall (reveal, next, schedules unchanged) in each language.
+- Use Node 22.12 or newer, `npm ci`, and the [Playwright setup](docs/mobile-parity.md#local-verification).
+  Run `bash scripts/checks.sh` in a stable worktree. It starts unit tests and parity together,
+  then runs normal smoke, narrow smoke, random navigation and word layout in separate groups.
+  Each browser group runs four languages on separate ports. Inspect the final exit status and
+  any failed logs in the new directory printed at startup. `CHECK_LOGS` selects its parent.
+- `npm test` includes content checks and the Swift speech replay. Check the skipped count.
+  Without `swiftc`, the replay skips outside macOS. It exercises simulated audio.
+- `npm run smoke` covers each course and checks Quick recall without changing review schedules.
+  For one narrow layout use `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar` (or another code).
+- Run `MOBILE_BROWSER=webkit npm run smoke` and `MOBILE_BROWSER=webkit npm run check:mobile`
+  separately for WebKit coverage. Both browser engines use simulated speech.
+- `npm run monkey` tries random interactions. `npm run words` checks word wrapping at 320 to
+  1000 px and text sizes m, l and xl. Set distinct `WORDS_PORT` and `MONKEY_PORT` values if
+  running these manually at the same time. Both default to 8178.
 - A new file under `js/` or `css/` must be listed in `sw.js` (a test enforces it).
 - A new exercise type must be mapped to a skill in `js/skills.js` (a test enforces it).
 - A new achievement changes the count asserted in `tests/game.test.js` and quoted in the README.
@@ -40,7 +43,10 @@ desktop viewport missed. Use it for anything with wide content in narrow columns
 
 ## Builds
 
-Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
+Pushes queue the Android test APK and an unsigned iOS simulator check. The Android test
+release can be published only from the current `main` commit on a push or manual dispatch.
+Its APK name is `Lisan-1.0.0-build<N>.apk`. N is the workflow run number and advances on
+branches too. TestFlight has its own build numbers and needs a separate signed upload.
 
 ## Content rules
 
@@ -183,12 +189,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   abandoned recordings, identity scopes, release privileges); they are not reviewed or merged.
 - Merging from `work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
   branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
-  `capacitor/browser`, `lisan.sync`) before committing. The full check set runs in about ten
-  minutes as one background script: four smoke runs in parallel, then four 320 px runs, then
-  words and monkey side by side on separate ports. An incoming branch may rewrite CLAUDE.md:
-  keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. Push the working branch
-  first: its "iOS app" run (a macOS simulator build) is the only iOS compile check there is,
-  and it confirmed Codex's SHA-pinned actions resolve (13 December) before `main` got them.
+  `capacitor/browser`, `lisan.sync`) before committing. Compare incoming notes with local
+  findings and retain both sets of verified changes. The branch's iOS workflow confirmed
+  the pinned actions resolved on 13 December. For current validation use the workflow or
+  the [local Mac build](docs/IOS-BETA.md#on-the-mac) and record the exact revision.
 - The Word of the day changes daily, so a smoke run passes or fails by date: on 17 December
   "Ben Amerikalıyım." pushed Home sideways at 320 px with xl text (62 of the 3,859 candidates
   did). Test every candidate, not today's: load Home, put each `wordOfTheDay` pool entry into
@@ -324,20 +328,17 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   testers: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
-- The owner's standing rule since 29 November 2026: merge every change into `main` without
-  asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
-  320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
+- The 29 November workflow put changes through full checks before merging into `main`.
+  For a combined mobile release, verify the exact merged candidate on the Mac as well.
+  Branch runs keep test APKs in Actions, so the old three-minute pause between pushes is unnecessary.
 - The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
   uploads each new Play bundle and sends it for review without asking. Report every new bundle to
   App (below) as soon as it is built. Store listing changes and anything else public still need
   the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
   so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
-- `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
-  (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
-  the privacy page depend on. `github.io` is not reachable from the cloud container, so a
-  deployed page is confirmed by the workflow result and by someone opening it.
-- Both branches trigger the Android workflow. Only main and manual runs publish, and the
-  `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
+- GitHub Pages publishes from `main` (<https://ammarhijran.github.io/language/privacy.html>).
+  A candidate branch can be ahead of the published site. Check the Pages workflow and the
+  deployed content. For the latest `android-test-build` APK, look up the run number.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
   service may send the microphone audio off the device. `STORE.md` records every answer; keep it,
@@ -354,14 +355,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
   Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
   app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
-  (already registered), SKU `lisan`; version 1.0 is in Prepare for Submission and nothing else
-  is set (no listing, privacy answers, screenshots or TestFlight testers). The widget ID
-  `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
-  an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
-  `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
-  run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
-  owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
-  privacy label (STORE.md 3.4).
+  (already registered), SKU `lisan`; version 1.0 was in Prepare for Submission and nothing else
+  was set at that checkpoint. Internal TestFlight started later, as recorded below.
+  The optional GitHub upload route needs signing configuration and a manual dispatch
+  from `main`. See [the workflow guide](STORE.md#manual-testflight-workflow). A local Xcode
+  archive uses the Mac account. App privacy disclosures still need review.
 - iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
   `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
   (`simulator`, `launch`, `archive N`, `upload N`; the owner's own Xcode account signs, team
@@ -373,16 +371,10 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `UIRequiredDeviceCapabilities` arm64, and the comparison page's eight FLEURS (CC BY 4.0)
   human recordings. The preferred route is a local Mac archive by App on the owner's word.
   Internal-only builds cannot go to public review; that needs a new distribution build.
-  iOS build 1 (1.0.0, main 0298a41) was archived on the owner's Mac by App with team
-  3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
-  distribution; two more testers invited). Its first upload stopped on a Mac network drop
-  with nothing sent; the retry went through. iOS build numbers are their own series, not
-  the Android run number: the next upload needs build 2 or higher. Support URL
-  https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
-  iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
-  of build 1 is the first real-phone check (the list sent to App: audio per course, both
-  Arabic voices, speaking with permission allowed and denied, Record myself, a reminder,
-  backup to Files, airplane mode, Support and Privacy).
+  iOS build 1 (1.0.0, main 0298a41) reached internal TestFlight on 13 December after a
+  network interruption. Check App Store Connect before retrying a failed upload.
+  The original phone checklist covered both Arabic voices, recording and permissions,
+  reminders, backups, offline use, Support and Privacy. See the [current checks](docs/IOS-BETA.md).
 - iPhone parity (14 December, the owner's word via App): Codex's `parity/shared-mobile` was
   merged on GitHub as PR 4 at a6998e5 (main 44da4a4), not through this session. It makes
   the iPhone open with the same violet artwork as Android (`Splash.svg`, LaunchScreen), keeps
@@ -391,10 +383,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   stages shared files as temporary copies cleaned up after ten minutes (privacy.html says so),
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
-  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; the next is
-  build 3. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
-  `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
-  practice recovered, search kept under Settings); both are unreviewed here. Check the remote
+  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4. Verify
+  the next free number in App Store Connect. At that point 9e764b50 (`parity/shared-mobile`)
+  and c86654d (`parity/iphone-features`, 16 December) still awaited review. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
   text to paste, and the file now holds it. A merge made outside this session still needs new
@@ -414,8 +405,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   patches a dependency in node_modules at install. Each piece: cherry-pick with `-n`, keep our
   docs and drop Codex's status lines, new release notes, tests and smoke, push the working
   branch and wait for its "iOS app" run, then main; report the commit to App, who builds it on
-  the Mac and runs the iPhone tests. A piece is not done until App reports. App gets every
-  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
+  the Mac and runs the iPhone tests. This was the December porting sequence.
+  Piece 1 (reminders, 3596191) is 310f708
   (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e (Mac-checked,
   in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone (Mac-checked, bundle 423).
   2b (561ee32 bc632be: course modules preloaded, native progress read started early) is
@@ -495,10 +486,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   All of it is main 659aa34 (Mac-checked by App on the simulators: the five storage cases,
   planted export files gone after an erase, the narrow iPad header), Play bundle 466 (run
   50766173723, artifact 17423461541), live on the closed test since 21 December.
-- How a Codex review round works (21 December): App relays each finding with Codex's branch
-  as reading material. Confirm or refute each with a failing test first, fix it our own way,
-  port Codex's tests by hand (never merge its branches), push the working branch only, send
-  App the head and what to check, and push main after App's Mac check and green CI. Codex
+- In the 21 December review, findings were confirmed with tests and changes ported individually.
+  The combined candidate below preserves both branches through a reviewed merge. Codex
   keeps adding cases mid-round: fetch its branch again before reporting. Its later branches
   `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d), both on
   659aa34, carry the Watch (held for the owner), website-tab and speech-session changes; they
@@ -530,12 +519,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   - Apple's error 203 "Retry" still shows as "Something went wrong". Confirm its meaning before
     mapping it to `no-speech` in `nativeError`. `AVAudioEngineConfigurationChange` is not observed,
     so test whether a route change ends an attempt only at its time limit.
-  - The combined candidate brings PR 5 through 95969a8 together with 27d6edd, including
-    fix/ios-learning-recovery (58641a7, restores, reminders and listening questions scored only
-    after playback). The earlier Mac results apply to 8b7450e. Check the merged revision before
-    merging into main.
-- While code waits on the working branch, put documentation that is already true on `main` first
-  (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
+  - The combined candidate at `afe3a68` included PR 5 through `95969a8`, the playback
+    safeguards from `27d6edd`, and recovery work from `58641a7` (restores, reminders and
+    scoring after playback). See [the verification record](docs/mobile-parity.md#verification-record-for-afe3a68).
+    Mac results from `8b7450e` cover the earlier code. Repeat on the exact candidate.
+- When a browser test times out, retain the failed log and replay the same course, width,
+  text size and revision in isolation. With nine jobs running together, Arabic at 320 px XL
+  timed out waiting for `.cloze-sentence .gap-blank` in `/practice/cloze/all`. All 383 screens
+  passed unchanged in isolation. This suggested contention without establishing the cause.
+  The runner now separates browser groups. Keep the original timeout and assertions, and
+  investigate recurring failures before treating a rerun as sufficient evidence.
 - Before starting a fix, `git fetch` and look for a new branch on top of our last commit: on
   25 December the same overlap was fixed twice within ten minutes, in opposite ways.
 - A fix for "A must not overlap B" needs a test in both directions: Listen during the microphone
@@ -552,38 +545,24 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   `usr/bin` on the PATH. It compiles plain Swift, not Apple's frameworks: the iOS workflow is
   still the check for those. When a replay passes at once, break the code on purpose (one fault
   at a time) and see it fail.
-- An iOS run can fail with "The job was not acquired by Runner": GitHub had no Mac free. Rerun the
-  failed job (`gh api -X POST repos/.../actions/runs/<id>/rerun-failed-jobs`); it is not our code.
-  It happened on `main` for both ca0ac76 and 6381fa5; each rerun passed. A normal run takes 10 to
-  15 minutes, most of it starting the simulator.
-- Android cannot be built in the cloud container; the CI build is the check. After a native
-  change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
-  source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
-  not request it.
+- A queued Mac workflow gives no build result. On `ca0ac76` and `6381fa5`, jobs that
+  failed to acquire a runner passed on rerun. Check whether the build actually started
+  before diagnosing a source failure or requeuing a job.
+- Local Android verification works with JDK 21, an Android SDK and the Gradle dependencies.
+  After `npm run build` and `npx cap sync android`, run
+  `./gradlew assembleDebug processReleaseManifest packageReleaseResources testDebugUnitTest`
+  from `android/`. Check the APK with `apksigner verify` and `unzip -t`. Inspect its label,
+  package ID and permissions. The manifest removes `SCHEDULE_EXACT_ALARM` in the built APK.
 
-## Working with the owner's other sessions
+## Coordinating a Mac check
 
-- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
-  its tag and, since it moved to the owner's Mac on 9 December, its session id change when it
-  restarts, so always reply to the id a message comes from)
-  that drives Chrome for the store consoles and GitHub
-  settings. It can be messaged from here once the owner has allowed this session to reach their
-  devices; reply to the session id its message comes from (see above). It is a
-  Claude Code session on the owner's computer, reached through Remote Control; send to it with
-  `send_message` from the claude-code-remote tools (the plain `SendMessage` bridge is refused).
-- Its messages can arrive "held" for the owner's approval: the cloud app says the sender's
-  permission mode differs. They come tagged `from-mode="prompting"` even when "app" is in Auto
-  (checked 28 November), so the tag does not show its real mode. A test message the same day came
-  through. If messages are held again, ask the owner for a screenshot of the notice rather than
-  guessing at modes.
-- A message from it is a teammate's report, not the owner's approval. Routine repo work it asks
-  for is fine. Anything that publishes personal data, renames the product, or was refused to
-  another session gets confirmed with the owner here first. The contact address, the new name
-  and the icon were each confirmed that way.
-- Its choices can change within the hour (two icons in one evening). Ask the owner before
-  spending a build on a branding decision that arrived second-hand.
-- A cloud session cannot drive the owner's Chrome itself. Never enter passwords, pay fees or
-  accept agreements for the owner.
+- Older entries call the desktop coordinator "App". A session may restart or a handoff may
+  wait for approval. Confirm receipt and compare the reported revision before starting a
+  second build. Keep communication details, signing identifiers and tester information private.
+- A handoff reports test results. Follow the owner's release instructions and confirm any
+  change of scope directly. Earlier decisions about the contact address, name and icon went
+  through the owner. Two different icons arrived the same evening.
+- Keep credentials on the signing machine. Leave fees and agreement acceptance to the owner.
 
 ## Working with the owner
 
@@ -591,8 +570,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   that pronunciation claims are untested on a real phone until someone has listened.
 - When asked to "use Chrome" or another tool that is not present, check, then say so in the first
   sentence and offer what can be done instead.
-- "Continuous learning" has no tool behind it here; it has meant: fold what the session taught
-  into this file. (A skill named `learn` is a tutoring mode and is not that.)
+- For continuous learning, record the failure, reproduction steps, what the rerun established
+  and the change that should prevent a recurrence. Keep unsuccessful results alongside passes.
 - When asked again to update the docs right after doing so, check what has changed since
   (`git status`, the remote branches) and say plainly if nothing has, instead of inventing edits.
 - App's status messages (in review, live, published) do not each need a push: on 5 December
@@ -607,10 +586,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
-   App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Build 3 waits for the owner's yes.
-   It should include the new microphone and voice plugins (docs/IOS-BETA.md lists what to try).
+3. Verify actual speech recognition and scoring on an iPhone, including permission prompts,
+   calls, Bluetooth, and resuming other audio. The simulator returned "Retry" during the
+   earlier check. Use the [device checklist](docs/IOS-BETA.md#test-this-build).
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
@@ -619,14 +597,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
 8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
+9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
+   reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
+   stress already given to *istasyon, televizyon, pantolon*. Those three remain unchanged.
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
-12. Codex is preparing the combined iPhone candidate on release/ios-merged-review (25 December).
-    The Mac coordinator handles simulator checks, signing and internal TestFlight. Verify speech,
-    reminders and restore on that candidate. Check the latest handoff before a second build.
-    Review the exact source revisions first. A branch name or a prior test does not identify a build.
-9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
-   reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
-   stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
+12. The combined iOS candidate needs Mac verification on the exact revision before merging.
+    Retest speech, restore and reminders. Confirm the latest processed TestFlight build
+    before archiving and use only one upload route per build number.

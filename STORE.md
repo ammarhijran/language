@@ -1,6 +1,6 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-This repository contains store assets and the source for a TestFlight candidate. Apple still needs a signed build, correctly configured app record and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
+This repository contains store assets and the source for a TestFlight candidate. Before distribution, verify the existing app record, the signed build and the disclosures for the intended audience. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
 
 | Prepared | Where |
 | --- | --- |
@@ -24,7 +24,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (25 December 2026):**
 
 - **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 466 (1.0.0) is live there since 21 December; build 474 was sent for review on 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 and 2 (13 and 14 December); build 3 waits for the owner's yes. The store page, privacy answers and public review are still to do.
+- The **App Store** record exists and the Apple Developer membership is active (3.1). Internal TestFlight received builds 1 and 2 on 13 and 14 December. Check the latest processed build in App Store Connect before reserving another number. The store page, privacy answers and public review are still to do.
 
 **New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -150,13 +150,13 @@ Additional checks for the release team
 - On a disposable profile, open and cancel the backup preview, then test restoring a known backup. Full imports replace local progress. Never attach backups, sync codes or recordings to a bug report.
 - Check local notification time, disabling reminders and switching between the four courses. Compare the Standard and Egyptian Arabic settings independently. The offline reviewer page does not change the voices installed on a phone.
 
-#### iOS: automatic uploads
+#### Manual TestFlight workflow
 
 The alternative **iOS → TestFlight** workflow runs only on manual dispatch. The Mac and GitHub routes are alternatives. Use just one for each version and build pair.
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
-2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Use only a trusted, reviewed branch from this repository.
-3. Enter a fresh build number between 1 and 9999. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` and verify its exact commit against the tested revision. The job only runs on `main`.
+3. Enter an unused build number from 2 to 9999 above the latest upload. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 

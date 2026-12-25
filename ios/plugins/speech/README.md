@@ -13,6 +13,10 @@ What they correct:
 - A phone call or leaving the app ends the attempt. The end of an interruption does not.
 - A text cut short is answered at once, and a late report about it cannot answer for the next.
 
+A playback tap discards an open speaking attempt. On iOS, `stop` acknowledges that input has closed. The final transcript can arrive later and must never score the discarded attempt. If that acknowledgement fails or takes more than two seconds, the requested word stays silent. Automatic examples skip playback while the microphone is in use, including permission checks. Starting a new attempt also stops ongoing playback.
+
+The [iPhone speech tests](../../../tests/iphone-speech.test.js) exercise both directions and delayed callbacks. Check actual recognition, calls and audio route changes using the [device checklist](../../../docs/IOS-BETA.md#test-this-build).
+
 `capacitor.config.json` lists the iPhone's plugins under `ios.includePlugins`. A new Capacitor
 plugin must be added there too (`tests/ios-speech.test.js` checks). The same test replays both
 files against stand-ins for Apple's audio wherever a Swift compiler is installed.

@@ -4,26 +4,29 @@ The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing 
 
 Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
+## Before signing
+
+Record the tested revision, simulator model, OS, build configuration and result together. The [combined check record](mobile-parity.md#verification-record-for-afe3a68) distinguishes the earlier simulator run from the merged candidate. Repeat the Mac checks on the exact revision selected for release. Browser comparisons and a Swift replay with simulated input cannot establish recognition on a real iPhone.
+
 ## On the Mac
 
 Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
-Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
+Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:mobile` to compare both bundled interfaces. Inspect the app in Simulator to check the native WebView. Both wrappers disable web inspection and native logging.
 
 ## Test this build
 
 - Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should leave the current progress unchanged.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
-
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
 - Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. Pinch zoom and double-tapping plain text should still work.
-- Say a word and check that it is recognised and scored: the simulator check of 25 December could not (Apple's service answered "Retry").
+- On a physical iPhone, say a word and verify the transcript and score. On 25 December, Apple’s service returned "Retry" on the simulator at `8b7450e`. Record a recurring error with its code and the selected language. Keep audio and personal transcripts private.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.
