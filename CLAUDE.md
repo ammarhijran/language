@@ -279,7 +279,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. App saw no crashes, policy tasks or written tester
+  a production release needs the owner's yes. Next for the closed test: build 492 (main b179381, run
+  51800126242). Build 491 (06f371c) is skipped at App's request, so testers get one update. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -331,9 +332,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   App (below) as soon as it is built. Store listing changes and anything else public still need
   the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
   so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
-- `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
-  (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
-  the privacy page depend on. `github.io` is not reachable from the cloud container, so a
+- Work goes to `main` in small checked pull requests, with no long-lived branches (the owner's word
+  on 25 December, relayed by App; the same day the owner said "push everything" here). GitHub Pages
+  publishes from `main` (<https://ammarhijran.github.io/language/privacy.html>). `github.io` is not reachable from the cloud container, so a
   deployed page is confirmed by the workflow result and by someone opening it.
 - Both branches trigger the Android workflow. Only main and manual runs publish, and the
   `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
@@ -390,14 +391,15 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   stages shared files as temporary copies cleaned up after ten minutes (privacy.html says so),
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
-  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; the next is
-  build 3. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
+  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
+  comes from b179381 (25 December). Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
   `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
   practice recovered, search kept under Settings); both are unreviewed here. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
   text to paste, and the file now holds it. A merge made outside this session still needs new
-  release notes when it changes the app: check the file after every merged PR. Bundle 330
+  release notes when it changes the app: check the file after every merged PR
+  (it happened again with b179381, bundle 492). Bundle 330
   (run 49249230811; .aab SHA-256 c19f679a...) passed review with the hand-pasted notes and
   was released to the closed test on 14 December, 12:47. When a bundle's own notes are
   wrong, App can paste corrected text (matched by SHA-256 against the committed file); no rebuild is needed.
@@ -515,10 +517,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     new Capacitor plugin must be listed there too. Nothing is patched at install. It holds one
     class per Swift file because `cap sync` reads only the first `@objc(Name)` in each.
     `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
-    workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5.
-    App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
-    permissions, the microphone closing every time), and App withdrew it the same day (below). Calls,
-    Bluetooth and other apps' music need a real iPhone.
+    workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5, on `main`
+    since 25 December. Calls, Bluetooth and other apps' music need a real iPhone.
   - From that check, fixed the same day: `withVoices` in `speech.js` closes the microphone before
     any word plays (`auto: true` speech stays silent instead, through `micInUse`), and controls have
     `touch-action: manipulation` so two quick taps do not zoom an iPhone page. Desktop Chromium
@@ -531,16 +531,26 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     `release: true` now drops the engine; `listenNative` and `startRecording` send it before the
     microphone opens, and nothing else does, so taps and lessons keep one engine. No unit test can show the real
     timing: after any change here ask App for the input's open and close times, not only a pass.
+    App's timing of the fix (iPhone simulator, 6ef22f3): opened 0.7 s after a word ended and closed
+    4.0 s later, the app's own limit; the same after a long pause and for Record myself. Not tested:
+    the iPad, and speaking for real.
   - Pinch does not zoom in the iPhone app: Capacitor turns it off. The website still pinches.
   - Not fixed: Apple's error 203 "Retry" shows as "Something went wrong". Recognition itself works
     ("Ya" heard for merhaba), and 203 came with the microphone open the full 4 s, probably in
     near silence (not measured). `AVAudioEngineConfigurationChange` is not observed, so a lost
     input ends an attempt only at its time limit.
-  - The merge of 25 December brought in `fix/ios-learning-recovery` (58641a7: restores, reminders,
-    listening questions scored only after playback). It also makes iPhone playback wait for the
-    plugin's `stop` to answer before a word plays.
-- While code waits on the working branch, put documentation that is already true on `main` first
-  (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
+  - The merge of 25 December (App, `main` b179381) joined our branch with
+    `release/ios-merged-review`: restores (`prepareRestore`, `completeSnapshot`), reminders,
+    listening questions scored only after playback (`quizAudio` in `components.js`), and iPhone
+    playback that waits for the plugin's `stop`. Our review found that its `init()` locked a learner
+    out ("Try again" for ever) when both copies held one odd row. `salvageSnapshot` in `store.js`
+    now opens with every readable row when no copy is intact; unreadable JSON still means Try again.
+- A stricter check on saved data needs a test with old, slightly odd data in every copy, not only
+  with broken data: "refuse what is not perfect" reads as safe and can lock people out of lessons.
+- Before pushing to `main`, fetch, and if App said it is merging, read its latest events
+  (`list_events`, kinds `["assistant"]`): on 25 December its push landed while notes were being
+  written here. If the owner asks for a push while App holds `main`, a fast-forward to a commit App
+  already merged does not break App's merge. Tell App at once.
 - Before starting a fix, `git fetch` and look for a new branch on top of our last commit: on
   25 December the same overlap was fixed twice within ten minutes, in opposite ways.
 - A fix for "A must not overlap B" needs a test in both directions: Listen during the microphone
@@ -614,8 +624,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Build 3 waits for the owner's yes.
-   It should include the new microphone and voice plugins (docs/IOS-BETA.md lists what to try).
+   build 1 or 2 on an iPhone. App was archiving build 3 from b179381 on 25 December, on the owner's
+   word to App ("all the changes on my phone asap"). docs/IOS-BETA.md lists what to try.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
@@ -623,15 +633,29 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
-8. The branch `icons-2026-11-23` can be deleted on GitHub; its files are on `main`.
+8. Branches: App deletes the finished ones after a fresh backup. Account sync and widgets (`work`)
+   and the Apple Watch app (`review/watch-integration`, `review/verbuzo-device-input`) wait for the
+   owner's decision by name; do not merge or delete those before it.
+9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
+   reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
+   stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
-12. Codex is preparing the combined iPhone candidate on release/ios-merged-review (25 December).
-    The Mac coordinator handles simulator checks, signing and internal TestFlight. Verify speech,
-    reminders and restore on that candidate. Check the latest handoff before a second build.
-    Review the exact source revisions first. A branch name or a prior test does not identify a build.
-9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
-   reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
-   stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
+
+## Next pieces (no decision needed; one small pull request each)
+
+App's list of 25 December. 1, 2, 3 and the `SMOKE_CHROMIUM` half of 5 match the code as read
+here; 4 and the leftover server are App's findings. Start each with a failing test.
+
+1. iPhone: silence can show "Something went wrong with speech recognition" (Apple's
+   kAFAssistantErrorDomain 203 "Retry"). `nativeError` in `js/speech.js` has no case for it.
+2. A backup with one unreadable row is refused whole (`prepareRestore` in `js/store.js`). It should
+   restore the rest and say in the preview what is left out.
+3. "I already use Verbuzo on another device", then going back, marks setup as done
+   (`js/views/welcome.js`; a fix to read is in `parity/iphone-features` 1073cae).
+4. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
+   reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
+5. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
+   browser fails to launch.

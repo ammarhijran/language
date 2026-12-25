@@ -1,3 +1,7 @@
 <en-US>
-Speaking practice: if you tap Listen while the microphone is on, Verbuzo now turns the microphone off first, so it can't hear and score its own voice. Words that play by themselves stay silent while you are speaking. The rest of this update is for the iPhone version.
+Listening quizzes now wait until the word has finished playing, and you can retry or skip a letter that won't play.
+
+Speaking: tapping Listen turns the microphone off first, so Verbuzo can't score its own voice. Words that play by themselves stay silent while you speak.
+
+Opening a backup shows its course first. If some saved progress is damaged, Verbuzo opens with everything it can still read.
 </en-US>
