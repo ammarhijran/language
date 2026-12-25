@@ -36,7 +36,7 @@ test('the start screen and the Android splash show the same picture', () => {
 
 test('settings open as a side panel from the top bar; Me keeps progress and profile', () => {
   const app = read('js/app.js');
-  assert.match(app, /class: 'icon-btn top-settings', 'aria-label': 'Settings'/, 'a Settings button in the top bar');
+  assert.match(app, /class: 'icon-btn top-settings', 'aria-label': uiText\('Settings'\)/, 'the top Settings button uses the teaching language');
   assert.match(app, /if \(name === 'settings'\) \{/, '#/settings opens the panel instead of a page');
   const me = read('js/views/me.js');
   assert.doesNotMatch(me, /'#\/settings'|'#\/settings\/display'/, 'no Settings or Looks rows on Me');
