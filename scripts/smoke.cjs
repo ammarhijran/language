@@ -59,6 +59,35 @@ async function serve() {
   return child;
 }
 
+// A file from another course must change both the saved setting and the
+// running lesson. Check the new voice through the real Settings control.
+async function checkCourseRestore(browser) {
+  const page = await browser.newPage({ viewport: { width: WIDTH, height: 844 } });
+  try {
+    await page.addInitScript(stubs, ['tr', 'm']);
+    await page.goto(BASE + '#/settings/data');
+    await page.waitForSelector('.lang-pill [lang="tr"]', { state: 'attached' });
+    const backup = await page.evaluate(async () => JSON.parse((await import('/js/store.js')).exportData()));
+    backup.settings.lang = 'ja';
+    const input = page.locator('input[type=file][accept*="json"]');
+    const select = () => input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+    for (const accepted of [false, true]) {
+      const confirmation = page.waitForEvent('dialog', { timeout: 5000 });
+      const chosen = select();
+      const dialog = await confirmation;
+      const message = dialog.message();
+      await (accepted ? dialog.accept() : dialog.dismiss());
+      await chosen;
+      if (!message.includes('Course: Japanese')) throw new Error('Restore omitted the course.');
+      if (!accepted && await page.locator('.lang-pill [lang="tr"]').count() !== 1) throw new Error('Cancelled restore changed course.');
+    }
+    await page.waitForSelector('.lang-pill [lang="ja"]', { state: 'attached' });
+    await page.evaluate(() => { location.hash = '#/settings/audio'; });
+    await page.locator('#voice-test').click();
+    if (await page.evaluate(() => window.lastSpeech?.[0]) !== 'ja-JP') throw new Error('Restore retained the previous voice.');
+  } finally { await page.close(); }
+}
+
 // The website in two tabs: after one erases everything, the other loads again
 // as new instead of writing the old lessons back.
 async function checkTwoTabs(browser) {
@@ -357,7 +386,7 @@ async function walk(browser, lang, pack, texts) {
     for (const code of codes) {
       const started = Date.now();
       if (code === 'ja') await checkReaderFocus(browser);
-      if (code === 'tr') await checkTwoTabs(browser);
+      if (code === 'tr') { await checkTwoTabs(browser); await checkCourseRestore(browser); }
       const { pages, problems } = await walk(browser, code, languages[code], await loadTexts(code));
       console.log(`${code}: ${pages} screens in ${Math.round((Date.now() - started) / 1000)} s - ${problems.length ? `${problems.length} problem(s)` : 'ok'}`);
       all.push(...problems);

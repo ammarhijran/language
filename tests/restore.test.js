@@ -27,6 +27,44 @@ test('preview is read-only and rejects partial, wrong-version and broken files',
   assert.deepEqual(exportState().settings, before.settings);
 });
 
+test('a partially readable file cannot turn missing rows into a confirmed replacement', () => {
+  store.setFav('tr', 'merhaba', true);
+  store.flush();
+  const before = memory.get('lisan:v1');
+  const base = exportState();
+  const card = { ease: 2.5, interval: 1, reps: 1, due: 100, last: null };
+  const progress = { ar: { cards: { ok: card } } };
+  for (const partial of [
+    { progress: { ...progress, tr: { cards: { a: card, b: null } } } },
+    { progress: { ...progress, uk: { cards: { removed: { deleted: true } } } } },
+    { progress: { ...progress, uk: { days: { '2026-11-17': { dev: { a: { learned: 1, correct: 'x' } } } } } } },
+    { progress: { ...progress, tr: { fav: { x: { last: '1' } } } } },
+    { progress: { ...progress, tr: { notes: { x: { last: 1, text: '' } } } } },
+    { mine: { tr: [{ id: 'my-1', body: 'Hello' }, null] } },
+    { words: { tr: [{ id: 'mw-1', tr: 'merhaba', en: 'hello' }, { id: 'mw-2', tr: 'x' }] } },
+    { say: { ja: { hello: false } } }, { skills: { tr: { speak: 'abc' } } },
+    { settings: { lang: 'constructor' } }, { settings: { speakAs: 'unknown' } },
+  ]) {
+    assert.throws(() => inspect({ ...base, progress, ...partial }), /backup/);
+    assert.equal(memory.get('lisan:v1'), before);
+    assert.equal(store.isFav('tr', 'merhaba'), true);
+  }
+});
+
+test('a valid legacy backup previews the course and speaker, including only active cards', () => {
+  const preview = inspect({
+    app: 'lisan', version: 1, settings: { lang: 'ar', speakAs: 'f' },
+    progress: { ar: {
+      cards: { kept: { ease: 2.5, interval: 0, reps: 0, due: 100, last: null }, old: { deleted: true, last: 200 } },
+      days: { '2026-11-01': { reviews: 3 }, '2026-11-02': { repaired: true } },
+    } },
+  });
+  assert.equal(preview.cards, 1);
+  assert.equal(preview.lang, 'ar');
+  assert.equal(preview.speakAs, 'f');
+  assert.equal(store.getSettings().lang, 'tr');
+});
+
 test('a failed disk write leaves both the active course and pending edits intact', () => {
   store.updateSettings({ lang: 'tr' });
   store.flush();

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 // Each Node test file runs in its own process. Simulate the native bridge before importing it.
 const pending = new Map();
+const delivered = new Map();
 let fail = false;
 let notify;
 globalThis.window = { Capacitor: {
@@ -20,13 +21,17 @@ globalThis.window = { Capacitor: {
       return { notifications: [...pending.values()] };
     }
     if (method === 'cancel') for (const { id } of options.notifications) pending.delete(id);
+    if (method === 'getDeliveredNotifications') return { notifications: [...delivered.values()] };
+    if (method === 'removeDeliveredNotifications') {
+      for (const { id } of options.notifications) delivered.delete(id);
+    }
     if (method === 'schedule') {
       if (fail) throw new Error('Simulated native failure');
       for (const n of options.notifications) pending.set(n.id, n);
     }
   },
 } };
-test.beforeEach(() => { pending.clear(); fail = false; });
+test.beforeEach(() => { pending.clear(); delivered.clear(); fail = false; });
 
 function intercept(t, handle) {
   const bridge = window.Capacitor.nativePromise;
@@ -34,7 +39,7 @@ function intercept(t, handle) {
     handle(method, options, () => bridge(plugin, method, options)));
 }
 
-const { syncReminders, onReminderTap, FIRST_ID, DAYS_AHEAD } = await import('../js/reminders.js');
+const { syncReminders, eraseReminders, onReminderTap, FIRST_ID, DAYS_AHEAD } = await import('../js/reminders.js');
 const update = (time, on = true) => syncReminders({
   settings: { reminder: on, reminderTime: time }, now: new Date(2026, 5, 1, 9), langName: 'Turkish', dueAt: () => 0,
 });
@@ -203,6 +208,125 @@ test('turning reminders off while native scheduling is pending runs last', async
   release.resolve();
   assert.deepEqual(await Promise.all([first, disable]), [DAYS_AHEAD, 0]);
   assert.equal(pending.size, 0);
+});
+
+test('erase clears both banks in the tray and schedule, leaving unrelated notifications alone', async t => {
+  const last = FIRST_ID + 2 * DAYS_AHEAD - 1;
+  for (const id of [FIRST_ID - 1, FIRST_ID, last, last + 1]) {
+    pending.set(id, { id });
+    delivered.set(id, { id });
+  }
+  delivered.set('other-tag', { id: FIRST_ID, tag: 'other' });
+  const bridge = intercept(t, (method, options, proceed) => {
+    if (method === 'removeDeliveredNotifications') {
+      assert.ok(!pending.has(FIRST_ID), 'cancel before clearing the tray');
+      assert.ok(options.notifications.every(n => Object.keys(n).length === 1 && n.id >= FIRST_ID && n.id <= last));
+    }
+    return proceed();
+  });
+  assert.equal(await eraseReminders(), 0);
+  assert.deepEqual([...pending.keys()], [FIRST_ID - 1, last + 1]);
+  assert.deepEqual([...delivered.keys()], [FIRST_ID - 1, last + 1, 'other-tag']);
+  assert.ok(!bridge.mock.calls.some(call => ['checkPermissions', 'requestPermissions', 'removeAllDeliveredNotifications'].includes(call.arguments[1])));
+  assert.equal(await eraseReminders(), 0, 'safe to retry after an interrupted erase');
+});
+
+test('ordinary disable keeps delivered messages and erase runs after a pending schedule', async t => {
+  delivered.set(FIRST_ID, { id: FIRST_ID });
+  assert.equal(await update('15:00', false), 0);
+  assert.equal(delivered.size, 1);
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  intercept(t, async (method, options, proceed) => {
+    if (method === 'schedule') {
+      entered.resolve();
+      await release.promise;
+    }
+    return proceed();
+  });
+  const first = update('16:00');
+  await entered.promise;
+  const erase = eraseReminders();
+  assert.equal(eraseReminders(), erase);
+  const staleRefresh = update('18:00');
+  release.resolve();
+  assert.deepEqual(await Promise.all([first, erase, staleRefresh]), [DAYS_AHEAD, 0, 0]);
+  assert.equal(pending.size + delivered.size, 0);
+});
+
+test('failed alarm cancellation still attempts to remove visible study messages', async t => {
+  delivered.set(FIRST_ID, { id: FIRST_ID });
+  intercept(t, (method, options, proceed) => {
+    if (method === 'cancel') throw new Error('alarms unavailable');
+    return proceed();
+  });
+  assert.equal(await eraseReminders(), -1);
+  assert.equal(delivered.size, 0);
+});
+
+test('a native shell without the plugin cannot verify that old reminders were removed', async () => {
+  const installed = window.Capacitor.PluginHeaders;
+  try {
+    window.Capacitor.PluginHeaders = [];
+    assert.equal(await eraseReminders(), -1);
+  } finally {
+    window.Capacitor.PluginHeaders = installed;
+  }
+});
+
+test('silent or unverifiable tray cleanup reports failure and can be retried', async t => {
+  delivered.set(FIRST_ID, { id: FIRST_ID });
+  let mode = 'silent';
+  intercept(t, (method, options, proceed) => {
+    if (method === 'removeDeliveredNotifications' && mode === 'silent') return {};
+    if (method === 'getDeliveredNotifications' && mode === 'invalid') return { notifications: [{}] };
+    if (method === 'getDeliveredNotifications' && mode === 'denied') throw new Error('not available');
+    return proceed();
+  });
+  for (mode of ['silent', 'invalid', 'denied']) assert.equal(await eraseReminders(), -1, mode);
+  mode = 'retry';
+  assert.equal(await eraseReminders(), 0);
+});
+
+for (const blocked of ['cancel', 'removeDeliveredNotifications', 'getDeliveredNotifications']) {
+  test('erase handles a hanging ' + blocked + ' and releases the queue', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const entered = Promise.withResolvers();
+    const late = Promise.withResolvers();
+    const mock = intercept(t, (method, options, proceed) => {
+      if (method !== blocked) return proceed();
+      entered.resolve();
+      return late.promise;
+    });
+    const erase = eraseReminders();
+    await entered.promise;
+    t.mock.timers.tick(3000);
+    assert.equal(await erase, -1);
+    mock.mock.restore();
+    assert.equal(await update('20:00'), DAYS_AHEAD);
+    late.resolve({ notifications: [] });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(pending.size, DAYS_AHEAD);
+  });
+}
+
+test('a schedule still pending in native code cannot make an erase look successful', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const entered = Promise.withResolvers();
+  const late = Promise.withResolvers();
+  intercept(t, (method, options, proceed) => {
+    if (method !== 'schedule') return proceed();
+    entered.resolve();
+    return late.promise;
+  });
+  const scheduling = update('12:00');
+  await entered.promise;
+  const erase = eraseReminders();
+  t.mock.timers.tick(3000);
+  assert.deepEqual(await Promise.all([scheduling, erase]), [-1, -1]);
+  late.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(await eraseReminders(), 0);
 });
 
 test('a partial cancellation keeps the verified replacement and clears remaining old IDs', async t => {

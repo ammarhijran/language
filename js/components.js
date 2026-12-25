@@ -215,6 +215,63 @@ export function sayLater(ctx, target, ms = 300) {
   ctx.onCleanup(() => clearTimeout(t));
 }
 
+/** A listening question needs a completed word before either a tap or a shortcut can answer it. */
+export function quizAudio(ctx, target, buttons, prompt, leave, delay = 0) {
+  const question = prompt.textContent;
+  let attempt = 0, timer;
+  let ready = false, answered = false, closed = false;
+
+  function wait() {
+    ready = false;
+    for (const button of buttons) button.disabled = true;
+    prompt.textContent = 'Playing the word…';
+  }
+  function interrupt() {
+    if (closed || ready || answered) return;
+    clearTimeout(timer);
+    attempt++;
+    set(prompt, 'Audio didn’t play. Replay the word or leave this question unscored. ', leave);
+  }
+  async function play(options) {
+    if (closed) return;
+    if (answered) {
+      try { await ctx.say(target, options); } catch { /* replay cannot change a score */ }
+      return;
+    }
+    clearTimeout(timer);
+    const mine = ++attempt;
+    wait();
+    // Bound only these single words. A missing native completion must leave a way to retry.
+    timer = setTimeout(() => {
+      if (closed || mine !== attempt || ready) return;
+      interrupt();
+      ctx.speech.cancelSpeech();
+    }, 12_000);
+    let played = false;
+    try { played = await ctx.say(target, options); } catch { /* offer the same retry */ }
+    if (closed || mine !== attempt) return;
+    if (played !== true) return interrupt();
+    clearTimeout(timer);
+    ready = true;
+    prompt.textContent = question;
+    for (const button of buttons) button.disabled = false;
+  }
+  ctx.onCleanup(speech.onComparisonInterrupt(reason => { if (reason === 'capture') interrupt(); }));
+  ctx.onCleanup(() => { closed = true; clearTimeout(timer); });
+  if (delay) {
+    wait();
+    timer = setTimeout(() => play({ auto: true }), delay);
+  } else play({ auto: true });
+  return {
+    play,
+    accept() {
+      if (closed || answered || !ready) return false;
+      answered = true;
+      return true;
+    },
+  };
+}
+
 export function recognitionHint(ctx, ready, unavailable = speech.RECOGNITION_ERRORS.unsupported, props = { class: 'hint' }) {
   const hint = h('p', props);
   ctx.onCleanup(speech.observeRecognition(available => { hint.textContent = available ? ready : unavailable; }));

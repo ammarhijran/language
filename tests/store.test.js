@@ -734,6 +734,59 @@ test('startup restores a damaged WebView snapshot from Preferences, keeping vali
   assert.deepEqual(latest.getFavs('tr'), []);
 });
 
+test('a damaged language, card or daily log cannot displace intact native progress on the next save', async () => {
+  const key = 'lisan:v1';
+  const card = { ease: 2.5, interval: 1, reps: 1, due: T, last: null };
+  const backup = JSON.stringify({
+    settings: { lang: 'ja' },
+    progress: { ja: { cards: { water: card, old: { deleted: true, last: T } }, days: { '2026-11-01': { reviews: 2 } } } },
+  });
+  for (const [i, tr] of [
+    null, { cards: [] }, { cards: { ok: card, bad: null } },
+    { cards: { bad: { ...card, due: 'tomorrow' } } },
+    { cards: { bad: { deleted: true } } },
+    { days: { '2026-11-01': { dev: { a: { reviews: 2 }, b: null } } } },
+    { fav: { a: { last: 1 }, b: 'no' } }, { notes: [] },
+  ].entries()) {
+    local.clear();
+    local.set(key, JSON.stringify({ settings: { lang: 'tr' }, progress: { ar: { cards: { ok: card } }, tr } }));
+    native.set(key, backup);
+    const launched = await import(`../js/store.js?nested-damage-${i}`);
+    assert.equal(await launched.init(), true);
+    assert.equal(local.get(key), backup, String(i));
+    assert.equal(launched.getSettings().lang, 'ja');
+    assert.equal(launched.getCard('ja', 'water').reps, 1);
+    assert.equal(launched.getDays('ja')['2026-11-01'].dev[OLD_DEV].reviews, 2);
+    launched.setFav('ja', 'water', true);
+    launched.flush();
+    await settled();
+    assert.equal(native.get(key), local.get(key));
+    const saved = JSON.parse(native.get(key)).progress.ja;
+    assert.equal(saved.cards.water.due, T);
+    assert.equal(saved.cards.old.deleted, true);
+    assert.ok(saved.fav.water);
+  }
+});
+
+test('a bad native snapshot cannot seed onboarding when no complete copy is available', async () => {
+  const key = 'lisan:v1';
+  const damaged = JSON.stringify({ progress: { tr: { cards: { bad: 5 } } } });
+  local.clear();
+  native.set(key, damaged);
+  const launched = await import('../js/store.js?nested-native-damage');
+  assert.equal(await launched.init(), false);
+  local.set(key, damaged);
+  assert.equal(await launched.init(), false);
+  launched.flush();
+  await settled();
+  assert.equal(native.get(key), damaged);
+  assert.equal(local.get(key), damaged);
+  local.set(key, JSON.stringify({ settings: { lang: 'uk' }, progress: { uk: { days: { '2026-11-01': { goalMet: true } } } } }));
+  assert.equal(await launched.init(), true);
+  assert.equal(launched.getSettings().lang, 'uk');
+  assert.equal(launched.getDays('uk')['2026-11-01'].goalMet, true);
+});
+
 test('startup never copies malformed native data to an empty WebView', async () => {
   local.clear();
   native.set('lisan:v1', '{broken');

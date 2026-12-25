@@ -3,8 +3,9 @@ import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
+import { loadLanguage, meta } from '../languages/index.js';
 import { languageCards, switchSpeaker } from './language.js';
-import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, syncReminders } from '../reminders.js';
+import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, eraseReminders } from '../reminders.js';
 import { cancelExports, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
@@ -16,7 +17,7 @@ import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolv
 export async function finishErasing(store) {
   // A pending file write can finish while the phone is cancelling reminders.
   cancelExports({ erase: true });
-  const reminders = await syncReminders({ settings: { reminder: false } });
+  const reminders = await eraseReminders();
   for (;;) {
     try {
       await store.deleteAllData();
@@ -168,19 +169,40 @@ export default function settings(ctx, section = '') {
     onchange: (e) => { store.updateSettings({ sounds: e.target.checked }); if (e.target.checked) sfx('right'); },
   });
 
+  let pendingImport = 0;
   const fileInput = h('input', {
     type: 'file', accept: 'application/json,.json', hidden: true,
     onchange: async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       e.target.value = ''; // Let a learner choose the same file again after cancelling.
+      const request = ++pendingImport;
+      const current = () => fileInput.isConnected && request === pendingImport;
       try {
         if (file.size > store.MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
-        const preview = store.prepareRestore(await file.text());
-        if (!fileInput.isConnected) return;
+        const text = await file.text();
+        if (!current()) return;
+        const preview = store.prepareRestore(text);
+        const switching = preview.lang !== lang.code || preview.speakAs !== s.speakAs;
+        // Preflight the course before replacing a working offline diary.
+        if (switching) {
+          try { await loadLanguage(preview.lang); }
+          catch { throw new Error('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.'); }
+          if (!current()) return;
+        }
         const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
-        if (!confirm(`Replace all progress and settings on this device?\n\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
         preview.restore();
+        if (switching) {
+          // The active lesson, speech callbacks and reminder planner close over
+          // the course loaded at boot. Retire them before showing the new data.
+          speech.cancelSpeech();
+          const reopen = h('button', { type: 'button', class: 'boot-btn primary', onclick: () => location.reload() }, 'Reopen Verbuzo');
+          document.body.replaceChildren(h('div', { class: 'boot' },
+            h('b', { role: 'status' }, `Progress imported. Opening ${meta[preview.lang].name}…`), reopen));
+          try { location.reload(); } catch { reopen.focus(); }
+          return;
+        }
         ctx.applyDisplaySettings?.(); // the file's theme, text size and reading aids
         ctx.refreshOwnWords?.(); // and its "My words"
         ctx.summariseLanguages?.({ fresh: true });
@@ -188,7 +210,7 @@ export default function settings(ctx, section = '') {
         const result = await ctx.planReminders?.();
         ctx.toast(result < 0 ? 'Backup restored. Check reminders in Settings.' : 'Progress imported.');
       } catch (err) {
-        ctx.toast(err.message || 'Could not import that file.');
+        if (current()) ctx.toast(err.message || 'Could not import that file.');
       }
     },
   });

@@ -1,6 +1,6 @@
 // Speak → Alphabet → Quiz: ten letters, one at a time (js/letterquiz.js).
 import { h, icon, set, bindKeys } from '../ui.js';
-import { backLink, playButton, devicePref, setDevicePref } from '../components.js';
+import { backLink, cleanupScope, playButton, devicePref, quizAudio, setDevicePref } from '../components.js';
 import { rich } from './grammar.js';
 import { letterSets, letterQuestions } from '../letterquiz.js';
 
@@ -28,6 +28,7 @@ export default function letterQuiz(ctx, setId) {
   let answered = false;
   let pickOption = () => {};
   let goOn = () => {};
+  const round = cleanupScope(ctx);
 
   const pair = (x) => [h('b', { lang: lang.code }, x.glyph), ' ', chosen.native ? h('span', { lang: lang.code }, `${x.label} · ${lang.letterName(x.letter)}`) : x.label];
 
@@ -44,8 +45,12 @@ export default function letterQuiz(ctx, setId) {
     },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
       h('span', { class: `option-label${read && !chosen.native ? '' : ' letter-option'}` }, read ? o.label : o.glyph)));
+    const prompt = h('p', { class: 'muted letter-quiz-ask', role: hear ? 'status' : null },
+      hear ? 'Which one does the word start with?' : chosen.asks ? chosen.asks[read ? 0 : 1] : read ? 'How is it read?' : 'Which one is it?');
+    const audio = hear ? quizAudio(round.ctx, word, buttons, prompt,
+      h('a', { class: 'btn small', href: '#/speak/alphabet' }, 'Back to the chart')) : null;
     pickOption = (k) => {
-      if (answered || !q.options[k]) return;
+      if (answered || !q.options[k] || (audio && !audio.accept())) return;
       answered = true;
       const ok = q.options[k] === q.item;
       if (ok) right++; else missed.push(q.item);
@@ -75,6 +80,7 @@ export default function letterQuiz(ctx, setId) {
     };
     goOn = () => {
       if (!answered) return;
+      round.cleanup();
       i++;
       ctx.speech.cancelSpeech();
       if (i < qs.length) show(); else summary();
@@ -84,17 +90,17 @@ export default function letterQuiz(ctx, setId) {
       h('div', { class: 'exercise' },
         h('p', { class: 'kicker' }, `${chosen.name} · ${i + 1} of ${qs.length}`),
         hear
-          ? h('p', { class: 'letter-quiz-prompt' }, h('button', { type: 'button', class: 'icon-btn play big', id: 'letter-hear', 'aria-label': 'Play the word again', onclick: () => ctx.say(word) }, icon('volume', 28)))
+          ? h('p', { class: 'letter-quiz-prompt' }, h('button', { type: 'button', class: 'icon-btn play big', id: 'letter-hear', 'aria-label': 'Play the word again', onclick: () => audio.play() }, icon('volume', 28)))
           : h('p', { class: `letter-quiz-prompt${read || chosen.native ? '' : ' as-label'}`, ...(read || chosen.native ? { lang: lang.code } : {}) }, read ? q.item.glyph : q.item.label),
-        h('p', { class: 'muted letter-quiz-ask' }, hear ? 'Which one does the word start with?' : chosen.asks ? chosen.asks[read ? 0 : 1] : read ? 'How is it read?' : 'Which one is it?'),
+        prompt,
         // Two columns, unless the glyphs are long (きゃ キャ) and are what is being picked: then one, so none is cut off.
         h('div', { class: `options${!read && wideGlyphs ? '' : ' two'}` }, buttons),
         feedback));
-    if (hear) ctx.say(word, { auto: true });
     window.scrollTo(0, 0);
   }
 
   function summary() {
+    goOn = () => {};
     const others = sets.filter((s) => s !== chosen);
     const unique = [...new Set(missed)];
     setDevicePref(prefKey, unique.map((x) => x.glyph));

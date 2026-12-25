@@ -1,5 +1,5 @@
 import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
-import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, audioControls, bottomSheet } from '../components.js';
+import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
 import { rich } from './grammar.js';
 import { soundWords } from '../sounddrill.js';
@@ -233,14 +233,24 @@ function ear(ctx) {
       const target = options[answer][0];
       let done = false;
       const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
-      const nextBtn = h('button', { type: 'button', class: 'btn primary wide', hidden: true, onclick: () => { i++; round(); } }, 'Next', icon('arrow', 18));
+      const next = () => { if (done) { done = false; i++; round(); } };
+      const nextBtn = h('button', { type: 'button', class: 'btn primary wide', hidden: true, onclick: next }, 'Next', icon('arrow', 18));
       const buttons = options.map(([w, m], k) => h('button', {
         type: 'button', class: 'option',
         onclick: () => choose(k),
       }, h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)), h('span', { class: 'option-label' }, h('b', { lang: lang.code }, w), h('small', null, ` ${m}`))));
 
+      const prompt = h('p', { class: 'hint center', role: 'status' }, 'Which word did you hear?');
+      const leave = h('button', { type: 'button', class: 'btn small', onclick: () => {
+        unbind();
+        roundScope.cleanup();
+        ctx.speech.cancelSpeech();
+        list();
+      } }, 'Back to the pairs');
+      const audio = quizAudio(roundScope.ctx, target, buttons, prompt, leave, 300);
+
       function choose(k) {
-        if (done) return;
+        if (!audio.accept()) return;
         done = true;
         const ok = k === answer;
         if (ok) score++;
@@ -256,17 +266,16 @@ function ear(ctx) {
         nextBtn.focus({ preventScroll: true });
       }
 
-      unbind = bindKeys({ 1: () => choose(0), 2: () => choose(1), r: () => ctx.say(target), Enter: () => { if (done) { i++; round(); } } });
+      unbind = bindKeys({ 1: () => choose(0), 2: () => choose(1), r: () => audio.play(), Enter: next });
       set(wrap, h('div', { class: 'exercise' },
         h('p', { class: 'kicker' }, `Round ${i + 1} of ${rounds.length} · ${contrast}`),
         h('div', { class: 'prompt listen-prompt' },
-          h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play again', onclick: () => ctx.say(target) }, icon('volume', 40)),
-          h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(target, { slow: true }) }, icon('slow', 14), 'Slowly')),
-        h('p', { class: 'hint center' }, 'Which word did you hear?'),
+          h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play again', onclick: () => audio.play() }, icon('volume', 40)),
+          h('button', { type: 'button', class: 'btn small', onclick: () => audio.play({ slow: true }) }, icon('slow', 14), 'Slowly')),
+        prompt,
         h('div', { class: 'options two' }, buttons),
         feedback,
         h('div', { class: 'actions' }, nextBtn)));
-      sayLater(roundScope.ctx, target);
     }
     round();
   }

@@ -13,7 +13,7 @@
 // and any passphrase length); they still decode.
 //
 // Everything that arrives from outside - a sync code, a backup file via
-// store.importData, and the saved data when the app starts - goes through
+// store.prepareRestore, and the saved data when the app starts - goes through
 // sanitize() first: only finite, non-negative numbers survive (XP and counters
 // are clamped), cards, days, goals and weeks must have the right shape, unsafe
 // keys are dropped, and data in older formats (flat day tallies, top-level XP)
@@ -331,6 +331,39 @@ function sanitizeProgress(progress, legacyGoalMet) {
     if (lastCat) out[code].lastCat = lastCat;
   }
   return out;
+}
+
+// A merge can ignore an unreadable row. Replacing an entire profile cannot:
+// even one dropped card or tombstone could destroy progress on the next save.
+// Check the sanitizer's result so its limits, legacy conversions and key rules
+// remain the same for backups and both native snapshots.
+export function progressIntact(raw, clean) {
+  if (!isObj(raw)) return false;
+  const retained = (map, kept) => map === undefined ||
+    (isObj(map) && Object.keys(map).every((id) => Object.hasOwn(kept || {}, id)));
+  const intactTally = (row) => DAY_FIELDS.every((k) => row[k] === undefined || num(row[k]) !== undefined);
+  for (const [code, p] of Object.entries(raw)) {
+    if (!Object.hasOwn(clean, code)) return false;
+    const kept = clean[code];
+    for (const field of ['cards', 'days', 'fav', 'notes']) {
+      if (!retained(p[field], kept[field])) return false;
+    }
+    for (const card of Object.values(p.cards || {})) {
+      if (card.deleted !== undefined && typeof card.deleted !== 'boolean') return false;
+      if (card.deleted) continue;
+      if (card.last != null && num(card.last, MAX_TIME) === undefined) return false;
+      if (card.added !== undefined && num(card.added, MAX_TIME) === undefined) return false;
+      if (card.lapses !== undefined && num(card.lapses) === undefined) return false;
+      if (card.known !== undefined && typeof card.known !== 'boolean') return false;
+    }
+    for (const [date, day] of Object.entries(p.days || {})) {
+      if (!retained(day.dev, kept.days[date].dev) || !intactTally(day)) return false;
+      if (Object.values(day.dev || {}).some((row) => !isObj(row) || !intactTally(row))) return false;
+    }
+    if (p.resetAt !== undefined && num(p.resetAt, MAX_TIME) === undefined) return false;
+    if (p.lastCat != null && !kept.lastCat) return false;
+  }
+  return true;
 }
 
 /** A saved entry: { last }, or a { deleted, last } tombstone once it was unsaved. */

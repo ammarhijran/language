@@ -102,7 +102,7 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 ### Sync between devices - without accounts or servers
 A **full backup** from Settings > Data and backup includes all languages, settings, personal reading texts and pronunciation edits. Keep the unencrypted JSON file private and outside the device. The last full export date records a file handoff, not a guarantee that it was saved elsewhere. Creating a sync code does not advance this date.
 
-Import progress accepts complete version 1 exports up to 32 MiB. Check the review card, personal word and text counts before confirming. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
+Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when the course or speaker changes. An unreadable progress entry stops the replacement. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
 
 Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
@@ -140,6 +140,7 @@ A typical code is under 1 kB. Even every word in all four languages fits in abou
 - **Speak (pronunciation lab):**
   - **Alphabet:** every letter (or kana) with its sound and an example word, plus the letter and rule quizzes
   - **Sounds:** guides to ı, ö, ü, ğ, the tapped r, double consonants, word stress and vowel harmony
+  - Ear training and listening questions in the alphabet quiz wait for playback to finish. If the voice fails, replay the word or leave the question unscored.
   - **Ear training:** minimal pairs such as *kır/kir*, *on/ön*, *cam/çam* and *eli/elli*, with a quiz
   - **Speaking drill**
   - **Practise this sound:** each sound tip about particular letters opens the speaking drill with eight course words that contain the sound, your learned words first

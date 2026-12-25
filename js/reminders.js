@@ -8,7 +8,7 @@
 // They are re-planned whenever the app starts, the settings change or the
 // goal is reached; after two weeks without opening the app they simply stop.
 
-import { hasPlugin, plugin } from './native.js';
+import { hasPlugin, isNative, plugin } from './native.js';
 
 const LN = plugin('LocalNotifications');
 export const DAYS_AHEAD = 14;
@@ -67,7 +67,7 @@ const ids = (offset) => Array.from({ length: DAYS_AHEAD }, (_, i) => ({ id: FIRS
 /** 'granted' | 'denied' | 'prompt' | 'unsupported' */
 export async function permission() {
   if (!remindersSupported()) return 'unsupported';
-  try { return (await LN.checkPermissions()).display || 'prompt'; } catch { return 'prompt'; }
+  try { return (await bounded(LN.checkPermissions())).display || 'prompt'; } catch { return 'prompt'; }
 }
 
 /** Ask for notification permission (Android 13+, iOS). Resolves true when granted. */
@@ -84,28 +84,39 @@ const banks = [ids(0), ids(DAYS_AHEAD)];
 const studyIds = banks.flat();
 const isStudyId = id => Number.isInteger(id) && id >= FIRST_ID && id < FIRST_ID + 2 * DAYS_AHEAD;
 
-// In Capacitor 8.3 Android's getPending also returns stored, already delivered
-// reminders. Only SCHEDULED records belong in a replacement or cancellation.
-async function scheduled() {
+// A lost bridge reply must not strand an erase behind a previous update.
+// Permission prompts are interactive and run outside this queue.
+async function bounded(request) {
   let timer;
   try {
-    const { notifications } = await Promise.race([
-      LN.getAll({ state: 'SCHEDULED' }),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Reminder lookup timed out')), 3000); }),
+    return await Promise.race([
+      request,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Reminder operation timed out')), 3000); }),
     ]);
-    if (!Array.isArray(notifications) || notifications.some(n => !Number.isInteger(n?.id))) {
-      throw new Error('Invalid reminder list');
-    }
-    return new Map(notifications.filter(n => isStudyId(n.id)).map(n => [n.id, n]));
   } finally { clearTimeout(timer); }
 }
 
+async function studyNotifications(request) {
+  const { notifications } = await bounded(request);
+  if (!Array.isArray(notifications) || notifications.some(n => !Number.isInteger(n?.id))) {
+    throw new Error('Invalid reminder list');
+  }
+  // Android can show a different notification with the same numeric ID and a
+  // tag. The plugin posts our local study reminders without a tag.
+  return new Map(notifications.filter(n => isStudyId(n.id) && n.tag == null).map(n => [n.id, n]));
+}
+
+// On Android, getPending can include already delivered notifications. Check
+// the system tray separately from the plugin's list of scheduled alarms.
+const scheduled = () => studyNotifications(LN.getAll({ state: 'SCHEDULED' }));
+const delivered = () => studyNotifications(LN.getDeliveredNotifications());
+
 // iOS can acknowledge a batch before the notification center finishes adding
 // the requests. Check for the actual change without issuing another schedule.
-async function confirmChange(accept) {
+async function confirmChange(accept, read = scheduled) {
   for (const delay of [0, 75, 225]) {
     if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-    if (accept(await scheduled())) return;
+    if (accept(await read())) return;
   }
   throw new Error('Reminder change not confirmed');
 }
@@ -113,7 +124,7 @@ async function confirmChange(accept) {
 async function remove(notifications, keep = []) {
   if (!notifications.length) return;
   // Cancel first, even if the phone cannot list reminders during an erase or rollback.
-  await LN.cancel({ notifications });
+  await bounded(LN.cancel({ notifications }));
   await confirmChange(active => notifications.every(n => !active.has(n.id)) && matches(active, keep));
 }
 
@@ -128,11 +139,42 @@ function matches(active, batch) {
 // Serialize launch, goal and Settings changes. Snapshot the two settings
 // because the view mutates its settings object while earlier calls are pending.
 let queue = Promise.resolve();
+let erasing = false;
+let pendingSchedules = 0;
+
+async function schedule(batch) {
+  pendingSchedules++;
+  try { await LN.schedule({ notifications: batch }); }
+  finally { pendingSchedules--; }
+}
 
 /** Returns the scheduled count, 0 when off or unavailable, and -1 on a failed change. */
 export function syncReminders({ settings, ...options }) {
+  if (erasing) return queue;
   const { reminder, reminderTime } = settings;
   queue = queue.then(() => replacePlan({ ...options, reminder, time: reminderTime })).catch(() => -1);
+  return queue;
+}
+
+/** Erase only the two reserved study ID ranges. Disabling reminders normally
+ * leaves earlier messages in Notification Center. Returns -1 if either cleanup
+ * could not be verified, 0 on success or in a browser. */
+export function eraseReminders() {
+  if (erasing) return queue;
+  erasing = true;
+  queue = queue.then(async () => {
+    if (!remindersSupported()) return isNative() ? -1 : 0;
+    // A timed-out schedule could still be applied by the OS after cancellation.
+    let failed = pendingSchedules > 0;
+    try { await remove(studyIds); } catch { failed = true; }
+    // Cancel alarms first so a newly delivered reminder is caught too. Even
+    // if cancellation fails, remove visible messages without asking permission.
+    try {
+      await bounded(LN.removeDeliveredNotifications({ notifications: studyIds }));
+      await confirmChange(active => active.size === 0, delivered);
+    } catch { failed = true; }
+    return failed ? -1 : 0;
+  }).catch(() => -1).finally(() => { erasing = false; });
   return queue;
 }
 
@@ -171,7 +213,7 @@ async function replacePlan({ reminder, ...options }) {
   const attempted = next.batch.map(({ id }) => ({ id }));
   await remove(next.present);
   try {
-    await LN.schedule({ notifications: next.batch });
+    await bounded(schedule(next.batch));
     await confirmChange(saved => matches(saved, next.batch));
   } catch {
     await remove(attempted);

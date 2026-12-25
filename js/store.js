@@ -13,7 +13,7 @@ import {
   cancelExports, clearOldExports, hasPlugin, plugin, isNative, onAppPause,
   PROGRESS_KEY as KEY, discardProgressRead, readProgress,
 } from './native.js';
-import { sanitize, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
+import { sanitize, progressIntact, stamp, DAY_FIELDS, cleanOwnWords, ownWordFields, OWN_WORDS_MAX, OWN_WORD_LIMITS, NOTE_MAX, noteText } from './sync.js';
 
 // Overwrite the previous snapshot before deleting it. A failed removal or
 // interrupted erase must never be mistaken for a missing WebView copy.
@@ -156,7 +156,6 @@ let webProfile = null; // its device id, once known
 let webSaved = false; // it has been seen in localStorage
 let wiped = false; // set by deleteAllData(): nothing may be written back before the reload
 let problem = null; // why progress can't be saved: null, 'blocked' (no storage) or 'full'
-let invalidLocal = false; // a damaged WebView snapshot cannot take precedence over Preferences
 let state = load();
 
 /**
@@ -208,10 +207,19 @@ function fromData(d) {
   return { settings, progress, game, mine: cleanMine(d?.mine), words: cleanOwnWords(d?.words), say: cleanSay(d?.say), skills: cleanSkills(d?.skills) };
 }
 
+// Only a complete snapshot may replace an existing copy. Missing optional
+// sections are normal in old versions, but malformed sections are not.
+function completeSnapshot(data) {
+  if (!isObj(data?.progress) ||
+      ['settings', 'game', 'mine', 'words', 'say', 'skills'].some((k) => k in data && !isObj(data[k]))) return null;
+  const next = fromData(data);
+  if (!progressIntact(data.progress, next.progress)) return null;
+  return next;
+}
+
 function readSnapshot(raw) {
-  const data = JSON.parse(raw);
-  if (prefs && !isObj(data?.progress)) throw new Error('Unreadable progress');
-  return fromData(data);
+  if (!raw) return null;
+  try { return completeSnapshot(JSON.parse(raw)); } catch { return null; }
 }
 
 function load() {
@@ -219,15 +227,16 @@ function load() {
   try {
     raw = localStorage.getItem(KEY);
   } catch {
-    invalidLocal = true;
     problem = 'blocked'; // storage blocked (privacy settings, some private modes)
     return fresh();
   }
   try {
     if (raw === ERASING) { wiped = true; return fresh(); }
     webSaved = onWebsite && raw !== null;
-    if (raw) return readSnapshot(raw);
-  } catch { invalidLocal = true; }
+    // Preserve the legacy, best-effort read for a standalone website. Native
+    // startup rechecks both stores in init() before opening any lessons.
+    if (raw) return fromData(JSON.parse(raw));
+  } catch { /* malformed JSON */ }
   return fresh();
 }
 
@@ -418,8 +427,6 @@ export async function init() {
   let local;
   try { local = localStorage.getItem(KEY); } catch { discardProgressRead(); return false; }
   if (local === ERASING) { beginErase(); return true; }
-  let web = null; // the WebView copy, read again: load() may have failed on an earlier try
-  if (local) { try { web = readSnapshot(local); } catch { /* damaged: Preferences may hold a copy */ } }
   let value;
   try {
     ({ value } = await readProgress());
@@ -429,26 +436,27 @@ export async function init() {
   if (wiped) return true;
   if (value !== null && typeof value !== 'string') return false;
   if (value === ERASING) { beginErase(); return true; }
+  const web = readSnapshot(local);
+  const mirror = web ? null : readSnapshot(value);
+  // Both absent means a new installation. If bytes exist but neither copy
+  // is intact, keep them for recovery rather than let onboarding write over them.
+  if (!web && !mirror && (local !== null || value !== null)) return false;
   // Memory follows what this try found, never the snapshot read at module
   // load: both copies may have changed or gone since an earlier failed try.
   if (problem === 'blocked') setProblem(null);
   gen++;
   if (web) {
     state = web;
-    invalidLocal = false;
     if (!value) {
       mirrorDirty = true;
       mirrorNow();
     }
     return true;
   }
-  let mirror = null;
-  if (value) { try { mirror = readSnapshot(value); } catch { /* no readable copy */ } }
   state = mirror ?? fresh();
   if (mirror) {
     try {
       localStorage.setItem(KEY, value);
-      invalidLocal = false;
     } catch { /* keep going from the mirror */ }
   }
   return true;
@@ -913,22 +921,27 @@ export function prepareRestore(text) {
   if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
-  const optional = ['game', 'mine', 'words', 'say', 'skills'];
   if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) ||
-      !isObj(data.progress) || optional.some((k) => k in data && !isObj(data[k])) ||
-      Object.values(data.progress).some((entry) => !isObj(entry) ||
-        ['cards', 'days'].some((k) => k in entry && !isObj(entry[k]))) ||
-      [data.mine, data.words].some((map) => map && Object.values(map).some((items) => !Array.isArray(items)))) {
+      ('lang' in data.settings && (typeof data.settings.lang !== 'string' || !Object.hasOwn(meta, data.settings.lang))) ||
+      ('speakAs' in data.settings && !['m', 'f'].includes(data.settings.speakAs))) {
     throw new Error('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.');
   }
-  const next = fromData(data);
+  const next = completeSnapshot(data);
+  if (!next) throw new Error('This backup contains unreadable progress. Your progress is unchanged.');
+  for (const section of ['mine', 'words', 'say', 'skills']) {
+    for (const [lang, entries] of Object.entries(data[section] || {})) {
+      const list = section === 'mine' || section === 'words';
+      const kept = Object.hasOwn(next[section], lang) ? next[section][lang] : {};
+      if (!(list ? Array.isArray(entries) : isObj(entries)) || Object.keys(entries).length !== Object.keys(kept).length) {
+        throw new Error('This backup contains unreadable personal entries. Your progress is unchanged.');
+      }
+    }
+  }
   const cards = Object.values(next.progress).flatMap((entry) => Object.values(entry.cards || {}));
   const active = (items) => items.filter((item) => !item.deleted).length;
-  // Do not present a broken card collection as an intentionally empty backup.
-  if (!cards.length && Object.values(data.progress).some((entry) => Object.keys(entry.cards || {}).length)) {
-    throw new Error('This file contains no readable review cards. Your progress is unchanged.');
-  }
   return {
+    lang: next.settings.lang,
+    speakAs: next.settings.speakAs,
     cards: active(cards),
     words: active(Object.values(next.words).flat()),
     texts: Object.values(next.mine).flat().length,

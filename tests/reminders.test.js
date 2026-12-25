@@ -1,7 +1,7 @@
 // Daily reminders: the pure planning and message logic.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plan, parseTime, messageFor, DAYS_AHEAD, FIRST_ID, remindersSupported, syncReminders } from '../js/reminders.js';
+import { plan, parseTime, messageFor, DAYS_AHEAD, FIRST_ID, remindersSupported, syncReminders, eraseReminders } from '../js/reminders.js';
 
 test('parseTime accepts HH:MM and falls back to 19:00', () => {
   assert.deepEqual(parseTime('07:05'), { hour: 7, minute: 5 });
@@ -59,5 +59,6 @@ test('plan: the hour stays put across a daylight-saving change', () => {
 
 test('in a browser (no native plugin) nothing is scheduled', async () => {
   assert.equal(remindersSupported(), false);
+  assert.equal(await eraseReminders(), 0);
   assert.equal(await syncReminders({ settings: { reminder: true, reminderTime: '19:00' }, langName: 'Turkish', dueAt: () => 0 }), 0);
 });

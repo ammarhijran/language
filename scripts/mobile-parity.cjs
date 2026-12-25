@@ -39,6 +39,8 @@ function verifyBundle(os) {
 }
 
 function bridge({ os, locales, simulateOffline, lockedStore }) {
+  // Unlike the in-page bridge, a notification already in the tray survives a reload.
+  if (!sessionStorage.getItem('seeded')) sessionStorage.setItem('tray', JSON.stringify([4100, 4127, 91]));
   if (!sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
     settings: { onboarded: true, autoplay: false, lang: 'tr', gameOn: false }, progress: {
       tr: { fav: { [os === 'ios' ? 'merhaba' : 'selam']: { last: 100 } } },
@@ -123,6 +125,14 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
           return { notifications: Object.values(mock.pending) };
         case 'LocalNotifications.schedule': for (const n of opts.notifications) mock.pending[n.id] = n; break;
         case 'LocalNotifications.cancel': for (const n of opts.notifications) delete mock.pending[n.id]; break;
+        case 'LocalNotifications.getDeliveredNotifications':
+          return { notifications: JSON.parse(sessionStorage.getItem('tray')).map(id => ({ id })) };
+        case 'LocalNotifications.removeDeliveredNotifications': {
+          const remove = new Set(opts.notifications.map(n => n.id));
+          const kept = JSON.parse(sessionStorage.getItem('tray')).filter(id => !remove.has(id));
+          sessionStorage.setItem('tray', JSON.stringify(kept));
+          break;
+        }
         case 'Filesystem.writeFile':
           mock.file = opts;
           (mock.exports ||= new Set()).add(opts.path.split('/').slice(0, 2).join('/'));
@@ -223,6 +233,8 @@ async function checkInterruptedErase(browser, os) {
       const cleared = await p.evaluate(word => [localStorage.getItem('lisan:v1'), sessionStorage.getItem('mirror')]
         .every(value => !value?.includes(word)), oldWord);
       assert.ok(cleared, os + ' revived a stale profile after ' + storage + ' recovery');
+      assert.deepEqual(await p.evaluate(() => JSON.parse(sessionStorage.getItem('tray'))), [91],
+        os + ' interrupted erase must remove only study messages');
       assert.deepEqual(problems, []);
     } finally { await ctx.close(); }
   }
@@ -413,6 +425,8 @@ async function check(browser, os) {
   await toggle.click();
   await p.getByText('Reminders off.').waitFor();
   assert.equal(await p.evaluate(() => Object.keys(mock.pending).length), 0);
+  assert.deepEqual(await p.evaluate(() => JSON.parse(sessionStorage.getItem('tray'))), [4100, 4127, 91],
+    os + ' turning reminders off should leave delivered messages alone');
 
   await p.evaluate(n => mock.emit('localNotificationActionPerformed', { actionId: 'tap', notification: n }), pending[0]);
   await p.waitForURL('**/#/review');
@@ -536,10 +550,15 @@ async function check(browser, os) {
       ['#/word/merhaba', '#/word/selam'], os + ' progress after storage recovery');
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('lisan:v1')).settings.lang), 'tr');
     await go('settings/delete');
-    await p.evaluate(() => { mock.locked = true; });
+    await p.evaluate(() => {
+      mock.locked = true;
+      for (const id of [4100, 4127, 91]) mock.pending[id] = { id };
+    });
     p.once('dialog', dialog => dialog.accept());
     await button('Erase all data').click();
     await button('Retry erasing data').waitFor();
+    assert.deepEqual(await p.evaluate(() => Object.keys(mock.pending)), ['91']);
+    assert.deepEqual(await p.evaluate(() => JSON.parse(sessionStorage.getItem('tray'))), [91]);
     assert.ok(p.url().endsWith('/settings/delete'), 'failed erasure did not reload into a blank profile');
     await p.evaluate(() => { mock.locked = false; });
     await button('Retry erasing data').click();
