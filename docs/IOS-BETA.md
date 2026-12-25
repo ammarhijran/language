@@ -16,6 +16,11 @@ Use `npm run check:mobile` to compare both bundled interfaces. The simulator add
 
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
+- Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
+- During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
+- Connect and disconnect Bluetooth headphones, then speak and play a word again.
+- Tap several words quickly, then use Play all and hands-free listening. None of them may stall.
+- Play music in another app, do a speaking exercise, and check that the music can go on afterwards.
 - Set a study reminder and cancel it. Open the support and privacy pages. Relaunch offline to check saved progress.
 - Test the lesson experience separately from the sample comparison. The comparison recordings do not replace device speech.
 

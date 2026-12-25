@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iPhone: Verbuzo now has its own microphone and voice plugins (`ios/plugins/speech`, based on the Capacitor Community ones; Android keeps those). A speaking attempt that never got an answer no longer cuts off the next one, an input without a sound format no longer reaches the call that would crash the app, the audio session is given back after listening, a phone call reads as "Stopped", and a word cut short can't leave Play all or hands-free waiting. Not tried on a real iPhone yet.
 - Website: erasing all data in one tab no longer lets another open tab write the old lessons back. The other tab drops them and loads again, and it can't replace the progress of whoever starts over (found in Codex's review branch).
 - Keyboards: a key that arrives while Verbuzo is covered, hidden or paused no longer closes the open dialog or reaches the screen underneath (found in Codex's review branch).
 - Saved progress: if either progress store cannot be read at launch, or Preferences answers without a value, the start screen offers Try again instead of opening whichever copy it could read. That copy could be older than an unfinished Erase all data or than the other copy, so erased lessons could come back or newer progress be overwritten (found in Codex's review, 21 December). The retry then uses only what it reads, never what was in memory from the failed try, and Erase all data reports a failure (Try again) if an exported file, or a file under an older build's export name, is still in the app's cache, or the cache cannot be listed.

@@ -519,6 +519,7 @@ export const manualStop = () => NATIVE && nativePlatform() === 'ios';
 function nativeError(err) {
   const msg = String(err?.message || err || '').toLowerCase();
   if (err?.code === 'audio-capture' || msg === 'audio-capture' || msg === 'audio recording error') return 'audio-capture';
+  if (/interrupted/.test(msg)) return 'aborted'; // a phone call, or the app left the front
   if (/permission|denied|not authori[sz]ed|insufficient/.test(msg)) return 'not-allowed';
   if (/no match|no speech|didn.?t|1110|timeout|speech timeout/.test(msg)) return 'no-speech';
   if (/network|server|connection/.test(msg)) return 'network';

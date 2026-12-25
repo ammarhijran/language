@@ -441,7 +441,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   (tests/window-controls.test.js). A browser can only set the variable by hand, so the gate
   needs the Mac. Still for a real iPad: the menu bar after the green button, with a pointer,
   over a lesson's ✕. Held: Mac availability (SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD, the owner's
-  call), the speech-plugin patch, the startup refactors, the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
+  call), the speech-plugin patch (replaced by our own `ios/plugins/speech`), the startup refactors, the bundler and the watch. Codex's hunks that touch watch, haptics or the startup
   input block are dropped; check that what remains does not use names they defined (1e's
   Android Back used `paused` from the dropped block; tests passed, a mocked-bridge probe and
   a grep for each kept identifier catch it). Storage and erase (1d: 58e9409 702c218 bc632be 5d1c5bf) cannot go
@@ -497,7 +497,22 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   keeps adding cases mid-round: fetch its branch again before reporting. Its later branches
   `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d), both on
   659aa34, carry the Watch (held for the owner), website-tab and speech-session changes; they
-  are not reviewed here and nothing in them has been asked for yet.
+  were not asked for at first. On 25 December the owner asked for a review of
+  `review/verbuzo-device-input` (its Watch part stays unreviewed and held), then for the website
+  and keyboard fixes on `main` (6381fa5) and the iPhone ones prepared. Written separately:
+  - Website tabs: `checkWebProfile` in `store.js` guards every website write; `letGo` drops an
+    erased profile and reloads. New writes to localStorage in store.js must go through it.
+    `tests/web-tabs.test.js` opens "tabs" with `import('../js/store.js?tab=N')`; smoke `tr` uses
+    two real pages. A two-tab check must first prove the lessons were there (one seeded nothing).
+  - Keys: `inFront()` in `app.js`, a capture listener on `window`, stops keys while the app is
+    covered, hidden or paused. Parity's `checkCoveredKeys` covers it.
+  - iPhone speech: `ios/plugins/speech` is our own package (`file:` dependency) in place of the two
+    community plugins, on iPhone only, through `ios.includePlugins` in `capacitor.config.json`: a
+    new Capacitor plugin must be listed there too. Nothing is patched at install. It holds one
+    class per Swift file because `cap sync` reads only the first `@objc(Name)` in each.
+    `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
+    workflow's Mac, and here when `swiftc` is on the PATH. It goes to `main` only after App's Mac
+    check, and then still needs a real iPhone.
 - Lessons from that round: (1) read a check's output before committing; one push went to the
   working branch while parity had timed out. (2) When a check is made stricter, look at every
   fake that feeds it: the parity bridge answered Filesystem `readdir` with `{}`, which no phone
@@ -505,6 +520,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   (missing folder: OS-PLUG-FILE-0008). (3) When porting tests by slicing another branch's
   file, grep the result for duplicate test names: a copied tail held a test twice, and the
   second copy failed on a module the first had already erased.
+- A Swift compiler for the cloud container: download.swift.org is blocked, but the official
+  `library/swift:6.1-noble` image can be pulled layer by layer from mirror.gcr.io; put its
+  `usr/bin` on the PATH. It compiles plain Swift, not Apple's frameworks: the iOS workflow is
+  still the check for those. When a replay passes at once, break the code on purpose (one fault
+  at a time) and see it fail.
+- An iOS run can fail with "The job was not acquired by Runner": GitHub had no Mac free. Rerun the
+  failed job (`gh api -X POST repos/.../actions/runs/<id>/rerun-failed-jobs`); it is not our code.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -558,7 +580,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Build 3 waits for the owner's yes, and so does the iOS speech patch.
+   build 1 or 2 on an iPhone. Build 3 waits for the owner's yes.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the

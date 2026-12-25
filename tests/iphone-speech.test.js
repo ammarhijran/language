@@ -345,6 +345,19 @@ test('iPhone backgrounding during recording permission discards grants before an
   assert.equal(mic.starts(), 0);
 });
 
+test('a phone call during a speaking attempt reads as stopped, not as a fault', async t => {
+  t.after(() => { recognize = null; });
+  const before = { locales, allowed, request };
+  t.after(() => ({ locales, allowed, request } = before));
+  locales = () => ({ languages: ['tr-TR'] });
+  allowed = true;
+  request = null;
+  recognize = async () => { throw new Error('Speech interrupted'); };
+  const result = await listen().result;
+  assert.deepEqual(result, { ok: false, error: 'aborted' });
+  assert.equal(speech.RECOGNITION_ERRORS[result.error], 'Stopped.');
+});
+
 test('iPhone never times out the permission alert but releases a grant if activation never arrives', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const mic = microphone(t);

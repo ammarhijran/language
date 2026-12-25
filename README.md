@@ -168,8 +168,8 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 | | Website | Android & iOS apps |
 | --- | --- | --- |
-| Audio | Web Speech API | Native text-to-speech (`@capacitor-community/text-to-speech`) |
-| Speaking scores | Web Speech API | Native speech recognition (`@capacitor-community/speech-recognition`) |
+| Audio | Web Speech API | Native text-to-speech (Android: `@capacitor-community/text-to-speech`; iPhone: `ios/plugins/speech`) |
+| Speaking scores | Web Speech API | Native speech recognition (Android: `@capacitor-community/speech-recognition`; iPhone: `ios/plugins/speech`) |
 | Progress storage | localStorage | localStorage, mirrored to native storage (`@capacitor/preferences`) |
 | Daily reminder | not available | local notifications (`@capacitor/local-notifications`) |
 | Tap felt on a wrong answer or a reward | web vibration, where the browser has it | web vibration on Android, `@capacitor/haptics` on iPhone |

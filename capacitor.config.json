@@ -10,7 +10,18 @@
   },
   "ios": {
     "contentInset": "never",
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "includePlugins": [
+      "@capacitor-community/keep-awake",
+      "@capacitor/app",
+      "@capacitor/filesystem",
+      "@capacitor/haptics",
+      "@capacitor/local-notifications",
+      "@capacitor/preferences",
+      "@capacitor/share",
+      "@capacitor/splash-screen",
+      "verbuzo-ios-speech"
+    ]
   },
   "plugins": {
     "SplashScreen": {
