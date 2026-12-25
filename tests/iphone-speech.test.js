@@ -345,6 +345,23 @@ test('iPhone backgrounding during recording permission discards grants before an
   assert.equal(mic.starts(), 0);
 });
 
+test('on the iPhone, Listen stops the open microphone before the word is played', async t => {
+  const before = { locales, allowed, request };
+  t.after(() => { ({ locales, allowed, request } = before); recognize = null; play = undefined; actions.length = spoken.length = 0; });
+  locales = () => ({ languages: ['tr-TR'] });
+  allowed = true;
+  request = null;
+  const opened = Promise.withResolvers();
+  recognize = () => { opened.resolve(); return new Promise(() => {}); };
+  play = () => { actions.push('speak'); };
+  const attempt = listen();
+  await opened.promise;
+  actions.length = 0;
+  assert.equal(await speech.speak('こんにちは', { lang: 'ja-JP' }), true);
+  assert.deepEqual(await attempt.result, { ok: false, error: 'aborted' });
+  assert.deepEqual(actions, ['stop', 'speak']);
+});
+
 test('a phone call during a speaking attempt reads as stopped, not as a fault', async t => {
   t.after(() => { recognize = null; });
   const before = { locales, allowed, request };

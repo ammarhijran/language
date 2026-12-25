@@ -1,3 +1,3 @@
 <en-US>
-This update is for the iPhone version: its microphone and voices recover better after a phone call or a word cut short. Nothing changes in the Android app.
+Speaking practice: if you tap Listen while the microphone is on, Verbuzo now turns the microphone off first, so it can't hear and score its own voice. Words that play by themselves stay silent while you are speaking. The rest of this update is for the iPhone version.
 </en-US>

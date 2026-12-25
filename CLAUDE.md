@@ -520,12 +520,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
     permissions, the microphone closing every time), but no word was recognised there, and calls,
     Bluetooth and other apps' music need a real iPhone.
-  - Reported by App in that check and not fixed yet, in the order to take them: (a) tapping Listen
-    while the microphone is open plays the word into it; (b) two quick taps on the mic zoom the
-    page on iPhone (only the settings panel has a `touch-action` rule); (c) Apple's error 203 "Retry" shows as
-    "Something went wrong" and may mean silence (App's inference: confirm it before mapping it to
-    `no-speech` in `nativeError`); (d) `AVAudioEngineConfigurationChange` is not observed, so a
-    route change may end an attempt only at its time limit (from reading, not seen).
+  - From that check, fixed the same day: `withVoices` in `speech.js` closes the microphone before
+    any word plays (`auto: true` speech stays silent instead, through `micInUse`), and controls have
+    `touch-action: manipulation` so two quick taps do not zoom an iPhone page. Desktop Chromium
+    cannot show that zoom: App confirms it in the simulator.
+  - From that check, not fixed: Apple's error 203 "Retry" shows as "Something went wrong" and may
+    mean silence (App's inference: confirm it before mapping it to `no-speech` in `nativeError`);
+    `AVAudioEngineConfigurationChange` is not observed, so a route change may end an attempt only at
+    its time limit (from reading, not seen).
   - `fix/ios-learning-recovery` (58641a7, 25 December, on top of 8b7450e; restores, reminders,
     listening questions scored only after playback) came from elsewhere, not this session. It is
     not reviewed or merged.

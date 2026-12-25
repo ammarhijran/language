@@ -390,6 +390,9 @@ function utter(text, { lang, rate, voice }, onFail) {
 // tap supersedes pending lookups and retries as well as active playback.
 function withVoices(play, onLookupFailure) {
   if (inactive || !ttsSupported()) return Promise.resolve(false);
+  // The microphone would hear the word and score it as the learner's own.
+  captureRevision++; // nor may a second try in another dialect open it again
+  microphone?.abort();
   comparisonListeners.forEach(stop => stop('voice'));
   if (interruptNativeSpeech) stopNativeSpeech();
   const gen = ++speechGen;
@@ -477,8 +480,10 @@ export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
  * as the pack's `alt` by another voice of the language. `slow` uses the
  * pause-chunked text for phrases and a floor on the rate for single words.
  * `onNoVoice(message)` hears about a missing voice (at most every few seconds).
+ * `auto`: not asked for by a tap, so it never cuts off someone at the microphone.
  */
-export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice } = {}) {
+export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, onNoVoice, auto = false } = {}) {
+  if (auto && micInUse()) return Promise.resolve(false);
   const sp = pack.speech(target);
   const go = (v, gen, localOnly = false) => {
     const phrase = slow && v.slow && v.slow !== v.text ? v.slow : null;
@@ -544,6 +549,8 @@ function hasAudioFocus() {
   const doc = globalThis.document;
   return !inactive && !doc?.hidden && doc?.visibilityState !== 'hidden' && doc?.hasFocus?.() !== false;
 }
+/** An attempt or a recording is under way, or waiting for permission. */
+export const micInUse = () => !!microphone;
 export const canPlayRecording = () => hasAudioFocus() && !microphone && !permissionPrompt;
 
 // Count pending voice lookups and permission prompts as well as live audio.

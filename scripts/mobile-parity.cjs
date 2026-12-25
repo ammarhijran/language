@@ -105,7 +105,7 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
       switch (plugin + '.' + method) {
         case 'SystemBars.setStyle': mock.bars = opts.style; break;
         case 'TextToSpeech.getSupportedVoices': return { voices };
-        case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; break;
+        case 'TextToSpeech.speak': mock.voice = voices[opts.voice]?.voiceURI; mock.rate = opts.rate; mock.order?.push('speak'); break;
         case 'SpeechRecognition.available': return { available: true };
         case 'SpeechRecognition.getSupportedLanguages': return { languages: locales };
         case 'SpeechRecognition.checkPermissions': return { speechRecognition: 'prompt' };
@@ -114,8 +114,9 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
           return { speechRecognition: mock.mic };
         case 'SpeechRecognition.start':
           mock.starts++;
+          mock.order?.push('mic start');
           return new Promise(resolve => { mock.respond = () => resolve({ matches: ['test'] }); });
-        case 'SpeechRecognition.stop': mock.stops++; break;
+        case 'SpeechRecognition.stop': mock.stops++; mock.order?.push('mic stop'); break;
         case 'LocalNotifications.checkPermissions':
         case 'LocalNotifications.requestPermissions': return { display: mock.notify };
         case 'LocalNotifications.getAll':
@@ -397,6 +398,17 @@ async function check(browser, os) {
   assert.equal(await p.evaluate(() => mock.released), 1);
   assert.equal(await button('Mine').count(), 0);
   await p.evaluate(() => mock.foreground());
+  // Playing the word closes an open microphone first, so it can't score itself.
+  await p.evaluate(() => { mock.order = []; });
+  await mic.click();
+  await p.waitForFunction(() => mock.starts === 2);
+  await button('Listen').click();
+  await p.locator('.speak-status', { hasText: 'Stopped.' }).waitFor();
+  await p.waitForFunction(() => mock.order.includes('speak'));
+  // Opening the microphone stops any speech, then the tap stops the microphone.
+  assert.deepEqual(await p.evaluate(() => mock.order), ['mic start', 'mic stop', 'speak']);
+  await mic.waitFor();
+  assert.equal(await mic.evaluate(el => getComputedStyle(el).touchAction), 'manipulation');
 
   await go('settings/reminder');
   const toggle = p.locator('#set-group-reminder input[type=checkbox]');
