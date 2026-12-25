@@ -7,13 +7,32 @@ import { lessons } from './grammar.js';
 export const normalize = value => value.normalize('NFC').toLowerCase()
   .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+// English spelling can hide identical sounds or suggest a contrast that
+// isn't there. Index known headwords by their taught pronunciation only.
+const pronunciations = new Map(vocab.filter(w => !/\s/.test(w.tr))
+  .map(w => [w.tr, analyze(w).ipa]).filter(([, ipa]) => ipa && !ipa.includes('?')));
+
+function sameSound(a, b) {
+  const ipa = pronunciations.get(a.tr);
+  return !!ipa && ipa === pronunciations.get(b.tr);
+}
+
+// Restrict generated contrasts to one syllable. A diphthong or affricate
+// takes one slot, so a contrast like /aɪ/ versus /eɪ/ counts as one sound.
+function earUnits(word) {
+  // A voice reading these in isolation can choose a different tense or sense.
+  if (word.tr === 'read' || word.tr === 'wind') return [];
+  const ipa = pronunciations.get(word.tr);
+  return ipa && !ipa.includes('ˈ') ? ipa.match(/aɪ|aʊ|eɪ|oʊ|ɔɪ|dʒ|tʃ|./gu) : [];
+}
+
 const pack = makePack({
   code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸',
   speechLang: 'en-US', speechRegions: ['en-US', 'en-CA', 'en-GB', 'en-AU'],
   greeting: 'Hello', welcome: 'Welcome!',
   sampleWords: [['Hello', 'a greeting'], ['Thank you', 'show gratitude'], ['Good morning', 'an early greeting']],
   sampleSentence: 'Hello! Are you ready to learn English?',
-  categories, vocab, grammar: lessons, alphabet, soundTips, minimalPairs, analyze, hasSound, normalize,
+  categories, vocab, grammar: lessons, alphabet, soundTips, minimalPairs, analyze, hasSound, normalize, sameSound, earUnits,
   alphabetIntro: 'English has 26 letters. A letter can have several sounds. Tap each example to hear the sound shown here.',
   pronHint: a => a.ipa.includes('?')
     ? 'The course pronunciation guide covers its own vocabulary. Listen to the full word for other spellings.'
