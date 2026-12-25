@@ -152,6 +152,7 @@ npm test         # unit tests (Node 22+)
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build an offline comparison page with ten clips and three speeds
+bash scripts/checks.sh   # all of the checks below and npm test, side by side (about 5 minutes)
 npm run smoke    # browser smoke test: every topic and screen in all four languages (needs Playwright)
                  #   SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke - as a small phone with extra-large text
 npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
@@ -245,7 +246,7 @@ js/languages/tr/ uk/ ja/ ar/   language packs: vocab.js (core), more.js (everyda
                                phonetics; feminine.js (uk, ar: what a woman says)
 js/languages/index.js, meta.js loads the pack being learned · generated names and counts of all packs
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
-scripts/                       serve.js (npm start), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
+scripts/                       serve.js (npm start), checks.sh (every check at once), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
                                wordbreak.mjs (npm run words), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```

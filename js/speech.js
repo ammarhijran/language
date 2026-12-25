@@ -2,8 +2,9 @@
 //
 // In a browser this uses the Web Speech API. In the Android/iOS apps the
 // WebView doesn't provide those APIs, so the same functions call native
-// plugins instead (@capacitor-community/text-to-speech and
-// @capacitor-community/speech-recognition).
+// plugins instead: @capacitor-community/text-to-speech and
+// @capacitor-community/speech-recognition on Android, ios/plugins/speech on
+// iPhone, which answers to the same names.
 import { isNative, nativePlatform, hasPlugin, onAppPause, plugin } from './native.js';
 import { isCourseVoice } from './voiceProfiles.js';
 

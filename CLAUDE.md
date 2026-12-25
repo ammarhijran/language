@@ -11,6 +11,8 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 
 ## Checks before every commit
 
+- `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
+  background). It reads this folder's files as it runs: do other work in a separate worktree.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
 - `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
@@ -275,7 +277,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - **Google Play now (25 December 2026, from App):** production access was applied for on 25
   December at 14:39 on the owner's word; Google emails the owner, usually within 7 days. All three
   conditions were met (a closed release, 12 testers, 14 days). Build 466 (659aa34) is live on
-  Closed testing, track Alpha, since 21 December, and the closed test goes on. Nothing is public:
+  Closed testing, track Alpha, since 21 December, and the closed test goes on. Bundle 474 (main
+  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) was sent for
+  review by App on 25 December: ask App whether it went live. Nothing is public:
   a production release needs the owner's yes. App saw no crashes, policy tasks or written tester
   feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
@@ -326,7 +330,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
   uploads each new Play bundle and sends it for review without asking. Report every new bundle to
   App (below) as soon as it is built. Store listing changes and anything else public still need
-  the owner's yes.
+  the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
+  so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
 - `main` exists and is kept equal to the working branch: GitHub Pages publishes from it
   (<https://ammarhijran.github.io/language/privacy.html>). Push both after a change the stores or
   the privacy page depend on. `github.io` is not reachable from the cloud container, so a
@@ -511,8 +516,21 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     new Capacitor plugin must be listed there too. Nothing is patched at install. It holds one
     class per Swift file because `cap sync` reads only the first `@objc(Name)` in each.
     `tests/ios-speech.test.js` replays it against `tests/swift/doubles.swift` on the iOS
-    workflow's Mac, and here when `swiftc` is on the PATH. It goes to `main` only after App's Mac
-    check, and then still needs a real iPhone.
+    workflow's Mac, and here when `swiftc` is on the PATH. It was PR 5.
+    App's Mac check of 8b7450e passed (tests, simulator, an unsigned Release build, voices,
+    permissions, the microphone closing every time), but no word was recognised there, and calls,
+    Bluetooth and other apps' music need a real iPhone.
+  - Reported by App in that check and not fixed yet, in the order to take them: (a) tapping Listen
+    while the microphone is open plays the word into it; (b) two quick taps on the mic zoom the
+    page on iPhone (only the settings panel has a `touch-action` rule); (c) Apple's error 203 "Retry" shows as
+    "Something went wrong" and may mean silence (App's inference: confirm it before mapping it to
+    `no-speech` in `nativeError`); (d) `AVAudioEngineConfigurationChange` is not observed, so a
+    route change may end an attempt only at its time limit (from reading, not seen).
+  - `fix/ios-learning-recovery` (58641a7, 25 December, on top of 8b7450e; restores, reminders,
+    listening questions scored only after playback) came from elsewhere, not this session. It is
+    not reviewed or merged.
+- While code waits on the working branch, put documentation that is already true on `main` first
+  (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
 - Lessons from that round: (1) read a check's output before committing; one push went to the
   working branch while parity had timed out. (2) When a check is made stricter, look at every
   fake that feeds it: the parity bridge answered Filesystem `readdir` with `{}`, which no phone
@@ -527,6 +545,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   at a time) and see it fail.
 - An iOS run can fail with "The job was not acquired by Runner": GitHub had no Mac free. Rerun the
   failed job (`gh api -X POST repos/.../actions/runs/<id>/rerun-failed-jobs`); it is not our code.
+  It happened on `main` for both ca0ac76 and 6381fa5; each rerun passed. A normal run takes 10 to
+  15 minutes, most of it starting the simulator.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -581,6 +601,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
    build 1 or 2 on an iPhone. Build 3 waits for the owner's yes.
+   It should include the new microphone and voice plugins (docs/IOS-BETA.md lists what to try).
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: Google's answer on production access (applied for on 25 December), then the
@@ -593,6 +614,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
+12. Whether to review `fix/ios-learning-recovery` (25 December).
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
