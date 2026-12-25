@@ -4,7 +4,7 @@ import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS } from './welcome.js';
 import { loadLanguage, meta } from '../languages/index.js';
-import { languageCards, switchSpeaker } from './language.js';
+import { currentPair, languageCards, languageLabels, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, eraseReminders } from '../reminders.js';
 import { cancelExports, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
@@ -55,6 +55,8 @@ export async function finishErasing(store) {
 export default function settings(ctx, section = '') {
   const { lang, store } = ctx;
   const s = store.getSettings();
+  const { from } = currentPair(ctx);
+  const choice = languageLabels(from);
   // Settings come in groups that fold (<details>), each showing its current
   // value on the folded line, so the panel reads as a list of answers. The
   // values are worked out again after any change inside the panel.
@@ -183,7 +185,7 @@ export default function settings(ctx, section = '') {
         const text = await file.text();
         if (!current()) return;
         const preview = store.prepareRestore(text);
-        const switching = preview.lang !== lang.code || preview.speakAs !== s.speakAs;
+        const switching = preview.lang !== lang.code || preview.from !== from || preview.speakAs !== s.speakAs;
         // Preflight the course before replacing a working offline diary.
         if (switching) {
           try { await loadLanguage(preview.lang); }
@@ -191,7 +193,7 @@ export default function settings(ctx, section = '') {
           if (!current()) return;
         }
         const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
-        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\nLearn through: ${meta[preview.from].name}\n${counts}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
         preview.restore();
         if (switching) {
           // The active lesson, speech callbacks and reminder planner close over
@@ -424,11 +426,15 @@ export default function settings(ctx, section = '') {
     speakerField);
 
   const GOAL_NAME = (n) => GOALS.find((g) => g.value === n)?.name || `${n} a day`;
+  const languageGroup = group('language', choice.title,
+    () => choice.names[from] + (from === 'ar' ? ' ← ' : ' → ') + choice.names[lang.code],
+    languageCards(ctx, { path: '/settings/language' }));
+  languageGroup.lang = from;
+  languageGroup.dir = from === 'ar' ? 'rtl' : 'ltr';
   const root = h('div', { class: 'settings-body' },
     storageBanner(ctx),
     voiceBanner(ctx),
-    group('language', 'Language', () => `${lang.flag} ${lang.name}`,
-      languageCards(ctx, { path: '/settings' })),
+    languageGroup,
     group('audio', 'Audio', () => {
       const now = store.getSettings();
       return [`Speed ${speed().toFixed(2)}×`, now.autoplay ? 'words play by themselves' : null, now.sounds === false ? 'sounds off' : null].filter(Boolean).join(' · ');

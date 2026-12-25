@@ -7,8 +7,7 @@
 import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, recognitionHint } from '../components.js';
-import { meta } from '../languages/index.js';
-import { switchLanguage, switchSpeaker } from './language.js';
+import { currentPair, languageCards, languageLabels, switchPair, switchSpeaker } from './language.js';
 
 export const GOALS = [
   { value: 10, name: 'Casual', time: '~3 min a day' },
@@ -23,7 +22,6 @@ export default function welcome(ctx, stepArg) {
   const { lang, store } = ctx;
   const step = Math.max(0, STEPS.indexOf(stepArg));
   let goal = ctx.settings.dailyGoal;
-  let chosen = lang.code;
 
   function finish(path) {
     store.updateSettings({ dailyGoal: goal, onboarded: true });
@@ -46,36 +44,43 @@ export default function welcome(ctx, stepArg) {
   let body;
   let foot;
   if (step === 0) {
-    // Choosing a card only selects it; Continue switches the course (the app
-    // reloads into the new language's pack) and moves on.
-    const cards = Object.values(meta).map((l) => h('button', {
-      type: 'button', class: `lang-card${l.code === chosen ? ' selected' : ''}`, 'aria-pressed': String(l.code === chosen),
-      onclick: (e) => {
-        chosen = l.code;
-        cards.forEach((c) => { const on = c === e.currentTarget; c.classList.toggle('selected', on); c.setAttribute('aria-pressed', String(on)); });
+    // Preview both choices locally. Continue commits the pair in a single snapshot,
+    // so a failed save leaves the current course and its progress untouched.
+    const original = currentPair(ctx);
+    let chosen = original;
+    const heading = h('h1');
+    const intro = h('p');
+    const hero = h('section', { class: 'welcome-hero' },
+      h('img', { src: 'icons/icon.svg', alt: '', width: 52, height: 52 }), heading, intro);
+    const next = h('button', {
+      type: 'button', class: 'btn primary wide step-next',
+      onclick: async () => {
+        if (chosen.lang === original.lang && chosen.from === original.from) return goTo(1);
+        picker.disabled = next.disabled = existing.disabled = true;
+        if (!(await switchPair(ctx, chosen, '/welcome/' + STEPS[1]))) {
+          picker.disabled = next.disabled = existing.disabled = false;
+          next.focus();
+        }
       },
-    },
-      h('span', { class: 'lang-flag', 'aria-hidden': 'true' }, l.flag),
-      h('span', { class: 'lang-names' }, h('b', null, l.name), h('span', { lang: l.code }, l.nativeName)),
-      h('small', { class: 'muted' }, `${l.words} words & phrases`),
-      icon('check', 18)));
-    body = [
-      h('section', { class: 'welcome-hero' },
-        h('img', { src: 'icons/icon.svg', alt: '', width: 64, height: 64 }),
-        h('h1', null, 'Welcome to Verbuzo'),
-        h('p', null, 'Everyday words and phrases, and how to say them properly. Short lessons, spaced reviews and instant pronunciation feedback.')),
-      h('section', { 'aria-labelledby': 'welcome-lang' },
-        h('h2', { class: 'section-title', id: 'welcome-lang' }, 'What would you like to learn?'),
-        h('div', { class: 'lang-grid' }, cards),
-        h('p', { class: 'hint' }, 'You can switch at any time - progress is kept for each language.')),
-    ];
-    foot = [
-      h('button', {
-        type: 'button', class: 'btn primary wide step-next',
-        onclick: () => { if (chosen !== lang.code) switchLanguage(ctx, chosen, `/welcome/${STEPS[1]}`); else goTo(1); },
-      }, 'Continue', icon('arrow', 18)),
-      h('button', { type: 'button', class: 'btn ghost wide', onclick: () => finish('/sync') }, 'I already use Verbuzo on another device'),
-    ];
+    });
+    const existing = h('button', { type: 'button', class: 'btn ghost wide', onclick: () => finish('/sync') });
+    function preview(pair) {
+      chosen = pair;
+      const text = languageLabels(pair.from);
+      for (const el of [hero, dots, next, existing]) {
+        el.lang = pair.from;
+        el.dir = pair.from === 'ar' ? 'rtl' : 'ltr';
+      }
+      dots.setAttribute('aria-label', text.step);
+      heading.textContent = text.welcome;
+      intro.textContent = text.intro;
+      set(next, text.next, icon(pair.from === 'ar' ? 'back' : 'arrow', 18));
+      existing.textContent = text.existing;
+    }
+    const picker = languageCards(ctx, { onDraft: preview });
+    preview(chosen);
+    body = [hero, picker];
+    foot = [next, existing];
   } else if (step === 1) {
     const goalButtons = GOALS.map((g) => h('button', {
       type: 'button',
