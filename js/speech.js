@@ -928,11 +928,13 @@ export async function startRecording({ maxMs = 5000, signal } = {}) {
   try {
     // getUserMedia cannot be cancelled. Free the UI immediately on abort,
     // and release any late grant without letting it start a new recorder.
-    if (NATIVE) permissionPrompt = { owner };
     if (manualStop()) {
       await Promise.race([stopNativeSpeech({ release: true }), stopped]);
       if (settled) return null;
+      if (!hasAudioFocus()) { finish(false); return null; }
     }
+    // Only an actual permission request may survive temporary inactivity.
+    if (NATIVE) permissionPrompt = { owner };
     const permission = navigator.mediaDevices.getUserMedia({ audio: true }).then((granted) => {
       stream = granted;
       if (settled) release();
