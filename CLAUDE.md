@@ -12,7 +12,7 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
-  background). It reads this folder's files as it runs: do other work in a separate worktree.
+  background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
 - `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
@@ -523,16 +523,26 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   - From that check, fixed the same day: `withVoices` in `speech.js` closes the microphone before
     any word plays (`auto: true` speech stays silent instead, through `micInUse`), and controls have
     `touch-action: manipulation` so two quick taps do not zoom an iPhone page. Desktop Chromium
-    cannot show that zoom: App confirms it in the simulator.
+    cannot show that zoom: App confirms it in the simulator. The other way round, `beginCapture`
+    silences a word that is still playing (the website did not, until 25 December).
   - From that check, not fixed: Apple's error 203 "Retry" shows as "Something went wrong" and may
     mean silence (App's inference: confirm it before mapping it to `no-speech` in `nativeError`);
     `AVAudioEngineConfigurationChange` is not observed, so a route change may end an attempt only at
     its time limit (from reading, not seen).
-  - `fix/ios-learning-recovery` (58641a7, 25 December, on top of 8b7450e; restores, reminders,
-    listening questions scored only after playback) came from elsewhere, not this session. It is
-    not reviewed or merged.
+  - Someone else builds on our commits: `release/ios-merged-review` (27d6edd, 25 December, made
+    outside this session, base 05545c0) holds `fix/ios-learning-recovery` (58641a7: restores,
+    reminders, listening questions scored only after playback) and its own answer to the same
+    overlap: Listen is refused with "Stop the microphone before playing audio." while ours stops
+    the microphone and plays the word. The two cannot both stay (`speech.js`, `app.js`, parity and
+    the docs conflict); the owner picks. Only its overlap commit was read here, as reading
+    material: it led to the `beginCapture` fix and to `checks.sh` no longer deleting logs.
+    58641a7 is not reviewed or merged.
 - While code waits on the working branch, put documentation that is already true on `main` first
   (a worktree at origin/main), then merge `main` into the branch: a new session reads `main`.
+- Before starting a fix, `git fetch` and look for a new branch on top of our last commit: on
+  25 December the same overlap was fixed twice within ten minutes, in opposite ways.
+- A fix for "A must not overlap B" needs a test in both directions: Listen during the microphone
+  was fixed and called done while the microphone during Listen was still open on the website.
 - Lessons from that round: (1) read a check's output before committing; one push went to the
   working branch while parity had timed out. (2) When a check is made stricter, look at every
   fake that feeds it: the parity bridge answered Filesystem `readdir` with `{}`, which no phone
@@ -616,7 +626,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
 11. The App Store privacy label (declare Audio Data to match Play, or not) and whether the held
     widgets come in now that TestFlight works.
-12. Whether to review `fix/ios-learning-recovery` (25 December).
+12. `release/ios-merged-review` (25 December): what Listen does while the microphone is on (ours
+    stops the microphone, theirs refuses the word), and whether to review its other changes.
 9. Native review of the 168 Turkish entries added on 29 November (AI-reviewed only). The
    reviewer left the stress of *resepsiyon, pansiyon, yalnız* unmarked and doubted the final
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.

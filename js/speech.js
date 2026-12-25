@@ -592,6 +592,8 @@ function interruptCapture(reason) {
 }
 function beginCapture() {
   interruptCapture();
+  // interruptCapture stops native speech; a browser would talk into the recording.
+  if (!NATIVE) cancelSpeech();
   microphone = new AbortController();
   return microphone;
 }
@@ -751,7 +753,6 @@ export function listen({ lang, maxAlternatives = 5, timeout = 8000, maxMs } = {}
   if (!Recognition) {
     return { result: Promise.resolve({ ok: false, error: 'unsupported' }), stop() {} };
   }
-  cancelSpeech();
   const r = new Recognition();
   r.lang = lang;
   r.interimResults = false;
