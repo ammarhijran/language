@@ -157,6 +157,13 @@ async function checkReaderFocus(browser) {
 }
 
 async function walk(browser, lang, pack, texts) {
+  // The English target has a non-English teaching language. Use the same
+  // accessible names a learner sees, including the glossary and text editor.
+  const { useLabels } = await import('../js/labels.js');
+  const { readingLabel } = await import('../js/readingLabels.js');
+  const { shelfLabels } = await import('../js/shelfLabels.js');
+  useLabels(pack.from);
+  const setting = shelfLabels(pack.from);
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
   await ctx.addInitScript(stubs, [lang, TEXT, pack.from]);
@@ -223,17 +230,17 @@ async function walk(browser, lang, pack, texts) {
   });
   const before = await look();
   await page.selectOption('#set-theme', 'dark');
-  await page.click('.swatch[aria-label="Teal"]');
-  await page.click('.swatch[aria-label="Black"]');
+  await page.locator('.swatch').and(page.getByRole('button', { name: setting('Teal'), exact: true })).click();
+  await page.locator('.swatch').and(page.getByRole('button', { name: setting('Black'), exact: true })).click();
   const after = await look();
   if (after !== 'all #000000 #54d0bd rgb(0, 0, 0)') problems.push(`${lang} settings: dark / teal / black gave “${after}”`);
-  await page.click('.swatch[aria-label="Your own colour"]');
+  await page.locator('.swatch').and(page.getByRole('button', { name: setting('Your own colour'), exact: true })).click();
   if (!(await page.isVisible('#set-accentHue'))) problems.push(`${lang} settings: no slider for your own colour`);
   await open('', { wait: 200 }); // Home in that look
   await open('settings/display', { selector: '#set-theme' });
   await page.selectOption('#set-theme', 'system');
-  await page.click('.swatch[aria-label="Violet"]'); // the standard colour
-  await page.click('.swatch[aria-label="Warm"]');
+  await page.locator('.swatch').and(page.getByRole('button', { name: setting('Violet'), exact: true })).click(); // the standard colour
+  await page.locator('.swatch').and(page.getByRole('button', { name: setting('Warm'), exact: true })).click();
   if ((await look()) !== before) problems.push(`${lang} settings: the standard look did not come back (“${await look()}” for “${before}”)`);
 
   // My words: add one, see it as a topic and a word page, learn it, delete it.
@@ -261,10 +268,10 @@ async function walk(browser, lang, pack, texts) {
     for (let i = 0; i < withGloss.glossary.length && !kept; i++) {
       await page.locator('.read-gloss-item').nth(i).click();
       await page.waitForSelector('.sheet', { timeout: 8000 });
-      const add = page.locator('.sheet button:has-text("Add to My words")');
+      const add = page.locator('.sheet').getByRole('button', { name: readingLabel('＋ Add to My words'), exact: true });
       if (await add.count()) {
         await add.click();
-        kept = await page.locator('.sheet .sheet-word-info:has-text("In My words")').count() > 0;
+        kept = await page.locator('.sheet .sheet-word-info').filter({ hasText: readingLabel('In My words:') }).count() > 0;
       }
       await page.keyboard.press('Escape');
       await page.waitForSelector('.sheet', { state: 'detached', timeout: 8000 }).catch(() => {});
@@ -307,7 +314,7 @@ async function walk(browser, lang, pack, texts) {
   // My texts: add, open, edit, delete.
   await open('read/new', { selector: '#own-body' });
   await page.fill('#own-body', SAMPLE[lang]);
-  await page.click('.btn.primary:has-text("Save")');
+  await page.locator('.btn.primary').filter({ hasText: readingLabel('Save') }).click();
   await page.waitForSelector('.read-tr', { timeout: 8000 }).catch(() => problems.push(`${lang}: saving my own text did not open it`));
   const own = where();
   if (await page.$$eval('.read-tr', (e) => e.length) !== 3) problems.push(`${lang}: my text should have 3 lines`);
