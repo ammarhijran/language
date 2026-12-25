@@ -6,11 +6,16 @@ import { GOALS } from './welcome.js';
 import { loadLanguage, meta } from '../languages/index.js';
 import { languageCards, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, eraseReminders } from '../reminders.js';
-import { cancelExports, saveTextFile } from '../native.js';
+import { cancelExports, nativePlatform, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
 import { agoText } from './me.js';
 import { sfx } from '../sfx.js';
 import { MODES, ACCENTS, BACKGROUNDS, PRESETS, CUSTOM_ACCENT, DARK_QUERY, resolveMode, accentKey, backgroundKey, backgroundName, hueOf, palette, presetOf } from '../themes.js';
+
+// Who may turn speech into text. The iPhone app names only Apple (App Review guideline 2.3.10).
+export const speechDataHint = (os = nativePlatform()) => (os === 'ios'
+  ? 'Speech recognition depends on the language and connection. Your iPhone or iPad may send audio to Apple for transcription.'
+  : 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.');
 
 // What store.prepareRestore could not read in a backup, one and several.
 const DAMAGED = {
@@ -487,7 +492,7 @@ export default function settings(ctx, section = '') {
             ctx.rerender();
           },
         }, 'Use the course’s spelling for all')) : null,
-      recognitionHint(ctx, 'Speech recognition depends on the language and connection. Your device may send audio to Google, Apple or your browser provider for transcription.')),
+      recognitionHint(ctx, speechDataHint())),
     group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
       h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
       h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),

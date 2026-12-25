@@ -278,9 +278,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
   6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
   Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. Next for the closed test: build 515 (main b711acd, PR 9,
-  run 51841759617, artifact 17870571485), not uploaded yet: App waits for the owner's yes in App's
-  own chat. It replaces 491, 492, 500 and 507. App saw no crashes, policy
+  a production release needs the owner's yes. Build 515 (main b711acd, PR 9,
+  run 51841759617, artifact 17870571485) was uploaded to the closed test and sent for review the same
+  day, on the owner's yes. App asked to hold newer bundles until it is live. App saw no crashes, policy
   tasks or written tester feedback. This repository is public: keep usage numbers from the consoles out of it.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
@@ -365,6 +365,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
   owner says go; it has never run, so expect a round or two of fixes. Open with the owner: the App Store
   privacy label (STORE.md 3.4).
+- **App Store, public release (25 December 2026):** the owner told App, in App's chat, to launch the
+  iPhone apps for everybody. App builds, submits and answers the forms; this session prepares the
+  repository. `scripts/ios-beta.sh upload-store N` makes a build Apple accepts for review (`upload` is
+  internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. What
+  was really submitted, and Apple's verdict, are App's to report: ask before writing it down.
+  Lessons: check every number and claim in the listing against the course data by script (three were
+  wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
+  the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
+  Android service (`tests/iphone-words.test.js`). Play still has the older listing text and pictures,
+  and its content rating was answered "No" to everything: check both at the next listing change.
 - iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
   `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
   (`simulator`, `launch`, `archive N`, `upload N`; the owner's own Xcode account signs, team
@@ -679,7 +689,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    stress already given to *istasyon, televizyon, pantolon*; nothing was changed for those three.
 10. Whether to review Codex's newer `work` commits (bd1a09b); the recording fix and workflow
     hardening look worth porting, the sign-in scopes belong with account sync, which stays out.
-11. The App Store privacy label (declare Audio Data to match Play, or not).
+11. The App Store privacy label: "Data Not Collected" was proposed to App on 25 December (Apple: "You are
+    not responsible for disclosing data collected by Apple"; reasons in STORE.md 3.4). The owner has not
+    settled it personally. Also theirs: EU trader status (the EU is left out until then) and China.
 12. PR 7 (`feature/verbuzo-courses`, ChatGPT's): English as a fifth course and all 20 teaching
     directions (`settings.from`). Not merged: it needs the owner's yes. Decided by the owner here on
     25 December: ChatGPT fixes, this session reviews, so change nothing on that branch. Reviewed read

@@ -170,6 +170,8 @@ Internal testing and public submission are separate. An internal-only build cann
 | App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
 | Copyright | Enter the actual rights holder and year. |
 
+Asked for by the owner on 25 December 2026 (in App's chat: launch the iPhone apps "on production to be available to download for everybody"). App's plan for the first submission: build 7, version 1.0.0, released automatically after approval, without the EU countries and mainland China until the owner has answered the trader question below. Record here what was really submitted and what Apple answered.
+
 ### 3.4 Answers for App Store Connect
 
 Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages. They are proposals until entered: note here what was submitted, and when. If the form asks something different from what is written here, answer from the app, not from this page.

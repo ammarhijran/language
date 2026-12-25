@@ -20,7 +20,7 @@ const NEWS_ID = (/id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..',
 // Headlines stay at six words or fewer (readable as a thumbnail); store text
 // never has em or en dashes (tests/store-assets.test.js checks both). At most one dark shot.
 const SHOTS = [
-  { id: '01-home', lang: 'tr', title: 'Four languages, fully offline', sub: 'Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
+  { id: '01-home', lang: 'tr', title: 'Four languages, lessons offline', sub: 'Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
   { id: '02-lesson', lang: 'ja', title: 'Hear it, read it, learn it', sub: 'Every word with its sound, reading and an example', go: 'lesson' },
   { id: '03-speak', lang: 'tr', title: 'See which sounds to fix', sub: 'Say a word and the letters to work on light up', go: 'speak' },
   { id: '04-path', lang: 'tr', title: 'Follow your path, win the day', sub: 'Daily quests, combos, stars and a reward chest', go: '#/learn' },
@@ -32,8 +32,9 @@ const SHOTS = [
 
 const TARGETS = [
   // App Store: 6.9" iPhone (1290×2796) and 13" iPad (2064×2752). Google Play: phone 1080×1920.
-  { dir: 'ios-iphone-6.9', w: 1290, h: 2796, viewport: { width: 430, height: 932 }, scale: 3, frame: 0.8, title: 96, sub: 46 },
-  { dir: 'ios-ipad-13', w: 2064, h: 2752, viewport: { width: 1032, height: 1376 }, scale: 2, frame: 0.8, title: 120, sub: 56 },
+  // The whole screen fits in the frame (nothing half shown at the bottom); the viewport is the screen without its status bar.
+  { dir: 'ios-iphone-6.9', w: 1290, h: 2796, viewport: { width: 430, height: 878 }, scale: 3, frame: 0.76, title: 96, sub: 46 },
+  { dir: 'ios-ipad-13', w: 2064, h: 2752, viewport: { width: 1032, height: 1340 }, scale: 2, frame: 0.73, title: 120, sub: 56 },
   { dir: 'android-phone', w: 1080, h: 1920, viewport: { width: 412, height: 870 }, scale: 2.625, frame: 0.66, title: 92, sub: 40 },
   // Google Play tablets: 7-inch (1200×1920) and 10-inch (1600×2560).
   { dir: 'android-tablet-7', w: 1200, h: 1920, viewport: { width: 600, height: 900 }, scale: 2, frame: 0.72, title: 96, sub: 42 },
@@ -130,8 +131,15 @@ async function capture(browser, t, shot, state) {
   return buf;
 }
 
-/** Signal, Wi-Fi and a full battery, in the text colour. */
-function statusIcons(px) {
+/** Signal, Wi-Fi and a full battery, in the text colour: Android's shapes, or an iPhone's (bars, arcs, a solid battery). */
+function statusIcons(px, ios) {
+  if (ios) {
+    const w = (n) => Math.round((px * n) / 12);
+    return `<span style="display:flex;gap:${w(5)}px;align-items:center">
+    <svg width="${w(18)}" height="${px}" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg>
+    <svg width="${w(17)}" height="${px}" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4.4a10.6 10.6 0 0 1 15 0"/><path d="M3.8 7.3a6.7 6.7 0 0 1 9.4 0"/><path d="M8.5 12 6 9.4a3.5 3.5 0 0 1 5 0z" fill="currentColor" stroke="none"/></svg>
+    <svg width="${w(27)}" height="${px}" viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor"/><path d="M25 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></svg></span>`;
+  }
   return `<span style="display:flex;gap:${Math.round(px * 0.35)}px;align-items:center">
     <svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
     <svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21 0 8a17 17 0 0 1 24 0z"/></svg>
@@ -142,18 +150,23 @@ async function compose(browser, t, shot, png) {
   const page = await browser.newPage({ viewport: { width: t.w, height: t.h } });
   const frameW = Math.round(t.w * t.frame);
   const radius = Math.round(frameW * 0.075);
-  const bar = Math.round(frameW * 0.075); // the status bar's height
+  const ios = t.dir.startsWith('ios-');
+  const pad = t.dir.startsWith('ios-ipad');
+  // The status bar's height, and its text: an iPad's is small, an iPhone's makes room for the Dynamic Island.
+  const bar = Math.round(frameW * (pad ? 0.034 : ios ? 0.115 : 0.075));
+  const text = Math.round(ios && !pad ? frameW * 0.04 : bar * 0.5);
+  const island = ios && !pad ? `<span style="position:absolute;left:50%;top:${Math.round(bar * 0.2)}px;transform:translateX(-50%);width:${Math.round(frameW * 0.29)}px;height:${Math.round(frameW * 0.083)}px;border-radius:999px;background:#000"></span>` : '';
   await page.setContent(`<!doctype html><html><body style="margin:0;width:${t.w}px;height:${t.h}px;overflow:hidden;
       background:radial-gradient(circle at 20% 0%, #6d28d9 0%, #4C1D95 45%, #2e1065 100%);
       font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;align-items:center">
     <h1 style="color:#fff;font-size:${t.title}px;font-weight:800;line-height:1.08;text-align:center;text-wrap:balance;letter-spacing:-.01em;margin:${Math.round(t.h * 0.055)}px ${Math.round(t.w * 0.07)}px 0">${shot.title}</h1>
     <p style="color:rgba(255,255,255,.86);font-size:${t.sub}px;line-height:1.3;text-align:center;text-wrap:balance;margin:${Math.round(t.sub * 0.6)}px ${Math.round(t.w * 0.09)}px 0">${shot.sub}</p>
-    <div style="margin-top:${Math.round(t.h * 0.045)}px;width:${frameW}px;border-radius:${radius}px;overflow:hidden;
+    <div style="${ios ? 'flex-shrink:0;' : ''}margin-top:${Math.round(t.h * 0.045)}px;width:${frameW}px;border-radius:${radius}px;overflow:hidden;
       border:${Math.round(frameW * 0.022)}px solid #15110e;background:#15110e;box-shadow:0 40px 90px rgba(0,0,0,.35)">
-      <div style="display:flex;align-items:center;justify-content:space-between;height:${bar}px;padding:0 ${Math.round(bar * 0.9)}px;
-        background:${shot.dark ? '#121110' : '#faf7f2'};color:${shot.dark ? '#f3eee6' : '#1f1b16'};font-weight:600;font-size:${Math.round(bar * 0.5)}px;
+      <div style="position:relative;display:flex;align-items:center;justify-content:space-between;height:${bar}px;padding:0 ${Math.round(pad ? bar * 1.2 : ios ? frameW * 0.085 : bar * 0.9)}px;
+        background:${shot.dark ? '#121110' : '#faf7f2'};color:${shot.dark ? '#f3eee6' : '#1f1b16'};font-weight:600;font-size:${text}px;
         border-radius:${Math.round(radius * 0.8)}px ${Math.round(radius * 0.8)}px 0 0">
-        <span>${STATUS_TIME}</span>${statusIcons(Math.round(bar * 0.48))}</div>
+        <span>${STATUS_TIME}</span>${island}${statusIcons(Math.round(ios ? text * 0.74 : bar * 0.48), ios)}</div>
       <img src="data:image/png;base64,${png.toString('base64')}" style="display:block;width:100%">
     </div></body></html>`);
   const dir = path.join(OUT, 'screenshots', t.dir);
@@ -208,12 +221,15 @@ async function graphics(browser) {
     // A fresh folder per target, so a shot that was dropped or renamed does not linger.
     fs.rmSync(path.join(OUT, 'screenshots', t.dir), { recursive: true, force: true });
     for (const shot of SHOTS) {
-      const png = await capture(browser, t, shot, seedState(shot.lang, shot.settings));
+      const state = JSON.parse(seedState(shot.lang, shot.settings));
+      // A word not started yet has a shorter page: the word itself and its score fit on one iPad screen.
+      if (shot.go === 'speak' && t.dir.startsWith('ios-ipad')) delete state.progress.tr.cards['günaydın'];
+      const png = await capture(browser, t, shot, JSON.stringify(state));
       await compose(browser, t, shot, png);
       process.stdout.write('.');
     }
   }
-  await graphics(browser);
+  if (!only) await graphics(browser);
   await browser.close();
-  console.log(`\nWrote screenshots and graphics to ${OUT}`);
+  console.log(`\nWrote ${only ? only.join(', ') : 'screenshots and graphics'} to ${OUT}`);
 })().catch((e) => { console.error(e); process.exit(1); });

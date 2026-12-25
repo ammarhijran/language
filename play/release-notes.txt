@@ -1,9 +1,5 @@
 <en-US>
-Listening quizzes now wait until the word has finished playing, and you can retry or skip a letter that won't play.
+This version prepares Verbuzo for iPhone and iPad. Nothing you see or use on Android changes, and your progress stays as it is.
 
-Speaking: tapping Listen turns the microphone off first, so Verbuzo can't score its own voice. Words that play by themselves stay silent while you speak.
-
-Backups: if part of a backup file is damaged, Verbuzo now restores the rest and first tells you what is left out. If saved progress is damaged, the app opens what it can still read.
-
-Narrow phones: words fit better.
+Thank you for testing. If a word sounds wrong, or something is hard to find, please tell us.
 </en-US>
