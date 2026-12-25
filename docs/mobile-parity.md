@@ -17,7 +17,7 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 
 The English course adds 344 entries in 27 topics, 16 grammar lessons and nine readings. Course meanings are bundled for offline use. English audio uses the device speech service. A full backup saves the active pair and every target’s progress. A sync code merges by target while leaving both language settings local.
 
-The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. TestFlight build 3 (`b179381`, **Testing**) predates the five-course changes.
+The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. TestFlight build 4 (**Testing**) predates the five-course changes.
 
 ## Verification record for `afe3a68`
 

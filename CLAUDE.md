@@ -641,8 +641,8 @@ branches too. TestFlight has its own build numbers and needs a separate signed u
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. Check a real phone. Internal TestFlight build 3 from `b179381` reached **Testing** before the
-   five-course changes. Verify the latest App Store Connect number before archiving build 4 or
+3. Check a real phone. Internal TestFlight build 4 reached **Testing** before the
+   five-course changes. Verify the latest App Store Connect number before archiving build 5 or
    higher. Follow the [iOS device checklist](docs/IOS-BETA.md) on the exact candidate, including
    recognition, switching directions, offline voices and restoring the active pair.
 4. Whether to try R8 code shrinking for the Android build.

@@ -2,7 +2,7 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Build **3** from `b179381` reached **Testing** in App Store Connect. It predates the English course and 20 language directions. To test those features, use a later build containing the course changes. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Build 3 used `b179381`. Build **4** reached **Testing** in App Store Connect on 25 December. It predates the English course and 20 language directions. To test those features, use a later build containing the course changes. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## Before signing
 
@@ -51,18 +51,18 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 through 3 have been used. Check App Store Connect before archiving. Use build 4 only if it is still free and greater than every previous upload. Otherwise substitute the next available higher number throughout the examples below. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 through 4 have been used. Check App Store Connect before archiving. Use build 5 only if it is still free and greater than every previous upload. Otherwise substitute the next available higher number throughout the examples below. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
-scripts/ios-beta.sh archive 4
+scripts/ios-beta.sh archive 5
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/4/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/5/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
 ```sh
-scripts/ios-beta.sh upload 4
+scripts/ios-beta.sh upload 5
 ```
 
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.
