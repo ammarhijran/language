@@ -8,7 +8,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 ## Choose your languages
 
-1. On the first setup screen, set **I speak** to the language you want to use for meanings. Each option appears in its own script.
+1. Setup starts in the first supported language on your device, with English as a fallback. Set **I speak** to the language you want to use for meanings. Each option appears in its own script.
 2. Under **I want to learn**, choose the language you will read, type and speak. Tap **Continue**. For example, choose **日本語** and then English to see *water* with the meaning *水*.
 3. To change either choice later, tap the language button in the top bar or open **Settings > Languages**. Changes there apply immediately. **Swap languages** reverses the direction.
 
@@ -203,7 +203,7 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 ### Getting a build
 
 - **Android** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs on `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
-- **iOS** checks queue an unsigned simulator build and two launches on a Mac runner. To install on an iPhone, use Xcode or the [internal TestFlight guide](docs/IOS-BETA.md).
+- **iOS** simulator checks run [locally on a Mac](docs/IOS-BETA.md#on-the-mac). The GitHub simulator workflow was switched off on 25 December 2026. To install on an iPhone, use Xcode or the [internal TestFlight guide](docs/IOS-BETA.md).
 
 ### Running on your phone yourself
 

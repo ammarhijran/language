@@ -1,7 +1,7 @@
 <en-US>
-Listening quizzes now wait until the word has finished playing, and you can retry or skip a letter that won't play.
+Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages for word meanings.
 
-Speaking: tapping Listen turns the microphone off first, so Verbuzo can't score its own voice. Words that play by themselves stay silent while you speak.
+English includes 344 words and phrases, 16 grammar lessons and nine readings. Listen with your device's English voice.
 
-Backups: if part of a backup file is damaged, Verbuzo now restores the rest and first tells you what is left out. If saved progress is damaged, the app opens with everything it can still read.
+Setup starts in a supported language on your phone. Change the language of your hints without losing your review dates, or go back from Sync to finish setup.
 </en-US>

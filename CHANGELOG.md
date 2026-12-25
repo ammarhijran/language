@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
 - English starts with 344 words and phrases, 27 topics, 16 grammar lessons and nine readings. Some examples, explanations and controls remain in English.
 

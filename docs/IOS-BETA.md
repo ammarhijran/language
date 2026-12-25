@@ -2,7 +2,9 @@
 
 The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight build 1 of 1.0.0 used revision `0298a41f` and build 2 used `44da4a40`. Build 3 used `b179381`. Build **4** reached **Testing** in App Store Connect on 25 December. It predates the English course and 20 language directions. To test those features, use a later build containing the course changes. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight builds 1 through 4 of version 1.0.0 used `0298a41f`, `44da4a40`, `b1793815` and `79f7b8dd`. Builds 3 and 4 reached **Testing** on 25 December. The Mac reported build **5** (`f28f22a`) **Processing**. Check App Store Connect for its current status before retrying an upload.
+
+Builds 1 through 5 predate PR 7. To test English and all 20 learning directions, use a later build from a tested `main` revision containing the course changes. You can test a branch locally without uploading. The existing internal group uses automatic distribution, so a new upload may reach testers.
 
 ## Before signing
 
@@ -10,7 +12,7 @@ Record the tested revision, simulator model, OS, build configuration and result 
 
 ## On the Mac
 
-Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
+The GitHub iOS simulator workflow has been disabled since 25 December. Use a fresh Mac checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
@@ -20,7 +22,9 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ### Five-course candidate
 
-- Start a fresh profile. Choose Japanese under **I speak**, then English under **I want to learn** and continue. Open *water*, check for *水* and mark it learned.
+- Start with a fresh profile and the phone set to Turkish. Expect Turkish instructions and English as the suggested target. Try Arabic and check right-to-left setup. A profile with a saved pair should keep it when the phone language changes.
+- Open Sync from the first screen, preview a test code and go back. Setup should still appear after reopening. Repeat and confirm a merge containing review cards. Verify the imported cards after relaunch.
+- Choose Japanese under **I speak**, then English under **I want to learn** and continue. Open *water*, check for *水* and mark it learned.
 - In **Languages**, change only **I speak** to Arabic. Confirm *ماء* appears, the picker runs right to left and the same English card remains learned after reopening. Swap the languages and check that the Arabic course has separate progress.
 - Export a full backup of that test profile. Change the active pair, restore the backup and verify both the selected languages and the card. Older backups without a teaching language should keep the original target and review dates.
 - Download an English voice on the phone. Compare *sit* with *seat*, then listen to the English clinic dialogue and take a speaking turn. Try hands-free meanings with the other language’s voice installed. Repeat offline. Some services require a network connection.
@@ -51,18 +55,18 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. Builds 1 through 4 have been used. Check App Store Connect before archiving. Use build 5 only if it is still free and greater than every previous upload. Otherwise substitute the next available higher number throughout the examples below. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Builds 1 through 5 have been used. Check App Store Connect before archiving. The examples use **6** only if it is unused and higher than every previous upload. Otherwise use the next available higher number throughout. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
-scripts/ios-beta.sh archive 5
+scripts/ios-beta.sh archive 6
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/5/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/6/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
 ```sh
-scripts/ios-beta.sh upload 5
+scripts/ios-beta.sh upload 6
 ```
 
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.

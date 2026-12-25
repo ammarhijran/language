@@ -17,7 +17,9 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 
 The English course adds 344 entries in 27 topics, 16 grammar lessons and nine readings. Course meanings are bundled for offline use. English audio uses the device speech service. A full backup saves the active pair and every target’s progress. A sync code merges by target while leaving both language settings local.
 
-The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. TestFlight build 4 (**Testing**) predates the five-course changes.
+The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. The Mac reported TestFlight build 5 (`f28f22a`) processing after build 4 reached Testing. Both predate the PR 7 courses.
+
+At `2bcb538`, 166 focused Node tests passed. Chromium at 390 by 844 verified first launch in Turkish, Ukrainian, Japanese, Arabic and English. On each profile, reloading Sync and backing out of a code preview left setup pending. Confirming the password-free transfer preserved the imported card after reopening. The Settings button and panel title matched the selected teaching language. Native Back and speech recognition still need device checks.
 
 ## Verification record for `afe3a68`
 
@@ -33,7 +35,7 @@ The checks below record earlier builds. Repeat the [local verification](#local-v
 
 ### iPhone audio follow-up
 
-The simulator at `10f19cd` confirmed the playback and double-tap changes. It also showed that input could close about two seconds after a spoken word while the mic button stayed red. The merge with `06f371c` releases the iOS speech engine before starting recognition or recording. All 206 focused checks passed, including the Swift replay with simulated audio. The exact combined revision still needs a Mac run, input timing checks and recognition on a real iPhone.
+The simulator at `10f19cd` confirmed the playback and double-tap changes. It also showed that input could close about two seconds after a spoken word while the mic button stayed red. The merge with `06f371c` releases the iOS speech engine before starting recognition or recording. All 206 focused checks passed, including the Swift replay with simulated audio. Those checks used simulated audio. Repeat the Mac run, input timing checks and real iPhone recognition on the next candidate.
 
 At `ec57f91`, leaving during voice release cancels the attempt before any microphone request. All 735 unit tests passed, including the Swift replay. Chromium and WebKit each matched all 15 Android and iPhone screen pairs. The browser checks use simulated speech and native services. See the [iOS beta checklist](IOS-BETA.md) for permissions, physical audio and device testing.
 
@@ -75,4 +77,4 @@ If the WebView runs out of storage, a confirmed sync merge on either phone can u
 
 A confirmed erase blocks further progress writes, waits for outstanding native writes and replaces stored progress with an erase marker before removal. A failed removal prompts for a retry. Reopening the app resumes a marked erase before loading lessons. If the OS denies all storage access, clear the app or site data in device settings. Externally saved files and operating system backups remain under the learner's control.
 
-The iOS workflow builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.
+The iOS workflow has been switched off on GitHub since 25 December 2026, because Macs were often not available there. `scripts/ios-beta.sh launch` on a Mac takes its place. When it is on, the workflow builds an unsigned simulator app on a disposable GitHub-hosted Mac. It installs the app on a fresh iPhone 14 Pro Max simulator, launches it twice and checks that the process is still running eight seconds after each launch. This can catch an early crash. It cannot verify the rendered screen, permissions, speech quality or release signing.

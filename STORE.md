@@ -24,9 +24,9 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (25 December 2026):**
 
 - **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight build 4 was in Testing on 25 December. The five-course update needs a new archive. Check App Store Connect for the next available build number, at least 5. The store page, privacy answers and public review are still to do.
+- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight builds 1 and 2 were uploaded on 13 and 14 December. Builds 3 (`b179381`) and 4 (`79f7b8d`) reached Testing on 25 December. The Mac reported build 5 (`f28f22a`) processing. All five predate the English course in PR 7. Check App Store Connect for a higher unused number before signing a five-course build. The store page, privacy answers and public review are still to do.
 
-**New builds reach Play by themselves:** every Play bundle from `main` is uploaded by the owner's uploader. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+**Google Play handoff.** A push that changes app files on `main` can produce a signed Play bundle for the owner's uploader. The Android workflow packages `play/release-notes.txt` and `build.txt` beside the `.aab`. A change limited to notes, docs or tests normally produces only the test APK. Check the build number and commit before using the notes. Android bundle 507 is from `f28f22a`. The draft notes in PR 7 describe a later five-course build. Review the four-course listing and screenshots with the owner before publishing any update.
 
 ---
 
@@ -139,9 +139,9 @@ Follow the [Mac build and signing guide](docs/IOS-BETA.md) in this branch. On a 
 
 After Apple processes a signed build, check for compliance prompts and inspect the version, build number and bundle ID in App Store Connect. Under **TestFlight**, add the build to the internal test group and enable the intended tester. Install it through the TestFlight app. An unsigned simulator artifact cannot be installed through TestFlight.
 
-**What to Test** for the first build
+**What to Test** for the five-course candidate
 
-> Choose a course, finish one exercise and reopen the app in airplane mode to check progress. Compare the available voices in Settings > Audio. Try a speaking exercise, decline microphone access and continue learning. Allow access in Settings, then try again and tap the microphone a second time to finish. Test recording and playback. Try a daily reminder and export a full backup to Files. Use only practice data. Report the course, iOS version and steps that led to any problem.
+> Start in your phone’s language. Choose English as a course, finish one exercise and reopen the app in airplane mode to check progress. Compare the available voices in Settings > Audio. Try a speaking exercise, decline microphone access and continue learning. Allow access in Settings, then try again and tap the microphone a second time to finish. Test recording and playback. Try a daily reminder and export a full backup to Files. Use only practice data. Report the course, iOS version and steps that led to any problem.
 
 Additional checks for the release team
 
@@ -156,7 +156,7 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
 2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` and verify its exact commit against the tested revision. The job only runs on `main`.
-3. Enter an unused build number from 2 to 9999 above the latest upload. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+3. Enter an unused build number above the latest upload. The workflow accepts 2 through 9999. Builds 1 through 5 are already used. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 
