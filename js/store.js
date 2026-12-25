@@ -953,7 +953,9 @@ export function prepareRestore(text) {
     for (const [lang, entries] of Object.entries(data[section] || {})) {
       const list = section === 'mine' || section === 'words';
       const kept = Object.hasOwn(next[section], lang) ? next[section][lang] : {};
-      if (!(list ? Array.isArray(entries) : isObj(entries)) || Object.keys(entries).length !== Object.keys(kept).length) {
+      // A removed word is only a marker, and the app keeps the newest few hundred of them.
+      const count = (all) => Object.values(all).filter((entry) => entry?.deleted !== true).length;
+      if (!(list ? Array.isArray(entries) : isObj(entries)) || count(entries) !== count(kept)) {
         throw new Error('This backup contains unreadable personal entries. Your progress is unchanged.');
       }
     }
