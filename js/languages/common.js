@@ -127,7 +127,8 @@ export function makePack(def) {
   // and used for sentence-builder tiles.
   const exampleOf = (w, extra) => {
     if (!w.ex) return undefined;
-    const [tr, en] = w.ex;
+    const [tr, original] = w.ex;
+    const en = def.translate?.(def.code === 'en' ? tr : original) || original;
     const reading = def.exampleReadings?.[tr] || extra?.[2];
     // An example of a dialect entry is in that dialect too (Egyptian stress, badge).
     const dialect = w.dialect ? { dialect: w.dialect } : {};
@@ -200,6 +201,24 @@ export function makePack(def) {
     staleSay,
     wordsIn: (cat) => words.filter((w) => w.cat === cat),
     letterHint: (ch) => letterInfo.get(ch),
+  };
+
+  // Create another independent pack, including its lookup closures. Switching
+  // direction must never mutate the module cache or translate personal words.
+  pack.from = def.from || 'en';
+  pack.sourceName = def.sourceName || 'English';
+  pack.withMeanings = (from, sourceName, translate) => {
+    const vocab = def.vocab.map((word) => {
+      const gloss = word.en;
+      const en = translate(def.code === 'en' ? word.tr : gloss);
+      const w = { ...word, gloss, en: en || gloss };
+      if (word.pair?.en) {
+        const pair = word.pair;
+        w.pair = { ...pair, gloss: pair.en, en: translate(def.code === 'en' ? pair.tr : pair.en) || en || pair.en };
+      }
+      return w;
+    });
+    return makePack({ ...def, from, sourceName, translate, vocab, categories: def.categories.map((c) => ({ ...c })) });
   };
 
   /** Hints for the "surprising" letters that appear in a word. */

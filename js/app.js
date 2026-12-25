@@ -1,4 +1,4 @@
-import { loadLanguage } from './languages/index.js';
+import { loadCourse, loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { h, icon, toast, set, applyLooks, topDialog, isComposingKey } from './ui.js';
@@ -55,7 +55,7 @@ void clearOldExports();
 
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
 startupPhase('course');
-const lang = await loadLanguage(store.getSettings().lang);
+const lang = await loadCourse(store.getSettings().lang, store.getSettings().from);
 startupPhase('render');
 // The learner's own words join the pack as one more topic ("My words").
 // The learner's own words, and their own spellings for the voice.

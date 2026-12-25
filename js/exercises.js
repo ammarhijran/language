@@ -117,7 +117,7 @@ export function pickOptions(lang, word, label, n = 4) {
   for (const w of [...near, ...same, ...others]) {
     if (out.length >= n) break;
     const l = label(w);
-    if (seen.has(l) || overlaps(w.en, word.en)) continue;
+    if (seen.has(l) || overlaps(w.gloss || w.en, word.gloss || word.en) || (word.gloss && w.en === word.en)) continue;
     seen.add(l);
     out.push(w);
   }

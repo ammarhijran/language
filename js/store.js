@@ -29,6 +29,7 @@ const MIRROR_GAP = 10000;
 
 const DEFAULTS = {
   lang: 'tr',
+  from: 'en', // Meanings and instructions. Scheduling and personal content belong to the target.
   rate: 0.9,
   voiceURI: '',
   lessonSize: 5,
@@ -195,6 +196,8 @@ function cleanSettings(raw) {
   // (`colours: 3`). Saved settings hold the default whether or not it was
   // picked, so whoever has the default of their time moves to today's; any
   // other colour stays, and so does a colour picked under the current marker.
+  if (!language(out.lang)) out.lang = DEFAULTS.lang;
+  if (!language(out.from) || out.from === out.lang) out.from = out.lang === 'en' ? 'tr' : 'en';
   const was = raw.colours === 2 ? 'tea' : raw.colours === 3 ? null : 'indigo';
   if (was && out.accent === was) out.accent = DEFAULTS.accent;
   return out;
@@ -523,7 +526,19 @@ export function setSpeechRate(code, rate) {
   }
 }
 
+function language(value) {
+  return typeof value === 'string' && Object.hasOwn(meta, value);
+}
+
+function languagePair(previous, patch) {
+  const lang = patch.lang ?? (patch.from === previous.lang ? previous.from : previous.lang);
+  const from = patch.from ?? (patch.lang === previous.from ? previous.lang : previous.from);
+  if (!language(lang) || !language(from) || lang === from) throw new Error('Choose two different languages.');
+  return { lang, from };
+}
+
 export function updateSettings(patch) {
+  if ('lang' in patch || 'from' in patch) patch = { ...patch, ...languagePair(state.settings, patch) };
   const goalBefore = state.settings.dailyGoal;
   Object.assign(state.settings, patch);
   save();
@@ -909,10 +924,14 @@ function commitReplacement(next, label) {
 // A course or speaker change reloads the language pack immediately. Keep the
 // old choice active until a copy that will win on the next launch is saved.
 export function setLanguageChoice(key, value) {
-  const course = key === 'lang' && typeof value === 'string' && Object.hasOwn(meta, value);
-  const speaker = key === 'speakAs' && ['m', 'f'].includes(value);
-  if (!course && !speaker) throw new Error('Unknown language setting.');
-  const settings = { ...state.settings, [key]: value };
+  let changes;
+  if (key === 'speakAs' && ['m', 'f'].includes(value)) changes = { speakAs: value };
+  else if (key === 'pair' && isObj(value) && language(value.lang) && language(value.from)) {
+    changes = languagePair(state.settings, value);
+  } else if ((key === 'lang' || key === 'from') && language(value)) {
+    changes = languagePair(state.settings, { [key]: value });
+  } else throw new Error('Unknown language setting.');
+  const settings = { ...state.settings, ...changes };
   return commitReplacement({ ...state, settings }, 'language change');
 }
 
@@ -923,6 +942,7 @@ export function prepareRestore(text) {
   try { data = JSON.parse(text); } catch { data = null; }
   if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) ||
       ('lang' in data.settings && (typeof data.settings.lang !== 'string' || !Object.hasOwn(meta, data.settings.lang))) ||
+      ('from' in data.settings && (!language(data.settings.from) || data.settings.from === (data.settings.lang ?? DEFAULTS.lang))) ||
       ('speakAs' in data.settings && !['m', 'f'].includes(data.settings.speakAs))) {
     throw new Error('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.');
   }
@@ -941,6 +961,7 @@ export function prepareRestore(text) {
   const active = (items) => items.filter((item) => !item.deleted).length;
   return {
     lang: next.settings.lang,
+    from: next.settings.from,
     speakAs: next.settings.speakAs,
     cards: active(cards),
     words: active(Object.values(next.words).flat()),

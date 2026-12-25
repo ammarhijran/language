@@ -276,7 +276,7 @@ export default function search(ctx, initial = '') {
   const tell = (q) => set(statusLine, !q ? '' : found ? `${found} result${found === 1 ? '' : 's'} for “${q}”` : `Nothing found for “${q}”`);
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
-    placeholder: `Search ${lang.name} or English…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
+    placeholder: `Search ${lang.name} or ${lang.sourceName}…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
@@ -306,7 +306,7 @@ export default function search(ctx, initial = '') {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
           }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
         : null,
-      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in English.`),
+      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in ${lang.sourceName}.`),
       h('div', { class: 'button-row' },
         h('a', { class: 'btn small', href: '#/phrases' }, 'Browse the phrasebook'),
         h('a', { class: 'btn small', href: '#/learn' }, 'All topics')),
