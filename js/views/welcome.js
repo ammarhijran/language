@@ -228,7 +228,7 @@ export default function welcome(ctx, stepArg) {
       dots.setAttribute('aria-label', text.step);
       heading.textContent = text.welcome;
       intro.textContent = text.intro;
-      set(next, text.next, icon(pair.from === 'ar' ? 'back' : 'arrow', 18));
+      set(next, text.next, icon('arrow', 18)); // mirrored by the stylesheet when the button reads right to left
       existing.textContent = text.existing;
     }
     const picker = languageCards(ctx, { onDraft: preview });

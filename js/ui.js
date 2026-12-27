@@ -81,13 +81,16 @@ export const ipaText = (ipa) => `/${String(ipa).replace(/[ˈˌ]/g, (m) => '\u206
 
 // Each icon is parsed once and then cloned (a long list has one per row).
 const iconCache = new Map();
+// Icons that point along the reading direction. The stylesheet mirrors them on a right-to-left
+// screen ("Script text" in css/styles.css), so a screen never chooses another icon for Arabic.
+const DIRECTIONAL = new Set(['arrow', 'back']);
 
 export function icon(name, size = 20) {
   const key = `${name} ${size}`;
   const cached = iconCache.get(key);
   if (cached) return cached.cloneNode(true);
   const span = document.createElement('span');
-  span.className = 'icon';
+  span.className = DIRECTIONAL.has(name) ? 'icon flips' : 'icon';
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
   if (typeof span.cloneNode !== 'function') return span; // minimal DOMs (tests)

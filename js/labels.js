@@ -89,6 +89,11 @@ const labels = {
 let teaching = 'en';
 export const teachingLanguage = () => teaching;
 export function useLabels(from) { teaching = from; }
+/**
+ * `lang` and `dir` for anything written in the learner's own language: the screen, the side panel,
+ * a sheet, a toast. Fonts, text direction and mirrored arrows all follow from these two attributes.
+ */
+export const speakerAttrs = (from = teaching) => ({ lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' });
 export function label(text, from = teaching) {
   if (!Object.hasOwn(column, from) || !Object.hasOwn(labels, text)) return text;
   return labels[text][column[from]];

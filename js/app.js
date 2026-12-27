@@ -1,4 +1,4 @@
-import { label as uiText, useLabels } from './labels.js';
+import { label as uiText, speakerAttrs, useLabels } from './labels.js';
 import { loadCourse, loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
@@ -58,6 +58,8 @@ void clearOldExports();
 startupPhase('course');
 const lang = await loadCourse(store.getSettings().lang, store.getSettings().from);
 useLabels(lang.from);
+// The toast is part of index.html: it speaks the learner's language like every screen does.
+Object.assign(document.getElementById('toast') || {}, speakerAttrs(lang.from));
 startupPhase('render');
 // The learner's own words join the pack as one more topic ("My words").
 // The learner's own words, and their own spellings for the voice.
@@ -206,7 +208,8 @@ function shell() {
       h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
       h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': uiText('Settings'),
         onclick: () => flushSearch?.() }, icon('settings'))),
-    h('main', { id: 'view', tabindex: '-1' }),
+    // Every screen is drawn in here, so every screen has the learner's language and direction.
+    h('main', { id: 'view', tabindex: '-1', ...speakerAttrs(lang.from) }),
     // Tells screen readers which screen they're on when no heading is read out.
     h('p', { id: 'announcer', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: VISUALLY_HIDDEN }),
     tabbar,

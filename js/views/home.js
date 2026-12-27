@@ -32,7 +32,7 @@ function newsList(ctx, news) {
 export default function home(ctx) {
   const { lang } = ctx;
   const t = homeText(lang.from);
-  const arrow = lang.from === 'ar' ? 'back' : 'arrow';
+  const arrow = 'arrow'; // mirrored on a right-to-left screen by the stylesheet
   const s = computeStats(ctx);
   const { resume, next } = nextTopics(ctx, { count: 2 });
   const counts = topicCounts(ctx);

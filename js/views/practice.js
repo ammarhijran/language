@@ -47,7 +47,7 @@ const RULE_QUIZ = {
 };
 
 const ROUND = 10;
-const forward = (lang, size) => icon(lang.from === 'ar' ? 'back' : 'arrow', size);
+const forward = (lang, size) => icon('arrow', size); // mirrored on a right-to-left screen by the stylesheet
 
 /** The skill that is clearly behind the others (Progress → Your skills), one tap from a round of it - or nothing. */
 function weakLink(ctx) {

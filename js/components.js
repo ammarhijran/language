@@ -1,5 +1,5 @@
 import { readingLabel as tr } from './readingLabels.js';
-import { label as uiText } from './labels.js';
+import { label as uiText, speakerAttrs } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
@@ -669,7 +669,7 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
     wrap.remove();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   };
-  const sheet = h('div', { class: `sheet ${className}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
+  const sheet = h('div', { class: `sheet ${className}`, ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
     h('button', { type: 'button', class: 'icon-btn sheet-close', 'aria-label': 'Close', onclick: close }, icon('x')),
     build(close));
   const wrap = h('div', { class: 'sheet-wrap' }, h('div', { class: 'sheet-backdrop', onclick: close }), sheet);

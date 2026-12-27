@@ -1422,6 +1422,16 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    (the display font has no Naskh, and its weight 800 would be faked). */
 :root :lang(ar) { font-family: var(--font-ar); letter-spacing: 0; }
 :root :lang(ja) { font-family: var(--font-ja); }
+/* A learner who reads Arabic or Japanese has the whole screen in that face. A word of another
+   language inside it goes back to the app's own face: left to inherit, Cyrillic came out
+   full-width in the Japanese face and Latin letters in the Arabic one. */
+:root :is(:lang(ar), :lang(ja)) :is([lang="en"], [lang="tr"], [lang="uk"]) { font-family: var(--font); }
+/* On a right-to-left screen "forward" points left. Arrows are mirrored here, where they are drawn,
+   so no screen picks another icon for Arabic. Not inside an island that reads left to right, and
+   not in the folding groups of Settings, which turn the same arrow to point down and up. */
+[dir="rtl"] .icon.flips > svg { transform: scaleX(-1); }
+[dir="rtl"] [dir="ltr"] .icon.flips > svg { transform: none; }
+[dir="rtl"] .set-group > summary .icon.flips > svg { transform: none; }
 
 /* Naskh has a small x-height and stacks vowel marks above and below the
    letters: Arabic is set larger, with taller lines, at weights the font has. */

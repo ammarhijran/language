@@ -11,6 +11,7 @@
 // from the left. Movement follows the app's Animations setting and the
 // device's reduce-motion setting (css/styles.css).
 import { h, icon, dialogKey } from './ui.js';
+import { speakerAttrs } from './labels.js';
 
 let current = null; // { wrap, panel, body, opener, onKey }
 
@@ -34,7 +35,7 @@ export function showPanel({ title, build, onClose }) {
   const opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const heading = h('h2', { class: 'panel-title', id: 'panel-title', tabindex: '-1' }, title);
   const body = h('div', { class: 'panel-body' }, build());
-  const panel = h('aside', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'panel-title' },
+  const panel = h('aside', { class: 'panel', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'panel-title' },
     h('header', { class: 'panel-head' },
       heading,
       h('button', { type: 'button', class: 'icon-btn panel-close', 'aria-label': `Close ${title.toLowerCase()}`, onclick: () => onClose() }, icon('x'))),

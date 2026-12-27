@@ -2,6 +2,7 @@
 // achievements, challenges and goals. Overlays wait while a session is running
 // so they never interrupt an exercise; they appear on the summary screen.
 import { h, icon, dialogKey } from './ui.js';
+import { speakerAttrs } from './labels.js';
 import { feedbackTap } from './native.js';
 import * as game from './game.js';
 import { sfx } from './sfx.js';
@@ -117,7 +118,7 @@ function show(batch, done) {
   const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' },
     Array.from({ length: 28 }, (_, i) => h('i', { style: { '--x': `${(i * 37) % 100}%`, '--d': `${(i % 7) * 0.08}s`, '--h': `${(i * 47) % 360}` } })));
   const ok = h('button', { type: 'button', class: 'btn primary wide', onclick: () => close() }, 'Continue');
-  const overlay = h('div', { class: 'celebrate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'celebrate-title' },
+  const overlay = h('div', { class: 'celebrate', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'celebrate-title' },
     confetti,
     h('div', { class: 'celebrate-card' },
       c.kicker ? h('p', { class: 'kicker' }, c.kicker) : null,

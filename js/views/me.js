@@ -75,7 +75,7 @@ export default function me(ctx) {
   const row = (href, ic, title, sub, extra = null) => h('li', null, h('a', { class: 'me-row', href },
     h('span', { class: 'me-icon', 'aria-hidden': 'true' }, ic),
     h('span', { class: 'me-text' }, h('b', null, title, extra), h('small', null, sub)),
-    icon(from === 'ar' ? 'back' : 'arrow', 18)));
+    icon('arrow', 18)));
 
   return h('div', { class: 'view me', lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' },
     h('h1', null, t('Me')),
