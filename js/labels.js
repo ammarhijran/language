@@ -94,6 +94,17 @@ export function useLabels(from) { teaching = from; }
  * a sheet, a toast. Fonts, text direction and mirrored arrows all follow from these two attributes.
  */
 export const speakerAttrs = (from = teaching) => ({ lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' });
+// What a speaker of each language calls the five. The language picker shows them, and any
+// sentence that names the course takes its name from here (courseName below).
+export const LANGUAGE_NAMES = {
+  en: { tr: 'Turkish', uk: 'Ukrainian', ja: 'Japanese', ar: 'Arabic', en: 'English' },
+  tr: { tr: 'Türkçe', uk: 'Ukraynaca', ja: 'Japonca', ar: 'Arapça', en: 'İngilizce' },
+  uk: { tr: 'Турецька', uk: 'Українська', ja: 'Японська', ar: 'Арабська', en: 'Англійська' },
+  ja: { tr: 'トルコ語', uk: 'ウクライナ語', ja: '日本語', ar: 'アラビア語', en: '英語' },
+  ar: { tr: 'التركية', uk: 'الأوكرانية', ja: 'اليابانية', ar: 'العربية', en: 'الإنجليزية' },
+};
+/** A course's name in the learner's language: "Турецька" for Turkish when the learner reads Ukrainian. */
+export const courseName = (pack, from = teaching) => LANGUAGE_NAMES[from]?.[pack?.code] || pack?.name || '';
 export function label(text, from = teaching) {
   if (!Object.hasOwn(column, from) || !Object.hasOwn(labels, text)) return text;
   return labels[text][column[from]];

@@ -8,6 +8,11 @@
 //
 //   npm run words              # all five languages
 //   npm run words -- tr        # only these
+//   npm run words -- ja:uk     # Japanese as a Ukrainian speaker reads it (course:learner's language)
+//
+// By default every course is read in English (English in Turkish), and then each of the four
+// other learner languages once, on a course of another script. The words of a screen come from the
+// learner's language, so a check that only knew English passed while "Тренування" was cut in two.
 //
 // Starts its own server (WORDS_PORT, default 8178). Exits 1 if a word is cut.
 import { spawn } from 'node:child_process';
@@ -21,8 +26,11 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.WORDS_PORT) || 8178;
 const BASE = `http://localhost:${PORT}/`;
 const LANGS = process.argv.slice(2);
-const LIST = LANGS.length ? LANGS : Object.keys(meta);
-for (const code of LIST) if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
+const LIST = (LANGS.length ? LANGS : [...Object.keys(meta), 'en:uk', 'uk:ja', 'tr:ar', 'ar:tr']).map((arg) => {
+  const [lang, from = lang === 'en' ? 'tr' : 'en'] = arg.split(':');
+  if (!Object.hasOwn(meta, lang) || !Object.hasOwn(meta, from) || lang === from) throw new Error('Unknown course or learner language: ' + arg);
+  return { lang, from, name: `${lang} (read in ${from})` };
+});
 // [width, text size]: small phones with larger text, a phone, the 7-inch and 10-inch tablets, a desktop.
 const WIDTHS = [[320, 'm'], [320, 'xl'], [345, 'm'], [360, 'l'], [360, 'xl'], [375, 'm'], [375, 'l'], [375, 'xl'], [390, 'm'], [390, 'l'], [390, 'xl'], [600, 'm'], [640, 'm'], [640, 'xl'], [800, 'm'], [800, 'xl'], [1000, 'm'], [1000, 'l']];
 const SCREENS = ['#/', '#/learn', '#/practice', '#/phrases', '#/progress', '#/me', '#/journey', '#/speak', '#/read', '#/language'];
@@ -43,14 +51,13 @@ const browser = await chromium.launch({ executablePath: process.env.SMOKE_CHROMI
 });
 const found = [];
 try {
-  for (const lang of LIST) {
+  for (const { lang, from, name } of LIST) {
     for (const [w, size] of WIDTHS) {
       const phone = w < 700;
       const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: w, height: 900 }, isMobile: phone, hasTouch: phone });
-      await ctx.addInitScript(([l, t]) => {
-        const from = l === 'en' ? 'tr' : 'en';
+      await ctx.addInitScript(([l, t, from]) => {
         if (!localStorage.getItem('lisan:v1')) localStorage.setItem('lisan:v1', JSON.stringify({ settings: { onboarded: true, lang: l, from, newsSeen: 'zzz', autoplay: false, motion: 'off', textSize: t } }));
-      }, [lang, size]);
+      }, [lang, size, from]);
       const page = await ctx.newPage();
       for (const hash of SCREENS) {
         await page.goto(BASE + hash);
@@ -76,11 +83,11 @@ try {
           if (root.scrollWidth > root.clientWidth + 1) out.push(`the screen scrolls sideways by ${root.scrollWidth - root.clientWidth}px`);
           return [...new Set(out)];
         });
-        for (const c of cut) found.push(`${lang} ${w}px ${size} ${hash}: ${c}`);
+        for (const c of cut) found.push(`${name} ${w}px ${size} ${hash}: ${c}`);
       }
       await ctx.close();
     }
-    console.log(`${lang}: ${found.filter((f) => f.startsWith(lang)).length ? 'problems found' : 'ok'}`);
+    console.log(`${name}: ${found.filter((f) => f.startsWith(name)).length ? 'problems found' : 'ok'}`);
   }
 } finally {
   await browser.close();

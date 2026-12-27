@@ -24,7 +24,7 @@ test('Android and the website keep naming the services they use', () => {
 
 test('the two screens show these sentences, with no second copy of them', () => {
   const read = (path) => readFileSync(new URL('../js/views/' + path, import.meta.url), 'utf8');
-  assert.match(read('sync.js'), /'Move it yourself'\), moveHint\(\)/);
+  assert.match(read('sync.js'), /tx\('Move it yourself'\)\), tx\(moveHint\(\)\)/);
   assert.match(read('settings.js'), /recognitionHint\(ctx, t\(speechDataHint\(\)\), welcome\.unsupported\)/);
   assert.equal(read('sync.js').split('Nearby Share').length, 2);
   assert.equal(read('settings.js').split('browser provider').length, 2);

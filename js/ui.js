@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Tiny DOM helpers.
 
 export function h(tag, props, ...children) {
@@ -104,7 +105,7 @@ export function icon(name, size = 20) {
  * "Show more" button at the end is pressed. Returns stop(), to call before
  * the list is filled again and when the screen goes away.
  */
-export function growList(list, items, row, { first = 60, step = 120, label = 'Show more' } = {}) {
+export function growList(list, items, row, { first = 60, step = 120, label = tx('Show more') } = {}) {
   let shown = 0;
   const button = h('button', { type: 'button', class: 'btn small', onclick: () => grow(step, true) });
   const more = h('li', { class: 'list-more' }, button);
@@ -200,12 +201,12 @@ export function storageBanner(ctx, { link = false } = {}) {
     el.hidden = !problem;
     if (!problem) return;
     set(el,
-      h('b', null, 'Your progress can’t be saved on this device. '),
+      h('b', null, tx('Your progress can’t be saved on this device.')), ' ',
       problem === 'full'
-        ? 'Its storage for Verbuzo is full. Free up some space. '
-        : 'This browser is blocking storage for Verbuzo (private browsing or a privacy setting). Allow site data for Verbuzo. ',
-      'Until then, what you learn is lost when Verbuzo closes - export a backup or make a sync code to keep it.',
-      link ? h('div', null, h('a', { class: 'btn small', href: '#/settings/data' }, 'Back up in Settings')) : null);
+        ? tx('Its storage for Verbuzo is full. Free up some space.')
+        : tx('This browser is blocking storage for Verbuzo (private browsing or a privacy setting). Allow site data for Verbuzo.'),
+      ' ', tx('Until then, what you learn is lost when Verbuzo closes - export a backup or make a sync code to keep it.'),
+      link ? h('div', null, h('a', { class: 'btn small', href: '#/settings/data' }, tx('Back up in Settings'))) : null);
   };
   update();
   window.addEventListener('lisan:storage', update);
@@ -254,7 +255,7 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-export function meter(value, max, cls = '', label = 'Progress') {
+export function meter(value, max, cls = '', label = tx('Progress')) {
   const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
   return h('div', { class: `meter ${cls}`, role: 'progressbar', 'aria-label': label, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
     h('div', { class: 'meter-fill', style: { width: `${pct}%` } }));

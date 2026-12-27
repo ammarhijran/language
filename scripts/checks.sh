@@ -59,6 +59,13 @@ each monkey MONKEY_PORT 8201 monkey
 finish_wave
 each words WORDS_PORT 8211 words
 finish_wave
+# The same check as a speaker of each other language reads the screens (course:learner's language).
+port=8221
+for pair in en:uk uk:ja tr:ar ar:tr; do
+  start_check "words-$pair" env "WORDS_PORT=$port" npm run words -- "$pair"
+  port=$((port + 1))
+done
+finish_wave
 
 if (( ${#failed[@]} )); then
   for name in "${failed[@]}"; do echo; echo "== $name"; tail -n 15 "$logs/$name.log"; done

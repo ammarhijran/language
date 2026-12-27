@@ -1,39 +1,40 @@
 // Progress belongs to the language being studied, independently of the help language.
 import { h, icon, set } from '../ui.js';
 import { defaultLanguage, loadCourse, meta } from '../languages/index.js';
+import { LANGUAGE_NAMES } from '../labels.js';
 
 const labels = {
   en: {
     title: 'Languages', from: 'I speak', learn: 'I want to learn', swap: 'Swap languages',
-    names: { tr: 'Turkish', uk: 'Ukrainian', ja: 'Japanese', ar: 'Arabic', en: 'English' },
+    names: LANGUAGE_NAMES.en,
     words: 'words & phrases', learned: 'Learned', hint: 'Progress is saved for each course.',
     welcome: 'Welcome to Verbuzo', intro: 'Learn everyday phrases with short lessons, reviews and pronunciation practice.',
     next: 'Continue', existing: 'I already use Verbuzo on another device', step: 'Step 1 of 4',
   },
   tr: {
     title: 'Diller', from: 'Konuştuğum dil', learn: 'Öğrenmek istediğim dil', swap: 'Dillerin yerini değiştir',
-    names: { tr: 'Türkçe', uk: 'Ukraynaca', ja: 'Japonca', ar: 'Arapça', en: 'İngilizce' },
+    names: LANGUAGE_NAMES.tr,
     words: 'kelime ve ifade', learned: 'Öğrenilen', hint: 'İlerlemen her dil için ayrı kaydedilir.',
     welcome: 'Verbuzo’ya hoş geldin', intro: 'Kısa dersler, aralıklı tekrarlar ve telaffuz alıştırmalarıyla günlük ifadeleri öğren.',
     next: 'Devam et', existing: 'Verbuzo’yu başka bir cihazda kullanıyorum', step: 'Adım 1 / 4',
   },
   uk: {
     title: 'Мови', from: 'Моя мова', learn: 'Мова для вивчення', swap: 'Поміняти мови місцями',
-    names: { tr: 'Турецька', uk: 'Українська', ja: 'Японська', ar: 'Арабська', en: 'Англійська' },
+    names: LANGUAGE_NAMES.uk,
     words: 'слів і фраз', learned: 'Вивчено', hint: 'Прогрес зберігається для кожної мови.',
     welcome: 'Вітаємо у Verbuzo', intro: 'Вивчайте повсякденні фрази на коротких уроках, повторюйте їх і тренуйте вимову.',
     next: 'Далі', existing: 'Я вже користуюся Verbuzo на іншому пристрої', step: 'Крок 1 з 4',
   },
   ja: {
     title: '言語', from: '説明に使う言語', learn: '学びたい言語', swap: '言語を入れ替える',
-    names: { tr: 'トルコ語', uk: 'ウクライナ語', ja: '日本語', ar: 'アラビア語', en: '英語' },
+    names: LANGUAGE_NAMES.ja,
     words: '単語・フレーズ', learned: '学習済み', hint: '学習の進み具合は言語ごとに保存されます。',
     welcome: 'Verbuzo へようこそ', intro: '短いレッスンと定期的な復習、発音練習で、日常のフレーズを身につけましょう。',
     next: '次へ', existing: '別の端末で Verbuzo を使っています', step: '全4ステップの1番目',
   },
   ar: {
     title: 'اللغات', from: 'أتحدث', learn: 'أريد أن أتعلّم', swap: 'تبديل اللغتين',
-    names: { tr: 'التركية', uk: 'الأوكرانية', ja: 'اليابانية', ar: 'العربية', en: 'الإنجليزية' },
+    names: LANGUAGE_NAMES.ar,
     words: 'كلمات وعبارات', learned: 'تعلّمت', hint: 'يُحفظ تقدّمك لكل لغة تتعلّمها على حدة.',
     welcome: 'أهلًا بك في Verbuzo', intro: 'تعلّم عبارات يومية بدروس قصيرة ومراجعات متباعدة وتمارين على النطق.',
     next: 'متابعة', existing: 'أستخدم Verbuzo على جهاز آخر', step: 'الخطوة ١ من ٤',

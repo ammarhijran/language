@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Device-to-device sync without a server.
 //
 // Progress is packed into a "sync code" (or a file containing the same code)
@@ -92,7 +93,7 @@ async function pipe(bytes, stream, limit = Infinity) {
     size += value.length;
     if (size > limit) {
       reader.cancel().catch(() => {});
-      throw new SyncError('too-big', 'This sync code is far too large to be Verbuzo progress.');
+      throw new SyncError('too-big', tx('This sync code is far too large to be Verbuzo progress.'));
     }
     chunks.push(value);
   }
@@ -127,10 +128,10 @@ async function keyFrom(passphrase, salt, iterations) {
  */
 export async function encode(payload, { passphrase = '', compress = true } = {}) {
   if (passphrase && !passphraseOk(passphrase)) {
-    throw new SyncError('weak-passphrase', `Use a passphrase of at least ${MIN_PASSPHRASE} characters.`);
+    throw new SyncError('weak-passphrase', tx('Use a passphrase of at least {0} characters.', MIN_PASSPHRASE));
   }
   let bytes = new TextEncoder().encode(JSON.stringify({ app: 'lisan', v: 1, ...payload }));
-  if (bytes.length > MAX_JSON) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
+  if (bytes.length > MAX_JSON) throw new SyncError('too-big', tx('Progress is too large for a code. Save a full backup instead.'));
   let flags = '';
   if (compress && canCompress()) {
     bytes = await pipe(bytes, new CompressionStream('deflate-raw'));
@@ -148,13 +149,13 @@ export async function encode(payload, { passphrase = '', compress = true } = {})
     flags += 'ek';
   }
   const data = toB64url(bytes);
-  if (data.length > MAX_CODE) throw new SyncError('too-big', 'Progress is too large for a code. Save a full backup instead.');
+  if (data.length > MAX_CODE) throw new SyncError('too-big', tx('Progress is too large for a code. Save a full backup instead.'));
   return `${PREFIX}.${flags || '-'}.${data}`;
 }
 
 function checkSize(size) {
   if (!Number.isSafeInteger(size) || size < 0 || size > MAX_INPUT) {
-    throw new SyncError('too-big', 'Choose a sync file or paste a message under 5 MiB.');
+    throw new SyncError('too-big', tx('Choose a sync file or paste a message under 5 MiB.'));
   }
 }
 
@@ -176,32 +177,32 @@ export const isEncrypted = (text) => !!extractCode(text)?.flags.includes('e');
 export async function decode(text, { passphrase = '' } = {}) {
   if (typeof text === 'string') checkSize(text.length);
   const found = extractCode(text);
-  if (!found) throw new SyncError('invalid', 'That doesn’t look like a Verbuzo sync code.');
-  if (found.data.length > MAX_CODE) throw new SyncError('too-big', 'This sync code is far too large to be Verbuzo progress.');
+  if (!found) throw new SyncError('invalid', tx('That doesn’t look like a Verbuzo sync code.'));
+  if (found.data.length > MAX_CODE) throw new SyncError('too-big', tx('This sync code is far too large to be Verbuzo progress.'));
   let bytes;
-  try { bytes = fromB64url(found.data); } catch { throw new SyncError('invalid', 'The sync code is incomplete or damaged.'); }
+  try { bytes = fromB64url(found.data); } catch { throw new SyncError('invalid', tx('The sync code is incomplete or damaged.')); }
   if (found.flags.includes('e')) {
-    if (!passphrase) throw new SyncError('needs-passphrase', 'This sync code is protected - enter its passphrase.');
+    if (!passphrase) throw new SyncError('needs-passphrase', tx('This sync code is protected - enter its passphrase.'));
     try {
       const key = await keyFrom(passphrase, bytes.subarray(0, 16), found.flags.includes('k') ? ITERATIONS : OLD_ITERATIONS);
       bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(16, 28) }, key, bytes.subarray(28)));
     } catch {
-      throw new SyncError('wrong-passphrase', 'Wrong passphrase (or the code was cut off).');
+      throw new SyncError('wrong-passphrase', tx('Wrong passphrase (or the code was cut off).'));
     }
   }
   if (found.flags.includes('z')) {
-    if (!canCompress()) throw new SyncError('unsupported', 'This device can’t read a compressed code. Create a new code on the other device with “Compress code” off.');
+    if (!canCompress()) throw new SyncError('unsupported', tx('This device can’t read a compressed code. Create a new code on the other device with “Compress code” off.'));
     try {
       bytes = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_JSON);
     } catch (e) {
       if (e instanceof SyncError) throw e;
-      throw new SyncError('invalid', 'The sync code is incomplete or damaged.');
+      throw new SyncError('invalid', tx('The sync code is incomplete or damaged.'));
     }
   }
-  if (bytes.length > MAX_JSON) throw new SyncError('too-big', 'This sync code is far too large to be Verbuzo progress.');
+  if (bytes.length > MAX_JSON) throw new SyncError('too-big', tx('This sync code is far too large to be Verbuzo progress.'));
   let payload;
-  try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new SyncError('invalid', 'The sync code is incomplete or damaged.'); }
-  if (!isObj(payload) || payload.app !== 'lisan' || !isObj(payload.progress)) throw new SyncError('invalid', 'That isn’t Verbuzo progress.');
+  try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new SyncError('invalid', tx('The sync code is incomplete or damaged.')); }
+  if (!isObj(payload) || payload.app !== 'lisan' || !isObj(payload.progress)) throw new SyncError('invalid', tx('That isn’t Verbuzo progress.'));
   const device = okKey(payload.device) ? payload.device : 'other';
   return { app: 'lisan', device, at: num(payload.at, MAX_TIME) ?? null, ...sanitize(payload, { device }), words: cleanOwnWords(payload.words) };
 }

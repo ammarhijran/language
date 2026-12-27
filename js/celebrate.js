@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Shows game rewards: small "+XP" toasts, and celebration overlays for level-ups,
 // achievements, challenges and goals. Overlays wait while a session is running
 // so they never interrupt an exercise; they appear on the summary screen.
@@ -24,19 +25,19 @@ export function initCelebrations(ctx) {
     }
     if (r.kind === 'quest') {
       if (!on) return;
-      ctx.toast(`Quest done: ${r.quest.text} · +${r.xp} XP`);
+      ctx.toast(tx('Quest done: {0} · +{1} XP', tx(r.quest.text), r.xp));
       if (!ctx.inSession) sfx('quest');
       return;
     }
     if (r.kind === 'chest-ready') {
-      if (on) ctx.toast('🎁 All three quests done: your chest is ready on Home');
+      if (on) ctx.toast(tx('🎁 All three quests done: your chest is ready on Home'));
       return;
     }
     if (!BIG.has(r.kind)) return;
     // With game features off, still mark the core habit moments with a toast.
     if (!on) {
-      if (r.kind === 'goal') ctx.toast('🎉 Daily goal reached - great work!');
-      if (r.kind === 'repair') ctx.toast(`🔧 Streak saved - ${r.streak} days!`);
+      if (r.kind === 'goal') ctx.toast(tx('🎉 Daily goal reached - great work!'));
+      if (r.kind === 'repair') ctx.toast(tx('🔧 Streak saved - {0} days!', r.streak));
       return;
     }
     queue.push(r);
@@ -71,14 +72,14 @@ function bumpChip(chip, amount) {
 
 function content(r) {
   switch (r.kind) {
-    case 'level': return { emoji: '⭐', title: `Level ${r.level}!`, text: game.newTitleAt(r.level) ? `New title unlocked: ${r.title}.` : 'Every answer counts - keep going!' };
-    case 'achievement': return { emoji: r.achievement.icon, title: r.achievement.title, text: r.achievement.desc, kicker: 'Badge earned', link: true };
-    case 'challenge': return { emoji: r.challenge.icon, title: 'Weekly challenge complete!', text: r.challenge.title, xp: r.xp };
-    case 'goal': return { emoji: '🎯', title: 'Daily goal reached!', text: 'That’s how habits are built - see you tomorrow.', xp: r.xp };
-    case 'repair': return { emoji: '🔧', title: 'Streak saved!', text: `Your streak is back: ${r.streak} days.` };
-    case 'personal-goal': return { emoji: '🏁', title: 'Goal achieved!', text: `You learned ${r.words} words - time to set a new goal.`, xp: r.xp, link: true };
-    case 'flawless': return { emoji: '✨', title: 'Flawless!', text: `${r.answered} answers, every one right first time.`, xp: 25 };
-    default: return { emoji: '🎉', title: 'Nice!', text: '' };
+    case 'level': return { emoji: '⭐', title: tx('Level {0}!', r.level), text: game.newTitleAt(r.level) ? tx('New title unlocked: {0}.', tx(r.title)) : tx('Every answer counts - keep going!') };
+    case 'achievement': return { emoji: r.achievement.icon, title: tx(r.achievement.title), text: tx(r.achievement.desc), kicker: tx('Badge earned'), link: true };
+    case 'challenge': return { emoji: r.challenge.icon, title: tx('Weekly challenge complete!'), text: tx(r.challenge.title), xp: r.xp };
+    case 'goal': return { emoji: '🎯', title: tx('Daily goal reached!'), text: tx('That’s how habits are built - see you tomorrow.'), xp: r.xp };
+    case 'repair': return { emoji: '🔧', title: tx('Streak saved!'), text: tx('Your streak is back: {0} days.', r.streak) };
+    case 'personal-goal': return { emoji: '🏁', title: tx('Goal achieved!'), text: tx('You learned {0} words - time to set a new goal.', r.words), xp: r.xp, link: true };
+    case 'flawless': return { emoji: '✨', title: tx('Flawless!'), text: tx('{0} answers, every one right first time.', r.answered), xp: 25 };
+    default: return { emoji: '🎉', title: tx('Nice!'), text: '' };
   }
 }
 
@@ -117,7 +118,7 @@ function show(batch, done) {
   };
   const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' },
     Array.from({ length: 28 }, (_, i) => h('i', { style: { '--x': `${(i * 37) % 100}%`, '--d': `${(i % 7) * 0.08}s`, '--h': `${(i * 47) % 360}` } })));
-  const ok = h('button', { type: 'button', class: 'btn primary wide', onclick: () => close() }, 'Continue');
+  const ok = h('button', { type: 'button', class: 'btn primary wide', onclick: () => close() }, tx('Continue'));
   const overlay = h('div', { class: 'celebrate', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'celebrate-title' },
     confetti,
     h('div', { class: 'celebrate-card' },
@@ -127,14 +128,14 @@ function show(batch, done) {
       c.text ? h('p', { class: 'muted' }, c.text) : null,
       c.xp || extraXp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), `+${(c.xp || 0) + extraXp} XP`) : null,
       more.length
-        ? h('ul', { class: 'celebrate-more', 'aria-label': 'Also earned' }, more.map((x) => {
+        ? h('ul', { class: 'celebrate-more', 'aria-label': tx('Also earned') }, more.map((x) => {
           const m = content(x);
           return h('li', null, h('span', { 'aria-hidden': 'true' }, m.emoji), h('span', null, h('b', null, m.title), m.kicker ? h('small', null, m.kicker) : null));
         }))
         : null,
       h('div', { class: 'actions stack' },
         ok,
-        c.link || more.some((x) => content(x).link) ? h('button', { type: 'button', class: 'btn ghost wide', onclick: () => close('#/journey') }, 'See all badges') : null)));
+        c.link || more.some((x) => content(x).link) ? h('button', { type: 'button', class: 'btn ghost wide', onclick: () => close('#/journey') }, tx('See all badges')) : null)));
   document.body.append(overlay);
   document.addEventListener('keydown', onKey, true);
   feedbackTap(30);

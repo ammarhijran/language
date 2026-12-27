@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Runs a queue of exercises with a progress bar, full screen ("focus mode"):
 // while it runs, body.in-session hides the app's top bar and tab bar and the
 // session head (✕, progress, XP) stays at the top (css/session.css). The bars
@@ -41,7 +42,7 @@ const bodyClass = (on) => {
  *   asks once something has been answered and before the end. Without it the ✕
  *   simply leaves (reviews and practice save every answer as it is given).
  */
-export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', label = 'Session', confirmExit = null }) {
+export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', label = tx('Session'), confirmExit = null }) {
   const game = ctx.game;
   const gameOn = ctx.settings.gameOn;
   const xpStart = game.totalXp();
@@ -51,7 +52,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
   const firstTry = new Map(); // word id → right first time?
   const comboEl = h('span', { class: 'session-combo', hidden: true, 'aria-live': 'polite' });
   // Shown from the first XP earned (css: [data-xp="0"] is hidden); celebrate.js bumps it.
-  const xpChip = h('span', { class: 'session-xp', hidden: !gameOn, dataset: { xp: '0' }, title: 'XP earned this session' }, h('b', null, '+0'), h('span', { class: 'xp-unit' }, ' XP'));
+  const xpChip = h('span', { class: 'session-xp', hidden: !gameOn, dataset: { xp: '0' }, title: tx('XP earned this session') }, h('b', null, '+0'), h('span', { class: 'xp-unit' }, ' XP'));
   const fill = h('div', { class: 'meter-fill' });
   const counter = h('span', { class: 'session-count' });
   const stage = h('div', { class: 'stage' });
@@ -61,7 +62,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
   let running = true;
   let closeConfirm = null;
 
-  const exit = h('a', { href: exitHref, class: 'icon-btn session-exit', 'aria-label': 'Leave session', onclick: onExit }, icon('x', 22));
+  const exit = h('a', { href: exitHref, class: 'icon-btn session-exit', 'aria-label': tx('Leave session'), onclick: onExit }, icon('x', 22));
   const root = h('section', { class: 'session', 'aria-label': label },
     h('div', { class: 'session-head' },
       exit,
@@ -124,14 +125,14 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
 
   function askToLeave(question, leaveBy = null) {
     if (closeConfirm) return;
-    const stay = h('button', { type: 'button', class: 'btn wide', onclick: () => close() }, 'Keep going');
+    const stay = h('button', { type: 'button', class: 'btn wide', onclick: () => close() }, tx('Keep going'));
     const leave = h('a', {
       class: 'btn primary wide', href: exitHref,
       onclick: (e) => {
         close(false);
         if (leaveBy) { e.preventDefault(); leaveBy(); }
       },
-    }, 'Leave');
+    }, tx('Leave'));
     const box = h('div', { class: 'session-confirm', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'session-confirm-q' },
       h('div', { class: 'session-confirm-card' },
         h('p', { id: 'session-confirm-q', class: 'session-confirm-q' }, question),
@@ -241,7 +242,7 @@ export const isMilestone = (n) => n === 3 || n === 5 || (n >= 10 && n % 5 === 0)
 
 /** "🔥 5 in a row!" bursting over the exercise for a moment. */
 function comboBurst(stage, n) {
-  const text = n >= 10 ? `🔥 ${n} in a row! On fire!` : `🔥 ${n} in a row!`;
+  const text = n >= 10 ? tx('🔥 {0} in a row! On fire!', n) : tx('🔥 {0} in a row!', n);
   const el = h('div', { class: 'combo-burst', role: 'status' }, text);
   stage.parentElement?.append(el);
   setTimeout(() => el.remove(), 1400);
@@ -257,7 +258,7 @@ export const starsFor = (right, total) => (!total ? 0 : right / total >= 0.9 ? 3
 export function roundResult({ xp, right, total, bestCombo }) {
   const stars = starsFor(right, total);
   const perfect = total > 0 && right === total;
-  const title = perfect ? 'Perfect round!' : stars === 3 ? 'Brilliant!' : stars === 2 ? 'Great work!' : 'Round done!';
+  const title = perfect ? tx('Perfect round!') : stars === 3 ? tx('Brilliant!') : stars === 2 ? tx('Great work!') : tx('Round done!');
   const xpNum = h('b', { class: 'count-up' }, '+0');
   const card = h('div', { class: `round-result${perfect ? ' perfect' : ''}`, 'aria-label': `${title} ${stars} of 3 stars` },
     h('div', { class: 'round-stars', 'aria-hidden': 'true' },
@@ -265,7 +266,7 @@ export function roundResult({ xp, right, total, bestCombo }) {
     h('p', { class: 'round-title' }, title),
     h('div', { class: 'round-tiles' },
       h('div', { class: 'round-tile xp' }, xpNum, h('span', null, 'XP')),
-      h('div', { class: 'round-tile acc' }, h('b', null, `${total ? Math.round((right / total) * 100) : 0}%`), h('span', null, `${right}/${total} right first time`)),
+      h('div', { class: 'round-tile acc' }, h('b', null, `${total ? Math.round((right / total) * 100) : 0}%`), h('span', null, tx('{0}/{1} right first time', right, total))),
       bestCombo >= 3 ? h('div', { class: 'round-tile combo' }, h('b', null, `🔥 ${bestCombo}`), h('span', null, 'best combo')) : null));
   countUp(xpNum, xp);
   return card;

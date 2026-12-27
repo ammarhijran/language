@@ -1,3 +1,4 @@
+import { tx, courseName } from './moreLabels.js';
 // Speech: text-to-speech, speech recognition and voice recording.
 //
 // In a browser this uses the Web Speech API. In the Android/iOS apps the
@@ -212,9 +213,9 @@ const QUALITY_SCORE = { premium: 40, enhanced: 30, standard: 0, basic: -30, nove
 
 // Apple can return several downloads with the same name and locale. Only
 // show a tier when the engine identifies one, without repeating it in a name.
-const TIERS = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
+export const VOICE_TIERS = { premium: 'Premium', enhanced: 'Enhanced', basic: 'Basic', novelty: 'Novelty voice' };
 export function voiceLabel(v) {
-  const tier = TIERS[voiceQuality(v)] || (/^com\.apple\.voice\.(super-)?compact\./i.test(v.voiceURI) ? 'Compact' : '');
+  const tier = (VOICE_TIERS[voiceQuality(v)] && tx(VOICE_TIERS[voiceQuality(v)])) || (/^com\.apple\.voice\.(super-)?compact\./i.test(v.voiceURI) ? tx('Compact') : '');
   const suffix = tier && !v.name.toLowerCase().includes(tier.toLowerCase()) ? ` · ${tier}` : '';
   return `${v.name} (${v.lang})${suffix}`;
 }
@@ -474,8 +475,8 @@ let lastNoVoiceToast = 0;
  */
 export const needsConnection = (lang) => !isOnline() && voicesFor(lang).length > 0 && !canSpeak(lang);
 export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
-  ? `Reconnect or install an offline ${pack.name} voice to hear this.`
-  : `No ${pack.name} voice on this device - see Settings to add one.`;
+  ? tx('Reconnect or install an offline {0} voice to hear this.', courseName(pack))
+  : tx('No {0} voice on this device - see Settings to add one.', courseName(pack));
 
 /**
  * Speak an entry ({ tr, … }), a string or a resolved { text, lang } through
@@ -511,7 +512,7 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
       if (ok || gen !== speechGen || (!nativeLookupFailed && canSpeak(sp.lang) !== false)
         || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
       lastNoVoiceToast = Date.now();
-      onNoVoice(nativeLookupFailed ? 'Couldn’t check voices. Tap to try again.' : noVoiceMessage(pack));
+      onNoVoice(nativeLookupFailed ? tx('Couldn’t check voices. Tap to try again.') : noVoiceMessage(pack));
     });
   }
   return said;
@@ -847,6 +848,8 @@ export function listenFor(pack, entry, { maxMs } = {}) {
   return { result, stop() { stopped = true; attempt.stop(); } };
 }
 
+/** What went wrong, for the learner: the message for a recogniser's error code, in their language. */
+export const recognitionError = (code) => (Object.hasOwn(RECOGNITION_ERRORS, code) ? tx(RECOGNITION_ERRORS[code]) : null);
 export const RECOGNITION_ERRORS = {
   'not-allowed': NATIVE
     ? 'Microphone or speech recognition access is off. Turn it on for Verbuzo in your phone’s Settings.'
