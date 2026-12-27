@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // The learner's words as a spreadsheet (CSV): for printing, a spreadsheet, or
 // importing into a flashcard program.
 import { status, STATUS_LABEL } from './srs.js';
@@ -16,7 +17,7 @@ const cell = (v) => {
  */
 export function wordsCsv(lang, cards, notes = {}) {
   const topics = new Map(lang.categories.map((c) => [c.id, c.name]));
-  const rows = [['Word', 'Reading', 'Meaning', 'Example', 'Example meaning', 'Topic', 'Status', 'My note']];
+  const rows = [[tx('Word'), tx('Reading'), tx('Meaning'), tx('Example'), tx('Example meaning'), tx('Topic'), tx('Status'), tx('My note')]];
   for (const w of lang.words) {
     const card = cards[w.id];
     if (!card) continue;

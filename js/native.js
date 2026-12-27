@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Access to native (Capacitor) plugins without a bundler.
 //
 // In the Android/iOS apps, Capacitor's native bridge injects `window.Capacitor`
@@ -123,7 +124,7 @@ async function drainExportWrites() {
     await Promise.race([
       Promise.allSettled([...pendingExportWrites]),
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Export still pending. Retry erasing data.')), 10_000);
+        timer = setTimeout(() => reject(new Error(tx('Export still pending. Retry erasing data.'))), 10_000);
       }),
     ]);
   } finally {
@@ -192,7 +193,7 @@ const missingFile = (error) => error?.code === 'OS-PLUG-FILE-0008' || /does not 
  * to Files or Drive, send to oneself) - a WebView has no downloads - and on
  * the web as a download.
  */
-export async function saveTextFile(name, text, { type = 'text/plain', dialogTitle = 'Save the file' } = {}) {
+export async function saveTextFile(name, text, { type = 'text/plain', dialogTitle = tx('Save the file') } = {}) {
   if (erasing) throw new Error('Export cancelled');
   if (hasPlugin('Filesystem') && hasPlugin('Share')) {
     if (!name || /[\\/\x00-\x1f]/.test(name) || name === '.' || name === '..') throw new Error('Invalid export name.');

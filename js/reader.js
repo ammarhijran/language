@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
 // Read & Listen helpers: loading texts on demand, glossary matching, the
 // line-by-line player, shadowing fades, recording / scoring a line, and the
@@ -588,7 +589,7 @@ export function ownText(rec) {
   return {
     id: rec.id, kind: 'speech', level: null, own: true,
     title: rec.title || (first.length > 40 ? `${[...first].slice(0, 40).join('')}…` : first) || 'My text',
-    titleNative: '', summary: 'Your own text.', lines, glossary: [], questions: [],
+    titleNative: '', summary: tx('Your own text.'), lines, glossary: [], questions: [],
   };
 }
 

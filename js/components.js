@@ -66,7 +66,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
       h('div', null, h('dt', null, uiText('Say it like')), h('dd', { class: 'respell' }, a.respell)),
       h('div', { class: 'wide' }, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
     ),
-    !compact ? h('p', { class: 'hint', dir: 'auto' }, uiText(lang.pronHint(a))) : null,
+    !compact ? h('p', { class: 'hint', dir: 'auto' }, tx(lang.pronHint(a))) : null,
     !compact ? regionVoiceNote(ctx, word) : null,
     !compact && notes.length
       ? h('ul', { class: 'letter-notes' }, notes.map((n) =>
@@ -473,6 +473,12 @@ export function recorder(ctx, target) {
   return wrap;
 }
 
+/** What a screen reader says for a topic on the path: its name, how much of it is learned, and whether it is next. */
+const pathLabel = (name, done, learned, total, here) => {
+  const said = done ? tx('{0}: all learned', name) : tx('{0}: {1} of {2} learned', name, learned, total);
+  return here ? tx('{0}, continue here', said) : said;
+};
+
 export function voiceInstallHelp(lang) {
   return [
     lang.voiceHelp[platform()] || lang.voiceHelp.other,
@@ -707,7 +713,7 @@ export function topicTile(ctx, cat, counts, { current = false, href } = {}) {
   return h('a', {
     class: `topic-tile${done ? ' done' : ''}${current ? ' current' : ''}`,
     href: href ?? `#/topic/${encodeURIComponent(cat.id)}`,
-    'aria-label': `${cat.name}: ${done ? 'all learned' : `${learned} of ${total} learned`}${current ? ', continue here' : ''}`,
+    'aria-label': pathLabel(cat.name, done, learned, total, current),
   },
     h('span', { class: 'tt-emoji', 'aria-hidden': 'true' }, cat.emoji),
     h('span', { class: 'tt-text', 'aria-hidden': 'true' },
@@ -742,7 +748,7 @@ export function topicPath(ctx, cats, counts, { current = null } = {}) {
       here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, uiText(learned ? 'Continue' : 'Start')) : null,
       h('a', {
         class: 'path-node', href: `#/topic/${encodeURIComponent(c.id)}`, style: { '--pct': pct },
-        'aria-label': `${c.name}: ${done ? 'all learned' : `${learned} of ${total} learned`}${here ? ', continue here' : ''}`,
+        'aria-label': pathLabel(c.name, done, learned, total, here),
       },
       h('span', { class: 'path-face', 'aria-hidden': 'true' }, c.emoji),
       done ? h('span', { class: 'path-crown', 'aria-hidden': 'true' }, '👑') : null),

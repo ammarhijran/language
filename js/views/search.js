@@ -1,3 +1,4 @@
+import { tx, txn, courseName } from '../moreLabels.js';
 // Search everything: words and phrases (in the script, a reading or
 // romanisation, or the teaching language, including each entry's other-register form),
 // topics, grammar lessons and Read & Listen texts. Opened from the search
@@ -287,10 +288,10 @@ export default function search(ctx, initial = '') {
   const results = h('div', { class: 'search-results' });
   // Screen readers hear how many results there are, not every row read out again on each key.
   const statusLine = h('p', { class: 'search-status', role: 'status' });
-  const tell = (q) => set(statusLine, !q ? '' : found ? `${found} result${found === 1 ? '' : 's'} for “${q}”` : `Nothing found for “${q}”`);
+  const tell = (q) => set(statusLine, !q ? '' : found ? txn(found, '{0} result for “{1}”', '{0} results for “{1}”', q) : tx('Nothing found for “{0}”', q));
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
-    placeholder: `Search ${lang.name} or ${lang.sourceName}…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
+    placeholder: tx('Search {0} or {1}…', courseName(lang), lang.sourceName), 'aria-label': tx('Search {0} words, phrases, grammar and texts', courseName(lang)),
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
@@ -314,16 +315,20 @@ export default function search(ctx, initial = '') {
       recent.length
         ? h('section', { class: 'search-recent' },
           h('div', { class: 'title-row' },
-            h('h2', { class: 'section-title' }, 'Recent'),
-            h('button', { type: 'button', class: 'link-btn', onclick: () => { forgetSearches(lang.code); update(); } }, 'Clear')),
+            h('h2', { class: 'section-title' }, tx('Recent')),
+            h('button', { type: 'button', class: 'link-btn', onclick: () => { forgetSearches(lang.code); update(); } }, tx('Clear'))),
           h('div', { class: 'chip-row' }, recent.map((q) => h('button', {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
           }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
         : null,
-      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in ${lang.sourceName}.`),
+      // One whole sentence for each course, so a translation can put the three parts in its own order.
+      h('p', { class: 'hint' }, tx(lang.code === 'ja' ? 'Type a word in {0} - in its own script, kana or rōmaji - or in {1}.'
+        : lang.code === 'ar' ? 'Type a word in {0} - in its own script, with or without vowel marks, or in transliteration - or in {1}.'
+          : lang.code === 'uk' ? 'Type a word in {0} - in its own script, or in Latin letters - or in {1}.'
+            : 'Type a word in {0} - in its own script, with or without its special letters - or in {1}.', courseName(lang), lang.sourceName)),
       h('div', { class: 'button-row' },
-        h('a', { class: 'btn small', href: '#/phrases' }, 'Browse the phrasebook'),
-        h('a', { class: 'btn small', href: '#/learn' }, 'All topics')),
+        h('a', { class: 'btn small', href: '#/phrases' }, tx('Browse the phrasebook')),
+        h('a', { class: 'btn small', href: '#/learn' }, tx('All topics'))),
     ];
   }
 
@@ -347,19 +352,19 @@ export default function search(ctx, initial = '') {
     set(results,
       topics.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `Topics (${topics.length})`),
+          h('h2', { class: 'section-title' }, tx('Topics ({0})', topics.length)),
           h('div', { class: 'topic-grid' }, topics.map((c) => topicTile(ctx, c, counts.get(c.id)))))
         : null,
       h('section', { class: 'search-group' },
-        h('h2', { class: 'section-title' }, entries.length ? `Words & phrases (${entries.length})` : 'Words & phrases'),
-        entries.length ? list : h('p', { class: 'muted' }, `Nothing found for “${q}”. `,
+        h('h2', { class: 'section-title' }, entries.length ? tx('Words & phrases ({0})', entries.length) : tx('Words & phrases')),
+        entries.length ? list : h('p', { class: 'muted' }, tx('Nothing found for “{0}”.', q), ' ',
           // A word met elsewhere: it can be added and learned like the course's own. Typed in the
           // language's script, it is filled in; typed in Latin letters it may be English, so it is not.
-          h('a', { id: 'search-add', href: lang.code !== 'tr' && /[^\u0000-\u024F]/.test(q) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, 'Add it to My words'))),
+          h('a', { id: 'search-add', href: lang.code !== 'tr' && /[^\u0000-\u024F]/.test(q) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, tx('Add it to My words')))),
       // Words found by what the learner wrote about them.
       noted.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `In your notes (${noted.length})`),
+          h('h2', { class: 'section-title' }, tx('In your notes ({0})', noted.length)),
           h('ul', { class: 'link-list' }, noted.map(({ word, note }) => h('li', null, h('a', { href: `#/word/${encodeURIComponent(word.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📝'),
             h('span', { class: 'll-text' },
@@ -368,7 +373,7 @@ export default function search(ctx, initial = '') {
         : null,
       lessons.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `Grammar (${lessons.length})`),
+          h('h2', { class: 'section-title' }, tx('Grammar ({0})', lessons.length)),
           h('ul', { class: 'link-list' }, lessons.map((l) => h('li', null, h('a', { href: `#/grammar/${encodeURIComponent(l.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📖'),
             h('span', { class: 'll-text' }, h('b', null, l.title), h('small', null, l.summary)),
@@ -378,13 +383,13 @@ export default function search(ctx, initial = '') {
       // What the app itself can do (Me → Tips).
       appTips.length
         ? h('section', { class: 'search-group help' },
-          h('h2', { class: 'section-title' }, `In the app (${appTips.length})`),
+          h('h2', { class: 'section-title' }, tx('In the app ({0})', appTips.length)),
           h('ul', { class: 'link-list' }, appTips.map((it) => h('li', null, h('a', { href: it.href },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, it.emoji),
             h('span', { class: 'll-text' }, h('b', null, it.name), h('small', null, it.text)))))))
         : null);
     if (entries.length) {
-      stopList = growList(list, entries, ({ word }) => phraseRow(ctx, word, { status: status(cards[word.id]) }), { first: 40, step: 80, label: 'Show more' });
+      stopList = growList(list, entries, ({ word }) => phraseRow(ctx, word, { status: status(cards[word.id]) }), { first: 40, step: 80, label: tx('Show more') });
     }
     // Read & Listen texts load on demand.
     const fillTexts = (texts) => {
@@ -396,7 +401,7 @@ export default function search(ctx, initial = '') {
       textBox.hidden = !hits.length && !lines.length;
       set(textBox,
         hits.length ? [
-          h('h2', { class: 'section-title' }, `Read & Listen (${hits.length})`),
+          h('h2', { class: 'section-title' }, tx('Read & Listen ({0})', hits.length)),
           h('ul', { class: 'link-list' }, hits.map((t) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(t.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '🎧'),
             h('span', { class: 'll-text' }, h('b', null, t.title), t.titleNative ? h('small', { lang: lang.code }, t.titleNative) : null),
@@ -404,7 +409,7 @@ export default function search(ctx, initial = '') {
         ] : null,
         // Sentences inside the texts (a proverb, a line of a dialogue).
         lines.length ? [
-          h('h2', { class: 'section-title' }, `In the texts (${lines.length}${lines.length >= 8 ? '+' : ''})`),
+          h('h2', { class: 'section-title' }, tx('In the texts ({0})', `${lines.length}${lines.length >= 8 ? '+' : ''}`)),
           h('ul', { class: 'link-list' }, lines.map(({ text, line }) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(text.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '💬'),
             h('span', { class: 'll-text' },
@@ -422,8 +427,8 @@ export default function search(ctx, initial = '') {
   setTimeout(() => { if (input.isConnected && !query) input.focus({ preventScroll: true }); }, 0);
 
   return h('div', { class: 'view search-view' },
-    backLink(ctx, '#/', 'Home'),
-    h('h1', null, 'Search'),
+    backLink(ctx, '#/', tx('Home')),
+    h('h1', null, tx('Search')),
     h('div', { class: 'search-bar' }, icon('search'), input),
     statusLine,
     results);

@@ -10,7 +10,7 @@ const fmtDate = (d) => d.toLocaleDateString(dateLocale(), { month: 'short', day:
 export function levelCard(ctx, { compact = false } = {}) {
   const lv = ctx.game.level();
   return h(compact ? 'a' : 'section', { class: `card level-card${compact ? ' compact' : ''}`, href: compact ? '#/journey' : null },
-    h('div', { class: 'level-badge', 'aria-hidden': 'true' }, h('small', null, 'LVL'), h('b', null, String(lv.level))),
+    h('div', { class: 'level-badge', 'aria-hidden': 'true' }, h('small', null, tx('LVL')), h('b', null, String(lv.level))),
     h('div', { class: 'level-body' },
       // Titles (Beginner, Explorer ...) are data in game.js: translated here, where they are shown.
       h('p', { class: 'level-title' }, h('b', null, tx('Level {0}', lv.level)), ` · ${tx(lv.title)}`),

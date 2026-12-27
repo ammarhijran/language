@@ -103,7 +103,7 @@ export default function practice(ctx, mode, scope) {
     && (mode !== 'beats' || beatItem(ctx.lang, w))
     && (mode !== 'letters' || misreadItem(ctx.lang, w))
     && (mode !== 'cloze' || clozeItem(ctx.lang, w)));
-  if (pool.length < 4) return notEnough('Not enough words yet', 'Learn a lesson first, or pick a topic to practise from.');
+  if (pool.length < 4) return notEnough(tx('Not enough words yet'), tx('Learn a lesson first, or pick a topic to practise from.'));
   if (mode === 'handsfree') return handsFree(ctx, pool);
   // Tricky letters: words with a real choice (two or more ways to misread them) come first.
   const rich = mode === 'letters' ? pool.filter((w) => misreadItem(ctx.lang, w).wrong.length >= 2) : [];
@@ -141,12 +141,12 @@ function notEnough(title, hint, primary = null) {
 function summary(ctx, right, answered, back = null, missed = []) {
   return h('div', { class: 'summary' },
     h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === answered ? '🌟' : '👏'),
-    h('h2', null, 'Practice done'),
+    h('h2', null, tx('Practice done')),
     h('p', { class: 'big-number' }, `${right}/${answered}`),
-    h('p', { class: 'muted' }, 'Practice doesn’t change your review schedule - it’s just for fun and extra reps.'),
+    h('p', { class: 'muted' }, tx('Practice doesn’t change your review schedule - it’s just for fun and extra reps.')),
     h('div', { class: 'actions stack' },
-      h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round', icon('arrow', 18)),
-      back || h('a', { class: 'btn wide', href: '#/practice' }, 'Change mode or topic'),
+      h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round'), icon('arrow', 18)),
+      back || h('a', { class: 'btn wide', href: '#/practice' }, tx('Change mode or topic')),
       h('a', { class: 'btn ghost wide', href: '#/' }, uiText('Back home'))),
     // Under the buttons, so “Another round” stays where the thumb is.
     missedChips(ctx, missed),
@@ -162,7 +162,7 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
     let gone = false;
     ctx.onCleanup(() => { gone = true; });
     loadTexts(lang.code).then(() => { if (!gone) ctx.rerender(); }).catch(() => { if (!gone) ctx.replace('/read'); });
-    return h('div', { class: 'view' }, h('p', { class: 'muted', role: 'status' }, 'Loading the text…'));
+    return h('div', { class: 'view' }, h('p', { class: 'muted', role: 'status' }, tx('Loading the text…')));
   }
   const text = textId ? (cachedTexts(lang.code) || []).find((t) => t.id === textId) : null;
   const textHref = text && `#/read/${encodeURIComponent(text.id)}`;
@@ -171,12 +171,12 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
   const lessonHref = lesson && `#/grammar/${encodeURIComponent(lesson.id)}`;
   if (pool.length < MIN_SENTENCES) {
     // Phrase topics have the most sentences; a word topic only has its example sentences.
-    const hint = scope === 'learned' ? 'Learn a few phrases first, or practise the sentences of a Phrases topic.'
-      : textId ? 'This text has too few lines that can be built from tiles.'
-      : lesson ? 'This lesson has too few example sentences to build.'
-        : 'This topic has too few example sentences to build. Phrases topics have plenty - or try all of them.';
-    return notEnough('Not enough sentences yet', hint,
-      h('a', { class: 'btn primary wide', href: `#/practice/${byEar ? 'dictation' : 'build'}/all` }, 'Practise all sentences', icon('arrow', 18)));
+    const hint = scope === 'learned' ? tx('Learn a few phrases first, or practise the sentences of a Phrases topic.')
+      : textId ? tx('This text has too few lines that can be built from tiles.')
+      : lesson ? tx('This lesson has too few example sentences to build.')
+        : tx('This topic has too few example sentences to build. Phrases topics have plenty - or try all of them.');
+    return notEnough(tx('Not enough sentences yet'), hint,
+      h('a', { class: 'btn primary wide', href: `#/practice/${byEar ? 'dictation' : 'build'}/all` }, tx('Practise all sentences'), icon('arrow', 18)));
   }
 
   const items = shuffle(pool).slice(0, ROUND).map((s) => ({ word: s, type: 'build', meta: { sentence: s, byEar } }));
@@ -184,7 +184,7 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
   let answered = 0;
 
   return h('div', { class: 'view' }, runSession(ctx, {
-    label: byEar ? 'Dictation' : 'Sentence practice',
+    label: byEar ? tx('Dictation') : tx('Sentence practice'),
     exitHref: lessonHref || textHref || '#/practice',
     items,
     onResult(item, r) {
@@ -197,8 +197,8 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
       return null;
     },
     onFinish: () => summary(ctx, right, answered,
-      lesson ? h('a', { class: 'btn wide', href: lessonHref }, `Back to “${lesson.title}”`)
-        : text ? h('a', { class: 'btn wide', href: textHref }, `Back to “${text.title}”`) : null),
+      lesson ? h('a', { class: 'btn wide', href: lessonHref }, tx('Back to “{0}”', lesson.title))
+        : text ? h('a', { class: 'btn wide', href: textHref }, tx('Back to “{0}”', text.title)) : null),
   }));
 }
 
@@ -226,8 +226,8 @@ function setup(ctx) {
   }, icon(m.icon, 20), h('b', null, t(m.name)), h('small', null, t(m.desc))));
   const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, t('Start'), forward(lang, 18));
   const drill = speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score');
-  // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
   const speakRow = (tiles) => h('div', { class: `shortcuts speak-links${longestWord > 9 ? ' long-words' : ''}` }, tiles);
+  // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
   const modeHint = h('p', { class: 'hint mode-hint', 'aria-live': 'polite' });
   function paintHint() {
     const i = modes.findIndex(m => m.id === mode);

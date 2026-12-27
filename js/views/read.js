@@ -420,7 +420,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
   function keep(item) {
     const box = h('div', { class: 'sheet-word-info' });
     const add = () => {
-      const id = store.saveOwnWord(lang.code, { tr: item.tr, en: item.en, read: item.kana || item.tl || '', note: text.title ? `From “${text.title}”` : '' });
+      const id = store.saveOwnWord(lang.code, { tr: item.tr, en: item.en, read: item.kana || item.tl || '', note: text.title ? tx('From “{0}”', text.title) : '' });
       if (!id) { ctx.toast(tr('You can keep {0} words of your own per language.', store.OWN_WORDS_MAX)); return; }
       ctx.refreshOwnWords?.();
       const word = lang.byId(id);

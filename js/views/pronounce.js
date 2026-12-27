@@ -1,3 +1,4 @@
+import { tx, fill, T } from '../moreLabels.js';
 import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
 import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
@@ -13,10 +14,10 @@ import { letterSets } from '../letterquiz.js';
 // Doing first (speaking, ear training), then the reference (letters, sounds).
 // `short`: the label on a phone, so the four always fit in one row.
 const TABS = [
-  { id: 'drill', name: 'Speak' },
-  { id: 'ear', name: 'Ear training', short: 'Ear' },
-  { id: 'alphabet', name: 'Alphabet', short: 'Letters', ja: 'Kana' },
-  { id: 'sounds', name: 'Sounds' },
+  { id: 'drill', name: T('Speak') },
+  { id: 'ear', name: T('Ear training'), short: T('Ear') },
+  { id: 'alphabet', name: T('Alphabet'), short: T('Letters'), ja: T('Kana') },
+  { id: 'sounds', name: T('Sounds') },
 ];
 
 export default function pronounce(ctx, tab, ...args) {
@@ -31,12 +32,12 @@ export default function pronounce(ctx, tab, ...args) {
   const body = { alphabet, sounds, ear, drill }[tab](ctx, ...args);
   const code = ctx.lang.code;
   return h('div', { class: 'view speak-lab' },
-    h('h1', null, 'Speak'),
+    h('h1', null, tx('Speak')),
     voiceBanner(ctx),
-    h('nav', { class: 'tabs', 'aria-label': 'Speak sections' },
+    h('nav', { class: 'tabs', 'aria-label': tx('Speak sections') },
       TABS.map((t) => {
-        const name = (code === 'ja' && t.ja) || t.name;
-        const short = (code === 'ja' && t.ja) || t.short;
+        const name = tx((code === 'ja' && t.ja) || t.name);
+        const short = (code === 'ja' && t.ja) || t.short ? tx((code === 'ja' && t.ja) || t.short) : undefined;
         return h('a', { href: `#/speak/${t.id}`, class: t.id === tab ? 'active' : '', 'aria-current': t.id === tab ? 'page' : null },
           short ? [h('span', { class: 'tab-long' }, name), h('span', { class: 'tab-short' }, short)] : name);
       })),
@@ -81,19 +82,19 @@ function alphabet(ctx) {
       opener: from,
       className: 'letter-sheet',
       build: () => [
-        h('p', { class: 'kicker' }, code === 'ja' ? 'Kana' : 'Letter', l.lowerIsName ? ` · ${l.lower}` : '', l.special ? ' · worth a closer look' : ''),
+        h('p', { class: 'kicker' }, code === 'ja' ? tx('Kana') : tx('Letter'), l.lowerIsName ? ` · ${l.lower}` : '', l.special ? ` · ${tx('worth a closer look')}` : ''),
         h('p', { class: 'letter-sheet-glyph' },
           h('span', { lang: code }, l.upper),
           !l.lowerIsName && l.lower !== l.upper ? h('small', { lang: code }, l.lower) : null,
           h('span', { class: 'ipa' }, `/${l.ipa}/`)),
-        forms.length > 1 ? h('ul', { class: 'letter-forms', 'aria-label': 'Its shapes in a word' }, forms.map(([name, text]) =>
+        forms.length > 1 ? h('ul', { class: 'letter-forms', 'aria-label': tx('Its shapes in a word') }, forms.map(([name, text]) =>
           h('li', null, h('b', { lang: 'ar' }, text), h('small', null, name)))) : null,
         h('p', null, rich(l.hint, code)),
         h('div', { class: 'letter-sheet-ex' },
           h('div', { class: 'example-text' }, h('b', { lang: code }, l.ex[0]), h('p', { class: 'muted' }, l.ex[1]))),
         h('div', { class: 'button-row' },
-          h('button', { type: 'button', class: 'btn primary sheet-focus', onclick: () => ctx.say(l.ex[0]) }, icon('volume', 18), 'Listen'),
-          h('button', { type: 'button', class: 'btn', onclick: () => ctx.say(l.ex[0], { slow: true }) }, icon('slow', 18), 'Slowly')),
+          h('button', { type: 'button', class: 'btn primary sheet-focus', onclick: () => ctx.say(l.ex[0]) }, icon('volume', 18), tx('Listen')),
+          h('button', { type: 'button', class: 'btn', onclick: () => ctx.say(l.ex[0], { slow: true }) }, icon('slow', 18), tx('Slowly'))),
       ],
     });
   }
@@ -121,19 +122,19 @@ function alphabet(ctx) {
     h('p', { class: 'muted' }, lang.alphabetIntro),
     // The quizzes on this script and its rules, as one row of chips under a heading.
     h('div', { class: 'letter-quizzes' },
-      h('p', { class: 'kicker' }, 'Quiz yourself'),
+      h('p', { class: 'kicker' }, tx('Quiz yourself')),
       h('div', { class: 'button-row letter-quiz-links' },
-        quizzes.map((s) => h('a', { class: 'pill', href: `#/speak/alphabet/quiz/${s.id}` }, quizzes.length > 1 ? s.name : 'The letters')),
+        quizzes.map((s) => h('a', { class: 'pill', href: `#/speak/alphabet/quiz/${s.id}` }, quizzes.length > 1 ? tx(s.name) : tx('The letters'))),
         // Turkish: its letters are familiar, its endings are not - they follow the word's last vowel.
-        code === 'tr' ? h('a', { class: 'pill', href: '#/speak/alphabet/harmony' }, '🎶 Vowel harmony: -lar or -ler?') : null,
+        code === 'tr' ? h('a', { class: 'pill', href: '#/speak/alphabet/harmony' }, tx('🎶 Vowel harmony: -lar or -ler?')) : null,
         // Arabic: how the article al- is said before each letter.
-        lang.sunLetters ? h('a', { class: 'pill', href: '#/speak/alphabet/sun' }, '☀️ Sun or moon letter?') : null,
+        lang.sunLetters ? h('a', { class: 'pill', href: '#/speak/alphabet/sun' }, tx('☀️ Sun or moon letter?')) : null,
         // Ukrainian: я, ю, є are two sounds in some places and one in others.
-        code === 'uk' ? h('a', { class: 'pill', href: '#/speak/alphabet/iotated' }, h('span', null, h('span', { lang: 'uk' }, 'я, ю, є'), ': two sounds or one?')) : null,
+        code === 'uk' ? h('a', { class: 'pill', href: '#/speak/alphabet/iotated' }, h('span', null, fill(tx('{0}: two sounds or one?'), h('span', { lang: 'uk' }, 'я, ю, є')))) : null,
         // Japanese: は and へ are read differently as particles.
         code === 'ja' ? h('a', { class: 'pill', href: '#/speak/alphabet/particles' }, h('span', null, h('span', { lang: 'ja' }, 'は'), ': ha or wa?')) : null)),
     chart,
-    lang.alphabet.some((l) => l.special) ? h('p', { class: 'hint letter-legend' }, h('i', { 'aria-hidden': 'true' }), 'Tinted: sounds English speakers find new.') : null,
+    lang.alphabet.some((l) => l.special) ? h('p', { class: 'hint letter-legend' }, h('i', { 'aria-hidden': 'true' }), tx(lang.from && lang.from !== 'en' ? 'Tinted: sounds worth a closer look.' : 'Tinted: sounds English speakers find new.')) : null,
   );
 }
 
@@ -142,9 +143,9 @@ function sounds(ctx) {
   const cards = ctx.store.getCards(lang.code);
   const learned = (w) => !!cards[w.id];
   // The language's own quick exercise about how words sound: its letters, its stress or its beats.
-  const quiz = lang.misread ? ['letters', '🔤', 'Tricky letters', 'c, ç, ş, ı, ğ, ö, ü: pick how a word is read']
-    : lang.stressPractice ? ['stress', '🎯', 'Word stress', 'Tap the syllable that is stressed']
-      : lang.beatPractice ? ['beats', '🥁', 'Count the beats', 'How many beats does a word have?']
+  const quiz = lang.misread ? ['letters', '🔤', tx('Tricky letters'), tx('c, ç, ş, ı, ğ, ö, ü: pick how a word is read')]
+    : lang.stressPractice ? ['stress', '🎯', tx('Word stress'), tx('Tap the syllable that is stressed')]
+      : lang.beatPractice ? ['beats', '🥁', tx('Count the beats'), tx('How many beats does a word have?')]
         : null;
   // Among the words already learned once there are enough of them, else from the whole course.
   const scope = Object.keys(cards).length >= 40 ? 'learned' : 'all';
@@ -163,14 +164,14 @@ function sounds(ctx) {
         h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w, { slow: true }) },
           icon('volume', 14), h('b', { lang: lang.code }, w), h('span', null, en)))),
       words.length >= 4
-        ? h('a', { class: 'btn small tip-drill', href: wordsDrillHref(words) }, icon('mic', 16), `Practise this sound · ${words.length} words`)
+        ? h('a', { class: 'btn small tip-drill', href: wordsDrillHref(words) }, icon('mic', 16), tx('Practise this sound · {0} words', words.length))
         : null,
     );
   }),
     // The sounds put together at speed (a text in Read & Listen).
     h('a', { class: 'quick-link', href: `#/read/${lang.code}-tongue-twisters` },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '👅'),
-      h('span', null, h('b', null, 'Tongue twisters'), h('small', null, 'Put the sounds together: listen, repeat, speed up')),
+      h('span', null, h('b', null, tx('Tongue twisters')), h('small', null, tx('Put the sounds together: listen, repeat, speed up'))),
       icon('arrow', 18)));
 }
 
@@ -181,17 +182,21 @@ function ear(ctx) {
   // one sound apart, the learner's own first. They are said like any entry.
   const own = coursePairs(lang, ctx.store.getCards(lang.code));
   const groups = [
-    ...lang.minimalPairs,
-    ...(own.length ? [{ course: true, contrast: 'From the course: words one sound apart', pairs: own.map(({ a, b, contrast }) => [a.tr, a.en, b.tr, b.en, contrast]) }] : []),
+    // The pack writes in English what a group of pairs differs in and what each word means.
+    ...lang.minimalPairs.map((g) => ({
+      ...g, contrast: tx(g.contrast), translated: tx(g.contrast) !== g.contrast,
+      pairs: g.pairs.map(([a, am, b, bm]) => [a, tx(am), b, tx(bm)]),
+    })),
+    ...(own.length ? [{ course: true, contrast: tx('From the course: words one sound apart'), pairs: own.map(({ a, b, contrast }) => [a.tr, a.en, b.tr, b.en, contrast]) }] : []),
   ];
 
   function list() {
     set(wrap, 
-      h('p', { class: 'muted' }, 'These word pairs differ by a single sound. Listen to both, then quiz yourself - training your ear is the fastest way to fix your own pronunciation.'),
-      h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, icon('ear', 18), 'Quiz me (10 rounds)'),
+      h('p', { class: 'muted' }, tx('These word pairs differ by a single sound. Listen to both, then quiz yourself - training your ear is the fastest way to fix your own pronunciation.')),
+      h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, icon('ear', 18), tx('Quiz me (10 rounds)')),
       groups.map((g) => h('div', { class: 'card pair-group' },
         g.course ? h('h2', null, g.contrast)
-          : lang.code === 'ar' || lang.code === 'ja' ? h('h2', null, rich(g.contrast, lang.code)) : h('h2', { lang: lang.code }, g.contrast),
+          : lang.code === 'ar' || lang.code === 'ja' || g.translated ? h('h2', null, rich(g.contrast, lang.code)) : h('h2', { lang: lang.code }, g.contrast),
         g.pairs.map(([a, am, b, bm]) => h('div', { class: 'pair' },
           pairBtn(a, am), h('span', { class: 'vs' }, 'vs'), pairBtn(b, bm))))),
     );
@@ -220,11 +225,11 @@ function ear(ctx) {
         ctx.game.earQuiz({ lang: lang.code, correct: score, total: rounds.length });
         set(wrap, h('div', { class: 'summary' },
           h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, score >= 8 ? '🎧' : '👂'),
-          h('h2', null, 'Ear training complete'),
+          h('h2', null, tx('Ear training complete')),
           h('p', { class: 'big-number' }, `${score}/${rounds.length}`),
           h('div', { class: 'actions stack' },
-            h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, 'Go again'),
-            h('button', { type: 'button', class: 'btn ghost wide', onclick: list }, 'Back to the pairs'))));
+            h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, tx('Go again')),
+            h('button', { type: 'button', class: 'btn ghost wide', onclick: list }, tx('Back to the pairs')))));
         return;
       }
       const { contrast, p } = rounds[i];
@@ -234,19 +239,19 @@ function ear(ctx) {
       let done = false;
       const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
       const next = () => { if (done) { done = false; i++; round(); } };
-      const nextBtn = h('button', { type: 'button', class: 'btn primary wide', hidden: true, onclick: next }, 'Next', icon('arrow', 18));
+      const nextBtn = h('button', { type: 'button', class: 'btn primary wide', hidden: true, onclick: next }, tx('Next'), icon('arrow', 18));
       const buttons = options.map(([w, m], k) => h('button', {
         type: 'button', class: 'option',
         onclick: () => choose(k),
       }, h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)), h('span', { class: 'option-label' }, h('b', { lang: lang.code }, w), h('small', null, ` ${m}`))));
 
-      const prompt = h('p', { class: 'hint center', role: 'status' }, 'Which word did you hear?');
+      const prompt = h('p', { class: 'hint center', role: 'status' }, tx('Which word did you hear?'));
       const leave = h('button', { type: 'button', class: 'btn small', onclick: () => {
         unbind();
         roundScope.cleanup();
         ctx.speech.cancelSpeech();
         list();
-      } }, 'Back to the pairs');
+      } }, tx('Back to the pairs'));
       const audio = quizAudio(roundScope.ctx, target, buttons, prompt, leave, 300);
 
       function choose(k) {
@@ -259,7 +264,7 @@ function ear(ctx) {
           b.classList.add(j === answer ? 'correct' : j === k ? 'wrong' : 'dim');
         });
         set(feedback, h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Yes!' : `It was “${target}”.`),
+          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Yes!') : tx('It was “{0}”.', target)),
           h('div', { class: 'chip-row' }, options.map(([w]) =>
             h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w, { slow: true }) }, icon('volume', 14), h('b', { lang: lang.code }, w))))));
         nextBtn.hidden = false;
@@ -268,10 +273,10 @@ function ear(ctx) {
 
       unbind = bindKeys({ 1: () => choose(0), 2: () => choose(1), r: () => audio.play(), Enter: next });
       set(wrap, h('div', { class: 'exercise' },
-        h('p', { class: 'kicker' }, `Round ${i + 1} of ${rounds.length} · ${contrast}`),
+        h('p', { class: 'kicker' }, tx('Round {0} of {1} · {2}', i + 1, rounds.length, contrast)),
         h('div', { class: 'prompt listen-prompt' },
-          h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play again', onclick: () => audio.play() }, icon('volume', 40)),
-          h('button', { type: 'button', class: 'btn small', onclick: () => audio.play({ slow: true }) }, icon('slow', 14), 'Slowly')),
+          h('button', { type: 'button', class: 'big-play', 'aria-label': tx('Play again'), onclick: () => audio.play() }, icon('volume', 40)),
+          h('button', { type: 'button', class: 'btn small', onclick: () => audio.play({ slow: true }) }, icon('slow', 14), tx('Slowly'))),
         prompt,
         h('div', { class: 'options two' }, buttons),
         feedback,
@@ -312,11 +317,11 @@ function drill(ctx, scope, ...ids) {
   const card = cleanupScope(ctx);
 
   const select = h('select', {
-    class: 'select', 'aria-label': 'Words to drill',
+    class: 'select', 'aria-label': tx('Words to drill'),
     onchange: (e) => ctx.go(`/speak/drill/${e.target.value}`),
   },
-    lesson.length ? h('option', { value: 'lesson', selected: true }, scope === 'words' ? `These words (${lesson.length})` : `This lesson’s words (${lesson.length})`) : null,
-    h('option', { value: 'learned', disabled: learned.length < 1, selected: scopeId === 'learned' }, `Words I’ve learned (${learned.length})`),
+    lesson.length ? h('option', { value: 'lesson', selected: true }, scope === 'words' ? tx('These words ({0})', lesson.length) : tx('This lesson’s words ({0})', lesson.length)) : null,
+    h('option', { value: 'learned', disabled: learned.length < 1, selected: scopeId === 'learned' }, tx('Words I’ve learned ({0})', learned.length)),
     lang.categories.map((c) => h('option', { value: c.id, selected: scopeId === c.id }, `${c.emoji} ${c.name}`)));
 
   function show() {
@@ -335,16 +340,16 @@ function drill(ctx, scope, ...ids) {
       speakPractice(c, w),
       exampleBlock(c, w),
       h('div', { class: 'actions split' },
-        h('button', { type: 'button', class: 'btn', disabled: i === 0, onclick: () => { i--; show(); } }, icon('back', 18), 'Previous'),
-        h('button', { type: 'button', class: 'btn primary', onclick: () => { i = (i + 1) % words.length; show(); } }, 'Next', icon('arrow', 18))),
+        h('button', { type: 'button', class: 'btn', disabled: i === 0, onclick: () => { i--; show(); } }, icon('back', 18), tx('Previous')),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => { i = (i + 1) % words.length; show(); } }, tx('Next'), icon('arrow', 18))),
     ));
     if (ctx.settings.autoplay) sayLater(c, w);
   }
 
   show();
   return h('section', null,
-    h('p', { class: 'muted' }, 'Listen, then say each word. You’ll get a score and the letters to work on. Use “Record myself” to hear your voice next to the native audio.'),
-    h('label', { class: 'field' }, h('span', null, 'Words'), select),
+    h('p', { class: 'muted' }, tx('Listen, then say each word. You’ll get a score and the letters to work on. Use “Record myself” to hear your voice next to the native audio.')),
+    h('label', { class: 'field' }, h('span', null, tx('Words')), select),
     stage,
   );
 }

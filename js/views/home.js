@@ -1,4 +1,5 @@
 import { label as uiText } from '../labels.js';
+import { tx } from '../moreLabels.js';
 // Home = today: the daily goal, one thing to do next (review, continue a
 // topic or start the next one), what comes after it, shortcuts to the
 // phrasebook, everyday speech, texts and sentences, the word of the day and
@@ -18,7 +19,7 @@ const NEWS_SHOWN = 3;
 function newsList(ctx, news) {
   const item = (n) => h('li', null,
     h('a', { href: n.href, onclick: () => ctx.store.updateSettings({ newsSeen: news.id }) },
-      h('span', { 'aria-hidden': 'true' }, n.emoji), h('span', null, h('b', null, n.text), h('small', null, n.where))));
+      h('span', { 'aria-hidden': 'true' }, n.emoji), h('span', null, h('b', null, tx(n.text)), h('small', null, tx(n.where)))));
   const list = h('ul', { class: 'news-list', id: 'news-list' }, news.items.slice(0, NEWS_SHOWN).map(item));
   const rest = news.items.length - NEWS_SHOWN;
   if (rest <= 0) return list;

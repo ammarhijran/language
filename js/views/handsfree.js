@@ -1,3 +1,4 @@
+import { tx, T, txn } from '../moreLabels.js';
 import { sourceVoices } from '../languages/index.js';
 // Practice → Hands-free: listen and repeat a round of words without tapping.
 import { h, icon, set, shuffle } from '../ui.js';
@@ -9,14 +10,14 @@ import { keepScreenOn } from '../native.js';
 const COUNT = 20;
 const PREFS_KEY = 'lisan:handsfree';
 const STEPS = {
-  ask: 'How do you say…', recall: 'Your turn - say the word', listen: 'Listen…', repeat: 'Your turn - say it out loud', again: 'Once more…', meaning: 'It means…',
-  example: 'In a sentence…', exampleRepeat: 'Your turn - say the sentence', exampleMeaning: 'The sentence means…',
+  ask: T('How do you say…'), recall: T('Your turn - say the word'), listen: T('Listen…'), repeat: T('Your turn - say it out loud'), again: T('Once more…'), meaning: T('It means…'),
+  example: T('In a sentence…'), exampleRepeat: T('Your turn - say the sentence'), exampleMeaning: T('The sentence means…'),
 };
 // Keep going: the next round starts by itself - at most this many in a row, so a forgotten phone stops.
 export const ROUNDS_MAX = 8;
 let autoRounds = 0; // rounds started by themselves since the learner last pressed play
 let autoStart = false;
-const PAUSES = [['0.6', 'Short'], ['1', 'Normal'], ['1.6', 'Long']];
+const PAUSES = [['0.6', T('Short')], ['1', T('Normal')], ['1.6', T('Long')]];
 
 function loadPrefs() {
   try {
@@ -29,7 +30,7 @@ const savePrefs = (p) => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(
 export default function handsFree(ctx, pool) {
   const { lang } = ctx;
   const regions = sourceVoices[lang.from || 'en'];
-  const sourceName = lang.sourceName || 'English';
+  const sourceName = lang.sourceName || tx('English');
   const items = shuffle(pool).slice(0, COUNT);
   const prefs = loadPrefs();
   const heard = new Set();
@@ -40,9 +41,9 @@ export default function handsFree(ctx, pool) {
   const word = h('p', { class: 'hero-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
   const reading = h('div');
   const english = h('p', { class: 'hero-en', lang: lang.from, dir: 'auto' });
-  const step = h('p', { class: 'hf-step', 'aria-live': 'polite' }, 'Press play, then put your phone down.');
+  const step = h('p', { class: 'hf-step', 'aria-live': 'polite' }, tx('Press play, then put your phone down.'));
   const playBtn = h('button', { type: 'button', class: 'btn primary hf-play', onclick: () => round.player.toggle() });
-  const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? 'Pause' : round.player.index < 0 ? 'Start' : 'Continue');
+  const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? tx('Pause') : round.player.index < 0 ? tx('Start') : tx('Continue'));
   const show = (i) => {
     const e = items[i];
     count.textContent = `${i + 1} / ${items.length}`;
@@ -72,7 +73,7 @@ export default function handsFree(ctx, pool) {
     },
     onItem: show,
     onStep: (name) => {
-      step.textContent = STEPS[name];
+      step.textContent = tx(STEPS[name]);
       if (name === 'example') exBox.hidden = false;
       // Meaning first: the word stays covered until it is said.
       if (name === 'ask' || name === 'recall') card.classList.add('hf-covered');
@@ -83,7 +84,7 @@ export default function handsFree(ctx, pool) {
       heard.add(i);
       ctx.store.logActivity(lang.code, { practiced: 1 });
     },
-    onState: (playing) => { paintPlay(playing); keepAwake(playing); if (!playing && !round.player.ended) step.textContent = 'Paused'; },
+    onState: (playing) => { paintPlay(playing); keepAwake(playing); if (!playing && !round.player.ended) step.textContent = tx('Paused'); },
     onFail: () => { step.textContent = speech.noVoiceMessage(lang); },
     onEnd: () => {
       keepAwake(false);
@@ -101,13 +102,16 @@ export default function handsFree(ctx, pool) {
       set(view,
         h('div', { class: 'summary' },
           h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, '🎧'),
-          h('h2', null, 'Round done'),
+          h('h2', null, tx('Round done')),
           h('p', { class: 'big-number' }, String(heard.size)),
-          h('p', { class: 'muted' }, `${heard.size === 1 ? 'word' : 'words'} heard and repeated. Listening rounds don’t change your review schedule.`),
+          // The line under the big number, so it starts small: "12 / words heard and repeated."
+          h('p', { class: 'muted' }, tx(heard.size === 1
+            ? 'word heard and repeated. Listening rounds don’t change your review schedule.'
+            : 'words heard and repeated. Listening rounds don’t change your review schedule.')),
           h('div', { class: 'actions stack' },
-            h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round', icon('arrow', 18)),
-            h('a', { class: 'btn wide', href: '#/practice' }, 'Change mode or topic'),
-            h('a', { class: 'btn ghost wide', href: '#/' }, 'Back home'))));
+            h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round'), icon('arrow', 18)),
+            h('a', { class: 'btn wide', href: '#/practice' }, tx('Change mode or topic')),
+            h('a', { class: 'btn ghost wide', href: '#/' }, tx('Back home')))));
       ctx.flushRewards?.();
     },
   });
@@ -132,45 +136,45 @@ export default function handsFree(ctx, pool) {
     meaning.disabled = recall.disabled = available !== true;
     meaning.checked = round.opts.english = available === true && prefs.english;
     recall.checked = round.opts.recall = available === true && prefs.recall;
-    englishStatus.textContent = available === true ? '' : available === false ? ` (no ${sourceName} voice available)`
-      : speech.voiceLookupFailed() ? ' (couldn’t check voices)' : ' (checking voices…)';
+    englishStatus.textContent = available === true ? '' : ` (${available === false ? tx('no {0} voice available', sourceName)
+      : speech.voiceLookupFailed() ? tx('couldn’t check voices') : tx('checking voices…')})`;
   };
   updateEnglish();
   ctx.onCleanup(speech.onVoicesChanged(updateEnglish));
   const options = h('section', { class: 'card form' },
-    h('h2', { class: 'card-title' }, 'Options'),
+    h('h2', { class: 'card-title' }, tx('Options')),
     h('label', { class: 'field inline' }, meaning,
-      h('span', null, `Say the meaning in ${sourceName}`, englishStatus)),
+      h('span', null, tx('Say the meaning in {0}', sourceName), englishStatus)),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', checked: prefs.twice, onchange: (e) => change({ twice: e.target.checked }) }),
-      h('span', null, 'Say each word a second time after the pause')),
+      h('span', null, tx('Say each word a second time after the pause'))),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', checked: prefs.sentence, onchange: (e) => change({ sentence: e.target.checked }) }),
-      h('span', null, 'Then say its example sentence too')),
+      h('span', null, tx('Then say its example sentence too'))),
     h('label', { class: 'field inline' }, recall,
-      h('span', null, 'Meaning first: hear the meaning, say the word, then hear it')),
+      h('span', null, tx('Meaning first: hear the meaning, say the word, then hear it'))),
     h('label', { class: 'field inline' },
       h('input', { type: 'checkbox', id: 'hf-loop', checked: prefs.loop, onchange: (e) => change({ loop: e.target.checked }) }),
-      h('span', null, `Keep going: start the next round by itself (up to ${ROUNDS_MAX} rounds)`)),
-    h('label', { class: 'field', for: 'hf-pause' }, h('span', null, 'Time to repeat'),
+      h('span', null, tx('Keep going: start the next round by itself (up to {0} rounds)', ROUNDS_MAX))),
+    h('label', { class: 'field', for: 'hf-pause' }, h('span', null, tx('Time to repeat')),
       h('select', { class: 'select', id: 'hf-pause', onchange: (e) => change({ pause: Number(e.target.value) }) },
-        PAUSES.map(([value, label]) => h('option', { value, selected: Number(value) === prefs.pause }, label)))));
+        PAUSES.map(([value, label]) => h('option', { value, selected: Number(value) === prefs.pause }, tx(label))))));
 
   show(0);
   paintPlay(false);
   // A round that follows another by itself starts playing; a tap on play begins the count again.
   if (autoStart) { autoStart = false; nextRound = setTimeout(() => round.player.play(), 900); ctx.onCleanup(() => clearTimeout(nextRound)); }
   else autoRounds = 0;
-  count.textContent = `${items.length} ${items.length === 1 ? 'word' : 'words'}`;
+  count.textContent = txn(items.length, '{0} word', '{0} words');
   set(view,
-    backLink(ctx, '#/practice', 'Practice'),
-    h('h1', null, 'Hands-free listening'),
-    h('p', { class: 'muted' }, 'Each word is spoken, you get a moment to say it, then you hear it again and what it means. Nothing to tap.'),
+    backLink(ctx, '#/practice', tx('Practice')),
+    h('h1', null, tx('Hands-free listening')),
+    h('p', { class: 'muted' }, tx('Each word is spoken, you get a moment to say it, then you hear it again and what it means. Nothing to tap.')),
     card,
     h('div', { class: 'hf-controls' },
-      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Previous word', onclick: () => round.player.prev() }, icon('back')),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': tx('Previous word'), onclick: () => round.player.prev() }, icon('back')),
       playBtn,
-      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Next word', onclick: () => round.player.next() }, icon('arrow'))),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': tx('Next word'), onclick: () => round.player.next() }, icon('arrow'))),
     options);
   return view;
 }

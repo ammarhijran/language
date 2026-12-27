@@ -521,7 +521,7 @@ function planReminders() {
   const cards = Object.values(store.getCards(lang.code));
   return syncReminders({
     settings: store.getSettings(),
-    langName: lang.name,
+    langName: courseName(lang),
     dueAt: (t) => cards.filter((c) => c.due <= t).length,
     streak: store.streak(lang.code),
     goalMetToday: store.getDay(lang.code).goalMet,

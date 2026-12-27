@@ -1,3 +1,4 @@
+import { tx, T } from '../moreLabels.js';
 // Speak → Alphabet → "я, ю, є: two sounds or one?" (Ukrainian). These three
 // letters are read as y + vowel (ya, yu, ye) at the start of a word, after a
 // vowel and after an apostrophe; after a consonant they are the vowel alone
@@ -21,10 +22,11 @@ export function iotatedIn(word) {
   if (at < 0) return null;
   const letter = chars[at].toLowerCase();
   const before = (chars[at - 1] || '').toLowerCase();
-  if (at === 0) return { at, letter, two: true, why: 'it is the first letter of the word' };
-  if (VOWELS.includes(before)) return { at, letter, two: true, why: `it follows a vowel (${before})` };
-  if (/['’ʼ]/.test(before)) return { at, letter, two: true, why: 'it follows an apostrophe, which keeps the consonant before it hard' };
-  if (/[бвгґджзклмнпрстфхцчшщ]/.test(before)) return { at, letter, two: false, why: `it follows a consonant (${before}), which it makes soft` };
+  // `why` completes "Here я is “ya”: ___." It is a text and its value, put into words where it is shown.
+  if (at === 0) return { at, letter, two: true, why: [T('it is the first letter of the word')] };
+  if (VOWELS.includes(before)) return { at, letter, two: true, why: [T('it follows a vowel ({0})'), before] };
+  if (/['’ʼ]/.test(before)) return { at, letter, two: true, why: [T('it follows an apostrophe, which keeps the consonant before it hard')] };
+  if (/[бвгґджзклмнпрстфхцчшщ]/.test(before)) return { at, letter, two: false, why: [T('it follows a consonant ({0}), which it makes soft'), before] };
   return null;
 }
 
@@ -40,8 +42,8 @@ export default function iotated(ctx) {
   const view = h('div', { class: 'view letter-quiz iotated' });
   const qs = lang.code === 'uk' ? iotatedQuestions(lang) : [];
   if (!qs.length) {
-    set(view, backLink(ctx, '#/speak/alphabet', 'Alphabet'),
-      h('div', { class: 'summary' }, h('h1', null, 'Not for this language'), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, 'See the letters')));
+    set(view, backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
+      h('div', { class: 'summary' }, h('h1', null, tx('Not for this language')), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
   const missed = [];
@@ -61,7 +63,7 @@ export default function iotated(ctx) {
     const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const buttons = order.map((isTwo, k) => h('button', { type: 'button', class: 'option', onclick: () => pick(k) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
-      h('span', { class: 'option-label' }, h('b', null, isTwo ? `“${two}”` : `“${one}”`), h('small', null, isTwo ? 'two sounds: y + vowel' : 'the vowel alone, after a soft consonant'))));
+      h('span', { class: 'option-label' }, h('b', null, isTwo ? `“${two}”` : `“${one}”`), h('small', null, isTwo ? tx('two sounds: y + vowel') : tx('the vowel alone, after a soft consonant')))));
     pick = (k) => {
       if (answered || order[k] === undefined) return;
       answered = true;
@@ -75,13 +77,13 @@ export default function iotated(ctx) {
         if (order[n] === q.two) b.classList.add('correct');
         else if (n === k) b.classList.add('wrong');
       });
-      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? 'Next word' : 'See my score');
+      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? tx('Next word') : tx('See my score'));
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite:'),
+          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite:')),
           h('div', { class: 'letter-quiz-ex' }, playButton(ctx, q.word),
             h('span', { class: 'letter-answer' }, h('b', { lang: lang.code }, marked(q)), ' ', h('span', { class: 'muted' }, q.word.en))),
-          h('p', { class: 'small' }, `Here ${q.letter} is “${q.two ? two : one}”: ${q.why}.`)),
+          h('p', { class: 'small' }, tx('Here {0} is “{1}”: {2}.', q.letter, q.two ? two : one, tx(...q.why)))),
         next);
       if (ctx.settings.autoplay) ctx.say(q.word, { auto: true });
       next.focus({ preventScroll: true });
@@ -93,11 +95,11 @@ export default function iotated(ctx) {
       if (i < qs.length) show(); else summary();
     };
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
       h('div', { class: 'exercise' },
-        h('p', { class: 'kicker' }, `я, ю, є · ${i + 1} of ${qs.length}`),
+        h('p', { class: 'kicker' }, tx('я, ю, є · {0} of {1}', i + 1, qs.length)),
         h('p', { class: `letter-quiz-prompt${q.word.tr.length > 10 ? ' long' : ''}`, lang: lang.code }, marked(q)),
-        h('p', { class: 'muted letter-quiz-ask' }, `${q.word.en} - how is the marked ${q.letter} read?`),
+        h('p', { class: 'muted letter-quiz-ask' }, tx('{0} - how is the marked {1} read?', q.word.en, q.letter)),
         h('div', { class: 'options' }, buttons),
         feedback));
     window.scrollTo(0, 0);
@@ -106,19 +108,19 @@ export default function iotated(ctx) {
   function summary() {
     const unique = [...new Set(missed)];
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
       h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === qs.length ? '🌟' : '🔤'),
-        h('h2', null, 'Round done'),
+        h('h2', null, tx('Round done')),
         h('p', { class: 'big-number' }, `${right}/${qs.length}`),
         unique.length
-          ? [h('p', { class: 'muted' }, 'Worth another look:'),
+          ? [h('p', { class: 'muted' }, tx('Worth another look:')),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((q) => h('li', null, h('a', { href: `#/word/${encodeURIComponent(q.word.id)}` }, h('b', { lang: lang.code }, q.word.tr), ' ', h('span', null, q.word.en)))))]
-          : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'я, ю, є are two sounds - ya, yu, ye - at the start of a word, after a vowel and after an apostrophe. After a consonant they are a, u, e, and the consonant before them is soft. (ї is always two sounds: yi.)'),
+          : h('p', { class: 'muted' }, tx('Every one right.')),
+        h('p', { class: 'hint' }, tx('я, ю, є are two sounds - ya, yu, ye - at the start of a word, after a vowel and after an apostrophe. After a consonant they are a, u, e, and the consonant before them is soft. (ї is always two sounds: yi.)')),
         h('div', { class: 'actions stack' },
-          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
-          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));
+          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
+          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
     ctx.flushRewards?.();
     window.scrollTo(0, 0);
   }

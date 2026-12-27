@@ -43,9 +43,11 @@ export function keysInCode() {
   for (const file of sources()) {
     if (file === 'js/moreLabels.js') continue;
     const src = readFileSync(join(root, file), 'utf8');
-    for (const call of src.matchAll(/(?<![\w$.])tx\(/g)) {
+    // tx('text', values) has its text in the first argument. txn(n, 'one', 'many') has two, after the count.
+    for (const call of src.matchAll(/(?<![\w$.])(?:txn?|T)\(/g)) {
       let i = call.index + call[0].length;
       let depth = 0;
+      const counted = call[0] === 'txn(';
       while (i < src.length) {
         const ch = src[i];
         if (ch === "'" || ch === '"' || ch === '`') {
@@ -59,7 +61,7 @@ export function keysInCode() {
           i = end;
         } else if ('([{'.includes(ch)) { depth++; i++; }
         else if (')]}'.includes(ch)) { if (depth === 0) break; depth--; i++; }
-        else if (ch === ',' && depth === 0) break;
+        else if (ch === ',' && depth === 0 && !counted) break;
         else i++;
       }
     }
@@ -75,6 +77,38 @@ export async function keysInData() {
   for (const a of game.ACHIEVEMENTS) { add(a.title, 'the name of a badge'); add(a.desc, 'what a badge is earned for'); add(a.group, 'a group of badges'); }
   for (const c of game.CHALLENGES) add(c.title, 'a weekly challenge');
   for (const q of game.QUESTS) add(q.text, 'a daily quest');
+  for (const s of (await load('js/skills.js')).SKILLS) { add(s.name, 'a skill, on Progress'); add(s.hint, 'what a skill is, under its name on Progress'); }
+  for (const n of (await load('js/news.js')).NEWS.items) { add(n.text, 'What is new, on Home'); add(n.where, 'where a new feature is, under its line on Home'); }
+  for (const r of (await load('js/numbers.js')).SPECIAL) { add(r.label, 'a round of Numbers by ear'); if (/[a-z]{3}/.test(r.sub)) add(r.sub, 'under a round of Numbers by ear'); }
+  add((await load('js/languages/common.js')).OWN_CATEGORY.name, 'the topic that holds the learner’s own words');
+  for (const label of Object.values((await load('js/srs.js')).STATUS_LABEL)) add(label, 'how well a word is known, on Progress');
+  for (const m of (await load('js/stats.js')).STUDY_MODES) add(m.name, 'what a review is limited to, after “Review ·”');
+  // What each course says about its own sounds and letters is written in English in its pack.
+  const { loadLanguage, meta } = await load('js/languages/index.js');
+  const { letterSets } = await load('js/letterquiz.js');
+  for (const code of Object.keys(meta)) {
+    const pack = await loadLanguage(code);
+    for (const g of pack.minimalPairs || []) {
+      if (/[a-z]{3}/i.test(g.contrast)) add(g.contrast, `ear training, ${pack.name} course: what the pairs under this heading differ in`);
+      for (const [a, am, b, bm] of g.pairs) {
+        add(am, `ear training: what the ${pack.name} word ${a} means`);
+        add(bm, `ear training: what the ${pack.name} word ${b} means`);
+      }
+    }
+    for (const set of letterSets(pack)) {
+      add(set.name, `a set of letters in the letter quiz, ${pack.name} course`);
+      for (const ask of set.asks || []) add(ask, `the question of the letter quiz, ${pack.name} course`);
+    }
+    if (pack.voiceOption) {
+      add(pack.voiceOption.label, `a switch in Settings, ${pack.name} course`);
+      add(pack.voiceOption.hint, `the explanation under that switch, ${pack.name} course`);
+    }
+    for (const [, meaning] of pack.sampleWords || []) add(meaning, `an example of a meaning, in grey in My words, ${pack.name} course`);
+    // The hint under a word's syllables depends on the word: ask with every kind of word a pack tells apart.
+    for (const word of [{ stressMarked: true, ipa: '?' }, { stressMarked: false, ipa: '' }, { stressMarked: true, ipa: '' }, { stressMarked: false, ipa: '?' }]) {
+      try { add(pack.pronHint(word), `under the syllables of a word, ${pack.name} course`); } catch { /* a hint that needs more of the word */ }
+    }
+  }
   for (let level = 1; level <= 60; level++) add(game.titleFor(level), 'the title of a level');
   // The recogniser's messages differ between the apps and the website: read both from the source.
   const speech = readFileSync(join(root, 'js/speech.js'), 'utf8');
@@ -109,7 +143,8 @@ export async function report() {
   const rows = [];
   const all = new Map([...(await keysInData()), ...[...keysInCode()].map(([key, where]) => [key, where.join(' ')])]);
   for (const [key, where] of all) {
-    const missing = MORE_LANGUAGES.filter((from) => { useLabels(from); return translationOf(key, from, tables[from]) === key; });
+    // A text is translated when its language file holds it, also where the word is the same (Hiragana), or when an older table does.
+    const missing = MORE_LANGUAGES.filter((from) => { useLabels(from); return !Object.hasOwn(tables[from], key) && translationOf(key, from, tables[from]) === key; });
     rows.push({ key, where, missing });
   }
   useLabels('en');

@@ -1,3 +1,4 @@
+import { tx } from '../moreLabels.js';
 // Shared helpers for language packs.
 //
 // A language pack is a plain object; makePack() fills in sensible defaults and
@@ -307,7 +308,8 @@ export function makePack(def) {
       words.push(w);
       byId.set(w.id, w);
     }
-    if (words.some((w) => w.own)) cats.push({ ...OWN_CATEGORY });
+    // Its name is asked for when it is shown, so it follows the learner's language.
+    if (words.some((w) => w.own)) cats.push({ ...OWN_CATEGORY, get name() { return tx(OWN_CATEGORY.name); } });
     // Whatever was built from the word list is built again when next needed.
     pack.wordsVersion = (pack.wordsVersion || 0) + 1;
     keysBuilt = false;

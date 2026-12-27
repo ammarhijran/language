@@ -1,3 +1,4 @@
+import { tx, txn, courseName, T } from '../moreLabels.js';
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
@@ -29,6 +30,11 @@ const DAMAGED = {
   say: ['voice spelling', 'voice spellings'],
   other: ['other entry', 'other entries'],
 };
+// The same kinds as a label before a count, for the languages that do not build the English plural.
+const DAMAGED_KIND = {
+  cards: T('Review cards'), days: T('Study days'), fav: T('Saved entries'), notes: T('Notes'), words: T('My words'),
+  mine: T('Personal texts'), say: T('Voice spellings'), other: T('Other entries'),
+};
 
 // The same recovery screen handles an interrupted erase at startup. A partial
 // wipe must not silently resume lessons with storage writes disabled.
@@ -42,10 +48,10 @@ export async function finishErasing(store) {
       break;
     } catch {
       window.__lisanBooted = true;
-      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, 'Retry erasing data');
+      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, tx('Retry erasing data'));
       const recovery = h('div', { class: 'boot failed', role: 'alertdialog', 'aria-labelledby': 'erase-title' },
-        h('b', { id: 'erase-title' }, 'Some data could not be erased'),
-        h('p', { class: 'boot-text' }, 'Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.'),
+        h('b', { id: 'erase-title' }, tx('Some data could not be erased')),
+        h('p', { class: 'boot-text' }, tx('Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.')),
         retry);
       document.body.replaceChildren(recovery);
       retry.focus();
@@ -53,13 +59,13 @@ export async function finishErasing(store) {
       retry.disabled = true;
     }
   }
-  if (reminders < 0) alert('Couldn’t cancel reminders. Check notifications in phone Settings.');
+  if (reminders < 0) alert(tx('Couldn’t cancel reminders. Check notifications in phone Settings.'));
   // reload() schedules a navigation. Keep the old document out of course
   // loading and rendering, even when the WebView delays or refuses navigation.
   window.__lisanBooted = true;
-  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, 'Reopen Verbuzo');
+  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, tx('Reopen Verbuzo'));
   document.body.replaceChildren(h('div', { class: 'boot' },
-    h('b', { role: 'status' }, 'Data erased. Reopening Verbuzo…'), reopen));
+    h('b', { role: 'status' }, tx('Data erased. Reopening Verbuzo…')), reopen));
   for (;;) {
     try { history.replaceState(null, '', '#/welcome'); }
     catch {
@@ -204,7 +210,7 @@ export default function settings(ctx, section = '') {
       const request = ++pendingImport;
       const current = () => fileInput.isConnected && request === pendingImport;
       try {
-        if (file.size > store.MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
+        if (file.size > store.MAX_BACKUP_BYTES) throw new Error(tx('Backup exceeds 32 MiB.'));
         const text = await file.text();
         if (!current()) return;
         const preview = store.prepareRestore(text);
@@ -212,21 +218,24 @@ export default function settings(ctx, section = '') {
         // Preflight the course before replacing a working offline diary.
         if (switching) {
           try { await loadCourse(preview.lang, preview.from); }
-          catch { throw new Error('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.'); }
+          catch { throw new Error(tx('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.')); }
           if (!current()) return;
         }
-        const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
-        const damaged = Object.entries(preview.leftOut).map(([kind, n]) => `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`).join(', ');
-        const warning = damaged && `\n\nDamaged in this file: ${damaged}. Anything that can’t be read is left out.`;
-        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\nLearn through: ${meta[preview.from].name}\n${counts}${warning}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        const counts = tx('Review cards: {0} · My words: {1} · Personal texts: {2}', preview.cards, preview.words, preview.texts);
+        // English names each kind with its plural. The other languages get the kind and its count.
+        const damaged = Object.entries(preview.leftOut).map(([kind, n]) => (from === 'en'
+          ? `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`
+          : `${tx(DAMAGED_KIND[kind])}: ${n}`)).join(', ');
+        const warning = damaged && `\n\n${tx('Damaged in this file: {0}. Anything that can’t be read is left out.', damaged)}`;
+        if (!confirm(tx('Replace all progress and settings on this device?\n\nCourse: {0}\nLearn through: {1}\n{2}{3}\n\nThis cannot be undone. Export your current progress first if you want to keep it.', courseName(meta[preview.lang]), courseName(meta[preview.from]), counts, warning))) return;
         preview.restore();
         if (switching) {
           // The active lesson, speech callbacks and reminder planner close over
           // the course loaded at boot. Retire them before showing the new data.
           speech.cancelSpeech();
-          const reopen = h('button', { type: 'button', class: 'boot-btn primary', onclick: () => location.reload() }, 'Reopen Verbuzo');
+          const reopen = h('button', { type: 'button', class: 'boot-btn primary', onclick: () => location.reload() }, tx('Reopen Verbuzo'));
           document.body.replaceChildren(h('div', { class: 'boot' },
-            h('b', { role: 'status' }, `Progress imported. Opening ${meta[preview.lang].name}…`), reopen));
+            h('b', { role: 'status' }, tx('Progress imported. Opening {0}…', courseName(meta[preview.lang]))), reopen));
           try { location.reload(); } catch { reopen.focus(); }
           return;
         }
@@ -235,9 +244,9 @@ export default function settings(ctx, section = '') {
         ctx.summariseLanguages?.({ fresh: true });
         ctx.rerender();
         const result = await ctx.planReminders?.();
-        ctx.toast(result < 0 ? 'Backup restored. Check reminders in Settings.' : 'Progress imported.');
+        ctx.toast(result < 0 ? tx('Backup restored. Check reminders in Settings.') : tx('Progress imported.'));
       } catch (err) {
-        if (current()) ctx.toast(err.message || 'Could not import that file.');
+        if (current()) ctx.toast(err.message || tx('Could not import that file.'));
       }
     },
   });
@@ -247,21 +256,21 @@ export default function settings(ctx, section = '') {
   const backupText = () => t('Last full backup export: {when}.', { when: agoText(store.lastBackup(), Date.now(), from) });
   const backupLine = h('p', { class: 'hint', 'aria-live': 'polite' }, backupText());
   function exportProgress() {
-    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: 'Save your Verbuzo backup' })
+    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: tx('Save your Verbuzo backup') })
       .then(() => { store.noteBackup(); backupLine.textContent = backupText(); })
-      .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
+      .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
   function exportWords() {
     const { count, text } = wordsCsv(lang, store.getCards(lang.code), store.getNotes(lang.code));
-    if (!count) { ctx.toast('Learn a few words first - then there is a list to export.'); return; }
-    saveTextFile(`lisan-${lang.code}-words-${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: `Save your ${lang.name} word list` })
-      .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
+    if (!count) { ctx.toast(tx('Learn a few words first - then there is a list to export.')); return; }
+    saveTextFile(`lisan-${lang.code}-words-${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: tx('Save your {0} word list', courseName(lang)) })
+      .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
 
   function reset() {
     if (!confirm(t('Delete all your {name} progress on this device? This can’t be undone.', { name }))) return;
     store.resetProgress(lang.code);
-    ctx.toast('Progress reset.');
+    ctx.toast(tx('Progress reset.'));
     ctx.go('/');
   }
 
@@ -281,13 +290,13 @@ export default function settings(ctx, section = '') {
   let reminderRequest = 0;
   async function applyReminderPlan() {
     const request = ++reminderRequest;
-    reminderNote.textContent = 'Updating reminders...';
+    reminderNote.textContent = tx('Updating reminders...');
     const count = await ctx.planReminders?.();
     if (request !== reminderRequest) return;
     if (count < 0 || (reminderOn.checked && !count)) {
-      reminderNote.textContent = 'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.';
+      reminderNote.textContent = tx('Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.');
     } else {
-      reminderNote.textContent = count ? `${count} reminders scheduled at ${reminderTime.value}. Today is skipped if your goal is met.` : 'Reminders off.';
+      reminderNote.textContent = count ? tx('{0} reminders scheduled at {1}. Today is skipped if your goal is met.', count, reminderTime.value) : tx('Reminders off.');
     }
   }
   const reminderOn = h('input', {
@@ -298,7 +307,7 @@ export default function settings(ctx, section = '') {
       try {
         if (box.checked && !(await askPermission())) {
           box.checked = false;
-          reminderNote.textContent = 'Allow notifications for Verbuzo in phone settings, then switch this on again.';
+          reminderNote.textContent = tx('Allow notifications for Verbuzo in phone settings, then switch this on again.');
           return;
         }
         store.updateSettings({ reminder: box.checked });
@@ -315,11 +324,11 @@ export default function settings(ctx, section = '') {
       ? [
         h('label', { class: 'field inline' }, reminderOn, h('span', null, t('Remind me to practise {name}', { name }))),
         h('label', { class: 'field', for: 'reminder-time' }, h('span', null, t('At')), reminderTime),
-        h('p', { class: 'hint' }, 'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
+        h('p', { class: 'hint' }, tx('Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.')),
         reminderNote,
         h('button', { class: 'btn ghost small', type: 'button', onclick: applyReminderPlan }, t('Refresh reminders')),
       ]
-      : h('p', { class: 'hint' }, 'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.'));
+      : h('p', { class: 'hint' }, tx('Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.')));
 
   // Display: text size for everyone; reading aids for scripts that have them.
   const pick = (key, options) => h('select', {
@@ -329,11 +338,11 @@ export default function settings(ctx, section = '') {
   const aidField = lang.code === 'ja'
     ? [h('label', { class: 'field', for: 'set-aidJa' }, h('span', null, t('Readings under Japanese')),
       pick('aidJa', [['full', 'Kana and rōmaji'], ['script', 'Kana only'], ['off', 'Hidden']])),
-    h('p', { class: 'hint' }, 'New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana - it is the fastest way to stop depending on it.')]
+    h('p', { class: 'hint' }, tx('New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana - it is the fastest way to stop depending on it.'))]
     : lang.code === 'ar'
       ? [h('label', { class: 'field', for: 'set-aidAr' }, h('span', null, t('Transliteration under Arabic')),
         pick('aidAr', [['full', 'Shown'], ['off', 'Hidden']])),
-      h('p', { class: 'hint' }, 'New words, answers and word pages always show the transliteration. Hide it elsewhere once you can read the script.')]
+      h('p', { class: 'hint' }, tx('New words, answers and word pages always show the transliteration. Hide it elsewhere once you can read the script.'))]
       : null;
   // Who is speaking: packs with feminine forms (Ukrainian, Arabic) can give
   // first-person phrases in the form a woman says. It changes the pack, so the app reloads.
@@ -346,7 +355,7 @@ export default function settings(ctx, section = '') {
           if (!(await switchSpeaker(ctx, select.value))) select.value = store.getSettings().speakAs;
         },
       }, [['m', from === 'en' ? 'A man' : welcome.man], ['f', from === 'en' ? 'A woman' : welcome.woman]].map(([value, label]) => h('option', { value, selected: (s.speakAs || 'm') === value }, label)))),
-    h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.`)]
+    h('p', { class: 'hint' }, tx('{0} changes some “I …” phrases with the speaker ({1}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.', courseName(lang), lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'))]
     : null;
   // Theme: light or dark, the colour of buttons and links, and the page
   // background. Everything applies at once; the swatches show the colours of
@@ -425,12 +434,12 @@ export default function settings(ctx, section = '') {
   drawTheme();
   const themeFields = [
     h('div', { class: 'field' }, h('span', { id: 'set-presets-label' }, t('Themes')), presetRow),
-    h('p', { class: 'hint' }, 'One tap sets light or dark, the colour and the background together. Change any of them below to make your own.'),
+    h('p', { class: 'hint' }, tx('One tap sets light or dark, the colour and the background together. Change any of them below to make your own.')),
     h('label', { class: 'field', for: 'set-theme' }, h('span', null, t('Light or dark')), themeSelect),
     h('div', { class: 'field' }, h('span', { id: 'set-accent-label' }, t('Colour: '), accentName), accentRow),
     hueField,
     h('div', { class: 'field' }, h('span', { id: 'set-background-label' }, t('Background: '), bgName), bgRow),
-    h('p', { class: 'hint' }, 'The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.'),
+    h('p', { class: 'hint' }, tx('The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.')),
   ];
   const displayCard = group('display', 'Appearance', () => {
     const now = store.getSettings();
@@ -487,26 +496,26 @@ export default function settings(ctx, section = '') {
               if (voiceSample) ctx.say(voiceSample); // hear the difference at once
             },
           }),
-          h('span', null, voiceOption.label)),
-        h('p', { class: 'hint' }, voiceOption.hint, voiceSample ? ' Listen with it on and off, and keep what sounds better.' : ''),
+          h('span', null, tx(voiceOption.label))),
+        h('p', { class: 'hint' }, tx(voiceOption.hint), voiceSample ? ` ${tx('Listen with it on and off, and keep what sounds better.')}` : ''),
         voiceSample ? h('button', { type: 'button', class: 'btn small', id: 'voiceOption-listen', onclick: () => ctx.say(voiceSample) },
           icon('volume', 16), h('span', { lang: lang.code }, `“${voiceSample.tr}”`)) : null,
       ] : null,
       // The learner's own spellings for the voice (a word's page → "Voice says it wrong?"), to find and undo.
       ownSays.length ? h('details', { class: 'voice-fixes' },
-        h('summary', null, `Your spellings for the voice (${ownSays.length})`),
+        h('summary', null, tx('Your spellings for the voice ({0})', ownSays.length)),
         h('ul', { class: 'word-chips' }, ownSays.map(([w, text]) => h('li', null,
           h(w.id ? 'a' : 'span', w.id ? { href: `#/word/${encodeURIComponent(w.id)}` } : null, h('b', { lang: lang.code }, w.tr), ' → ', h('span', { lang: lang.code }, text))))),
         h('button', {
           type: 'button', class: 'btn small', id: 'voice-fixes-clear',
           onclick: () => {
-            if (!confirm(`Go back to the course’s spelling for ${ownSays.length === 1 ? 'this word' : `all ${ownSays.length} words`}?`)) return;
+            if (!confirm(txn(ownSays.length, 'Go back to the course’s spelling for this word?', 'Go back to the course’s spelling for all {0} words?'))) return;
             for (const [, , id] of ownSays) store.setSay(lang.code, id, '');
             lang.setOwnSay(store.getSay(lang.code));
-            ctx.toast('The voice reads the course’s spellings again.');
+            ctx.toast(tx('The voice reads the course’s spellings again.'));
             ctx.rerender();
           },
-        }, 'Use the course’s spelling for all')) : null,
+        }, tx('Use the course’s spelling for all'))) : null,
       recognitionHint(ctx, t(speechDataHint()), welcome.unsupported)),
     group('game', 'Motivation', () => t(store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
       h('label', { class: 'field inline' }, gameOn, h('span', null, t('Game features - XP, levels, weekly challenges, badges and celebrations'))),
@@ -529,11 +538,11 @@ export default function settings(ctx, section = '') {
       h('p', { class: 'hint' }, t(STUDY_MODES.find((m) => m.id === studyMode(s)).hint), ' ', t('Also on the Practice screen.')),
       h('label', { class: 'field inline' }, toggle('typing'), h('span', null, t('Typing questions'))),
       h('label', { class: 'field inline' }, toggle('speaking'), h('span', null, t('Speaking questions'))),
-      h('p', { class: 'hint' }, `In reviews and Mixed practice. Switch typing off if you have no ${lang.name} keyboard, speaking off when you can’t talk - the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.`),
+      h('p', { class: 'hint' }, tx('In reviews and Mixed practice. Switch typing off if you have no {0} keyboard, speaking off when you can’t talk - the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.', courseName(lang))),
       h('label', { class: 'field inline' },
         h('input', { type: 'checkbox', id: 'set-autoNext', checked: s.autoNext === true, onchange: (e) => store.updateSettings({ autoNext: e.target.checked }) }),
         h('span', null, t('Go on by itself after a right answer'))),
-      h('p', { class: 'hint' }, 'In multiple-choice questions: the next one comes once the word has been said. A wrong answer always waits for you.'),
+      h('p', { class: 'hint' }, tx('In multiple-choice questions: the next one comes once the word has been said. A wrong answer always waits for you.')),
       h('label', { class: 'field' }, h('span', null, t('Flashcards show first')),
         h('select', { class: 'select', id: 'set-cardFront', onchange: (e) => store.updateSettings({ cardFront: e.target.value }) },
           h('option', { value: 'en', selected: s.cardFront !== 'word' }, t('The meaning - recall the word')),
@@ -548,7 +557,7 @@ export default function settings(ctx, section = '') {
         h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, t('Import progress')),
         h('button', { type: 'button', class: 'btn', onclick: exportWords }, t('Export my words (CSV)')),
         h('button', { type: 'button', class: 'btn danger', onclick: reset }, t('Reset progress'))),
-      h('p', { class: 'hint' }, `“Export my words” saves the ${lang.name} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.`),
+      h('p', { class: 'hint' }, tx('“Export my words” saves the {0} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.', courseName(lang))),
       h('p', { class: 'hint' }, t('Reset clears only your {name} words and daily history; XP, badges and other languages stay.', { name })),
       fileInput),
     group('delete', 'Erase all data', null,

@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Start-up helpers: hand over from the loading screen in index.html, then
 // (website only) the service worker with its "Update ready" prompt, a request
 // for persistent storage, and a warning when progress can't be saved.
@@ -47,7 +48,7 @@ function leaveIntro(el) {
 /** Keep onboarding from overwriting a profile while the native store is unavailable. */
 export async function retryStorage() {
   bootEl.className = 'boot failed';
-  document.getElementById('boot-text').textContent = 'Verbuzo couldn’t check your saved progress. Check storage access and try again.';
+  document.getElementById('boot-text').textContent = tx('Verbuzo couldn’t check your saved progress. Check storage access and try again.');
   document.getElementById('boot-actions').hidden = false;
   const retry = document.getElementById('boot-retry');
   const reload = retry.onclick;
@@ -84,7 +85,7 @@ function watchStorage(ctx) {
   const tell = () => {
     if (told || !ctx.store.storageProblem()) return;
     told = true;
-    ctx.toast('Progress can’t be saved on this device - see Settings.');
+    ctx.toast(tx('Progress can’t be saved on this device - see Settings.'));
   };
   window.addEventListener('lisan:storage', tell);
   // Blocked storage is known from the start; say so once the first screen is up.
@@ -136,8 +137,8 @@ function updatePrompt(reg) {
     else location.reload();
   };
   const bar = h('div', { class: 'update-prompt', role: 'status' },
-    h('span', null, 'Update ready'),
-    h('button', { type: 'button', class: 'btn small primary', onclick: reload }, 'Reload'),
-    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Later (updates at the next launch)', onclick: () => bar.remove() }, icon('x', 18)));
+    h('span', null, tx('Update ready')),
+    h('button', { type: 'button', class: 'btn small primary', onclick: reload }, tx('Reload')),
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': tx('Later (updates at the next launch)'), onclick: () => bar.remove() }, icon('x', 18)));
   document.body.append(bar);
 }

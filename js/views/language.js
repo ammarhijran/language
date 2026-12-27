@@ -1,3 +1,4 @@
+import { tx } from '../moreLabels.js';
 // Progress belongs to the language being studied, independently of the help language.
 import { h, icon, set } from '../ui.js';
 import { defaultLanguage, loadCourse, meta } from '../languages/index.js';
@@ -63,7 +64,7 @@ async function changePack(ctx, key, value, path) {
     const saved = ctx.store.setLanguageChoice(key, value);
     if (saved) await saved;
   } catch (err) {
-    ctx.toast(err.message || 'Couldn’t save the language change.');
+    ctx.toast(err.message || tx('Couldn’t save the language change.'));
     return false;
   }
   if (path) location.hash = '#' + path;
