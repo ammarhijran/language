@@ -1,0 +1,58 @@
+name: Store pictures
+
+# Makes the pictures for the App Store and Google Play (scripts/store-screenshots.cjs) on Linux, so that every set has the
+# same fonts and Android's emoji, whoever starts it: on a Mac the script draws Apple's. Start it by hand (Run workflow), or
+# push a branch named claude/store-pictures-something. Nothing is published or committed: the pictures and one contact
+# sheet per set are an artifact, to be looked at and committed by hand.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/store-pictures**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Browser and fonts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.60.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-color-emoji fonts-noto-cjk fonts-noto-core
+      - name: Make the pictures
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          cp -R store "$RUNNER_TEMP/before"
+          PORT=8000 node scripts/serve.js &
+          until curl -sf http://localhost:8000/ > /dev/null; do sleep 0.2; done
+          # The sets side by side: one after the other they take about four times as long.
+          pids=()
+          for set in ios-iphone-6.3,ios-iphone-6.9 ios-ipad-13 android-phone,android-tablet-7 android-tablet-10; do
+            STORE_ONLY=$set node scripts/store-screenshots.cjs & pids+=($!)
+          done
+          node scripts/store-screenshots.cjs feature & pids+=($!)
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          node scripts/store-sheet.cjs "$RUNNER_TEMP/before" store sheets
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-pictures
+          retention-days: 14
+          path: |
+            store/screenshots
+            store/graphics
+            sheets

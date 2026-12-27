@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { meta } from '../js/languages/meta.js';
 
 const src = readFileSync(new URL('../scripts/store-screenshots.cjs', import.meta.url), 'utf8');
 const block = src.match(/const SHOTS = \[([\s\S]*?)\n\];/)[1];
@@ -35,6 +37,32 @@ test('store screenshots: every set holds every shot at the exact size its store 
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [t.w, t.h], `${t.dir}/${s.id}`);
     }
   }
+});
+
+// Until December 2026 the words were typed in three places, and none of them knew that English had become a course.
+test('store pictures name every course of the app, and only those', () => {
+  const { COURSES, SHOTS, mocks } = createRequire(import.meta.url)('../scripts/store-screenshots.cjs');
+  const courses = Object.values(meta);
+  const sorted = (list) => list.map((c) => `${c.code} ${c.name}`).sort();
+  assert.deepEqual(sorted(COURSES), sorted(courses), 'the feature graphic');
+  const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][courses.length];
+  assert.ok(SHOTS[0].title.startsWith(`${count} languages`), `“${SHOTS[0].title}” for ${courses.length} courses`);
+  for (const { code, name } of courses) {
+    assert.ok(SHOTS[0].sub.includes(name), `the first picture leaves out ${name}`);
+    assert.ok(mocks.toString().includes(`'${code}-`), `no pretend voice for ${name}: its screens would say that none is installed`);
+  }
+});
+
+test('store pictures: a set or picture nobody knows stops the run', () => {
+  const { chosen } = createRequire(import.meta.url)('../scripts/store-screenshots.cjs');
+  try {
+    delete process.env.STORE_TEST;
+    assert.equal(chosen('STORE_TEST', ['a', 'b']), null, 'nothing chosen means all');
+    process.env.STORE_TEST = 'a,b';
+    assert.deepEqual(chosen('STORE_TEST', ['a', 'b']), ['a', 'b']);
+    process.env.STORE_TEST = 'a,c';
+    assert.throws(() => chosen('STORE_TEST', ['a', 'b']), /no c\. There are a, b/);
+  } finally { delete process.env.STORE_TEST; }
 });
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');

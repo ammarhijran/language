@@ -1,12 +1,20 @@
 // Generates App Store / Google Play screenshots and graphics into store/.
 //
 //   npm start                     # in one terminal (serves the app on :8000)
-//   node scripts/store-screenshots.cjs
+//   node scripts/store-screenshots.cjs             # every set, the icons and the feature graphic
+//   node scripts/store-screenshots.cjs graphics    # only the icons and the feature graphic
+//   node scripts/store-screenshots.cjs feature     # only the feature graphic
+//   STORE_ONLY=android-phone STORE_SHOTS=01-home node scripts/store-screenshots.cjs
+//
+// STORE_ONLY names the sets (folders) to make and STORE_SHOTS the pictures, several with commas. With STORE_SHOTS the
+// other pictures of a set stay as they are; without it a set is made afresh.
+//
+// Emoji and the letters Inter does not have come from the machine, and a Mac draws Apple's. The workflow "Store
+// pictures" makes them on Linux, where they are Android's, as in every set so far: use it for what goes to a store.
 //
 // Requires Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
 // Speech APIs are mocked so the screens show audio, voices and a
 // pronunciation score without a microphone.
-const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
@@ -15,12 +23,30 @@ const OUT = path.join(__dirname, '..', 'store');
 // The id of the current “What’s new” list (js/news.js), so the seeded state has already seen it.
 const NEWS_ID = (/id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..', 'js', 'news.js'), 'utf8')) || [])[1] || '';
 
+// The courses in the order the store texts name them, with their colour and greeting on the feature graphic.
+// tests/store-assets.test.js compares them with js/languages/meta.js, and with the words of the first shot.
+const COURSES = [
+  { code: 'en', name: 'English', colour: '#F5B5D8', hello: 'Hello' },
+  { code: 'tr', name: 'Turkish', colour: '#F4958B', hello: 'Merhaba' },
+  { code: 'uk', name: 'Ukrainian', colour: '#8DBBEE', hello: 'Привіт' },
+  { code: 'ja', name: 'Japanese', colour: '#F2B95E', hello: 'こんにちは' },
+  { code: 'ar', name: 'Arabic', colour: '#77CFAE', hello: 'مرحبا' },
+];
+
+// The app's own Inter (css/styles.css), carried along in the page, so that the words around a screen look the same on
+// every machine. Until December 2026 they took whatever font the machine had.
+const CSS = path.join(__dirname, '..', 'css');
+const INTER = (fs.readFileSync(path.join(CSS, 'styles.css'), 'utf8').match(/@font-face \{[^}]*\}/g) || [])
+  .map((face) => face.replace(/url\("([^"]+)"\)/, (_, file) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(CSS, file)).toString('base64')})`))
+  .join('\n');
+const FONT = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+
 // The store set, in order. Most people see only the first three, so they carry
 // the pitch: the promise, the main feature in use, what makes the app different.
 // Headlines stay at six words or fewer (readable as a thumbnail); store text
 // never has em or en dashes (tests/store-assets.test.js checks both). At most one dark shot.
 const SHOTS = [
-  { id: '01-home', lang: 'tr', title: 'Four languages, lessons offline', sub: 'Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
+  { id: '01-home', lang: 'tr', title: 'Five languages, lessons offline', sub: 'English, Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
   { id: '02-lesson', lang: 'ja', title: 'Hear it, read it, learn it', sub: 'Every word with its sound, reading and an example', go: 'lesson' },
   { id: '03-speak', lang: 'tr', title: 'See which sounds to fix', sub: 'Say a word and the letters to work on light up', go: 'speak' },
   { id: '04-path', lang: 'tr', title: 'Follow your path, win the day', sub: 'Daily quests, combos, stars and a reward chest', go: '#/learn' },
@@ -49,7 +75,7 @@ function mocks(state) {
   if (location.protocol === 'about:') return;
   localStorage.setItem('lisan:v1', state);
   const s = window.speechSynthesis;
-  const voices = [['Yelda', 'tr-TR'], ['Lesya', 'uk-UA'], ['Kyoko', 'ja-JP'], ['Maged', 'ar-SA'], ['Salma', 'ar-EG']]
+  const voices = [['Samantha', 'en-US'], ['Yelda', 'tr-TR'], ['Lesya', 'uk-UA'], ['Kyoko', 'ja-JP'], ['Maged', 'ar-SA'], ['Salma', 'ar-EG']]
     .map(([name, lang]) => ({ name, lang, voiceURI: name, localService: true, default: false }));
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   s.getVoices = () => voices;
@@ -158,9 +184,9 @@ async function compose(browser, t, shot, png) {
   const bar = Math.round(frameW * (pad ? 0.034 : ios ? 0.115 : 0.075));
   const text = Math.round(ios && !pad ? frameW * 0.04 : bar * 0.5);
   const island = ios && !pad ? `<span style="position:absolute;left:50%;top:${Math.round(bar * 0.2)}px;transform:translateX(-50%);width:${Math.round(frameW * 0.29)}px;height:${Math.round(frameW * 0.083)}px;border-radius:999px;background:#000"></span>` : '';
-  await page.setContent(`<!doctype html><html><body style="margin:0;width:${t.w}px;height:${t.h}px;overflow:hidden;
+  await page.setContent(`<!doctype html><html><head><style>${INTER}</style></head><body style="margin:0;width:${t.w}px;height:${t.h}px;overflow:hidden;
       background:radial-gradient(circle at 20% 0%, #6d28d9 0%, #4C1D95 45%, #2e1065 100%);
-      font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;align-items:center">
+      font-family:${FONT};display:flex;flex-direction:column;align-items:center">
     <h1 style="color:#fff;font-size:${t.title}px;font-weight:800;line-height:1.08;text-align:center;text-wrap:balance;letter-spacing:-.01em;margin:${Math.round(t.h * 0.055)}px ${Math.round(t.w * 0.07)}px 0">${shot.title}</h1>
     <p style="color:rgba(255,255,255,.86);font-size:${t.sub}px;line-height:1.3;text-align:center;text-wrap:balance;margin:${Math.round(t.sub * 0.6)}px ${Math.round(t.w * 0.09)}px 0">${shot.sub}</p>
     <div style="${ios ? 'flex-shrink:0;' : ''}margin-top:${Math.round(t.h * 0.045)}px;width:${frameW}px;border-radius:${radius}px;overflow:hidden;
@@ -173,6 +199,7 @@ async function compose(browser, t, shot, png) {
     </div></body></html>`);
   const dir = path.join(OUT, 'screenshots', t.dir);
   fs.mkdirSync(dir, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(dir, `${shot.id}.png`) });
   await page.close();
 }
@@ -180,7 +207,7 @@ async function compose(browser, t, shot, png) {
 // The name on the feature graphic.
 const APP_NAME = 'Verbuzo';
 
-async function graphics(browser) {
+async function graphics(browser, featureOnly) {
   const dir = path.join(OUT, 'graphics');
   fs.mkdirSync(dir, { recursive: true });
   // The app icon: a glowing yellow V with buzz lines on violet (design/icons/, see its README).
@@ -188,41 +215,51 @@ async function graphics(browser) {
   const sized = (px) => logo.replace(/<svg ([^>]*?)width="\d+" height="\d+"/, `<svg $1width="${px}" height="${px}"`);
 
   // Google Play app icon: 512×512, full-bleed square (Play applies its own mask).
-  let page = await browser.newPage({ viewport: { width: 512, height: 512 } });
-  await page.setContent(`<body style="margin:0">${sized(512)}</body>`);
-  await page.screenshot({ path: path.join(dir, 'play-icon-512.png') });
-  await page.close();
-
   // App Store icon: 1024×1024, no transparency, no rounded corners.
-  page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });
-  await page.setContent(`<body style="margin:0">${sized(1024)}</body>`);
-  await page.screenshot({ path: path.join(dir, 'app-store-icon-1024.png') });
-  await page.close();
+  for (const [px, file] of featureOnly ? [] : [[512, 'play-icon-512.png'], [1024, 'app-store-icon-1024.png']]) {
+    const icon = await browser.newPage({ viewport: { width: px, height: px } });
+    await icon.setContent(`<body style="margin:0">${sized(px)}</body>`);
+    await icon.screenshot({ path: path.join(dir, file) });
+    await icon.close();
+  }
 
   // Google Play feature graphic: 1024×500, on the icon's own violet.
-  page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
-  await page.setContent(`<body style="margin:0;width:1024px;height:500px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  const page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
+  await page.setContent(`<style>${INTER}</style><body style="margin:0;width:1024px;height:500px;overflow:hidden;font-family:${FONT};
       background:radial-gradient(circle at 25% 20%, #6d28d9 0%, #4C1D95 50%, #2e1065 100%);display:flex;align-items:center;gap:12px;padding:0 56px 0 20px;box-sizing:border-box">
     <div style="flex-shrink:0;width:300px;height:300px;margin:0 40px 0 30px;border-radius:66px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)">${sized(300)}</div>
     <div style="color:#FEF3C7">
       <div style="font-size:84px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap">${APP_NAME}</div>
-      <div style="font-size:29px;font-weight:600;margin-top:18px;white-space:nowrap">
-        <span style="color:#F4958B">Turkish</span> · <span style="color:#8DBBEE">Ukrainian</span> · <span style="color:#F2B95E">Japanese</span> · <span style="color:#77CFAE">Arabic</span></div>
-      <div style="font-size:25px;margin-top:18px;opacity:.85;white-space:nowrap">Merhaba · Привіт · こんにちは · مرحبا</div>
+      <div id="names" style="font-size:25px;font-weight:600;margin-top:18px;white-space:nowrap">
+        ${COURSES.map((c) => `<span style="color:${c.colour}">${c.name}</span>`).join(' · ')}</div>
+      <div id="hello" style="font-size:25px;margin-top:18px;opacity:.85;white-space:nowrap">${COURSES.map((c) => `<bdi>${c.hello}</bdi>`).join(' · ')}</div>
     </div></body>`);
+  await page.evaluate(() => document.fonts.ready);
+  // One more course can push a line over the edge: 40 px stay free on the right, for Play's rounded corners too.
+  const right = await page.evaluate(() => Math.max(...['names', 'hello'].map((id) => { const r = document.createRange(); r.selectNodeContents(document.getElementById(id)); return r.getBoundingClientRect().right; })));
+  if (right > 984) throw new Error(`the feature graphic's words end at ${Math.round(right)} of 1024 px`);
   await page.screenshot({ path: path.join(dir, 'play-feature-graphic-1024x500.png') });
   await page.close();
 }
 
-(async () => {
+/** The names in STORE_ONLY or STORE_SHOTS, or null for all. A name nobody knows stops the run: it would make nothing, quietly. */
+function chosen(variable, known) {
+  if (!process.env[variable]) return null;
+  const names = process.env[variable].split(',');
+  const unknown = names.filter((name) => !known.includes(name));
+  if (unknown.length) throw new Error(`${variable}: no ${unknown.join(', ')}. There are ${known.join(', ')}`);
+  return names;
+}
+
+async function main(what) {
+  const only = chosen('STORE_ONLY', TARGETS.map((t) => t.dir));
+  const some = chosen('STORE_SHOTS', SHOTS.map((s) => s.id));
+  const { chromium } = require('playwright');
   const browser = await chromium.launch();
-  // `node scripts/store-screenshots.cjs graphics`: only the icon and the feature graphic.
-  // STORE_ONLY=android-phone (a folder name, or several with commas) renders only those sets.
-  const only = process.env.STORE_ONLY ? process.env.STORE_ONLY.split(',') : null;
-  for (const t of process.argv[2] === 'graphics' ? [] : TARGETS.filter((x) => !only || only.includes(x.dir))) {
-    // A fresh folder per target, so a shot that was dropped or renamed does not linger.
-    fs.rmSync(path.join(OUT, 'screenshots', t.dir), { recursive: true, force: true });
-    for (const shot of SHOTS) {
+  for (const t of what ? [] : TARGETS.filter((x) => !only || only.includes(x.dir))) {
+    // A fresh folder per target, so a shot that was dropped or renamed does not linger. Not when only some are made.
+    if (!some) fs.rmSync(path.join(OUT, 'screenshots', t.dir), { recursive: true, force: true });
+    for (const shot of SHOTS.filter((s) => !some || some.includes(s.id))) {
       const state = JSON.parse(seedState(shot.lang, shot.settings));
       // A word not started yet has a shorter page: the word itself and its score fit on one iPad screen.
       if (shot.go === 'speak' && t.dir.startsWith('ios-ipad')) delete state.progress.tr.cards['günaydın'];
@@ -231,7 +268,10 @@ async function graphics(browser) {
       process.stdout.write('.');
     }
   }
-  if (!only) await graphics(browser);
+  if (what || (!only && !some)) await graphics(browser, what === 'feature');
   await browser.close();
-  console.log(`\nWrote ${only ? only.join(', ') : 'screenshots and graphics'} to ${OUT}`);
-})().catch((e) => { console.error(e); process.exit(1); });
+  console.log(`\nWrote ${what || [only, some].filter(Boolean).map((names) => names.join(', ')).join(': ') || 'screenshots and graphics'} to ${OUT}`);
+}
+
+module.exports = { COURSES, SHOTS, TARGETS, chosen, mocks };
+if (require.main === module) main(process.argv[2]).catch((e) => { console.error(e); process.exit(1); });
