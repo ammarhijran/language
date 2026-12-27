@@ -1,4 +1,4 @@
-import { tx } from './moreLabels.js';
+import { tx, lower } from './moreLabels.js';
 // The settings side panel: slides in from the side over the current screen,
 // which stays dimmed behind it. The address #/settings (or #/settings/<group>)
 // means "this panel is open", so links to Settings, the back gesture and
@@ -39,7 +39,7 @@ export function showPanel({ title, build, onClose }) {
   const panel = h('aside', { class: 'panel', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'panel-title' },
     h('header', { class: 'panel-head' },
       heading,
-      h('button', { type: 'button', class: 'icon-btn panel-close', 'aria-label': tx('Close {0}', title.toLowerCase()), onclick: () => onClose() }, icon('x'))),
+      h('button', { type: 'button', class: 'icon-btn panel-close', 'aria-label': tx('Close {0}', lower(title)), onclick: () => onClose() }, icon('x'))),
     body);
   const wrap = h('div', { class: 'panel-wrap' }, h('div', { class: 'panel-backdrop', onclick: () => onClose() }), panel);
   const onKey = (e) => {

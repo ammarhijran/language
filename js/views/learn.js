@@ -315,9 +315,9 @@ function grammarSection(ctx) {
   return h('section', { class: 'learn-section' },
     h('p', { class: 'hint', lang: lang.from, dir: 'auto' }, t(
       `${total} short lessons from A1 to B1, each with examples to play and a 4-question quiz${done ? ` · ${done} done` : ''}.`,
-      `A1 ile B1 arasında ${total} kısa ders. Örnekleri dinle ve 4 soruyu yanıtla. Tamamlanan · ${done}`,
+      `A1 ile B1 arasında ${total} kısa ders. Örnekleri dinle ve 4 soruyu yanıtla.${done ? ` Tamamlanan · ${done}` : ''}`,
       `Короткі уроки від A1 до B1. Послухай приклади й дай відповіді на 4 запитання. Пройдено ${done} із ${total}.`,
-      `A1からB1までの全${total}レッスン。例文を聞き、4問のクイズに挑戦しましょう。${done}レッスン完了。`,
+      `A1からB1までの全${total}レッスン。例文を聞き、4問のクイズに挑戦しましょう。${done ? `${done}レッスン完了。` : ''}`,
       `دروس قصيرة من A1 إلى B1. استمع للأمثلة وأجب عن 4 أسئلة. أكملت ${done} من ${total}.`)),
     h('ul', { class: 'link-list' }, lessons.map((l, i) => {
       const best = ctx.game.grammarBest(lang.code, l.id);

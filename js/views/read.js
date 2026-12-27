@@ -1,3 +1,4 @@
+import { tx, fill } from '../moreLabels.js';
 import { readingLabel as tr } from '../readingLabels.js';
 import { languageLabels } from './language.js';
 // Read & Listen: graded dialogues, stories, everyday texts, speeches, proverbs and tongue twisters.
@@ -1033,7 +1034,7 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
         h('div', { class: 'score-ring', style: { '--pct': Math.round(scored.score * 100) } }, h('span', null, pct(scored.score))),
         h('div', null,
           h('p', { class: 'score-title' }, scoreTitle(lang, scored.score)),
-          h('p', { class: 'heard' }, tr('Heard: “'), h('bdi', { lang: lang.code }, scored.raw || '…'), '”'))),
+          h('p', { class: 'heard' }, fill(tx('Heard: “{0}”'), h('bdi', { lang: lang.code }, scored.raw || '…'))))),
       diffLine(lang.diffAsWritten(scored.written, scored.heard), { lang: lang.code, 'aria-label': tr('The line, with the parts to work on highlighted') }));
     onAttempt?.(best);
   }

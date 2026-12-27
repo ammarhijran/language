@@ -44,8 +44,34 @@ const put = (text, values) => (values.length
 
 /** The text in the learner's language, or in English where it has no translation. */
 export function tx(key, ...values) {
-  return put(translationOf(key), values);
+  const text = translationOf(key);
+  return put(text === key ? plain(key) : text, values);
 }
+
+/**
+ * Two texts that are one word in English can need two words elsewhere ("moon" in the sky, and the
+ * kind of Arabic letter). Such a key says which it is after " ## "; English shows the part before it.
+ */
+export const plain = (key) => key.split(' ## ')[0];
+
+/**
+ * A translated text in small letters, by the rules of its own language: Turkish has two letters i, and
+ * the plain toLowerCase() turns "IŞIK" into "işik".
+ */
+export const lower = (text) => String(text).toLocaleLowerCase(MORE_LANGUAGES.includes(teachingLanguage()) ? teachingLanguage() : 'en');
+
+/**
+ * Marks a text inside a table of data (the steps of a round, the names of tabs). It stays English
+ * there, because the language is not known when the table is made, and goes through tx() where it
+ * is shown. scripts/label-keys.mjs collects what is marked, so it cannot ship untranslated.
+ */
+export const T = (text) => text;
+
+/**
+ * A text with a count. English has a form for one and a form for many; every translation gives
+ * both a wording that suits any number: txn(n, '{0} day left', '{0} days left').
+ */
+export const txn = (n, one, many, ...more) => tx(n === 1 ? one : many, n, ...more);
 
 /**
  * The parts of a sentence that has elements in it, in the order the sentence wants them:
