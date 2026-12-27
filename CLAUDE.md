@@ -284,9 +284,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
   The owner said yes twice on 27 December (here and to App) to the corrected full description
   (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
-  039afa73...): App entered it after 515 went live and read it back; it seems published. The same day the owner had
+  039afa73...): App entered it after 515 went live, and saw it on the public page at 11:49 (UTC+3). The same day the owner had
   the age rating redone with the true answers (it said "No" to everything; answers and ratings in
-  STORE.md 2.3): sent, in review. Console has no EU trader question. Any other listing change needs its own yes. This repository is public: keep usage numbers from the consoles out of it.
+  STORE.md 2.3): approved, and Germany's page shows USK 6+. Nothing is in review. Console has no EU trader question. Any other listing change needs its own yes. This repository is public: keep usage numbers from the consoles out of it.
 - Production is live, so release notes are read by everybody, not only testers: no "thank you for
   testing", and nothing a new user cannot understand.
 - An item that matters "before the public release" belongs in the notes under that event, and goes to App
@@ -696,8 +696,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: live in both stores (27 December). Google still reviews the new
-   content rating. Nothing to decide.
+6. Store launch: live in both stores, all reviews done (27 December). Nothing to decide.
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
