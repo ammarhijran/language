@@ -14,14 +14,20 @@ test('each part that is still English says so to a reader of another language', 
   for (const [file, times, what] of [
     ['js/views/grammar.js', 2, 'the list of grammar lessons and each lesson'],
     ['js/views/pronounce.js', 2, 'the note on the alphabet and the notes on sounds'],
-    ['js/views/read.js', 1, 'a text of the course, not one the learner wrote'],
+    ['js/views/learn.js', 1, 'the grammar lessons on Learn, by their titles and summaries'],
+    ['js/views/read.js', 2, 'a text of the course, not one the learner wrote, and its practice pages with a translation'],
     ['js/views/word.js', 2, 'the reason for the stress and the usage note on a word’s page'],
     ['js/exercises.js', 3, 'the usage note on a new word in a lesson, the reason for the stress in an answer, a sentence from a lesson or a text'],
     ['js/components.js', 3, 'the line itself, the steps to add a voice, the note on a missing Egyptian voice'],
   ]) {
     assert.equal(read(file).split('englishForNow(').length - 1, times, what);
   }
-  assert.ok(read('js/views/read.js').includes('text.own ? null : englishForNow(lang)'));
+  const reader = read('js/views/read.js');
+  assert.ok(reader.includes('text.own ? null : englishForNow(lang)'));
+  assert.ok(reader.includes('translated && !text.own ? englishForNow(ctx.lang) : null'));
+  // Repeat, the gaps and the role-play show each line's translation; shadowing and recording hide it.
+  assert.equal(reader.split('{ translated: true }').length - 1, 2);
+  assert.ok(reader.includes("{ translated: m.id === 'repeat' }"));
 });
 
 test('the line is written in all four languages', async () => {

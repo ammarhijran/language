@@ -197,6 +197,26 @@ async function walk(browser, lang, pack, texts) {
   for (const r of ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'review', 'practice', 'phrases', 'phrases/kit', 'phrases/mine', 'me', 'help',
     'progress', 'journey', 'settings', 'sync', 'search', 'known', 'speak', 'speak/drill', 'speak/ear', 'speak/alphabet', 'speak/sounds', 'grammar', 'read']) await open(r, { wait: 220 });
 
+  // Back opens a long list where it was left, with the topic the learner went to in view and in focus.
+  await open('learn/g/words', { selector: '#view a[href^="#/topic/"]' });
+  const away = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('#view a[href^="#/topic/"]')];
+    const link = links[Math.floor(links.length * .8)];
+    link.scrollIntoView({ block: 'center' });
+    return { href: link.getAttribute('href'), y: Math.round(scrollY) };
+  });
+  const topicLink = page.locator(`#view a[href="${away.href}"]`).first();
+  await topicLink.click();
+  await page.waitForSelector('#view .back-link', { timeout: 8000 });
+  await page.locator('#view .back-link').click();
+  await topicLink.waitFor({ timeout: 8000 });
+  const back = await topicLink.evaluate((link) => {
+    const r = link.getBoundingClientRect();
+    return { y: Math.round(scrollY), seen: r.top > 0 && r.bottom < innerHeight, focus: document.activeElement === link };
+  });
+  if (!away.y || !back.seen || Math.abs(back.y - away.y) > 2) problems.push(`${lang}: Back opened Learn at ${back.y}px, it was left at ${away.y}px`);
+  if (!back.focus) problems.push(`${lang}: Back did not return to the topic's link`);
+
   // The letter quiz, where the script is new (a language without one shows its own message).
   await open('speak/alphabet/quiz', { selector: '.letter-quiz' });
   await open('speak/alphabet/sun', { selector: '.letter-quiz' });

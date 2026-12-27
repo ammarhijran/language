@@ -18,6 +18,25 @@ export function keepPageSize(meta, system = platform()) {
   if (system === 'ios' && meta && !/maximum-scale/.test(meta.content)) meta.content += ', maximum-scale=1';
 }
 
+/**
+ * While the phone's keyboard is open the five tabs would stand above it and take a quarter of what is left
+ * to see, over the form that is being filled in. They step aside (body.typing, css/nav.css) while a text field
+ * has the focus and the visible height is well under the tallest one seen at this width. Closing the keyboard
+ * brings them back, also on Android, where the field keeps the focus then.
+ */
+export function tabsAsideWhileTyping(body, view = window.visualViewport, active = () => document.activeElement) {
+  if (!view?.addEventListener) return;
+  let width = 0, tallest = 0;
+  const look = () => {
+    if (Math.abs(view.width - width) > 1) { width = view.width; tallest = 0; } // turned, or enlarged with two fingers
+    tallest = Math.max(tallest, view.height);
+    const field = !!active()?.matches?.('input, textarea');
+    body.classList.toggle('typing', field && tallest - view.height > 120);
+  };
+  view.addEventListener('resize', look);
+  look();
+}
+
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the
 // icon's V on violet, then the name. Once the first screen is on

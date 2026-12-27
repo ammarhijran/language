@@ -461,7 +461,11 @@ test('the top bar never pushes Search off a narrow screen: a long language name 
   assert.equal(prop('.lang-pill > span:last-child', 'text-overflow'), 'ellipsis');
   assert.equal(prop('.lang-pill > span:last-child', 'overflow'), 'hidden');
   assert.match(prop('.topbar .top-search', 'flex') || '', /^none$/);
-  assert.match(prop('.topbar .brand', 'flex') || '', /^none$/);
+  // Before that the app's own name makes room and leaves its mark (Українська was cut on an iPhone with large text).
+  assert.equal(prop('.topbar .brand', 'flex'), '0 1000 auto');
+  assert.equal(prop('.topbar .brand', 'min-width'), '28px');
+  assert.equal(prop('.topbar .brand', 'flex-wrap'), 'wrap');
+  assert.equal(prop('.topbar .brand', 'overflow'), 'hidden');
 });
 
 test('language cards follow the text size, so a long name stays inside its card', () => {
@@ -479,6 +483,15 @@ test('a row on Home with a long heading wraps instead of pushing its arrow off t
   assert.equal(prop('.up-next', 'flex-wrap'), 'wrap');
   assert.equal(prop('.up-next .kicker', 'flex'), '0 1 auto');
   assert.match(prop('.up-next-name', 'flex') || '', /^1 1 \d+rem$/);
+});
+
+test('a long press on a button does not mark its words', () => {
+  for (const control of ['.btn', '.pill', '.chip', '.link-btn', '.tabbar a', '.topbar a']) {
+    assert.equal(prop(control, 'user-select'), 'none', control);
+    assert.equal(prop(control, '-webkit-user-select'), 'none', control);
+  }
+  // The words of a text and of a page stay text: they can be marked and copied.
+  for (const text of ['body', '.gloss', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
 });
 
 test('the label above the next topic stays in one line', () => {

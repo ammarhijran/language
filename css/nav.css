@@ -4,8 +4,12 @@
 
 .topbar .top-search { margin-inline-end: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
 .topbar .top-search[aria-current="page"] { color: var(--action); background: var(--action-soft); }
-.tabbar a { min-width: 0; padding: 0 2px; }
+/* Five names share the width. With large text they stop growing where the longest of a language (Phrasebook,
+   İfade kitabı, Розмовник) would be cut. --text-zoom: how much the phone itself enlarges the letters (js/app.js). */
+.tabbar a { min-width: 0; padding: 0 2px; font-size: clamp(5px, calc(var(--fs-2xs) * .92), calc(3.1vw / var(--text-zoom, 1))); }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The phone's keyboard is open: see tabsAsideWhileTyping() in js/boot.js. */
+body.typing .tabbar { display: none; }
 /* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
 .tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
 .tab-dot {
@@ -22,7 +26,7 @@
 }
 /* Narrow phones: "Phrasebook" may use a little of its neighbours' room rather than be cut. */
 @media (max-width: 359px) {
-  .tabbar a { font-size: calc(var(--fs-2xs) * .88); }
+  .tabbar a { font-size: clamp(5px, calc(var(--fs-2xs) * .88), calc(3.2vw / var(--text-zoom, 1))); }
   .tabbar a > span:not(.icon) { overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
 }
 /* Keep the same landmarks, links and focus as a tablet rotates or a window
@@ -130,7 +134,8 @@ body.showing { overflow: hidden; }
 /* One row that scrolls sideways on phones (the chosen one is scrolled into view). */
 .seg {
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain;
-  margin-left: -16px; margin-right: -16px; padding: .1rem 16px .3rem;
+  /* The end is as wide as the fade: the last section, once chosen, stands clear of it. */
+  margin-inline: -16px; padding-block: .1rem .3rem; padding-inline: 16px 28px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);

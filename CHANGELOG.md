@@ -21,6 +21,11 @@
 - Reading in English on a phone set to another language: dates and weekdays are in English too.
 - Search finds the daily reminder in the two apps.
 - iPhone: "Back to Verbuzo" on the support and the privacy page can be tapped. It stood under the clock, where iOS keeps every touch for itself, so the only way back was to close the app (1.0.0 too). On both pages it now stays in view while you read.
+- Back opens a list where you left it, at the topic or word you had opened. Until now a long list began again at its top.
+- The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
+- With large text the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
+- A long press on a button no longer marks its words.
+- Learn > Grammar, and repeating, filling the gaps and role-play in Read & Listen, say too that they are in English for now.
 - Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, the label over the next topic on Learn stays in one line on the iPhone, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27

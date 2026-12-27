@@ -9,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, keepPageSize, retryStorage } from './boot.js';
+import { bootDone, keepPageSize, retryStorage, tabsAsideWhileTyping } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -83,6 +83,7 @@ function applyDisplaySettings() {
 }
 applyDisplaySettings();
 keepPageSize(document.querySelector('meta[name="viewport"]'));
+tabsAsideWhileTyping(document.body);
 
 const ROUTES = {
   '': home,
@@ -310,7 +311,9 @@ function parse() {
 // and a record { path, title, tab, lang, session }. The record of the entry
 // before the current one is the screen back links return to (history.back()
 // lands exactly there), and the tab detail screens inherit. Kept for the tab
-// (sessionStorage), so it survives a reload.
+// (sessionStorage), so it survives a reload. A screen that is left adds where
+// it was scrolled to and which control led away (y, on): Back opens a list at
+// the topic or the word the learner went to, not at its top.
 const STACK_KEY = 'lisan:navstack';
 let stack = {}; // history index → record (only the last few dozen are kept)
 try { stack = JSON.parse(sessionStorage.getItem(STACK_KEY) || '{}'); } catch { /* none */ }
@@ -341,6 +344,14 @@ function enter() {
   const old = stack[idx];
   return old && old.path === currentPath() && old.lang === lang.code ? old : null;
 }
+
+/** Where the screen of the current entry stands, before another one takes its place. */
+function keepPlace() {
+  if (stack[here]) Object.assign(stack[here], { y: Math.round(window.scrollY), on: controlKey(document.getElementById('view'), document.activeElement) });
+}
+// The browser would put its own guess first, made while the old screen is still drawn. After a reload the place is ours to find too.
+try { history.scrollRestoration = 'manual'; } catch { /* an older browser: its guess, then ours */ }
+window.addEventListener('pagehide', () => { if (!panelOpen()) keepPlace(); saveStack(); });
 
 function track(name, params, title, tab) {
   stack[here] = { path: currentPath(), title, tab, lang: lang.code, session: isSession(name, params) };
@@ -376,6 +387,7 @@ function leaveSettings() {
   else location.replace('#/');
 }
 function openSettings(params) {
+  if (!panelOpen()) keepPlace(); // of the screen underneath
   enter();
   const tab = document.querySelector('.tabbar a.active')?.dataset.tab ?? null;
   const title = uiText('Settings');
@@ -404,14 +416,18 @@ function render() {
   // Leaving the panel for the screen it covered: draw that screen again (a
   // setting may have changed it) where it was scrolled, and give focus back.
   let keepScroll = null;
-  if (panelOpen()) {
+  const panelWasOpen = panelOpen();
+  if (panelWasOpen) {
     if (name === lastView) keepScroll = window.scrollY;
     returnFocus = hidePanel();
     document.querySelector('.top-settings')?.removeAttribute('aria-expanded');
   }
   // The screen this one was opened from, and this entry's record if it was shown before.
   const from = stack[here]?.lang === lang.code ? stack[here] : null;
+  if (lastView !== null && !panelWasOpen) keepPlace();
+  const left = here;
   const before = enter();
+  const returning = before && !before.session && here !== left ? before : null;
   // The same screen again (rerender(), a sub-tab, a menu that changes the
   // address): remember the focused control to put focus back on it.
   const restoreKey = name === lastView ? controlKey(main, document.activeElement) : null;
@@ -456,9 +472,9 @@ function render() {
   const title = titleOf(name, params);
   track(name, params, title || 'Verbuzo', tab);
   document.title = title ? `${title} · Verbuzo ${courseName(lang)}` : `Verbuzo · ${courseName(lang)}`;
-  window.scrollTo(0, keepScroll ?? 0);
+  window.scrollTo(0, keepScroll ?? returning?.y ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
-  if (lastView !== null) focusView(main, { restoreKey, title: title || 'Verbuzo' });
+  if (lastView !== null) focusView(main, { restoreKey: returning?.on ?? restoreKey, title: title || 'Verbuzo' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   lastView = name;

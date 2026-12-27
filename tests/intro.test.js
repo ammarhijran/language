@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { introWait, isDeepLink, keepPageSize, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
+import { introWait, isDeepLink, keepPageSize, tabsAsideWhileTyping, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -36,6 +36,33 @@ test('an iPhone does not enlarge the page when a field is tapped; on Android two
   }
   keepPageSize(null, 'ios');
   assert.match(read('js/app.js'), /keepPageSize\(document\.querySelector\('meta\[name="viewport"\]'\)\)/);
+});
+
+test('the tabs step aside while the phone’s keyboard is open, and only then', () => {
+  // On an iPhone the bar stood above the open keyboard and took 98 of the 400 points that were left to see.
+  let resized;
+  const view = { width: 402, height: 874, addEventListener: (what, fn) => { assert.equal(what, 'resize'); resized = fn; } };
+  const classes = new Set();
+  const body = { classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } };
+  let field = null;
+  const at = (width, height, tag) => {
+    field = tag && { matches: (sel) => sel.split(', ').includes(tag) };
+    Object.assign(view, { width, height });
+    resized();
+    return classes.has('typing');
+  };
+  tabsAsideWhileTyping(body, view, () => field);
+  assert.equal(classes.size, 0);
+  assert.equal(at(402, 478, 'input'), true, 'typing on an iPhone');
+  assert.equal(at(402, 874, 'input'), false, 'the keyboard is closed, the field still has the focus (Android)');
+  assert.equal(at(402, 478, 'textarea'), true);
+  assert.equal(at(402, 478, 'button'), false, 'no field: something else took the height');
+  assert.equal(at(402, 800, 'input'), false, 'a browser’s own bars come and go');
+  assert.equal(at(874, 402, 'input'), false, 'turned with the keyboard closed: lower, but not covered');
+  assert.equal(at(874, 200, 'input'), true);
+  assert.doesNotThrow(() => tabsAsideWhileTyping(body, null), 'a browser that cannot tell');
+  assert.match(read('js/app.js'), /tabsAsideWhileTyping\(document\.body\)/);
+  assert.match(read('css/nav.css'), /body\.typing \.tabbar \{ display: none; \}/);
 });
 
 test('the start screen and the Android splash show the same picture', () => {

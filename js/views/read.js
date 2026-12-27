@@ -874,11 +874,13 @@ function readerView(ctx, texts, text) {
 
 // ---------- Practice: shared ----------
 
-function practiceHead(ctx, text, title) {
+/** The top of a practice page. `translated`: the page shows the English translation of its lines, so it says that they are in English for now. */
+function practiceHead(ctx, text, title, { translated = false } = {}) {
   return [
     backLink(ctx, href(text.id), tr('Back to the text')),
     h('p', { class: 'kicker' }, h('span', { 'aria-hidden': 'true' }, `${(KINDS[text.kind] || KINDS.story).emoji} `), tr('Practise'), ' · ', h('span', text.own ? textAttrs(ctx.lang) : IN_ENGLISH, text.title)),
     h('h1', null, title),
+    translated && !text.own ? englishForNow(ctx.lang) : null,
   ];
 }
 
@@ -1547,7 +1549,7 @@ function practiceView(ctx, texts, text, mode) {
   const m = modesOf(text).find((x) => x.id === mode) || MODES[0];
   queueMicrotask(() => { document.title = `${tr(m.title)} · ${text.title} · Verbuzo`; });
   const body = m.id === 'shadow' ? shadowMode(ctx, text) : m.id === 'record' ? recordMode(ctx, text) : repeatMode(ctx, text);
-  return [...practiceHead(ctx, text, tr(m.title)), modeTabs(text, m.id), voiceBanner(ctx), body];
+  return [...practiceHead(ctx, text, tr(m.title), { translated: m.id === 'repeat' }), modeTabs(text, m.id), voiceBanner(ctx), body];
 }
 
 function routeView(ctx, texts, id, mode, arg) {
@@ -1567,11 +1569,11 @@ function routeView(ctx, texts, id, mode, arg) {
   if (mode === 'practice') return practiceView(ctx, texts, text, arg);
   if (mode === 'gaps') {
     queueMicrotask(() => { document.title = `${tr('Fill the gaps')} · ${text.title} · Verbuzo`; });
-    return [...practiceHead(ctx, text, tr('Fill the gaps')), gapMode(ctx, text)];
+    return [...practiceHead(ctx, text, tr('Fill the gaps'), { translated: true }), gapMode(ctx, text)];
   }
   if (mode === 'roleplay') {
     queueMicrotask(() => { document.title = `${tr('Role-play')} · ${text.title} · Verbuzo`; });
-    return [...practiceHead(ctx, text, tr('Role-play')), voiceBanner(ctx), rolePlay(ctx, texts, text, arg)];
+    return [...practiceHead(ctx, text, tr('Role-play'), { translated: true }), voiceBanner(ctx), rolePlay(ctx, texts, text, arg)];
   }
   return readerView(ctx, texts, text);
 }
