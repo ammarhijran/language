@@ -2,7 +2,7 @@ import { tx, dateLocale, T } from '../moreLabels.js';
 import { teachingLanguage } from '../labels.js';
 import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
-import { audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton } from '../components.js';
+import { audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow } from '../components.js';
 import { status, STATUS_LABEL, markKnown } from '../srs.js';
 import { rich } from './grammar.js';
 import { loadTexts, textsWithWord } from '../reader.js';
@@ -77,7 +77,7 @@ export default function word(ctx, id) {
       exampleBlock(ctx, w, { links: true }),
       // The example sentence can be respelled for the voice too.
       w.ex ? voiceFix(ctx, w.example || { tr: w.ex[0], en: w.ex[1] }, { ask: tx('Voice reads the sentence wrong?'), idBase: 'voice-fix-ex' }) : null,
-      w.note ? h('p', { class: 'note' }, rich(w.note, lang.code)) : null,
+      w.note ? [h('p', { class: 'note' }, rich(w.note, lang.code)), englishForNow(lang, true)] : null,
       w.own ? null : myNote(ctx, w),
       w.own ? h('p', { class: 'hint' }, tx('One of your own words.'), ' ', h('a', { href: `#/mywords/${encodeURIComponent(w.id)}` }, tx('Change or delete it'))) : null,
       st === 'new'

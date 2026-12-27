@@ -1,6 +1,6 @@
 import { tx, fill, T } from '../moreLabels.js';
 import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
-import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet } from '../components.js';
+import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet, englishForNow } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
 import { rich } from './grammar.js';
 import { soundWords } from '../sounddrill.js';
@@ -120,6 +120,7 @@ function alphabet(ctx) {
   const quizzes = letterSets(lang);
   return h('section', null,
     h('p', { class: 'muted' }, lang.alphabetIntro),
+    englishForNow(lang),
     // The quizzes on this script and its rules, as one row of chips under a heading.
     h('div', { class: 'letter-quizzes' },
       h('p', { class: 'kicker' }, tx('Quiz yourself')),
@@ -132,7 +133,7 @@ function alphabet(ctx) {
         // Ukrainian: я, ю, є are two sounds in some places and one in others.
         code === 'uk' ? h('a', { class: 'pill', href: '#/speak/alphabet/iotated' }, h('span', null, fill(tx('{0}: two sounds or one?'), h('span', { lang: 'uk' }, 'я, ю, є')))) : null,
         // Japanese: は and へ are read differently as particles.
-        code === 'ja' ? h('a', { class: 'pill', href: '#/speak/alphabet/particles' }, h('span', null, h('span', { lang: 'ja' }, 'は'), ': ha or wa?')) : null)),
+        code === 'ja' ? h('a', { class: 'pill', href: '#/speak/alphabet/particles' }, h('span', null, tx('は: ha or wa?'))) : null)),
     chart,
     lang.alphabet.some((l) => l.special) ? h('p', { class: 'hint letter-legend' }, h('i', { 'aria-hidden': 'true' }), tx(lang.from && lang.from !== 'en' ? 'Tinted: sounds worth a closer look.' : 'Tinted: sounds English speakers find new.')) : null,
   );
@@ -154,6 +155,7 @@ function sounds(ctx) {
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, quiz[1]),
       h('span', null, h('b', null, quiz[2]), h('small', null, quiz[3])),
       icon('arrow', 18)) : null,
+    englishForNow(lang),
     lang.soundTips.map((t) => {
     // The course's words with this sound, the learner's own first, for the speaking drill.
     const words = soundWords(lang, t.id, { learned });

@@ -3,7 +3,7 @@ import { languageLabels } from './language.js';
 // Grammar guide: a list of short lessons per language, each with explanations,
 // tables, audio examples and a 4-question quiz.
 import { h, icon, set, bindKeys, shuffle, motionOff } from '../ui.js';
-import { playButton, backLink, readingText } from '../components.js';
+import { playButton, backLink, readingText, englishForNow } from '../components.js';
 import { sentencesFor, MIN_SENTENCES } from '../sentences.js';
 
 // Runs of Arabic or Japanese inside the English text of a lesson get their
@@ -46,6 +46,7 @@ function list(ctx) {
   return h('div', { class: 'view', lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' },
     backLink(ctx, LESSONS_HREF, tr('Learn')),
     h('h1', null, tr('{0} grammar', target)),
+    englishForNow(lang),
     lessons.length
       ? h('p', { class: 'muted' }, tr('{0} short lessons, from first sentences to everyday speech - each ends with a quick quiz.', lessons.length), done ? ' ' + tr('{0} done.', done) : null)
       : h('p', { class: 'muted' }, tr('Grammar lessons for {0} are coming soon.', target)),
@@ -302,6 +303,7 @@ function lessonView(ctx, id) {
     h('p', { class: 'kicker' }, tr('Lesson {0} of {1}', i + 1, lessons.length), ' · ', h('span', { class: `badge level-${lesson.level}` }, lesson.level)),
     h('h1', null, rich(lesson.title, code)),
     h('p', { class: 'muted' }, rich(lesson.summary, code)),
+    englishForNow(lang),
     parts.length > 1 ? lessonNav(ctx, view, parts) : null,
     sections,
     quizCard,

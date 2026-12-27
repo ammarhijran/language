@@ -1,3 +1,4 @@
+import { englishForNow } from './components.js';
 import { tx, fill, courseName } from './moreLabels.js';
 import { label as uiText } from './labels.js';
 // Exercise types. Each takes (ctx, word, onDone, meta) and returns an element.
@@ -752,7 +753,7 @@ export function intro(ctx, word, onDone, meta = {}) {
     pronunciationPanel(ctx, word),
     registerBlock(ctx, word),
     exampleBlock(ctx, word),
-    word.note ? h('p', { class: 'note' }, word.note) : null,
+    word.note ? [h('p', { class: 'note' }, word.note), englishForNow(ctx.lang, true)] : null,
     myNoteLine(ctx, word),
     h('details', { class: 'try-speak' },
       h('summary', null, icon('mic', 16), tx('Try saying it')),

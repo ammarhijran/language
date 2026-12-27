@@ -10,7 +10,7 @@ import { languageLabels } from './language.js';
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint, englishForNow } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -819,6 +819,7 @@ function readerView(ctx, texts, text) {
       text.own
         ? h('p', { class: 'muted read-summary' }, tr('Your own text, read by the voice as written.'), ' ', text.glossary.length ? tr('Underlined words are in the course: tap one for its meaning.') + ' ' : '', h('a', { href: href(text.id, 'edit') }, tr('Edit or delete')))
         : h('p', { class: 'muted read-summary' }, text.summary, ' ', registerBadge(text.register), ' ', dialectBadge(text.dialect)),
+      text.own ? null : englishForNow(lang),
       best != null ? h('p', { class: 'read-best' }, icon('check', 16), tr('Done · best score {0}', pct(best))) : null),
     voiceBanner(ctx),
     practiceCard(text),

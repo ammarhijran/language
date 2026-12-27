@@ -473,6 +473,16 @@ export function recorder(ctx, target) {
   return wrap;
 }
 
+/**
+ * Above a part of the course that is not translated yet (a grammar lesson, a text, the notes on sounds
+ * and letters, a usage note): says so in the learner's language. Nothing for an English reader.
+ */
+export function englishForNow(lang, small = false) {
+  return lang.from && lang.from !== 'en'
+    ? h('p', { class: `hint english-for-now${small ? ' small' : ''}`, lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' }, tx('This part is in English for now.'))
+    : null;
+}
+
 /** What a screen reader says for a topic on the path: its name, how much of it is learned, and whether it is next. */
 const pathLabel = (name, done, learned, total, here) => {
   const said = done ? tx('{0}: all learned', name) : tx('{0}: {1} of {2} learned', name, learned, total);

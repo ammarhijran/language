@@ -491,6 +491,7 @@ export default {
   'Target with letters to work on highlighted': 'お手本（練習する文字を強調表示）',
   'I said it right - the recogniser misheard': '正しく言えた（音声認識の聞き間違い）',
   'Native': 'お手本',
+  'This part is in English for now.': 'この部分は今のところ英語のみです。',
   '{0}: all learned': '{0}：すべて学習済み',
   '{0}: {1} of {2} learned': '{0}：{2}語中{1}語を学習済み',
   '{0}, continue here': '{0}、ここから続ける',

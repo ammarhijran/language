@@ -491,6 +491,7 @@ export default {
   'Target with letters to work on highlighted': 'Hedef, üzerinde çalışacağın harfler işaretli',
   'I said it right - the recogniser misheard': 'Doğru söyledim, yanlış anlaşıldı',
   'Native': 'Örnek',
+  'This part is in English for now.': 'Bu bölüm şimdilik İngilizce.',
   '{0}: all learned': '{0}: tümü öğrenildi',
   '{0}: {1} of {2} learned': '{0}: {1} / {2} öğrenildi',
   '{0}, continue here': '{0}, buradan devam et',

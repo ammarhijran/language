@@ -491,6 +491,7 @@ export default {
   'Target with letters to work on highlighted': 'الكلمة المطلوبة مع تمييز الحروف التي تحتاج إلى تدريب',
   'I said it right - the recogniser misheard': 'نطقتها بشكل صحيح، لكن التطبيق أخطأ السمع',
   'Native': 'النموذج',
+  'This part is in English for now.': 'هذا الجزء بالإنجليزية حاليًا.',
   '{0}: all learned': '{0}: تعلّمت الكل',
   '{0}: {1} of {2} learned': '{0}: تعلّمت {1} من {2}',
   '{0}, continue here': '{0}، تابع من هنا',

@@ -491,6 +491,7 @@ export default {
   'Target with letters to work on highlighted': 'Зразок із виділеними літерами, які треба потренувати',
   'I said it right - the recogniser misheard': 'Моя вимова правильна, це помилка розпізнавання',
   'Native': 'Зразок',
+  'This part is in English for now.': 'Ця частина поки що англійською.',
   '{0}: all learned': '{0}: усе вивчено',
   '{0}: {1} of {2} learned': '{0}: вивчено {1} з {2}',
   '{0}, continue here': '{0}, продовжити тут',
