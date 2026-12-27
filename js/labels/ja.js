@@ -556,6 +556,7 @@ export default {
   'Export still pending. Retry erasing data.': '書き出しがまだ終わっていません。データの消去をもう一度お試しください。',
   'Save the file': 'ファイルを保存',
   'Close {0}': '{0}を閉じる',
+  'Everyday ## a kind of text in Read & Listen': '日常の文章',
   'Your own text.': '自分のテキストです。',
   'A few minutes of {0} today keeps it fresh.': '今日も{0}を数分練習して、忘れないようにしよう。',
   'Ready for today\'s {0}? One short lesson is enough.': '今日の{0}を始めませんか？短いレッスン1つで十分です。',

@@ -555,6 +555,7 @@ export default {
   'Export still pending. Retry erasing data.': 'Dışa aktarma sürüyor. Verileri silmeyi tekrar dene.',
   'Save the file': 'Dosyayı kaydet',
   'Close {0}': 'Kapat: {0}',
+  'Everyday ## a kind of text in Read & Listen': 'Günlük metinler',
   'Your own text.': 'Kendi metnin.',
   'A few minutes of {0} today keeps it fresh.': 'Bugün birkaç dakika {0} çalış, öğrendiklerin taze kalsın.',
   'Ready for today\'s {0}? One short lesson is enough.': 'Bugünkü {0} çalışmana hazır mısın? Kısa bir ders yeter.',

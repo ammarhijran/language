@@ -41,7 +41,7 @@ export default function topic(ctx, catId) {
   })));
   paint();
   const pairLabel = lang.code === 'ar'
-    ? t(pairToggleLabel(lang), 'Standart ⇄ Mısır', 'Стандартна ⇄ єгипетська', '標準語 ⇄ エジプト方言', 'الفصحى ⇄ المصرية')
+    ? t(pairToggleLabel(lang), 'Standart ⇄ Mısır', 'Стандартна ⇄ єгипетська', '標準アラビア語 ⇄ エジプト方言', 'الفصحى ⇄ المصرية')
     : t(pairToggleLabel(lang), 'Kibar ⇄ günlük', 'Ввічливо ⇄ розмовно', '丁寧 ⇄ 日常', 'رسمي ⇄ دارج');
   const pairBtn = hasPairs ? h('button', {
     type: 'button', class: `pill toggle${pairs ? ' selected' : ''}`, 'aria-pressed': String(pairs),

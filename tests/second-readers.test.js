@@ -59,6 +59,35 @@ test('the examples in the hints of My words are in the reader’s language', () 
   }
 });
 
+test('what the readers of the changed rows found: names and meanings that a first fix left wrong', async () => {
+  const { loadCourse } = await import('../js/languages/index.js');
+  const older = (text, from) => { useLabels(from); try { return translationOf(text, from, {}); } finally { useLabels('en'); } };
+  const word = (pack, text) => pack.words.find((w) => w.tr === text) || pack.words.find((w) => w.pair?.tr === text);
+  // Arabic: a note about the Phrasebook had been filed under Grammar, so Grammar read "phrasebook".
+  assert.equal(older('Grammar', 'ar'), 'القواعد');
+  assert.equal(older('Phrasebook', 'ar'), 'دليل العبارات');
+  // "Everyday" is the badge of an everyday way to say something and a kind of text in Read & Listen.
+  assert.ok(readFileSync(new URL('../js/reader.js', import.meta.url), 'utf8').includes("chip: T('Everyday ## a kind of text in Read & Listen')"));
+  try {
+    useLabels('ar');
+    await loadMoreLabels('ar');
+    assert.notEqual(tx('Everyday ## a kind of text in Read & Listen'), older('Everyday', 'ar'), 'everyday texts are not everyday speech');
+  } finally { useLabels('en'); await loadMoreLabels('en'); }
+  // Meanings: a carrier bag is not a handbag, a broken leg is not out of order, a form asks for citizenship.
+  assert.equal(word(await loadCourse('ja', 'tr'), '袋').en, 'poşet, torba');
+  assert.equal(word(await loadCourse('ar', 'tr'), 'مَكْسُور').en, 'kırık');
+  assert.equal(word(await loadCourse('tr', 'uk'), 'uyruk').en, 'громадянство');
+  // One sense, a question in three courses and a statement as the second form of one Turkish entry.
+  const turkish = await loadCourse('tr', 'ja');
+  assert.equal(word(turkish, 'Gerçekten mi?').en, '本当ですか？');
+  assert.equal(turkish.words.find((w) => w.pair?.tr === 'Gerçekten.').pair.en, '本当です。');
+  // An Arabic reader's topic names were the Arabic course's own, with every vowel marked, and the topic of
+  // everyday speech of every course was called "Egyptian colloquial".
+  const topics = (await loadCourse('ja', 'ar')).categories;
+  assert.equal(topics.find((c) => c.id === 'everyday').name, 'الكلام اليومي');
+  for (const topic of topics) assert.doesNotMatch(topic.name, /[\u064E\u064F\u0650\u0652]/, topic.name);
+});
+
 test('a Ukrainian word in ear training has the meaning it has', async () => {
   // шар is a layer. A ball is куля: "ball" was shown to every reader of the Ukrainian course.
   const uk = await loadLanguage('uk');

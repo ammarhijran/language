@@ -277,7 +277,7 @@ function listView(ctx, texts, own = []) {
   }, l === 'all' ? tr('All') : l));
   const kindBtns = Object.entries(KINDS).map(([k, info]) => h('button', {
     type: 'button', class: 'pill', onclick: () => { filters.kind = filters.kind === k ? null : k; update(true); },
-  }, h('span', { 'aria-hidden': 'true' }, info.emoji), ' ', tr(info.label), ' ', h('small', { class: 'read-chip-n' })));
+  }, h('span', { 'aria-hidden': 'true' }, info.emoji), ' ', info.chip ? tx(info.chip) : tr(info.label), ' ', h('small', { class: 'read-chip-n' })));
 
   function update(announce) {
     levelBtns.forEach((b, i) => {

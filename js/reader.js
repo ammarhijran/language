@@ -1,4 +1,4 @@
-import { tx } from './moreLabels.js';
+import { tx, T } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
 // Read & Listen helpers: loading texts on demand, glossary matching, the
 // line-by-line player, shadowing fades, recording / scoring a line, and the
@@ -13,7 +13,9 @@ export const LEVELS = ['A1', 'A2', 'B1'];
 export const KINDS = {
   dialogue: { emoji: '💬', label: 'Dialogues', one: 'Dialogue' },
   story: { emoji: '📖', label: 'Stories', one: 'Story' },
-  everyday: { emoji: '🧾', label: 'Everyday', one: 'Everyday text' },
+  // "Everyday" is also the badge of an everyday way to say something: the chip for this kind of text
+  // has a text of its own, so that a language can say "everyday texts" here and "everyday speech" there.
+  everyday: { emoji: '🧾', label: 'Everyday', chip: T('Everyday ## a kind of text in Read & Listen'), one: 'Everyday text' },
   speech: { emoji: '🎤', label: 'Speeches', one: 'Speech' },
   twister: { emoji: '👅', label: 'Tongue twisters', one: 'Tongue twisters' },
   saying: { emoji: '🪶', label: 'Proverbs', one: 'Proverbs' },

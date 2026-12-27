@@ -555,6 +555,7 @@ export default {
   'Export still pending. Retry erasing data.': 'لم يكتمل التصدير بعد. أعد محاولة محو البيانات.',
   'Save the file': 'احفظ الملف',
   'Close {0}': 'إغلاق {0}',
+  'Everyday ## a kind of text in Read & Listen': 'نصوص يومية',
   'Your own text.': 'نص من نصوصك.',
   'A few minutes of {0} today keeps it fresh.': 'بضع دقائق من {0} اليوم تُبقيها حاضرة في ذهنك.',
   'Ready for today\'s {0}? One short lesson is enough.': 'هل أنت مستعد لدرس {0} اليوم؟ يكفي درس قصير واحد.',
