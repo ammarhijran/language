@@ -5,9 +5,10 @@
 - Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
 - The whole app is in the language you speak: about 1,300 more texts in Turkish, Ukrainian, Japanese and Arabic, from the lesson flow to Settings and backup. Arabic screens use the digits 0 to 9. Ukrainian addresses you as ти.
-- Word meanings in those four languages were read by a second reader per language and corrected in 821 places. A meaning can now belong to one course word where the English gloss is shared by words that differ ("help" the noun and "Help!" the cry; a sentence polite in one course and casual in another).
+- Word meanings in those four languages were read by a second reader per language, the corrections by a third, and corrected in about 1,360 places. A meaning can now belong to one course word where the English gloss is shared by words that differ ("help" the noun and "Help!" the cry; a sentence polite in one course and casual in another).
 - English is a first, short course: 344 words and phrases in 27 topics, 16 grammar lessons and nine readings.
-- Grammar lessons, the texts of Read & Listen, notes on sounds, letters and usage, and most example sentences are still in English. Each says so in one line.
+- Example sentences are in the language you speak too: 11,550 sentences, each translated from the course's own sentence, so that a polite sentence stays polite.
+- Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage are still in English. Each says so in one line.
 - Sync and backup: both devices need this version. Version 1.0.0 refuses a backup that holds the English course.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
 

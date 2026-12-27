@@ -156,7 +156,7 @@ english,turkish,ukrainian,japanese,arabic,learn,vocabulary,pronunciation,phrases
 ```
 
 ### Full description (App Store & Google Play)
-_3576 / 4000 characters_
+_3594 / 4000 characters_
 
 ```
 Learn English, Turkish, Ukrainian, Japanese or Arabic: the words people really use, and how to say them properly.
@@ -165,7 +165,7 @@ Verbuzo teaches everyday language one small step at a time, and helps you pronou
 
 IN THE LANGUAGE YOU READ
 • Use Verbuzo in English, Turkish, Ukrainian, Japanese or Arabic, and learn any of the other four
-• Every button, hint and word meaning is in your language
+• Every button, hint, word meaning and example sentence is in your language
 • Grammar lessons, texts and notes on usage are in English for now, and say so
 
 WORDS AND PHRASES THAT STICK
@@ -218,10 +218,10 @@ The words, phrases, grammar lessons, texts and their translations were written a
 ```
 
 ### What's New in This Version (App Store) and release notes (Google Play)
-_411 / 500 characters_
+_434 / 500 characters_
 
 ```
-Learn English, Turkish, Ukrainian, Japanese or Arabic from any of the other four. The whole app and every word's meaning are now in the language you read. Grammar lessons, texts and notes on usage are in English for now, and say so.
+Learn English, Turkish, Ukrainian, Japanese or Arabic from any of the other four. The whole app, every word's meaning and the example sentences are now in the language you read. Grammar lessons, texts and notes on usage are in English for now, and say so.
 
 English is new: a first, short course of 344 words and phrases, 16 grammar lessons and nine readings.
 
