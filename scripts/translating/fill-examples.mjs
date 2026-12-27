@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = process.argv[2];
 const here = dirname(fileURLToPath(import.meta.url));
-const dir = join(process.env.VERBUZO_NOTES || (process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo')), 'examples');
+const dir = join(process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo'), 'examples');
 const READERS = ['tr', 'uk', 'ja', 'ar'];
 const NAMES = { tr: 'Turkish', uk: 'Ukrainian', ja: 'Japanese', ar: 'Arabic' };
 const quote = (text) => JSON.stringify(text);

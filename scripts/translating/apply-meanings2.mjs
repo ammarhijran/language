@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const [repo, code, name] = process.argv.slice(2);
 const apply = process.argv.includes('--apply');
-const notes = (process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo'));
+const notes = process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo');
 const { senseKey } = await import(pathToFileURL(join(repo, 'js/languages/index.js')).href);
 const file = join(repo, `js/languages/meanings/${code}.js`);
 const mod = await import(`${pathToFileURL(file).href}?now=${Date.now()}`);

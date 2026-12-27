@@ -9,7 +9,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const [repo, fixesFile] = process.argv.slice(2);
-const notes = (process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo'));
+const notes = process.env.VERBUZO_NOTES || join(homedir(), 'Library/Developer/AppWork/notes/verbuzo');
 const { report } = await import(pathToFileURL(join(repo, 'scripts/label-keys.mjs')).href);
 const asked = (await report()).map((r) => r.key);
 const fixes = fixesFile ? JSON.parse(readFileSync(fixesFile, 'utf8')) : {};

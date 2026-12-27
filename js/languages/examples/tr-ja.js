@@ -330,7 +330,7 @@ export const examples = {
   "「七時に駅ね。」「わかった！」": "“Yedide istasyonda, tamam mı?” “Tamamdır!”",
   "あのさ、明日ひま？": "Baksana, yarın boş musun?",
   "やっぱラーメンが一番だね。": "Sonuçta en iyisi ramen ya.",
-  "「これ、借りてもいい？」「いいよ。」": "“Bunu ödünç alabilir miyim?” “Tabii, tamam.”",
+  "「これ、借りてもいい？」「いいよ。」": "“Bunu ödünç alabilir miyim?” “Tabii, olur.”",
   "このケーキ、やばい！": "Bu pasta müthiş!",
   "マジでおいしい！": "Cidden çok lezzetli!",
   "このラーメン、めっちゃおいしい！": "Bu ramen acayip lezzetli!",

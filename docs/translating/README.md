@@ -22,10 +22,30 @@ translations yet, and the store text says so.
    `tests/example-sentences.test.js` when an example of a translated pair has none;
    `tests/first-readers.test.js` and `tests/second-readers.test.js` hold the faults the readers found.
 
+6. **Compare.** After the last round, look at every changed row beside what stood there before the round. Three of
+   the ten faults the last readers found were corrections of the round before them.
+
 Example sentences go the same way, one translator and one reader for each pair of languages
 (`briefs/examples-common.md`, `briefs/examples-read-common.md`). They are translated from the course's own
 sentence, never from its English translation, and are stored by that sentence in
 `js/languages/examples/<reader>-<course>.js`.
+
+## What was read, and what it found
+
+Four readers, one for each language, in every round. "Wrong" says something else than the course.
+
+| Round | Rows | Findings | Wrong | Reader |
+| --- | --- | --- | --- | --- |
+| Meanings of the entries | 11,395 | 809 | 163 | not noted down |
+| Older interface texts | 955 for each language | 292 | 28 | not noted down |
+| New interface texts | 1,211 for each language | 171 | 13 | Fable |
+| Rows changed so far | 1,112 | 174 | 15 | Fable |
+| Second forms of an entry | 1,966 | 428 | 116 | Opus, the translators' own model |
+| Example sentences, twelve pairs | 11,550 | 200 | 29 | Fable nine pairs, Sonnet three (quick reads) |
+| Rows changed since, topic names, late texts | 1,327 | 87 | 10 | Sonnet |
+
+Together 2,161 findings, 374 of them wrong. The example sentences and the second half of the interface were
+translated on Opus; the older tables came with pull request 7, from another assistant.
 
 ## What was decided on the way
 
@@ -35,12 +55,20 @@ sentence, never from its English translation, and are stored by that sentence in
   that differ (a noun in one course, a cry in another; polite here, casual there), the meaning is set
   for the one course word (`forWord` in `js/languages/meanings/<reader>.js`).
 - One English word with two meanings gets two keys: `'moon ## the kind of Arabic letter'`.
+- Where the course word does not say whether a man or a woman speaks, Ukrainian and Arabic give both forms with a
+  slash. The Arabic note for a polite form is `(صيغة الاحترام)`. Ukrainian counts beats in `доль`, not `долей`.
+- `هل` does not go with `أم`: a question that offers a choice begins with a hamza, or without a particle.
+- Floors keep the number the course word teaches; brother, sister and spouse follow the course's English; the word
+  on a form for uyruk, 国籍 and جنسية is citizenship in Ukrainian, while національність is milliyet in Turkish.
 - Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage stay in English
   for now, and say so in one line where they show.
 
 ## The tools
 
-The scripts in `scripts/translating/` are the ones that were used, kept as they were. They read and write
+The scripts in `scripts/translating/` are the ones that were used, kept as they were. Run
+`node scripts/translating/apply-meanings2.mjs <repo> <code> <findings.json>` without `--apply` first: it prints what
+it would change and what it sets aside. It reads the course words that share a meaning from the courses themselves;
+an earlier version guessed, and turned three questions into statements. They read and write
 a notes folder outside the repository (set `VERBUZO_NOTES`; by default
 `~/Library/Developer/AppWork/notes/verbuzo`), where the translators' and readers' files are. Those working
 files are not in the repository: their result is in `js/labels/`, `js/languages/meanings/` and
@@ -53,4 +81,7 @@ files are not in the repository: their result is in `js/labels/`, `js/languages/
 | `apply-interface.mjs`, `apply-labels-round2.mjs` | apply readers' findings to the older tables and to the language files |
 | `apply-meanings.mjs`, `apply-meanings2.mjs` | apply readers' findings to the meanings, for a shared row or for one course word |
 | `make-examples-input.mjs`, `check-examples.mjs`, `fill-examples.mjs` | the example sentences: what a translator gets, the check of the file, the files of the app |
+| `apply-examples.mjs` | turns the readers' findings on the examples into corrections (`overrides.json` holds one's own decisions, applied last) |
+| `make-late-read.mjs`, `make-fixes2.mjs`, `make-late-briefs.mjs`, `apply-late.mjs` | the last read: what nobody has seen yet, every changed row with its old and new wording, the briefs, and the findings with the decisions |
+| `make-agent-fixes.mjs`, `look.mjs`, `scan-rows.mjs` | a short list of one's own corrections; what a reader sees for a course word and who shares its row; every meaning a reader sees, to search in |
 | `left-english.cjs` | walks the screens as a reader of another language, with every translated text masked, and lists what is still in Latin letters |
