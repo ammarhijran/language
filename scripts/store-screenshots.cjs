@@ -26,7 +26,7 @@ const NEWS_ID = (/id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..',
 // The courses in the order the store texts name them, with their colour and greeting on the feature graphic.
 // tests/store-assets.test.js compares them with js/languages/meta.js, and with the words of the first shot.
 const COURSES = [
-  { code: 'en', name: 'English', colour: '#F5B5D8', hello: 'Hello' },
+  { code: 'en', name: 'English', colour: '#E9A8F2', hello: 'Hello' },
   { code: 'tr', name: 'Turkish', colour: '#F4958B', hello: 'Merhaba' },
   { code: 'uk', name: 'Ukrainian', colour: '#8DBBEE', hello: 'Привіт' },
   { code: 'ja', name: 'Japanese', colour: '#F2B95E', hello: 'こんにちは' },
@@ -188,7 +188,7 @@ async function compose(browser, t, shot, png) {
       background:radial-gradient(circle at 20% 0%, #6d28d9 0%, #4C1D95 45%, #2e1065 100%);
       font-family:${FONT};display:flex;flex-direction:column;align-items:center">
     <h1 style="color:#fff;font-size:${t.title}px;font-weight:800;line-height:1.08;text-align:center;text-wrap:balance;letter-spacing:-.01em;margin:${Math.round(t.h * 0.055)}px ${Math.round(t.w * 0.07)}px 0">${shot.title}</h1>
-    <p style="color:rgba(255,255,255,.86);font-size:${t.sub}px;line-height:1.3;text-align:center;text-wrap:balance;margin:${Math.round(t.sub * 0.6)}px ${Math.round(t.w * 0.09)}px 0">${shot.sub}</p>
+    <p style="color:rgba(255,255,255,.86);font-size:${t.sub}px;line-height:1.3;text-align:center;text-wrap:balance;margin:${Math.round(t.sub * 0.6)}px ${Math.round(t.w * (pad ? 0.04 : 0.09))}px 0">${shot.sub}</p>
     <div style="${ios ? 'flex-shrink:0;' : ''}margin-top:${Math.round(t.h * 0.045)}px;width:${frameW}px;border-radius:${radius}px;overflow:hidden;
       border:${Math.round(frameW * 0.022)}px solid #15110e;background:#15110e;box-shadow:0 40px 90px rgba(0,0,0,.35)">
       <div style="position:relative;display:flex;align-items:center;justify-content:space-between;height:${bar}px;padding:0 ${Math.round(pad ? bar * 1.2 : ios ? frameW * 0.085 : bar * 0.9)}px;
@@ -200,6 +200,9 @@ async function compose(browser, t, shot, png) {
   const dir = path.join(OUT, 'screenshots', t.dir);
   fs.mkdirSync(dir, { recursive: true });
   await page.evaluate(() => document.fonts.ready);
+  // On an iPhone or iPad picture the whole device stands in the picture: one more line of words pushes it over the edge.
+  const bottom = await page.evaluate(() => document.querySelector('img').parentElement.getBoundingClientRect().bottom);
+  if (ios && bottom > t.h) throw new Error(`${t.dir}/${shot.id}: the device ends at ${Math.round(bottom)} of ${t.h} px`);
   await page.screenshot({ path: path.join(dir, `${shot.id}.png`) });
   await page.close();
 }
