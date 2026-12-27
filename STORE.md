@@ -27,7 +27,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 - **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console.
 - **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
 
-**How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+**How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. With the upload key configured, the Android workflow builds a bundle on `main` for app changes and manual runs. It also builds one if it cannot rule out app changes. A push limited to docs, tests or store art normally produces only the test APK. The bundle artifact includes `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and `build.txt` alongside the `.aab`.
 
 The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The four-course screenshots stay until the owner decides on new ones.
 
@@ -72,7 +72,7 @@ bash scripts/create-upload-key.sh
    - `ANDROID_KEY_ALIAS`
    - `ANDROID_KEY_PASSWORD`
 
-With the key configured, app changes pushed to `main` and manual Android runs also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
+With the key configured, app changes pushed to `main` and manual Android runs on `main` also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
 
 To build the bundle on your own computer, set the same four values as `LISAN_KEYSTORE_PATH` (the path to the `.keystore` file), `LISAN_KEYSTORE_PASSWORD`, `LISAN_KEY_ALIAS` and `LISAN_KEY_PASSWORD`, then run `./gradlew bundleRelease` in `android/`. Without `LISAN_KEYSTORE_PATH` the build stops with an error rather than signing the bundle with the public sideload key, which must never become your Play upload key. Installable test APKs (`./gradlew assembleRelease`) still build without it. Android Studio's **Build → Generate Signed App Bundle** also works without these variables: pick your upload `.keystore` there, never `android/app/sideload.keystore`.
 
@@ -245,7 +245,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 
 ## 4. Shipping updates
 1. Raise the version with `npm version patch --no-git-tag-version` (or `minor`, `major`), and set both `MARKETING_VERSION` lines in `ios/App/App.xcodeproj/project.pbxproj` to the same number. Android builds, `scripts/ios-beta.sh` and the **iOS → TestFlight** workflow read it from `package.json`; the Xcode lines matter only when somebody builds in Xcode by hand. `npm test` fails while they differ. Once a version is approved, App Store Connect only accepts higher versions.
-2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
+2. Send the tested release changes for review in a pull request. The release coordinator confirms the owner's approval before merging into `main`, since the merge publishes the web app. Feature branch builds stay in Actions.
+   - **Android:** the build number is the Actions run number, so it always increases. Get the owner's approval for each closed test upload and separate approval for a production release. For a manual upload, use the approved `.aab` from the matching `main` run.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
