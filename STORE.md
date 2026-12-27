@@ -161,7 +161,7 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
 2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` and verify its exact commit against the tested revision. The job only runs on `main`.
-3. Enter an unused build number above the latest upload. The workflow accepts 2 through 9999. Builds 1 through 5 are already used. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+3. Check the [build history](docs/IOS-BETA.md) and the latest upload in App Store Connect. Choose an unused number higher than every recorded upload. The workflow checks only that the number is between 2 and 9999. It cannot tell you which numbers are free. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 
