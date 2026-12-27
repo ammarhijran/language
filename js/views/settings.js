@@ -78,7 +78,7 @@ export default function settings(ctx, section = '') {
   const name = choice.names[lang.code] || lang.name;
   const t = shelfLabels(from);
   const welcome = welcomeLabels(from);
-  const goalCount = n => from === 'ar' ? n.toLocaleString('ar-EG') : n;
+  const goalCount = n => n; // Western digits for every reader, Arabic too
   const locale = { lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' };
   // Settings come in groups that fold (<details>), each showing its current
   // value on the folded line, so the panel reads as a list of answers. The

@@ -1,3 +1,4 @@
+import { tx, dateLocale } from '../moreLabels.js';
 import { label as uiText } from '../labels.js';
 import { shelfLabels } from '../shelfLabels.js';
 import { welcomeLabels } from './welcome.js';
@@ -387,8 +388,8 @@ function reviewCard(ctx) {
     else {
       const date = new Date(startOfDay(now, next.days));
       const when = next.days === 0 ? t('later today')
-        : next.days === 1 ? new Intl.RelativeTimeFormat(from, { numeric: 'auto' }).format(1, 'day')
-          : date.toLocaleDateString(from, next.days < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'short', day: 'numeric' });
+        : next.days === 1 ? new Intl.RelativeTimeFormat(dateLocale(from) || from, { numeric: 'auto' }).format(1, 'day')
+          : date.toLocaleDateString(dateLocale(from) || from, next.days < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'short', day: 'numeric' });
       hint = t('Next: {n} · {when}', { n: next.n, when });
     }
   }

@@ -1,3 +1,4 @@
+import { dateLocale } from '../moreLabels.js';
 // Me: the learner's own corner - a summary of progress, and the way to
 // Progress, Journey (or Goals, with game features off), Already learned,
 // the language, Sync and Settings.
@@ -30,7 +31,7 @@ export function agoText(at, now = Date.now(), from = 'en') {
   if (at == null) return shelfLabels(from)('never');
   const days = Math.max(0, Math.floor((now - at) / 86400000));
   if (from !== 'en') {
-    const relative = new Intl.RelativeTimeFormat(from, { numeric: 'auto' });
+    const relative = new Intl.RelativeTimeFormat(dateLocale(from) || from, { numeric: 'auto' });
     return days < 60 ? relative.format(-days, 'day') : relative.format(-Math.floor(days / 30), 'month');
   }
   if (days === 0) return 'today';
@@ -53,7 +54,7 @@ export default function me(ctx) {
     const progress = `${Math.min(goal.learned, goal.goal.words)} / ${goal.goal.words}`;
     goalLine = t('Goal: {progress} words', { progress });
     if (goal.goal.by) {
-      const date = new Date(`${goal.goal.by}T12:00`).toLocaleDateString(from === 'en' ? undefined : from, { month: 'short', day: 'numeric' });
+      const date = new Date(`${goal.goal.by}T12:00`).toLocaleDateString(dateLocale(from), { month: 'short', day: 'numeric' });
       goalLine += ' ' + t('by {date}', { date });
     }
   }

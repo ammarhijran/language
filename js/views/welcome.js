@@ -130,12 +130,12 @@ const copy = {
     explore: 'まずはアプリを見てみる', placement: name => `${name}を少し知っていますか？ 短いテストでレベルを確認`,
   },
   ar: {
-    step: n => `الخطوة ${n} من ${STEPS.length.toLocaleString('ar-EG')}`, back: 'رجوع',
+    step: n => `الخطوة ${n} من ${STEPS.length}`, back: 'رجوع',
     goal: 'حدّد هدفك اليومي',
     goalHint: 'كل مراجعة وكلمة جديدة وتمرين تقرّبك من هدفك. تعلّم قليلًا كل يوم، ويمكنك تغيير الهدف لاحقًا.',
     goalName: g => ({ 10: 'خفيف', 20: 'منتظم', 40: 'مكثّف', 60: 'مكثّف جدًا' })[g.value],
     exercises: n => n === '١٠' ? '١٠ تمارين' : `${n} تمرينًا`,
-    time: g => `حوالي ${g.minutes.toLocaleString('ar-EG')} ${g.minutes > 10 ? 'دقيقة' : 'دقائق'} يوميًا`,
+    time: g => `حوالي ${g.minutes} ${g.minutes > 10 ? 'دقيقة' : 'دقائق'} يوميًا`,
     speaker: 'بأيّ صيغة تتحدّث؟', speakAs: 'أتحدّث عن نفسي', man: 'بصيغة المذكّر', woman: 'بصيغة المؤنّث',
     forms: name => `في ${name}، تختلف بعض عبارات «أنا» بحسب المتحدّث`,
     settings: 'يمكنك تغيير ذلك من الإعدادات.',
@@ -170,7 +170,8 @@ export default function welcome(ctx, stepArg) {
   const prompts = languageLabels(from);
   const name = prompts.names[lang.code];
   const rtl = from === 'ar';
-  const number = n => rtl ? n.toLocaleString('ar-EG') : n;
+  // Western digits for every reader, Arabic too: every other screen draws them that way.
+  const number = n => n;
   const forward = () => icon(rtl ? 'back' : 'arrow', 18);
   const target = { lang: lang.code, dir: lang.dir || 'auto' };
   let goal = ctx.settings.dailyGoal;
