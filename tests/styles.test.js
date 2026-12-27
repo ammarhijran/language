@@ -472,3 +472,16 @@ test('language cards follow the text size, so a long name stays inside its card'
   assert.match(src, /@container \(max-width: [\d.]+rem\) \{\s*\.lang-grid \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\}/);
   assert.equal(prop('.lang-names', 'grid-column'), '1 / -1');
 });
+
+test('a long word of the learner’s language is not cut on Practice or in a link card', () => {
+  // "Тренування слуху" was cut in the row of four Speak tiles at 375 and 390px: practice.js marks a row
+  // whose names hold a word of ten letters or more, and that row goes two by two on a phone.
+  assert.ok(SHEETS.nav.includes('@media (max-width: 520px) { .shortcuts.speak-links.long-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'));
+  const practice = readFileSync(new URL('../js/views/practice.js', import.meta.url), 'utf8');
+  assert.ok(practice.includes('longestWord = Math.max(longestWord, ...name.split('), 'the row measures its names');
+  assert.ok(practice.includes("speak-links${longestWord > 9 ? ' long-words' : ''}"), 'and marks itself');
+  // Once a screen says which language it is in, automatic hyphens split words that fit on the next
+  // line ("влас-ним" in the own-text card at 320px, "ми-ття" in an ear training pair).
+  assert.equal(prop('.quick-link b', 'hyphens'), null);
+  assert.equal(prop('.pair-btn small', 'hyphens'), null);
+});

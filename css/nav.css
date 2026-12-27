@@ -109,6 +109,8 @@ body.showing { overflow: hidden; }
 @media (max-width: 360px) { .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 500px) { html[data-text-size="l"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { html[data-text-size="xl"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ...and at any text size where a name has a word of ten letters or more, as in Ukrainian (practice.js marks the row). */
+@media (max-width: 520px) { .shortcuts.speak-links.long-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .speak-links .shortcut { flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 72px; padding: .6rem .3rem; text-align: center; }
 .speak-links .shortcut b { font-size: var(--fs-xs); }
 .speak-links .shortcut small { display: none; }

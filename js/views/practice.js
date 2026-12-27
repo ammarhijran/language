@@ -205,8 +205,14 @@ function setup(ctx) {
   const { lang } = ctx;
   const t = shelfLabels(lang.from);
   const unsupported = welcomeLabels(lang.from).unsupported;
-  const speakLink = (href, ic, title, sub) => h('a', { class: 'shortcut', href, title: t(sub) },
-    ic, h('span', null, h('b', null, t(title)), h('small', null, t(sub))));
+  // Four tiles share one row on a phone. A name with a long word ("Тренування слуху") does not fit a
+  // quarter of it, so the row is told and goes two by two (css/nav.css, .long-words).
+  let longestWord = 0;
+  const speakLink = (href, ic, title, sub) => {
+    const name = t(title);
+    longestWord = Math.max(longestWord, ...name.split(/\s+/).map((word) => [...word].length));
+    return h('a', { class: 'shortcut', href, title: t(sub) }, ic, h('span', null, h('b', null, name), h('small', null, t(sub))));
+  };
   const learned = learnedWords(ctx).length;
   let mode = 'mixed';
   let scope = learned >= 4 ? 'learned' : ctx.lang.categories[0].id;
@@ -220,6 +226,7 @@ function setup(ctx) {
   const start = h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.go(`/practice/${mode}/${scope}`) }, t('Start'), forward(lang, 18));
   const drill = speakLink('#/speak/drill', icon('mic', 22), 'Speak', 'Say words, get a score');
   // The cards are compact (icon and name); what the chosen mode does is said in one line below them.
+  const speakRow = (tiles) => h('div', { class: `shortcuts speak-links${longestWord > 9 ? ' long-words' : ''}` }, tiles);
   const modeHint = h('p', { class: 'hint mode-hint', 'aria-live': 'polite' });
   function paintHint() {
     const i = modes.findIndex(m => m.id === mode);
@@ -316,11 +323,12 @@ function setup(ctx) {
     modeSwitch(ctx),
     weakLink(ctx),
     h('h2', { class: 'section-title' }, t('Speak & listen')),
-    h('div', { class: 'shortcuts speak-links' },
+    // The tiles are made first, so the row knows its longest word.
+    speakRow([
       drill,
       speakLink('#/speak/ear', icon('ear', 22), 'Ear training', 'Hear the difference'),
       speakLink('#/speak/alphabet', h('span', { class: 'sc-emoji', 'aria-hidden': 'true', lang: lang.code }, lang.code === 'ja' ? 'あ' : lang.code === 'ar' ? 'ع' : lang.code === 'uk' ? 'Ї' : lang.code === 'en' ? 'A' : 'Ğ'), 'Alphabet', lang.code === 'ja' ? 'Kana chart' : 'Letters & sounds'),
-      speakLink('#/speak/sounds', icon('wave', 22), 'Sounds', 'Tricky sounds explained')),
+      speakLink('#/speak/sounds', icon('wave', 22), 'Sounds', 'Tricky sounds explained')]),
     // The language's own pronunciation rule, as a quiz (Speak → Alphabet has it too).
     RULE_QUIZ[lang.code] ? h('a', { class: 'quick-link rule-link', href: RULE_QUIZ[lang.code][0] },
       h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, RULE_QUIZ[lang.code][1]),
