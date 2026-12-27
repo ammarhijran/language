@@ -301,15 +301,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   both labelled AI-made in Play's AI declaration; the screenshots are not) are unchanged. The Data safety form declares voice recordings (below). Sending listing changes
   while a build is in review would restart that review: wait for it to go live.
 - Before the release Play's closed test had builds 228 to 515 (253 was the rename). What each held is in CHANGELOG.md and git.
-- **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
-  "app" session's uploader takes the newest main-branch `lisan-play-store-bundle`). So a push to
-  `main` that changes the app is on its way to testers, and to the public after one more yes: run the
-  full checks first. The Android
-  workflow builds a Play bundle only when a push changes app files (what `scripts/build-web.js`
-  copies, `android/`, the packages); docs, tests, store art and notes alone make only the test
-  APK. App sends each new release for review without asking (the owner's rule, 5 December).
-  The uploader takes a bundle only if it holds `build.txt` (main branch) and pastes its
-  `release-notes.txt` as is; bundles from before 60acb05 (run 222 and older) are skipped.
+- **From a push to the public** (checked for contradictions on 27 December): a push to `main` that
+  changes the app (what `scripts/build-web.js` copies, `android/`, the packages) makes a Play bundle; docs,
+  tests, store art and notes alone make only the test APK. So run the full checks first. Report every
+  bundle to App (below). App uploads it to the closed test: the owner allowed that without asking on 5
+  December, but App has asked them before each Verbuzo upload since 21 December (focus on Zill), so a bundle
+  can wait. **Going public (production) needs the owner's yes each time**, and App asks for it; so does any
+  store listing change. The uploader takes a bundle only if it holds `build.txt` (main branch) and pastes
+  its `release-notes.txt` as is.
 - Anything keyed by the build number cannot be committed for that build: the number exists only
   after the push, and the commit makes a newer build. Put such data inside the build's artifact
   instead, as the release notes are.
@@ -319,19 +318,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName stays 1.0.0. Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.0.0 now). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
 - The owner's standing rule since 29 November 2026: merge every change into `main` without
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
   320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
-- The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
-  uploads each new Play bundle and sends it for review without asking. It was given for the closed
-  test: a production release needs the owner's yes each time, until they say otherwise. Report every new bundle to
-  App (below) as soon as it is built. Store listing changes and anything else public still need
-  the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
-  so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
 - Work goes to `main` in small checked pull requests, with no long-lived branches (the owner's word
   on 25 December, relayed by App; the same day the owner said "push everything" here). `main` is the
   default branch. Merged branches are deleted, but this session's `git push --delete` is refused (403):
@@ -376,28 +369,14 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
   Android service (`tests/iphone-words.test.js`). Any wording that differs per phone on a screen
   parity photographs fails its pixel pair: assert each phone's words there, then level that one line. Play's own open points are in the first item of this section.
-- iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
-  `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
-  (`simulator`, `launch`, `archive N`, `upload N`, later `upload-store N`; the owner's own Xcode account signs, team
-  from `APPLE_TEAM_ID`, no API key needed; it archives only committed files at HEAD and
-  uploads as internal-testing only) and `docs/IOS-BETA.md`; the workflow route now needs a
-  `build_number` input and pinned action SHAs. Also `support.html` (shipped in the app and on
-  Pages, linked from Settings; the support URL for the stores once Pages serves it), iOS speech
-  that checks the locale and waits for both permissions and never leaves the microphone on,
-  `UIRequiredDeviceCapabilities` arm64, and the comparison page's eight FLEURS (CC BY 4.0)
-  human recordings. The preferred route is a local Mac archive by App on the owner's word.
-  Internal-only builds cannot go to public review; that needs a new distribution build.
-  iOS build 1 (1.0.0, main 0298a41) was archived on the owner's Mac by App with team
-  3D77HC66D3 and uploaded to internal TestFlight on 13 December (group "Owner", automatic
-  distribution; two more testers invited). Its first upload stopped on a Mac network drop
-  with nothing sent; the retry went through. iOS build numbers are their own series, not
-  the Android run number: `docs/IOS-BETA.md` lists the ones used, 8 is the
-  next free one (26 December), and that list is the only place to update after an upload. Support URL
-  https://ammarhijran.github.io/language/support.html is live. The owner's test phone is an
-  iPhone 14 Pro Max; the microphone and speech were not tried in the simulator, so his test
-  of build 1 is the first real-phone check (the list sent to App: audio per course, both
-  Arabic voices, speaking with permission allowed and denied, Record myself, a reminder,
-  backup to Files, airplane mode, Support and Privacy).
+- iOS builds: App archives on the owner's Mac with `scripts/ios-beta.sh` (`simulator`, `launch`,
+  `archive N`, `upload N` for internal testing, `upload-store N` for public review), signed by the owner's
+  own Xcode account (team from `APPLE_TEAM_ID`); it archives only committed files at HEAD. Build numbers
+  are their own series, not the Android run number: `docs/IOS-BETA.md` lists the ones used, 8 is next, and
+  that list is the only place to update after an upload. An internal-only build cannot go to public review.
+  Support URL: https://ammarhijran.github.io/language/support.html. The owner's test phone is an iPhone 14
+  Pro Max. What to try on it: audio per course, both Arabic voices, speaking with permission allowed and
+  denied, Record myself, a reminder, backup to Files, airplane mode, Support and Privacy.
 - iPhone parity (14 December, the owner's word via App): Codex's `parity/shared-mobile` was
   merged on GitHub as PR 4 at a6998e5 (main 44da4a4), not through this session. It makes
   the iPhone open with the same violet artwork as Android (`Splash.svg`, LaunchScreen), keeps
@@ -406,11 +385,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   stages shared files as temporary copies cleaned up after ten minutes (privacy.html says so),
   and keeps a confirmed merge recoverable when web storage fills. `scripts/mobile-parity.cjs`
   and `docs/mobile-parity.md` describe its WebKit check; the iOS workflow launches the app twice
-  in the simulator. iOS build 2 was uploaded to internal TestFlight from 44da4a4; build 3
-  comes from b179381, build 4 from 79f7b8d, build 5 from f28f22a and build 6 from b711acd (all 25 December). App makes
-  an iPhone build of finished work the same day, because the owner wants it on their phone. Codex's later 9e764b50 (`parity/shared-mobile`) is not merged, nor is
-  `parity/iphone-features` (c86654d on 16 December: iOS voices loaded on demand, quiet
-  practice recovered, search kept under Settings); both are unreviewed here. Check the remote
+  in the simulator. App makes
+  an iPhone build of finished work the same day, because the owner wants it on their phone. What was taken from
+  Codex's `parity/iphone-features` is in the next item. Check the remote
   branches (`git fetch`, then each tip) at the start of a round: Codex moves them between turns. PR 4 left `play/release-notes.txt` on 316's
   text, so Play bundle 330 (from 44da4a4) carried the wrong notes; App was given the corrected
   text to paste, and the file now holds it. A merge made outside this session still needs new
@@ -682,6 +659,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - When App changes one of the owner's other apps for a legal or store reason, ask whether it applies here
   too, and write the answer down even when it is no. Finance Tracker left France on 27 December over its
   own decryption code; Verbuzo uses only the system's encryption and stays (STORE.md, export compliance).
+- When a rule changes, replace the old text instead of adding below it, then grep for its words: until 27
+  December this file said both that App sends every release "without asking" and that production needs a yes.
 - When something goes public, search every document for words from before ("test build", "Unreleased",
   "before release", "tester"): the store notes were right on 27 December while the README still offered
   only a test APK.
