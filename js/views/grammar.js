@@ -254,7 +254,9 @@ function lessonNav(ctx, view, parts) {
     current = i;
     chips.forEach((c, j) => { c.classList.toggle('current', j === i); if (j === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
     const c = chips[i];
-    if (c) nav.scrollTo?.({ left: Math.max(0, c.offsetLeft - 16), behavior: 'auto' });
+    // From the right in Arabic, where a row that has not been scrolled stands at 0 and goes on below 0.
+    const rtl = nav.closest?.('[dir]')?.dir === 'rtl';
+    if (c) nav.scrollTo?.({ left: rtl ? Math.min(0, c.offsetLeft + c.offsetWidth + 16 - nav.clientWidth) : Math.max(0, c.offsetLeft - 16), behavior: 'auto' });
   }
   let frame = 0;
   const update = () => {

@@ -136,6 +136,11 @@ body.showing { overflow: hidden; }
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
 }
 .seg::-webkit-scrollbar { display: none; }
+/* A row that scrolls sideways fades more where it goes on: on the left when it is read from the right. */
+[dir="rtl"] :is(.seg, .chip-scroll) {
+  -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(270deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+}
 .seg a {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: .4rem .9rem;
   border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface);
@@ -294,7 +299,7 @@ body.showing { overflow: hidden; }
 .chip-scroll {
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain;
   /* Keep a snapped chip out of the fading edges, including the first and last. */
-  margin-inline: -16px; padding: .1rem 28px .35rem 16px;
+  margin-inline: -16px; padding-block: .1rem .35rem; padding-inline: 16px 28px;
   scroll-padding-inline: 16px 28px; scroll-snap-type: x proximity; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
