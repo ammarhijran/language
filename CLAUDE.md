@@ -280,8 +280,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
   The owner said yes twice on 27 December (here and to App) to the corrected full description
   (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
-  039afa73...): App pastes it once 515's review is over. Still the owner's: the content rating (every
-  answer was "No"; they asked where alcohol and smoking are mentioned, listed in STORE.md 3.4) and the
+  039afa73...): App pastes it once 515's review is over. The same day they said "yes, redo
+  the age rating with the true answers" (every answer was "No"; the mentions are listed in STORE.md
+  3.4): App fills in the form and shows them the new rating before sending it. Still the owner's: the
   EU trader question. Any other listing change needs its own yes. This repository is public: keep usage numbers from the consoles out of it.
 - Once production is live, release notes are read by everybody, not only testers: no "thank you for
   testing", and nothing a new user cannot understand.
@@ -378,7 +379,9 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, in 147 countries (not the EU or mainland China). What was entered: STORE.md 3.3.
   Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
-  needs a higher version as well as build 8 ("Next pieces" 4 names the places). The app now has public users: every
+  needs a higher version as well as build 8. `scripts/ios-beta.sh` reads it from `package.json` (since
+  27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
+  changes `package.json`, so it also makes a Play bundle. The app now has public users: every
   change to saved data must open what 1.0.0 (63fb31c) wrote.
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
@@ -686,8 +689,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: the App Store version is live; Google is reviewing 515 (27 December). On Play: the content rating
-   (STORE.md 3.4 lists the words) and whether the EU stays in while the trader question is open (item 11).
+6. Store launch: the App Store version is live; Google is reviewing 515 (27 December). On Play: the new
+   content rating, once App shows it, and whether the EU stays in while the trader question is open (item 11).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
@@ -731,6 +734,3 @@ restore leaves out, `prepareRestore` returns it as `leftOut`, and the import que
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
-4. The next version number: 1.0.0 is written in `package.json`, `scripts/ios-beta.sh` (`version=`), twice
-   in the Xcode project (`MARKETING_VERSION`) and in `tests/ios-beta.test.js`. Let the script read
-   `package.json`, and add a test that all of them agree, before the first iPhone build after 1.0.0.

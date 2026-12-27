@@ -26,7 +26,11 @@ command -v xcodebuild >/dev/null || fail "Run on a Mac with Xcode selected."
 xcodebuild -version
 root="$HOME/Library/Developer/iOSBetas/$bundle"
 revision=$(git rev-parse --verify HEAD)
-version=1.0.0
+# package.json holds the app's version, for Android too. A signed build uses the committed file.
+command -v node >/dev/null || fail "Install Node first."
+if [[ $mode == simulator || $mode == launch ]]; then package=$(cat package.json); else package=$(git show "$revision:package.json"); fi
+version=$(node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' <<< "$package")
+[[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || fail "package.json needs a version like 1.2.3, not $version."
 printf '%s %s at %s\n' "$bundle" "$version" "$revision"
 
 prepare() {
@@ -74,7 +78,8 @@ if [[ $mode == simulator || $mode == launch ]]; then
   [[ $derived == /* && $derived != / ]] || fail "Use an absolute directory for simulator DerivedData."
   prepare
   xcodebuild "${project[@]}" -configuration Debug -sdk iphonesimulator \
-    -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
+    -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO \
+    MARKETING_VERSION="$version" build
   product="$derived/Build/Products/Debug-iphonesimulator/$scheme.app"
   inspect_app "$product"
   echo "Simulator app at $product"
@@ -110,7 +115,7 @@ if [[ $mode == archive ]]; then
   mkdir "$folder" || fail "Could not reserve $folder. Check for an existing or interrupted archive."
   xcodebuild "${project[@]}" -configuration Release -destination 'generic/platform=iOS' \
     -archivePath "$pending" -allowProvisioningUpdates DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-    CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$build" archive
+    CODE_SIGN_STYLE=Automatic MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" archive
   check_archive "$pending"
   mv "$pending" "$archive"
   printf '%s\n' "$revision" > "$folder/commit.txt"

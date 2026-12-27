@@ -24,7 +24,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 **Where things stand (27 December 2026):**
 
-- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. The owner agreed to the corrected full description from `store/listing.md` (Play has the text from before 25 December); App enters it once this review is over. To settle on Play: the content rating (2.3) and the EU trader question, which the App Store release left out by skipping those countries.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. The owner agreed to the corrected full description from `store/listing.md` (Play has the text from before 25 December); App enters it once this review is over. They also agreed to answer the content rating questions again (2.3); App shows them the new rating before sending it. To settle on Play: the EU trader question, which the App Store release left out by skipping those countries.
 - **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), in 147 countries (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
@@ -240,7 +240,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 ---
 
 ## 4. Shipping updates
-1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
+1. Raise the version with `npm version patch --no-git-tag-version` (or `minor`, `major`), and set both `MARKETING_VERSION` lines in `ios/App/App.xcodeproj/project.pbxproj` to the same number. Android builds, `scripts/ios-beta.sh` and the **iOS → TestFlight** workflow read it from `package.json`; the Xcode lines matter only when somebody builds in Xcode by hand. `npm test` fails while they differ. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.

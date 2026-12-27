@@ -1,6 +1,6 @@
 # Verbuzo on internal TestFlight
 
-The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.0.0 is live, so the next build needs a higher one). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. The next free number is 8, and it needs a version above 1.0.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
@@ -41,7 +41,7 @@ Sign into Xcode with the Apple Developer account that has access to this app. Ch
 scripts/ios-beta.sh archive N
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/N/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/<version>/N/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
@@ -62,4 +62,4 @@ scripts/ios-beta.sh archive N
 scripts/ios-beta.sh upload-store N
 ```
 
-`upload-store` makes the same checks as `upload` and leaves out `testFlightInternalTestingOnly`. Nothing is submitted for review or released by it. The build also appears in TestFlight, where the existing group may receive it automatically. In App Store Connect choose it for the App Store version, whose number must match the app's (1.0.0). The answers for the forms are in [STORE.md](../STORE.md), section 3.4.
+`upload-store` makes the same checks as `upload` and leaves out `testFlightInternalTestingOnly`. Nothing is submitted for review or released by it. The build also appears in TestFlight, where the existing group may receive it automatically. In App Store Connect choose it for the App Store version, whose number must match the app's. The answers for the forms are in [STORE.md](../STORE.md), section 3.4.
