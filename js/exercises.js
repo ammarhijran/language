@@ -174,7 +174,8 @@ function continueButton(onClick, label = tx('Continue')) {
   return h('button', { type: 'button', class: 'btn primary wide continue', onclick: onClick }, uiText(label), icon('arrow', 18));
 }
 
-function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, options = null, cls = '', wrong = AGAIN, extra = null }) {
+/** `asRead`: the answers say how a word is read (a transliteration, a respelling), so nobody translates them. */
+function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, options = null, cls = '', wrong = AGAIN, extra = null, asRead = false }) {
   const opts = options || pickOptions(ctx.lang, word, label);
   const live = liveRegion();
   let correct = false;
@@ -184,7 +185,7 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
   const buttons = opts.map((w, i) =>
     h('button', { type: 'button', class: 'option', lang: optionLang, onclick: () => answer(i) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(i + 1)),
-      render ? render(w) : h('span', { class: 'option-label', dir: 'auto' }, label(w))));
+      render ? render(w) : h('span', { class: 'option-label', dir: 'auto', translate: asRead ? 'no' : null }, label(w))));
 
   const finish = once(() => { unbind(); onDone({ correct, rating: slipped ? HARD : correct ? GOOD : wrong, ...(slipped ? { slip: true } : {}) }); });
 
@@ -319,7 +320,7 @@ export function script(ctx, word, onDone) {
   const options = readingLabel(lang, word) ? scriptOptions(lang, word) : [];
   if (options.length < 3) return meaning(ctx, word, onDone);
   const prompt = h('div', { class: 'prompt' }, h('p', { class: 'prompt-word script-word', lang: lang.code }, word.tr));
-  return choice(ctx, word, onDone, { kicker: tx('How is this read?'), prompt, label: (w) => readingLabel(lang, w), options });
+  return choice(ctx, word, onDone, { kicker: tx('How is this read?'), prompt, label: (w) => readingLabel(lang, w), options, asRead: true });
 }
 
 /**
@@ -352,7 +353,7 @@ export function stress(ctx, word, onDone) {
     h('p', { class: 'prompt-gloss', lang: ctx.lang.from, dir: 'auto' }, word.en));
   return choice(ctx, word, onDone, {
     // Arabic syllables are shown in transliteration, so they are not set in the Arabic font.
-    kicker: tx('Which syllable is stressed?'), prompt, cls: 'syllables', optionLang: scriptLang(item.syllables.join('')) || (ctx.lang.dir === 'rtl' ? null : ctx.lang.code),
+    kicker: tx('Which syllable is stressed?'), prompt, cls: 'syllables', asRead: true, optionLang: scriptLang(item.syllables.join('')) || (ctx.lang.dir === 'rtl' ? null : ctx.lang.code),
     // Knowing the word but not its stress is a slip, not a forgotten word: in a
     // review it comes back sooner (Hard) without starting again from the first step.
     wrong: HARD,
@@ -445,7 +446,7 @@ export function letters(ctx, word, onDone) {
     h('p', { class: 'prompt-gloss', lang: ctx.lang.from, dir: 'auto' }, word.en));
   const notes = ctx.lang.letterNotes?.(word) || [];
   return choice(ctx, word, onDone, {
-    kicker: tx('How is this read?'), prompt,
+    kicker: tx('How is this read?'), prompt, asRead: true,
     // The right reading stands for the entry itself: that is what choice() counts as right.
     options: shuffle([{ id: word.id, text: item.right }, ...shuffle(item.wrong).slice(0, 3).map((text, i) => ({ id: `${word.id}#${i}`, text }))]),
     label: (o) => o.text,

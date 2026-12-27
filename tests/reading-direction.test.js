@@ -49,6 +49,20 @@ test('a letter’s name in Latin letters says so in the letter quiz: as the ques
   assert.match(quiz, /as-label'\}`, \.\.\.\(read \|\| chosen\.native \? \{ lang: lang\.code \} : IN_ENGLISH\) \}/, 'the question');
   assert.match(quiz, /letter-option'\}`, \.\.\.\(read && !chosen\.native \? IN_ENGLISH : \{\}\) \}/, 'an answer');
   assert.match(quiz, /h\('span', IN_ENGLISH, x\.label\)/, 'the result');
+  // The sun letters: "ʿayn" and "ash-sh…" in the answers, after an answer and in the result.
+  const sun = read('js/views/sunquiz.js');
+  assert.match(sun, /h\('b', IN_ENGLISH, said\[kind\]\)/);
+  for (const name of ['q.name', 'x.name']) assert.ok(sun.includes(`h('span', IN_ENGLISH, ${name})`), name);
+  // я ю є: an Arabic reader saw the marks around “ya” on the wrong sides.
+  assert.match(read('js/views/iotated.js'), /h\('b', IN_ENGLISH, isTwo \? /);
+});
+
+test('answers that say how a word is read are not translated: the script, the stressed syllable, the tricky letters', () => {
+  const exercises = read('js/exercises.js');
+  assert.match(exercises, /class: 'option-label', dir: 'auto', translate: asRead \? 'no' : null \}/);
+  const kinds = exercises.split(/\nexport function /).filter((part) => /tx\('(How is this read\?|Which syllable is stressed\?)'\)/.test(part));
+  assert.deepEqual(kinds.map((part) => part.slice(0, part.indexOf('('))), ['script', 'stress', 'letters']);
+  for (const part of kinds) assert.match(part, /asRead: true/, part.slice(0, 20));
 });
 
 test('whatever is laid over the page brings its own direction', () => {

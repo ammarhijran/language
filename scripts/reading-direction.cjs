@@ -91,7 +91,6 @@ function lookAtLines(reader) {
       // A pronunciation, a transliteration, a name (translate: 'no'), the page a back link names and what the
       // learner typed are no words to translate.
       if (el.closest('.ipa, .respell, [class*="reading"], .rd-part, .syl, .kbd, .read-speaker, .spk-btn, .back-link, [translate="no"], option, input, textarea, script, style')) continue;
-      if (/practice\/(script|stress|letters)/.test(location.hash) && el.closest('.option')) continue; // answers in transliteration
       if (text.match(/[A-Za-z]{3,}/g).every((w) => NAMES.test(w))) continue;
       wrong.add(`still English in ${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, '.')}: ${text.slice(0, 80)}`);
     }
