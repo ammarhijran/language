@@ -356,11 +356,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
 - Every push to `main` redeploys the [web app](https://ammarhijran.github.io/language/),
-  including its [privacy policy](https://ammarhijran.github.io/language/privacy.html). The blanket
-  merge permission from 29 November no longer applies. Send a small pull request from a fresh branch
-  based on current `main`. Run the checks above, including the 320 px pass for layout changes.
-  Send the exact commit and results to the release coordinator. Only the coordinator merges, after
-  the Mac check passes and the owner approves the merge.
+  including its [privacy policy](https://ammarhijran.github.io/language/privacy.html). The owner's
+  25 December instruction is to get small, checked changes onto `main` the same day. Open a small
+  pull request from a fresh branch. Run the checks above, including the 320 px pass for layout
+  changes, and send the exact commit and results to the release coordinator for the Mac check.
+  The coordinator handles the merge. For PR 22 and other changes to what the public web app offers,
+  the coordinator first confirms the owner's approval.
   Confirm deployment from the Pages workflow and the published page.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
@@ -659,7 +660,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   or one notes push when a round of work ends (the stop hook still wants nothing uncommitted). On 27
   December it happened again, five notes-only pull requests in two hours: while App is mid-way through
   something, keep the news for the last report.
-- To avoid duplicate questions, the release coordinator asks about merges, releases, declarations, countries,
+- On 27 December the owner agreed to split questions after answering the age rating and EU
+  questions twice. The release coordinator asks about merges, releases, declarations, countries,
   ratings, store texts and publishing a policy. The app team asks about features, wording and
   lessons. Share the exact question and answer privately.
 - When an answer names no subject ("Accept all"), check which question it answers. Pass the

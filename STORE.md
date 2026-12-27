@@ -245,7 +245,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 
 ## 4. Shipping updates
 1. Raise the version with `npm version patch --no-git-tag-version` (or `minor`, `major`), and set both `MARKETING_VERSION` lines in `ios/App/App.xcodeproj/project.pbxproj` to the same number. Android builds, `scripts/ios-beta.sh` and the **iOS → TestFlight** workflow read it from `package.json`; the Xcode lines matter only when somebody builds in Xcode by hand. `npm test` fails while they differ. Once a version is approved, App Store Connect only accepts higher versions.
-2. Send the tested release changes for review in a pull request. The release coordinator confirms the owner's approval before merging into `main`, since the merge publishes the web app. Feature branch builds stay in Actions.
+2. Send the tested release changes for review in a pull request. The release coordinator confirms the owner's approval before merging changes to what the public web app offers. Every push to `main` publishes the website. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. Get the owner's approval for each closed test upload and separate approval for a production release. For a manual upload, use the approved `.aab` from the matching `main` run.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
