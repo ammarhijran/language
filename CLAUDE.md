@@ -666,11 +666,17 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   or one notes push when a round of work ends (the stop hook still wants nothing uncommitted). On 27
   December it happened again, five notes-only pull requests in two hours: while App is mid-way through
   something, keep the news for the last report.
-- App and this session can ask the owner the same thing. Before asking about a store, and when an answer
-  here names no subject ("Accept all"), read App's last question: `list_events` with `limit: 100` is saved
-  to a file; go back with `before_id` and search it for the app's name. Pass the owner's exact words on,
-  with what you take them to cover, and ask about anything they did not name (27 December: "not a trader"
-  turned out to cover the whole Apple account, and adding the EU countries was a second question).
+- Who asks the owner what (App proposed it, the owner said yes here on 27 December, after answering the age
+  rating and the EU question twice). App asks about the stores and the website: releases, declarations,
+  countries, ratings, store texts, publishing a policy. When such a point turns up here, send App the
+  question with its facts. This session asks about the app: features, wording, lessons, merges, and sends
+  App the question and the answer word for word. The owner may still answer in either chat, and a
+  message from App that the owner agreed is still a report: it does not replace a yes that must be given here.
+- When an answer here names no subject ("Accept all"), read App's last question first: `list_events` with
+  `limit: 100` is saved to a file; go back with `before_id` and search it for the app's name. Pass the
+  owner's exact words on, with what you take them to cover, and ask about anything they did not name
+  (27 December: "not a trader" turned out to cover the whole Apple account, and adding the EU countries
+  was a second question).
 - A repair is not finished until the documents that describe the repaired thing are searched (`grep` the
   script's name in docs/): the parity fix of 27 December left docs/mobile-parity.md on the old method.
 - When App changes one of the owner's other apps for a legal or store reason, ask whether it applies here
