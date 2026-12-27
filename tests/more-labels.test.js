@@ -80,6 +80,34 @@ test('each language file keeps the placeholders of its key, uses plain hyphens a
   }
 });
 
+// Quoted in a text, but words of a lesson and not the name of a button.
+const NOT_BUTTONS = new Set(['not', 'the', 'The', 'I …', 'In / at', 'in / at / on it', 'Is it a …?', 'to, towards', '=', ';']);
+
+test('a button that a text names is called so on the button itself, in every language', async () => {
+  // Until December 2026 "Copy the list" sent people to “Paste a list”, and the button said “Add several at once”.
+  const older = ['labels', 'readingLabels', 'shelfLabels'].flatMap((file) =>
+    [...readFileSync(new URL(`../js/${file}.js`, import.meta.url), 'utf8').matchAll(/^ {2}(?:'([^']+)'|(\w+)):/gm)].map((m) => m[1] || m[2]));
+  const keys = [...new Set([...keysInCode().keys(), ...(await keysInData()).keys(), ...older])];
+  const bare = (text) => text.replace(/^[^\p{L}\p{N}“]+/u, ''); // without the picture in front
+  let compared = 0;
+  for (const key of keys) {
+    for (const [, name] of key.matchAll(/“([^”{}]+)”/g)) {
+      if (NOT_BUTTONS.has(name)) continue;
+      const button = keys.find((k) => bare(k) === name) || keys.find((k) => bare(k).startsWith(name));
+      assert.ok(button, `no button or page is called “${name}”: ${key}`);
+      for (const from of MORE_LANGUAGES) {
+        useLabels(from); // the texts of the reader go by the language in use
+        const named = [...translationOf(key, from, tables[from]).matchAll(/[“«「]([^”»」]+)[”»」]/g)].map((m) => m[1].toLowerCase());
+        const label = translationOf(button, from, tables[from]).toLowerCase();
+        assert.ok(named.some((n) => label.includes(n)), `${from}: the text says ${named.join(', ')}, the button ${label}`);
+        compared++;
+      }
+    }
+  }
+  useLabels('en');
+  assert.ok(compared >= 40, `only ${compared} compared`);
+});
+
 test('no language file holds a text the app never asks for', async () => {
   const used = new Set([...keysInCode().keys(), ...(await keysInData()).keys()]);
   for (const from of MORE_LANGUAGES) {

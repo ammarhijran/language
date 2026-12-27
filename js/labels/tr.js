@@ -860,7 +860,7 @@ export default {
   'Learn all {0}': 'Tümünü öğren ({0})',
   'Learn the next {0}': 'Sonraki {0} kelimeyi öğren',
   'Open as a topic': 'Konu olarak aç',
-  'Copied {0} - paste them into a spreadsheet, or into “Paste a list” on another device': '{0} kelime kopyalandı. Bir hesap tablosuna veya başka bir cihazda “Birden fazla ekle” bölümüne yapıştır',
+  'Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device': '{0} kelime kopyalandı. Bir hesap tablosuna veya başka bir cihazda “Birden fazla ekle” bölümüne yapıştır',
   'With four or more words you can practise them on their own; until then they are mixed in with the course’s.': 'En az dört kelimen olunca onları ayrıca çalışabilirsin. O zamana kadar kurstaki kelimelerle karışık gelirler.',
   'Change {0}': 'Değiştir: {0}',
   'Delete {0}': 'Sil: {0}',

@@ -860,7 +860,7 @@ export default {
   'Learn all {0}': 'Вивчити всі ({0})',
   'Learn the next {0}': 'Вивчити наступні ({0})',
   'Open as a topic': 'Відкрити як тему',
-  'Copied {0} - paste them into a spreadsheet, or into “Paste a list” on another device': 'Скопійовано слів: {0}. Встав їх у таблицю або в поле «Додати кілька одразу» на іншому пристрої',
+  'Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device': 'Скопійовано слів: {0}. Встав їх у таблицю або в поле «Додати кілька одразу» на іншому пристрої',
   'With four or more words you can practise them on their own; until then they are mixed in with the course’s.': 'Коли слів буде чотири або більше, їх можна тренувати окремо. До того вони чергуються зі словами курсу.',
   'Change {0}': 'Змінити: {0}',
   'Delete {0}': 'Видалити: {0}',

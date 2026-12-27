@@ -19,8 +19,8 @@ test('the start screen: about a second, a short beat on ordinary starts, no extr
 });
 
 test('an iPhone does not enlarge the page when a field is tapped; on Android two fingers still can', () => {
-  // Seen on an iPhone simulator in December 2026: after one tap into the sync code field Settings and the tab Me
-  // were off the screen, and stayed there. No check in a desktop browser shows it.
+  // Measured on an iPhone simulator in December 2026: after one tap into the field for a sync code only 367 of the
+  // page's 402 points were on the screen, until the phone was turned. No check in a desktop browser shows it.
   const html = read('index.html');
   const [, content] = html.match(/<meta name="viewport" content="([^"]+)">/);
   assert.doesNotMatch(content, /maximum-scale|user-scalable/, 'the page itself forbids nobody to enlarge it');

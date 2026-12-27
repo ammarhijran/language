@@ -860,7 +860,7 @@ export default {
   'Learn all {0}': 'تعلّم الكل ({0})',
   'Learn the next {0}': 'تعلّم الكلمات التالية ({0})',
   'Open as a topic': 'افتحها كموضوع',
-  'Copied {0} - paste them into a spreadsheet, or into “Paste a list” on another device': 'تم نسخ {0}. ألصقها في جدول بيانات، أو في «أضف عدة كلمات دفعة واحدة» على جهاز آخر',
+  'Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device': 'تم نسخ {0}. ألصقها في جدول بيانات، أو في «أضف عدة كلمات دفعة واحدة» على جهاز آخر',
   'With four or more words you can practise them on their own; until then they are mixed in with the course’s.': 'عندما يصبح لديك أربع كلمات أو أكثر، يمكنك التدرّب عليها وحدها. وحتى ذلك الحين تظهر ضمن كلمات المقرر.',
   'Change {0}': 'عدّل {0}',
   'Delete {0}': 'احذف {0}',

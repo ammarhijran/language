@@ -860,7 +860,7 @@ export default {
   'Learn all {0}': '{0}語すべてを学ぶ',
   'Learn the next {0}': '次の{0}語を学ぶ',
   'Open as a topic': 'トピックとして開く',
-  'Copied {0} - paste them into a spreadsheet, or into “Paste a list” on another device': '{0}語をコピーしました。表計算ソフト、または別の端末の「まとめて追加」に貼り付けてください',
+  'Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device': '{0}語をコピーしました。表計算ソフト、または別の端末の「まとめて追加」に貼り付けてください',
   'With four or more words you can practise them on their own; until then they are mixed in with the course’s.': '4語以上になると、自分の単語だけで練習できます。それまではコースの単語に混ざって出題されます。',
   'Change {0}': '「{0}」を編集',
   'Delete {0}': '「{0}」を削除',

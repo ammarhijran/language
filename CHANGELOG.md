@@ -15,9 +15,9 @@
 - Backup and word list files carry the name Verbuzo. Older files still open, and Erase all data still finds them.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
 - Example words on Speak > Sounds are explained in the language you speak where the course has them.
-- iPhone and iPad: tapping a field no longer enlarges the page. It stayed enlarged, with Settings, the tab Me and the end of every line off the screen.
+- iPhone and iPad: tapping a field no longer enlarges the page. After a tap into the field for a sync code it stayed a tenth larger, with its right edge off the screen, until the phone was turned.
 - Sync: the hint for the other device names Me, where the page is, instead of Settings.
-- Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, and a button that is off no longer lets the list shine through.
+- Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27
 
@@ -127,7 +127,7 @@ The first public version: iPhone and iPad build 7 (63fb31c) and Android build 51
 - **Search → My words:** when a search finds no word, “Add it to My words” is one tap away - with the word filled in when you typed it in the language’s own script.
 - **Go on by itself after a right answer** (Settings → Lessons; off by default): in multiple-choice questions, a right answer moves on to the next question once the word has been said - one tap a question instead of two. A wrong answer always waits for you.
 - **Review ahead** (the Review screen, when nothing is due): the words that come up by the end of tomorrow can be reviewed today - for the evening before a day without time. They are scheduled from today, like any review.
-- **Copy My words** (My words → “Copy the list”): all your own words as text, one a line - word, meaning, reading, note. It pastes into a spreadsheet as columns, and into “Paste a list” on another device as the same words.
+- **Copy My words** (My words → “Copy the list”): all your own words as text, one a line - word, meaning, reading, note. It pastes into a spreadsheet as columns, and into “Add several at once” on another device as the same words.
 - **Sleep timer** (Read & Listen, in a text’s player bar): ⏱ 10, 20, 30 or 60 minutes - when the time is up, playing stops, and Keep playing does not go on to the next text. The timer carries on from text to text and shows the minutes left.
 - **Speed in the reader** (Read & Listen, in a text’s player bar): the voice’s speed can be changed while listening - 0.6× to 1.1× - and the next line is read with it. It is the same speaking speed as in Settings → Audio.
 - **Two more word-list filters** (Progress → Word list): “Missed before”, the words you have got wrong in reviews with the most-missed first, and “With a note of mine”.

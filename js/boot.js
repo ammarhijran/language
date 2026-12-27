@@ -8,10 +8,11 @@ import { isNative } from './native.js';
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
 
 /**
- * An iPhone enlarges the page when a field with letters under 16 px is tapped (most of ours have 14), and
- * leaves it so: Settings, the tab Me and the end of every line were off the screen. A largest scale of 1
- * stops that. On the website two fingers still enlarge the page: Safari does not keep them to the limit.
- * Android does, and enlarges nothing by itself, so its page is left alone.
+ * An iPhone enlarges the page when a field with letters under 16 px is tapped, until they have 16, and
+ * leaves it so until the phone is turned: by 9.5 percent for a sync code, by 1.5 for a word of one's own
+ * (measured in 1.0.0 on 402 points). The right edge of every page was then off the screen. A largest scale
+ * of 1 stops that. On the website two fingers still enlarge the page: Safari does not keep them to the
+ * limit. Android does, and enlarges nothing by itself, so its page is left alone.
  */
 export function keepPageSize(meta, system = platform()) {
   if (system === 'ios' && meta && !/maximum-scale/.test(meta.content)) meta.content += ', maximum-scale=1';
