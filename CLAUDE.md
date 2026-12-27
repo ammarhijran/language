@@ -480,6 +480,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   broke the script on main (duplicate `chooseLanguage`); it was restored to the reminder-piece
   version with a fake microphone that matches the new recorder (an enabled track, some audio)
   and a `mock.foreground()` before tapping again after a background.
+- A check that fails only on App's Mac may be the browser version. Playwright's number (1223) maps to a
+  Chromium version in `browsers.json` of the matching `playwright-core` package; the same build is at
+  `storage.googleapis.com/chrome-for-testing-public/<version>/linux64/` (reachable here). Unpack it in
+  the scratchpad and pass it as `SMOKE_CHROMIUM`. Chromium 148 forgets `navigator.onLine` on an offline
+  reload; 159 does not.
 - `npm run parity`'s byte-for-byte screenshot pairs were flaky until 21 December (`offline-audio`,
   `learn`); Chromium now runs with `--disable-partial-raster` (from Codex's review branch) and
   all 15 pairs matched. If a pair differs again, judge by the functional lines first. The
@@ -726,14 +731,12 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 ## Next pieces (no decision needed; one small pull request each)
 
-App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 3 match the code as read here; 2 and
-the leftover server are App's findings. Start each with a failing test. (Silence on iPhone and backups
-with unreadable rows, from the same list, are done: `progressFaults` in `sync.js` counts what a
+App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 2 match the code as read here; the
+leftover server is App's finding. Start each with a failing test. (From the same list, done: parity's
+offline reload, 27 December; silence on iPhone; and backups with unreadable rows: `progressFaults` in `sync.js` counts what a
 restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
 
 1. "I already use Verbuzo on another device", then going back, marks setup as done
    (`js/views/welcome.js`). Fixed on PR 7: do it here only if that is not going to be merged.
-2. `scripts/mobile-parity.cjs`: with Chromium 1223 `navigator.onLine` is true again after an offline
-   reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
-3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
+2. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
