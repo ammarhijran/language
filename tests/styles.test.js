@@ -473,6 +473,14 @@ test('language cards follow the text size, so a long name stays inside its card'
   assert.equal(prop('.lang-names', 'grid-column'), '1 / -1');
 });
 
+test('a row on Home with a long heading wraps instead of pushing its arrow off the screen', () => {
+  // "Travelling soon?" is "Yakında yolculuk mu var?" in Turkish: at 320px with extra large text the row was
+  // 25px wider than the screen (npm run words -- en found it once the interface was translated).
+  assert.equal(prop('.up-next', 'flex-wrap'), 'wrap');
+  assert.equal(prop('.up-next .kicker', 'flex'), '0 1 auto');
+  assert.match(prop('.up-next-name', 'flex') || '', /^1 1 \d+rem$/);
+});
+
 test('a long word of the learner’s language is not cut on Practice or in a link card', () => {
   // "Тренування слуху" was cut in the row of four Speak tiles at 375 and 390px: practice.js marks a row
   // whose names hold a word of ten letters or more, and that row goes two by two on a phone.
