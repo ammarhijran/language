@@ -260,7 +260,8 @@ async function walk(browser, lang, pack, texts) {
   await open('learn/my-words', { selector: '.exercise' });
   await open('learn/g/words', { selector: '.own-link' });
   await open('mywords', { selector: '.own-words li' });
-  await page.click('.own-words button[aria-label^="Delete"]');
+  // The button that deletes the word: found by its place, since its label is in the reader's language.
+  await page.click('.own-words li button.icon-btn');
   if (await page.locator('.own-words li').count()) problems.push(`${lang} my words: the word was not deleted`);
 
   // Read & Listen: a glossary word that is not in the course can be added to My words.

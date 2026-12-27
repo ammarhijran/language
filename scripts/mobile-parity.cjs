@@ -321,6 +321,17 @@ async function check(browser, os) {
     await p.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await p.locator('#view').innerText(), /something went wrong|page not found/i);
   };
+  // One sentence of Settings > Audio differs on purpose: the iPhone app names only Apple. Check each
+  // phone's own, then give both the same words, so that every other pixel of a pair is still compared.
+  // (The Arabic audio pair came with the five courses, the sentence with 1.0.0: together they differed.)
+  const sameProviderWords = async () => {
+    const provider = p.locator('.hint', { hasText: 'Speech recognition depends on' });
+    const wording = await provider.textContent();
+    if (os === 'ios') assert.match(wording, /Your iPhone or iPad may send audio to Apple for transcription\.$/);
+    else assert.match(wording, /may send audio to Google, Apple or your browser provider for transcription\.$/);
+    await provider.evaluate((el) => { el.textContent = 'Speech recognition depends on the language and connection.'; });
+  };
+
   const shot = async (name, compare = false) => {
     await p.evaluate(() => document.fonts.ready);
     // Learn draws the trail in an animation frame after ResizeObserver.
@@ -537,6 +548,7 @@ async function check(browser, os) {
     await p.locator('.lang-pill [lang=ar]').waitFor();
     await go('settings/audio');
     await p.waitForFunction(() => document.querySelector('#voice-eg')?.value === 'eg2');
+    await sameProviderWords();
     await shot('arabic-audio', true);
     await chooseLanguage('tr');
     await go('phrases/saved');
@@ -558,13 +570,7 @@ async function check(browser, os) {
     await go('settings/audio');
     await setOffline(true);
     await p.getByText(/Saved voice unavailable/).waitFor();
-    // One sentence differs on purpose: the iPhone app names only Apple. Check each phone's own, then
-    // give both the same words, so that every other pixel of the pair is still compared.
-    const provider = p.locator('.hint', { hasText: 'Speech recognition depends on' });
-    const wording = await provider.textContent();
-    if (os === 'ios') assert.match(wording, /Your iPhone or iPad may send audio to Apple for transcription\.$/);
-    else assert.match(wording, /may send audio to Google, Apple or your browser provider for transcription\.$/);
-    await provider.evaluate((el) => { el.textContent = 'Speech recognition depends on the language and connection.'; });
+    await sameProviderWords();
     await shot('offline-audio', true);
     await setOffline(false);
     await go('settings/reminder');
