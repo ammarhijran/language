@@ -29,7 +29,7 @@ To make the pictures again after changing the app, start the workflow **Store pi
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
-The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The four-course screenshots stay until the owner decides on new ones.
+The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The seven pictures that name the languages (the first of each set, and the feature graphic) were made again on 27 December; the other 42 still match the app. The stores show the four-course ones until the owner has said yes to the new ones.
 
 ---
 

@@ -15,7 +15,7 @@ const pngs = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.
 /** In the page: the share of a pair's pixels that differ by more than a shade, at the size of the sheet. */
 function compare() {
   for (const pair of document.querySelectorAll('.pair')) {
-    const [a, b] = pair.querySelectorAll('img');
+    const [a, b] = ['before', 'after'].map((side) => pair.querySelector(`img.${side}`));
     const note = pair.querySelector('.note');
     if (!a || !b) { note.textContent = a ? 'gone' : 'new'; continue; }
     const read = (img) => {
@@ -36,11 +36,11 @@ function compare() {
 async function sheet(browser, name, before, after, out) {
   const files = [...new Set([...pngs(before), ...pngs(after)])].sort();
   if (!files.length) return;
-  const image = (file) => { const src = data(file); return src ? `<img src="${src}">` : '<i></i>'; };
+  const image = (side, file) => { const src = data(file); return src ? `<img class="${side}" src="${src}">` : '<i></i>'; };
   const page = await browser.newPage({ viewport: { width: files.length * (WIDTH + 16) + 16, height: 800 } });
   await page.setContent(`<!doctype html><style>body{margin:0;padding:8px;display:flex;background:#fff;font:15px sans-serif}
       .pair{width:${WIDTH}px;margin:8px}img{width:100%;display:block;margin:6px 0}i{display:block;height:40px}</style>
-    ${files.map((f) => `<div class="pair"><b>${f.replace('.png', '')}</b>${image(path.join(before, f))}${image(path.join(after, f))}<span class="note"></span></div>`).join('')}`);
+    ${files.map((f) => `<div class="pair"><b>${f.replace('.png', '')}</b>${image('before', path.join(before, f))}${image('after', path.join(after, f))}<span class="note"></span></div>`).join('')}`);
   await page.evaluate(compare);
   await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: true });
   const notes = await page.$$eval('.pair', (pairs) => pairs.map((p) => `  ${p.querySelector('b').textContent}: ${p.querySelector('.note').textContent}`));
