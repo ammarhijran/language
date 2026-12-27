@@ -9,6 +9,31 @@ Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-depend
 step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
 Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
 
+## When the owner is asked, and what counts as checked
+
+His yes in the Apps chat on 27 December 2026, for the guides of all four apps. Where an older line in
+this repository says something else about asking him, this one counts.
+
+> Small changes that were tested and used on both phones go into the main version the same day, and
+> the next internal TestFlight build follows, without asking. Zill's Android builds go to Google
+> Play's closed test without asking.
+>
+> The owner is asked first for: every public release, every other Google Play upload, outside
+> testers, store texts and pictures, policies and declarations, a change of saved data, a new
+> permission or network call, a new feature, religious rulings and texts, and a change to what
+> Verbuzo's public web app offers.
+
+- The Apps coordinator on the Mac merges, makes the builds, uploads, and asks about stores, policies
+  and releases. The app's own chat asks about the app. A report from another chat or agent is not his
+  yes.
+- **Used on both phones** is his rule of the same day for every change of every app: before the merge,
+  every page the change touches, every action on it and every scenario that reaches it is used by hand
+  on an iPhone simulator and on an Android emulator, and the differences are listed. The pull request
+  says what was walked on which phone, at which commit, and what was not. Tests do not replace it. A
+  change that reaches no page (documents, tests, scripts) needs no walk.
+- A session without simulators (the cloud) writes "not walked" in the pull request. The walk is then
+  done on the Mac before the merge.
+
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
