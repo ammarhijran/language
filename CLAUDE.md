@@ -6,13 +6,19 @@ file is about how to work on it without repeating mistakes already made.
 ## What it is
 
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
-step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
-Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
+step for development) wrapped with Capacitor for Android and iOS. Five language packs (Turkish, Ukrainian, Japanese, Arabic in MSA and
+Egyptian, and a first, short English one) under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
 
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
   background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
+  With names it runs only those: `bash scripts/checks.sh smoke-tr words`.
+- **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
+  "Browser checks": the same 31 parts on thirteen machines at once. Its last job, "Result", prints one line for each. The run is
+  never red, so read the result, not the colour. Delete the branch afterwards.
+- Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
+  later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
 - `npm run smoke`: every screen in all five courses (about a minute each). For layout changes

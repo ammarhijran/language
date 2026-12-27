@@ -9,7 +9,7 @@
 - English is a first, short course: 344 words and phrases in 27 topics, 16 grammar lessons and nine readings.
 - Example sentences are in the language you speak too: 11,550 sentences, each translated from the course's own sentence, so that a polite sentence stays polite.
 - Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage are still in English. Each says so in one line.
-- Sync and backup: both devices need this version. Version 1.0.0 refuses a backup that holds the English course.
+- Sync and backup: both devices need this version. Version 1.0.0 refuses a backup whose chosen course is English, and it takes English words from a code or another backup without showing them.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27
