@@ -364,8 +364,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
   Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
   app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
-  (already registered), SKU `lisan`; since 26 December version 1.0.0 is
-  in review (next point). The widget ID
+  (already registered), SKU `lisan`; version 1.0.0 is live since 27
+  December (next point). The widget ID
   `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
   an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
   `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
@@ -375,9 +375,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   iPhone apps for everybody. App builds, submits and answers the forms; this session prepares the
   repository. `scripts/ios-beta.sh upload-store N` makes a build Apple accepts for review (`upload` is
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
-  (63fb31c) was submitted on 26 December, 01:00 on the Mac's clock, and waits for review; it releases by
-  itself, in 147 countries (not the EU or mainland China). What was entered: STORE.md 3.3. Apple's
-  verdict comes from App. If Apple rejects it, fix only what it names and take build 8.
+  (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
+  on the Mac's clock, in 147 countries (not the EU or mainland China). What was entered: STORE.md 3.3.
+  Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
+  needs a higher version as well as build 8 ("Next pieces" 4 names the places). The app now has public users: every
+  change to saved data must open what 1.0.0 (63fb31c) wrote.
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -678,14 +680,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
    build 1 or 2 on an iPhone. Builds 3 to 6 are in internal TestFlight since 25 December;
-   6 is the one to try, with docs/IOS-BETA.md (7, the App Store build, differs only in two sentences and
-   goes public by itself once Apple approves). Never tried anywhere: Control Centre right after
+   the App Store version (build 7) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: both stores are reviewing (27 December). On Play: the content rating
+6. Store launch: the App Store version is live; Google is reviewing 515 (27 December). On Play: the content rating
    (STORE.md 3.4 lists the words) and whether the EU stays in while the trader question is open (item 11).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
@@ -730,3 +731,6 @@ restore leaves out, `prepareRestore` returns it as `leftOut`, and the import que
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
+4. The next version number: 1.0.0 is written in `package.json`, `scripts/ios-beta.sh` (`version=`), twice
+   in the Xcode project (`MARKETING_VERSION`) and in `tests/ios-beta.test.js`. Let the script read
+   `package.json`, and add a test that all of them agree, before the first iPhone build after 1.0.0.

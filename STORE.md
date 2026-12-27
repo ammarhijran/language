@@ -1,6 +1,6 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-Verbuzo has been submitted to both stores (where things stand is below). This file holds what was entered, why, and what to check before the next version. iPhone builds are made as described in [TestFlight on a Mac](docs/IOS-BETA.md).
+Verbuzo is live in the App Store and in Google's review for production (where things stand is below). This file holds what was entered, why, and what to check before the next version. iPhone builds are made as described in [TestFlight on a Mac](docs/IOS-BETA.md).
 
 | Prepared | Where |
 | --- | --- |
@@ -25,7 +25,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 **Where things stand (27 December 2026):**
 
 - **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. The owner agreed to the corrected full description from `store/listing.md` (Play has the text from before 25 December); App enters it once this review is over. To settle on Play: the content rating (2.3) and the EU trader question, which the App Store release left out by skipping those countries.
-- **App Store:** version 1.0.0 (build 7) was submitted on 26 December and goes public by itself once Apple approves it (3.3). Internal TestFlight has builds 1 to 7.
+- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), in 147 countries (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -130,7 +130,7 @@ The release coordinator reported an active Apple Developer membership and the fo
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | 1.0.0 (build 7), submitted on 26 December 2026 |
+| Version | 1.0.0 (build 7), live since 27 December 2026. The next one needs a higher version and build 8 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
@@ -171,7 +171,7 @@ Internal testing and public submission are separate. An internal-only build cann
 | App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
 | Copyright | Enter the actual rights holder and year. |
 
-**Submitted on 26 December 2026, 01:00 (UTC+3): version 1.0.0, build 7, "Waiting for Review".** The owner asked for it in App's chat on 25 December: launch the iPhone apps "on production to be available to download for everybody". Built from main 63fb31c5. As reported by App, which entered it:
+**Version 1.0.0, build 7: submitted on 26 December 2026, 01:00 (UTC+3), approved without changes and live since 27 December, 04:25.** The owner asked for it in App's chat on 25 December: launch the iPhone apps "on production to be available to download for everybody". Built from main 63fb31c5. As reported by App, which entered it:
 
 | Field | Entered |
 | --- | --- |
@@ -182,7 +182,7 @@ Internal testing and public submission are separate. An internal-only build cann
 | Age rating, privacy, content rights | 13+; Data Not Collected, published; no third-party content |
 | Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
 
-Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. The version is locked while it is in review.
+Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. Pictures change only with a new version.
 
 ### 3.4 Answers for App Store Connect
 
@@ -235,7 +235,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 
 **Only the owner can say:** the copyright name; the App Review contact; whether they are a trader under the EU Digital Services Act (Apple needs the answer to sell in the EU, and a trader's contact details are shown publicly); and any country to leave out.
 
-**Known gaps to weigh before release:** the microphone, scoring, voices and phone interruptions have not been checked on a real iPhone, and no native speaker has reviewed the lessons. The listing and Settings > About the lessons say the second.
+**Known gaps, open when 1.0.0 went live:** the microphone, scoring, voices and phone interruptions have not been checked on a real iPhone, and no native speaker has reviewed the lessons. The listing and Settings > About the lessons say the second.
 
 ---
 
