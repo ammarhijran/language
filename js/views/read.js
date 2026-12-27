@@ -1,6 +1,6 @@
 import { tx, fill } from '../moreLabels.js';
 import { readingLabel as tr } from '../readingLabels.js';
-import { IN_ENGLISH, countOf, xpGain } from '../labels.js';
+import { IN_ENGLISH, countOf, percent, xpGain } from '../labels.js';
 import { languageLabels } from './language.js';
 // Read & Listen: graded dialogues, stories, everyday texts, speeches, proverbs and tongue twisters.
 //   #/read                         the list, with level and kind filters
@@ -52,7 +52,7 @@ function glyph(name, size = 20) {
 const reduceMotion = motionOff;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const href = (...parts) => `#/read/${parts.map((p) => encodeURIComponent(p)).join('/')}`;
-const pct = (x) => `${Math.round(x * 100)}%`;
+const pct = (x) => percent(Math.round(x * 100));
 const textAttrs = (lang) => ({ lang: lang.code, dir: lang.dir });
 
 /**

@@ -4,7 +4,7 @@ import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
 import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet, englishForNow } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
 import { rich } from './grammar.js';
-import { soundWords } from '../sounddrill.js';
+import { exampleMeaning, soundWords } from '../sounddrill.js';
 import letterQuiz from './letterquiz.js';
 import sunQuiz from './sunquiz.js';
 import harmony from './harmony.js';
@@ -166,9 +166,11 @@ function sounds(ctx) {
     return h('article', { class: 'card tip' },
       h('h2', IN_ENGLISH, rich(t.title, lang.code), t.ipa ? h('span', { class: 'ipa' }, ` /${t.ipa}/`) : null),
       h('p', IN_ENGLISH, rich(t.body, lang.code)),
-      h('div', { class: 'chip-row' }, t.examples.map(([w, en]) =>
-        h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w, { slow: true }) },
-          icon('volume', 14), h('b', { lang: lang.code }, w), h('span', IN_ENGLISH, en)))),
+      h('div', { class: 'chip-row' }, t.examples.map(([w, en]) => {
+        const own = exampleMeaning(lang, w);
+        return h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w, { slow: true }) },
+          icon('volume', 14), h('b', { lang: lang.code }, w), h('span', own ? { lang: lang.from, dir: 'auto' } : IN_ENGLISH, own || en));
+      })),
       words.length >= 4
         ? h('a', { class: 'btn small tip-drill', href: wordsDrillHref(words) }, icon('mic', 16), tx('Practise this sound · {0} words', words.length))
         : null,

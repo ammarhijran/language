@@ -1,6 +1,6 @@
 import { tx, fill, courseName } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
-import { label as uiText, speakerAttrs, IN_ENGLISH, countOf } from './labels.js';
+import { label as uiText, speakerAttrs, IN_ENGLISH, countOf, percent } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
@@ -224,6 +224,7 @@ export function sayLater(ctx, target, ms = 300) {
 /** A listening question needs a completed word before either a tap or a shortcut can answer it. */
 export function quizAudio(ctx, target, buttons, prompt, leave, delay = 0) {
   const question = prompt.textContent;
+  leave.classList.add('leave-question'); // on a line of its own under the sentence
   let attempt = 0, timer;
   let ready = false, answered = false, closed = false;
 
@@ -369,7 +370,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     result.className = `speak-result ${fb.cls}`;
     set(result, 
       h('div', { class: 'score-row' },
-        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, `${pct}%`)),
+        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, percent(pct))),
         h('div', null,
           h('p', { class: 'score-title' }, praiseLine(lang, fb.title)),
           h('p', { class: 'heard' }, fill(tx('Heard: “{0}”'), h('bdi', { lang: lang.code }, scored.raw || '…'))),
@@ -903,7 +904,7 @@ export function showMode(ctx, words, start = 0) {
   const opener = document.activeElement;
   let i = Math.max(0, Math.min(start, words.length - 1));
   let flipped = false;
-  const box = h('div', { class: 'show-mode', lang: lang.from, role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
+  const box = h('div', { class: 'show-mode', ...speakerAttrs(lang.from), role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
 
   function close() {
     if (!box.isConnected) return;
@@ -913,6 +914,7 @@ export function showMode(ctx, words, start = 0) {
     ctx.speech?.cancelSpeech?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
+  const ahead = speakerAttrs(lang.from).dir === 'rtl' ? -1 : 1; // the next one lies to the left for who reads Arabic
   const step = (d) => {
     if (words.length < 2) return;
     i = (i + d + words.length) % words.length;
@@ -969,7 +971,7 @@ export function showMode(ctx, words, start = 0) {
       if (e.target.matches?.('input, select, textarea')) return;
       e.preventDefault();
       e.stopPropagation();
-      step(e.key === 'ArrowRight' ? 1 : -1);
+      step(e.key === 'ArrowRight' ? ahead : -ahead);
       return;
     }
     if (e.key === 'Tab') {
@@ -990,7 +992,7 @@ export function showMode(ctx, words, start = 0) {
     if (x0 == null) return;
     const dx = e.clientX - x0;
     x0 = null;
-    if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60) step(dx < 0 ? ahead : -ahead);
   });
 
   paint();

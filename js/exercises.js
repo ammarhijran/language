@@ -1,6 +1,6 @@
 import { englishForNow } from './components.js';
 import { tx, fill, courseName } from './moreLabels.js';
-import { label as uiText, IN_ENGLISH, countOf } from './labels.js';
+import { label as uiText, IN_ENGLISH, countOf, percent } from './labels.js';
 // Exercise types. Each takes (ctx, word, onDone, meta) and returns an element.
 // onDone receives { correct, rating } (rating uses the SRS scale) or { skipped: true }.
 // 'build' (the sentence builder) takes its sentence from meta.sentence, or builds one from the phrase.
@@ -647,8 +647,8 @@ export function speak(ctx, word, onDone) {
       cont.disabled = false;
       const r = rate();
       const [tone, text] = r === GOOD ? ['good', tx('Well said!')] : r === HARD ? ['warn', tx('Almost there')] : ['bad', tx('Not yet - try again')];
-      const percent = `${Math.round(best * 100)}%`;
-      const score = attempts > 1 ? tx('best {0}', percent) : percent;
+      const reached = percent(Math.round(best * 100));
+      const score = attempts > 1 ? tx('best {0}', reached) : reached;
       bar.className = `answer-sheet ${tone}`;
       set(verdict, icon(r === AGAIN ? 'x' : 'check', 18), h('span', null, text, ' ', h('small', null, `· ${score}`)));
       verdict.hidden = false;

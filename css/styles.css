@@ -371,7 +371,8 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 .actions.split > * { flex: 1; }
 .actions.sticky {
   position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
-  padding-top: .5rem; background: linear-gradient(transparent, var(--bg) 40%);
+  /* Solid from where the button begins: a button that is off lets through what lies under it. */
+  padding-top: .5rem; background: linear-gradient(transparent, var(--bg) .5rem);
 }
 .button-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 
@@ -850,13 +851,16 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .pill.selected { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .pill:disabled { opacity: .45; cursor: not-allowed; }
 
+/* "Skip this letter", when a word would not play: under the sentence, not in it */
+.leave-question { display: flex; width: max-content; max-width: 100%; margin: var(--sp-2) auto 0; }
+
 /* Pronunciation lab */
 .tabs {
   display: flex; gap: var(--sp-1); padding: var(--sp-1); background: var(--surface-2); border-radius: var(--r-md);
   overflow-x: auto; scrollbar-width: none;
 }
 .tabs a {
-  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: var(--tap);
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .35em; min-height: var(--tap);
   white-space: nowrap; text-align: center; padding: 0 var(--sp-2); border-radius: var(--r-sm);
   color: var(--muted); text-decoration: none; font-weight: 600; font-size: var(--fs-sm);
 }

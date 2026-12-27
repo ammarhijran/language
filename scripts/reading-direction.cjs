@@ -104,6 +104,12 @@ function wrongRows(dir) {
   for (const [selector, want] of Object.entries(need)) {
     for (const row of document.querySelectorAll(selector)) if (getComputedStyle(row).direction !== want) out.push(`${selector} runs ${getComputedStyle(row).direction}`);
   }
+  // An arrow points along the lines of the place it stands in. The groups of Settings turn theirs up and down.
+  for (const svg of document.querySelectorAll('.icon.flips > svg')) {
+    if (!svg.getClientRects().length || svg.closest('.set-group > summary')) continue;
+    const turned = new DOMMatrix(getComputedStyle(svg).transform).a < 0;
+    if (turned !== (getComputedStyle(svg.parentElement).direction === 'rtl')) out.push(`an arrow points against the lines: ${svg.closest('button, a')?.className || 'no button'}`);
+  }
   return out;
 }
 
@@ -145,7 +151,7 @@ async function walk(browser, course, reader) {
     await page.waitForTimeout(260);
     await look(route || 'home');
     // A sheet, an answer or the back of a card shows more of the course.
-    for (const selector of ['.gloss', '.read-gloss-item', '.medal', '.letter', '.flashcard', '.option', '.intro-actions .btn', '#show-answer']) {
+    for (const selector of ['.gloss', '.read-gloss-item', '.medal', '.letter', '.flashcard', '.option', '.intro-actions .btn', '#show-answer', '.show-btn']) {
       const el = page.locator(selector).first();
       if (await el.count() && await el.isVisible().catch(() => false) && await el.isEnabled().catch(() => false)) {
         await el.click({ timeout: 1500 }).catch(() => {});

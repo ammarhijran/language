@@ -1,5 +1,5 @@
 import { tx, txn, lower, dateLocale } from '../moreLabels.js';
-import { label as uiText } from '../labels.js';
+import { label as uiText, percent } from '../labels.js';
 import { shelfLabels } from '../shelfLabels.js';
 import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
@@ -53,7 +53,7 @@ export default function review(ctx, mode) {
       return h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === n ? '🏆' : '💪'),
         h('h2', null, tx('Review complete')),
-        h('p', { class: 'big-number' }, `${n ? Math.round((right / n) * 100) : 0}%`),
+        h('p', { class: 'big-number' }, percent(n ? Math.round((right / n) * 100) : 0)),
         h('p', { class: 'muted' }, tx('{0} of {1} right on the first try.', right, n), ' ', txn(comingUp, '{0} word due by tomorrow.', '{0} words due by tomorrow.')),
         h('div', { class: 'actions stack' },
           dueWords(ctx).length
