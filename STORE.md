@@ -24,8 +24,8 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 **Where things stand (27 December 2026):**
 
-- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is in review. They also agreed to answer the content rating questions again (2.3); App shows them the new rating before sending it. To settle on Play: the EU trader question, which the App Store release left out by skipping those countries.
-- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), in 147 countries (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; by 11:10 (UTC+3) it no longer stood among the changes in review, so it seems published. The new content rating (2.3) was sent for review the same day. App found no EU trader question in the console.
+- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -92,7 +92,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    | Privacy policy | your privacy URL (step 1.4) |
    | Ads | No, my app does not contain ads |
    | App access | All functionality is available without special access |
-   | Content rating | Category Education. Answered **No** to everything in November (Everyone / PEGI 3). Check it again: the lessons mention alcohol and smoking (the words are in 3.4), so a question about references to them is a **Yes** |
+   | Content rating | Answered again on 27 December 2026 (in review), because the November form said **No** to everything. Category "All Other App Types". **Yes** to: content that matters for a rating; violence, only against non-humans, fantastical and only referred to (the ogres in Momotaro); minor profanities, rarely (the notes on mild insults); references to medical drugs (the pharmacy phrases), alcohol and tobacco, each rarely (the words are in 3.4); a news or educational product. Everything else **No**. Ratings: Everyone (North America), PEGI 3, all ages (Brazil), USK 6+ (Germany, 0 before), 3+ elsewhere. The owner saw them and agreed to IARC's terms |
    | Target audience | **13 and over** is simplest. Including under-13s opts you into the Families policy, which needs extra review. |
    | Data safety | Collects data: **Yes** (one type, below). Shares data: **No**. See the note below. |
    | Government / financial / health apps | No / none / no |
@@ -178,7 +178,7 @@ Internal testing and public submission are separate. An internal-only build cann
 | Texts and review notes | As in `store/listing.md` at that commit; the four long ones compared by checksum |
 | Category | Education, second Reference |
 | Price and release | Free; released by itself after approval |
-| Countries | 147: all except the 27 EU countries (until the owner answers the trader question below) and mainland China (extra filings). Mac and Vision Pro off |
+| Countries | 174: all except mainland China (extra filings). The 27 EU countries were left out at first and added on 27 December, on the owner's word; Apple says their pages can take up to 24 hours. Mac and Vision Pro off |
 | Age rating, privacy, content rights | 13+; Data Not Collected, published; no third-party content |
 | Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
 
@@ -233,7 +233,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 
 **Content rights: no third-party content.** The lessons, dialogues, speeches and stories were written for Verbuzo with AI help. Proverbs and tongue twisters are traditional. Eight texts retell folk tales in simple words (Nasreddin Hoca, Keloğlan, The Mitten, Kolobok, Momotaro, Urashima Taro, Juha, Ali Baba). They have not been compared with published versions. The Inter font is under the SIL Open Font License, whose text ships with it. The human recordings and voice clips in `scripts/voice-samples/` are not in the app.
 
-**Only the owner can say:** the copyright name; the App Review contact; whether they are a trader under the EU Digital Services Act (Apple needs the answer to sell in the EU, and a trader's contact details are shown publicly); and any country to leave out.
+**Only the owner can say:** the copyright name; the App Review contact; whether they are a trader under the EU Digital Services Act; and any country to leave out. On 27 December 2026 the owner said "I am not a trader". App saved Apple's option "I'm not a trader under the DSA or I don't plan to distribute in the EU", which is one answer for the whole Apple account. Verbuzo is free, with no ads or purchases: ask again before any app on the account earns money.
 
 **Known gaps, open when 1.0.0 went live:** the microphone, scoring, voices and phone interruptions have not been checked on a real iPhone, and no native speaker has reviewed the lessons. The listing and Settings > About the lessons say the second.
 
