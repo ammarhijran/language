@@ -654,7 +654,7 @@ async function check(browser, os) {
     // after the same navigation. Keep every pixel in the comparison below.
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
-    console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'network really cut when offline');
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

@@ -353,17 +353,13 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   download artifacts (`gh api .../artifacts/<id>/zip` redirects to a blob storage host the proxy
   refuses), so App computes the .aab's own SHA-256 after unzipping. A docs-only push makes no
   bundle on an existing branch. Look for an APK in the Actions artifacts.
-- iOS (as of 12 December 2026): the owner's Apple Developer membership is active (individual,
-  9 December) and App Store Connect is open. The owner's App Store order is Zill, Verbuzo,
-  Finance Tracker, Forge. On the owner's word ("Yes, set them up", 12 December) App made the
-  app record: "Verbuzo: Speak & Learn", iOS, English (U.S.), bundle `com.ammarmahdi.lisan`
-  (already registered), SKU `lisan`; version 1.0.0 is live since 27
-  December (next point). The widget ID
-  `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Still the owner's steps:
-  an App Store Connect API key (App Manager) and the four repo secrets (`APPLE_TEAM_ID`,
-  `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`). Do not
-  run `.github/workflows/ios-testflight.yml` (manual, cloud signing) until they are in and the
-  owner says go; it has never run, so expect a round or two of fixes. The App Store answers are in STORE.md 3.4.
+- iOS account and record: the owner's Apple Developer membership is an individual one. App made the
+  record on 12 December: "Verbuzo: Speak & Learn", English (U.S.), bundle `com.ammarmahdi.lisan`, SKU
+  `lisan`. The widget ID `com.ammarmahdi.lisan.daily` is not registered (widgets are held). Builds are
+  made on the owner's Mac by App. The other route, `.github/workflows/ios-testflight.yml` (manual, cloud
+  signing), has never run: it needs an App Store Connect API key and four repository secrets from the
+  owner (`APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
+  `APP_STORE_CONNECT_KEY_P8`) and their go; expect a round or two of fixes.
 - **App Store, public release (25 December 2026):** the owner told App, in App's chat, to launch the
   iPhone apps for everybody. App builds, submits and answers the forms; this session prepares the
   repository. `scripts/ios-beta.sh upload-store N` makes a build Apple accepts for review (`upload` is
@@ -675,6 +671,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   to a file; go back with `before_id` and search it for the app's name. Pass the owner's exact words on,
   with what you take them to cover, and ask about anything they did not name (27 December: "not a trader"
   turned out to cover the whole Apple account, and adding the EU countries was a second question).
+- A repair is not finished until the documents that describe the repaired thing are searched (`grep` the
+  script's name in docs/): the parity fix of 27 December left docs/mobile-parity.md on the old method.
+- When App changes one of the owner's other apps for a legal or store reason, ask whether it applies here
+  too, and write the answer down even when it is no. Finance Tracker left France on 27 December over its
+  own decryption code; Verbuzo uses only the system's encryption and stays (STORE.md, export compliance).
 - When something goes public, search every document for words from before ("test build", "Unreleased",
   "before release", "tester"): the store notes were right on 27 December while the README still offered
   only a test APK.
@@ -688,9 +689,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
-   App's Mac simulators. App has no record (25 December) of the owner trying iOS TestFlight
-   build 1 or 2 on an iPhone. Builds 3 to 6 are in internal TestFlight since 25 December;
-   the App Store version (build 7) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   App's Mac simulators, and there is no record of anyone trying an iPhone build on a real iPhone.
+   The App Store version (build 7) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.

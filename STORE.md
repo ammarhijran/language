@@ -124,7 +124,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
 
 ### 3.1 Existing app record
 
-The release coordinator reported an active Apple Developer membership and the following App Store Connect record on 12 December 2026. Verify it under **Apps** before archiving. Reuse the existing record.
+The app is published under this App Store Connect record (made on 12 December 2026). Always reuse it.
 
 | Field | Value |
 | --- | --- |
@@ -231,7 +231,7 @@ Where alcohol and smoking come up, for the same question on either store (search
 
 Nothing shows or recommends drinking or smoking; the smoking lines are about not doing it.
 
-**Export compliance: exempt.** The only encryption is the optional passphrase on a sync code (`js/sync.js`: PBKDF2 and AES-256-GCM through `crypto.subtle`), which WebKit in iOS provides; the app ships no encryption code of its own. Apple asks for no documents when encryption is limited to that within its operating system, so `ITSAppUsesNonExemptEncryption` stays false. Reading WebKit's Web Crypto as part of the operating system is our interpretation. Reassess before adding an encryption library.
+**Export compliance: exempt.** The only encryption is the optional passphrase on a sync code (`js/sync.js`: PBKDF2 and AES-256-GCM through `crypto.subtle`), which WebKit in iOS provides; the app ships no encryption code of its own. Apple asks for no documents when encryption is limited to that within its operating system, so `ITSAppUsesNonExemptEncryption` stays false. The [same table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) asks for the French declaration only for encryption beyond the system's own, so Verbuzo is sold in France without one (checked 27 December 2026). Reading WebKit's Web Crypto as part of the operating system is our interpretation. Reassess before adding an encryption library.
 
 **Content rights: no third-party content.** The lessons, dialogues, speeches and stories were written for Verbuzo with AI help. Proverbs and tongue twisters are traditional. Eight texts retell folk tales in simple words (Nasreddin Hoca, Keloğlan, The Mitten, Kolobok, Momotaro, Urashima Taro, Juha, Ali Baba). They have not been compared with published versions. The Inter font is under the SIL Open Font License, whose text ships with it. The human recordings and voice clips in `scripts/voice-samples/` are not in the app.
 
