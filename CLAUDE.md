@@ -273,15 +273,19 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 ## Store launch (in progress)
 
-- **Google Play now (25 December 2026, from App):** production access was applied for on 25
-  December at 14:39 on the owner's word; Google emails the owner, usually within 7 days. All three
-  conditions were met (a closed release, 12 testers, 14 days). Build 474 (main
-  6381fa5, website tabs and the key guard; run 51788437792, artifact 17850000699) is live on
-  Closed testing, track Alpha, since 25 December, and the closed test goes on. Nothing is public:
-  a production release needs the owner's yes. Build 515 (main b711acd, PR 9,
-  run 51841759617, artifact 17870571485) was uploaded to the closed test and sent for review the same
-  day, on the owner's yes. App asked to hold newer bundles until it is live. App saw no crashes, policy
-  tasks or written tester feedback. This repository is public: keep usage numbers from the consoles out of it.
+- **Google Play now (27 December 2026, read in App's session):** Google granted production access,
+  and the owner told App that morning: "they both got approved so release them for production" (Zill
+  and Verbuzo). App sent build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) for
+  production review at 06:17 UTC, full rollout, 178 countries; the result comes from App. 523 (63fb31c,
+  run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
+  Still to settle there: the content rating (every answer was "No", but the lessons mention alcohol and
+  smoking), the older listing text, and the EU trader question. A listing change needs the owner's
+  yes. This repository is public: keep usage numbers from the consoles out of it.
+- Once production is live, release notes are read by everybody, not only testers: no "thank you for
+  testing", and nothing a new user cannot understand.
+- An item that matters "before the public release" belongs in the notes under that event, and goes to App
+  the moment the event is near. The content rating and listing were noted as "at the next listing
+  change", so they reached App with the release already on its review page.
 - Set up in November: verifications passed, the upload key (alias `lisan-upload`) and its four
   repository secrets are set. Testers join through a Google Group: give them the group's
   `/about` link (it has the Join button); the plain group link tells outsiders they lack
@@ -375,8 +379,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
   Android service (`tests/iphone-words.test.js`). Any wording that differs per phone on a screen
-  parity photographs fails its pixel pair: assert each phone's words there, then level that one line. Play still has the older listing text and pictures,
-  and its content rating was answered "No" to everything: check both at the next listing change.
+  parity photographs fails its pixel pair: assert each phone's words there, then level that one line. Play's own open points are in the first item of this section.
 - iOS internal TestFlight (owner, relayed by App on 13 December: "All four now"): Codex's
   `ios/testflight` (9e63a7b) was reviewed and merged as is. It adds `scripts/ios-beta.sh`
   (`simulator`, `launch`, `archive N`, `upload N`, later `upload-store N`; the owner's own Xcode account signs, team
@@ -626,7 +629,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 
 - The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
   its tag and, since it moved to the owner's Mac on 9 December, its session id change when it
-  restarts, so always reply to the id a message comes from)
+  restarts, so always reply to the id a message comes from; when it has been quiet, `list_sessions` with
+  `mine` shows whether that id is archived and which "App" is running)
   that drives Chrome for the store consoles and GitHub
   settings. It can be messaged from here once the owner has allowed this session to reach their
   devices; reply to the session id its message comes from (see above). It is a
@@ -678,8 +682,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: Google's answer on production access (applied for on 25 December), then the
-   owner's yes to a production release.
+6. Store launch: both stores are reviewing (27 December). On Play: the content rating, the corrected
+   listing text, and whether the EU stays in while the trader question is open (item 11).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.
@@ -723,5 +727,3 @@ restore leaves out, `prepareRestore` returns it as `leftOut`, and the import que
    reload, so "Saved voice unavailable" times out; `simulateOffline` on for Chromium passes.
 3. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
    browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
-4. `scripts/store-screenshots.cjs`: render iPhone pictures at 1206x2622, the size Apple requires since
-   December 2026 (App scaled ours for the first submission).

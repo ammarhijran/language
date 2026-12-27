@@ -1,11 +1,12 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-This repository contains store assets and the source for a TestFlight candidate. Apple still needs a signed build, correctly configured app record and completed disclosures. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
+Verbuzo has been submitted to both stores (where things stand is below). This file holds what was entered, why, and what to check before the next version. iPhone builds are made as described in [TestFlight on a Mac](docs/IOS-BETA.md).
 
 | Prepared | Where |
 | --- | --- |
 | Listing text (name, subtitle, descriptions, keywords, review notes) with character counts | [`store/listing.md`](store/listing.md) |
-| Screenshots: iPhone 6.9″ (1290×2796) | `store/screenshots/ios-iphone-6.9/` |
+| Screenshots: iPhone 6.3″ (1206×2622, the size Apple requires) | `store/screenshots/ios-iphone-6.3/` |
+| Screenshots: iPhone 6.9″ (1290×2796, optional) | `store/screenshots/ios-iphone-6.9/` |
 | Screenshots: iPad 13″ (2064×2752) | `store/screenshots/ios-ipad-13/` |
 | Screenshots: Android phone (1080×1920) | `store/screenshots/android-phone/` |
 | Screenshots: Android 7″ tablet (1200×1920) | `store/screenshots/android-tablet-7/` |
@@ -19,12 +20,12 @@ This repository contains store assets and the source for a TestFlight candidate.
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
-To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
+To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (25 December 2026):**
+**Where things stand (27 December 2026):**
 
-- **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 to 6 (13 and 14 December, then four on 25 December). The newest, build 6, is `main` b711acd. The store page, privacy answers and public review are still to do.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. To settle on Play: the content rating (2.3), the listing text (Play has the text from before the corrections of 25 December in `store/listing.md`) and the EU trader question, which the App Store release left out by skipping those countries.
+- **App Store:** version 1.0.0 (build 7) was submitted on 26 December and goes public by itself once Apple approves it (3.3). Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -91,7 +92,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    | Privacy policy | your privacy URL (step 1.4) |
    | Ads | No, my app does not contain ads |
    | App access | All functionality is available without special access |
-   | Content rating | Run the questionnaire with category Education and answer **No** to everything. Result: Everyone / PEGI 3 |
+   | Content rating | Category Education. Answered **No** to everything in November (Everyone / PEGI 3). Check it again: the lessons mention alcohol and smoking (the words are in 3.4), so a question about references to them is a **Yes** |
    | Target audience | **13 and over** is simplest. Including under-13s opts you into the Families policy, which needs extra review. |
    | Data safety | Collects data: **Yes** (one type, below). Shares data: **No**. See the note below. |
    | Government / financial / health apps | No / none / no |
@@ -164,7 +165,7 @@ Internal testing and public submission are separate. An internal-only build cann
 
 | Field | Source |
 | --- | --- |
-| Screenshots | `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/`. Compare them with the current app; regenerate only these with `STORE_ONLY=ios-iphone-6.9,ios-ipad-13 node scripts/store-screenshots.cjs`. |
+| Screenshots | `store/screenshots/ios-iphone-6.3/` (required), `ios-iphone-6.9/` and `ios-ipad-13/`. Compare them with the current app; regenerate only these with `STORE_ONLY=ios-iphone-6.3,ios-iphone-6.9,ios-ipad-13 node scripts/store-screenshots.cjs`. |
 | Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (live since 13 December 2026). |
 | App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
@@ -181,7 +182,7 @@ Internal testing and public submission are separate. An internal-only build cann
 | Age rating, privacy, content rights | 13+; Data Not Collected, published; no third-party content |
 | Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
 
-Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. App made the first from ours; `scripts/store-screenshots.cjs` does not render it yet. The version is locked while it is in review.
+Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. The version is locked while it is in review.
 
 ### 3.4 Answers for App Store Connect
 

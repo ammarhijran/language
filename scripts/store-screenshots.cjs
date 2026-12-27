@@ -31,8 +31,10 @@ const SHOTS = [
 ];
 
 const TARGETS = [
-  // App Store: 6.9" iPhone (1290×2796) and 13" iPad (2064×2752). Google Play: phone 1080×1920.
+  // App Store: iPhone (two sizes) and 13" iPad (2064×2752). Google Play: phone 1080×1920.
   // The whole screen fits in the frame (nothing half shown at the bottom); the viewport is the screen without its status bar.
+  // Apple requires the 6.3" iPhone size (1206×2622) since December 2026 and calls the 6.9" one optional.
+  { dir: 'ios-iphone-6.3', w: 1206, h: 2622, viewport: { width: 402, height: 821 }, scale: 3, frame: 0.74, title: 90, sub: 43 },
   { dir: 'ios-iphone-6.9', w: 1290, h: 2796, viewport: { width: 430, height: 878 }, scale: 3, frame: 0.76, title: 96, sub: 46 },
   { dir: 'ios-ipad-13', w: 2064, h: 2752, viewport: { width: 1032, height: 1340 }, scale: 2, frame: 0.73, title: 120, sub: 56 },
   { dir: 'android-phone', w: 1080, h: 1920, viewport: { width: 412, height: 870 }, scale: 2.625, frame: 0.66, title: 92, sub: 40 },
