@@ -134,7 +134,7 @@ The app is published under this App Store Connect record (made on 12 December 20
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | 1.0.0 (build 7), live since 27 December 2026. The next one needs a higher version and build 8 or later |
+| Version | 1.0.0 (build 7), live since 27 December 2026. The next one is 1.1.0 (the five courses) with build 8 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
