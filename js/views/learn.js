@@ -30,7 +30,7 @@ function anotherTopic(lang) {
 }
 
 export function practiseTopic(lang) {
-  return lessonText(lang)('Practise this topic', 'Bu konuda pratik yap', 'Практика з цієї теми', 'このトピックを練習', 'تدرّب على هذا الموضوع');
+  return lessonText(lang)('Practise this topic', 'Bu konuda pratik yap', 'Тренувати цю тему', 'このトピックを練習', 'تدرّب على هذا الموضوع');
 }
 
 /** The sections of Learn (#/learn/g/<id>); the last one opened is remembered on this device. */
@@ -48,7 +48,7 @@ function viewSwitch(ctx) {
   const now = learnView();
   const t = lessonText(ctx.lang);
   return h('div', { class: 'view-switch', role: 'group', lang: ctx.lang.from, 'aria-label': t('Show topics as', 'Konu görünümü', 'Вигляд тем', 'トピックの表示方法', 'طريقة عرض المواضيع') },
-    [['path', '🗺️ ' + t('Path', 'Yol', 'Шлях', 'コース', 'المسار')], ['grid', '▦ ' + t('Grid', 'Izgara', 'Сітка', 'グリッド', 'الشبكة')]].map(([id, label]) => h('button', {
+    [['path', '🗺️ ' + t('Path', 'Yol', 'Шлях', 'ルート', 'المسار')], ['grid', '▦ ' + t('Grid', 'Izgara', 'Сітка', 'グリッド', 'الشبكة')]].map(([id, label]) => h('button', {
       type: 'button', class: `pill${now === id ? ' selected' : ''}`, 'aria-pressed': String(now === id),
       onclick: () => { if (id !== now) { setDevicePref('learnView', id); ctx.rerender(); } },
     }, label)));
@@ -75,7 +75,7 @@ export default function learn(ctx, catId, section) {
   // "kit": the trip essentials as a short course of their own (a virtual topic
   // made of entries from many topics; see kit.js).
   const kit = catId === 'kit' ? tripKit(lang) : null;
-  const cat = kit?.length ? { id: 'kit', name: t('Trip essentials', 'Seyahatte gerekenler', 'Головне для подорожі', '旅行の基本', 'أساسيات السفر'), emoji: '🎒', virtual: true } : lang.categories.find((c) => c.id === catId);
+  const cat = kit?.length ? { id: 'kit', name: t('Trip essentials', 'Seyahat ifadeleri', 'Для подорожі', '旅行の必須フレーズ', 'أساسيات السفر'), emoji: '🎒', virtual: true } : lang.categories.find((c) => c.id === catId);
   if (!cat) return picker(ctx);
   const topicHref = cat.virtual ? '#/phrases/kit' : `#/topic/${encodeURIComponent(cat.id)}`;
 
@@ -167,23 +167,23 @@ export default function learn(ctx, catId, section) {
           ? h('p', { class: 'muted' }, t(
             `You learned ${n} new word${n === 1 ? '' : 's'}. They’ll come back for review tomorrow.`,
             `${n} yeni kelime öğrendin. Yarın tekrar edeceksin.`,
-            `Нових слів вивчено · ${n}. Завтра буде повторення.`,
+            `Вивчено нових слів - ${n}. Завтра вони повернуться на повторення.`,
             `新しく${n}語を学びました。明日、復習しましょう。`,
-            `عدد الكلمات الجديدة التي تعلمتها هو ${n}. ستراجعها غدًا.`))
+            `كلمات جديدة تعلّمتها: ${n}. ستراجعها غدًا.`))
           : null,
         learnedNow.length ? chips(learnedNow) : null,
         known.length
           ? h('p', { class: 'muted' }, t(
             `Marked ${k} as already learned - they’ll only come back for a quick check in about a month.`,
             `${k} kelimeyi bildiğini belirttin. Yaklaşık bir ay sonra kısa bir kontrol yapacağız.`,
-            `Знайомих слів позначено · ${k}. Приблизно за місяць буде коротка перевірка.`,
+            `Позначено як вивчені - ${k}. Приблизно за місяць вони повернуться для короткої перевірки.`,
             `${k}語を「知っている」にしました。約1か月後に確認します。`,
-            `عدد الكلمات التي تعرفها مسبقًا هو ${k}. ستظهر في اختبار قصير بعد نحو شهر.`))
+            `كلمات تعرفها مسبقًا: ${k}. لن تظهر إلا في اختبار سريع بعد نحو شهر.`))
           : null,
         known.length ? chips(known) : null,
         h('div', { class: 'actions stack' },
           remaining
-            ? h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, t(`Next ${next} words`, `Sonraki ${next} kelime`, `Далі · ${next}`, `次の${next}語`, `تابع · ${next}`), icon('arrow', 18))
+            ? h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, t(`Next ${next} words`, `Sonraki ${next} kelime`, `Далі ще ${next}`, `次の${next}語`, `الكلمات التالية: ${next}`), icon('arrow', 18))
             : upNext
               ? h('a', { class: 'btn primary wide', href: `#/learn/${encodeURIComponent(upNext.id)}` }, t('Next topic: ', 'Sıradaki konu · ', 'Наступна тема · ', '次のトピック · ', 'الموضوع التالي · ') + `${upNext.emoji} ${upNext.name}`, icon('arrow', 18))
               : h('a', { class: 'btn primary wide', href: '#/learn' }, anotherTopic(lang)),
@@ -206,8 +206,8 @@ function sayThemLink(ctx, words) {
   const link = h('a', { class: 'btn wide', href: lessonDrillHref(words) });
   ctx.onCleanup(observeRecognition(scored =>
     set(link, icon(scored ? 'mic' : 'volume', 18), scored
-      ? t('Practise saying them', 'Telaffuz alıştırması', 'Потренувати вимову', '発音の練習', 'تدرّب على النطق')
-      : t('Listen and repeat them', 'Dinle ve tekrarla', 'Слухай і повторюй', '聞いてまねする', 'استمع وردّد'))));
+      ? t('Practise saying them', 'Telaffuz alıştırması', 'Потренувати вимову', '声に出して練習', 'تدرّب على نطقها')
+      : t('Listen and repeat them', 'Dinle ve tekrarla', 'Слухай і повторюй', '聞いて繰り返す', 'استمع إليها وكرّرها'))));
   return link;
 }
 
@@ -271,10 +271,10 @@ function picker(ctx, wanted) {
       section === 'words'
         ? h('a', { class: 'quick-link known-link', href: '#/known' },
           icon('check', 22),
-          h('span', null, h('b', null, t('Already know some words?', 'Bazı kelimeleri biliyor musun?', 'Уже знаєш деякі слова?', '知っている単語がありますか？', 'هل تعرف بعض الكلمات؟')), h('small', null, t(
+          h('span', null, h('b', null, t('Already know some words?', 'Bazı kelimeleri biliyor musun?', 'Уже знаєш деякі слова?', '知っている単語はありますか？', 'هل تعرف بعض الكلمات؟')), h('small', null, t(
             'Mark them as already learned and lessons will skip them',
             'Bildiğin kelimeleri işaretle, derslerde atlayalım',
-            'Познач знайомі слова, щоб пропустити їх на уроках',
+            'Познач їх як вивчені, щоб пропускати на уроках',
             '「知っている」にするとレッスンでスキップできます',
             'حدّد الكلمات التي تعرفها لتخطّيها في الدروس'))))
         : null);
@@ -285,9 +285,9 @@ function picker(ctx, wanted) {
     h('p', { class: 'muted', lang: lang.from, dir: 'auto' }, t(
       `Open a topic to see its words and learn them ${size} at a time.`,
       `Bir konu seç. Her derste ${size} kelime öğren.`,
-      `Вибери тему. Кількість слів в уроці · ${size}.`,
+      `Відкрий тему, щоб переглянути її слова й учити їх. Слів за раз - ${size}.`,
       `トピックを選んで、${size}語ずつ学びましょう。`,
-      `اختر موضوعًا. عدد الكلمات في كل درس هو ${size}.`)),
+      `افتح موضوعًا لترى كلماته وتتعلّمها. عدد الكلمات في كل درس ${size}.`)),
     seg,
     body,
   );
@@ -317,7 +317,7 @@ function grammarSection(ctx) {
       `${total} short lessons from A1 to B1, each with examples to play and a 4-question quiz${done ? ` · ${done} done` : ''}.`,
       `A1 ile B1 arasında ${total} kısa ders. Örnekleri dinle ve 4 soruyu yanıtla.${done ? ` Tamamlanan · ${done}` : ''}`,
       `Короткі уроки від A1 до B1. Послухай приклади й дай відповіді на 4 запитання. Пройдено ${done} із ${total}.`,
-      `A1からB1までの全${total}レッスン。例文を聞き、4問のクイズに挑戦しましょう。${done ? `${done}レッスン完了。` : ''}`,
+      `A1からB1までの短いレッスン全${total}課。例文を聞き、最後に4問の確認テストに挑戦しましょう。${done ? `${done}課完了。` : ''}`,
       `دروس قصيرة من A1 إلى B1. استمع للأمثلة وأجب عن 4 أسئلة. أكملت ${done} من ${total}.`)),
     h('ul', { class: 'link-list' }, lessons.map((l, i) => {
       const best = ctx.game.grammarBest(lang.code, l.id);
@@ -335,7 +335,7 @@ function readSection(ctx) {
   const text = lessonText(lang);
   const status = { class: 'muted ll-loading', lang: lang.from, dir: 'auto' };
   const list = h('ul', { class: 'link-list' }, h('li', status,
-    text('Loading texts…', 'Metinler yükleniyor…', 'Завантаження текстів…', '読み込み中…', 'جارٍ تحميل النصوص…')));
+    text('Loading texts…', 'Metinler yükleniyor…', 'Завантаження текстів…', 'テキストを読み込み中…', 'جارٍ تحميل النصوص…')));
   const fill = (texts) => {
     ctx.game.registerTexts?.(lang.code, texts.map((t) => t.id));
     if (!texts.length) {
@@ -361,8 +361,8 @@ function readSection(ctx) {
       if (!gone) set(list, h('li', status, text('The texts couldn’t be loaded. Check your connection and try again.',
         'Metinler yüklenemedi. Bağlantını kontrol edip tekrar dene.',
         'Не вдалося завантажити тексти. Перевір з’єднання і спробуй ще раз.',
-        '読み込めませんでした。接続を確認し、もう一度お試しください。',
-        'تعذّر تحميل النصوص. تحقق من اتصالك وحاول مرة أخرى.')));
+        'テキストを読み込めませんでした。接続を確認して、もう一度お試しください。',
+        'تعذّر تحميل النصوص. تحقّق من الاتصال وحاول مجددًا.')));
     });
   }
   return h('section', { class: 'learn-section' },
@@ -375,7 +375,7 @@ function finished(ctx, cat, topicHref) {
   return h('div', { class: 'view' },
     h('div', { class: 'summary', lang: ctx.lang.from },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, cat.emoji),
-      h('h2', null, t(`You’ve learned every word in ${cat.name}`, `${cat.name} konusundaki tüm kelimeleri öğrendin`, `Тему «${cat.name}» вивчено`, `「${cat.name}」の単語をすべて学びました`, `تعلمت كل كلمات موضوع «${cat.name}»`)),
+      h('h2', null, t(`You’ve learned every word in ${cat.name}`, `${cat.name} konusundaki tüm kelimeleri öğrendin`, `Тему «${cat.name}» вивчено`, `「${cat.name}」の単語をすべて学びました`, `تعلّمت كل كلمات موضوع «${cat.name}»`)),
       h('p', { class: 'muted' }, t(
         'They’ll keep coming back in reviews. You can also practise them any time.',
         'Bu kelimeler tekrarlarda karşına çıkacak. İstediğin zaman pratik yapabilirsin.',
@@ -385,7 +385,7 @@ function finished(ctx, cat, topicHref) {
       h('div', { class: 'actions stack' },
         h('a', { class: 'btn primary wide', href: `#/practice/mixed/${cat.id}` }, practiseTopic(ctx.lang)),
         h('a', { class: 'btn wide', href: topicHref }, t('See all its words', 'Tüm kelimeleri gör', 'Переглянути всі слова', 'すべての単語を見る', 'اعرض كل الكلمات')),
-        cat.virtual ? null : h('a', { class: 'btn wide', href: `#/known/${cat.id}` }, t('Edit “already learned” words', 'Bildiklerini düzenle', 'Змінити знайомі слова', '既習の単語を編集', 'عدّل الكلمات التي تعرفها')),
+        cat.virtual ? null : h('a', { class: 'btn wide', href: `#/known/${cat.id}` }, t('Edit “already learned” words', 'Bildiklerini düzenle', 'Змінити список вивчених слів', '「知っている」単語を編集', 'عدّل الكلمات التي تعرفها')),
         h('a', { class: 'btn ghost wide', href: '#/learn' }, anotherTopic(ctx.lang))),
     ),
   );

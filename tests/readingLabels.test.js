@@ -10,10 +10,10 @@ afterEach(() => useLabels('en'));
 const prompts = ['Phrasebook', 'Search the phrasebook', 'Quick check', 'Next question', 'Play all', 'Add a text'];
 const expected = {
   en: prompts,
-  tr: ['İfadeler', 'İfadelerde ara', 'Hızlı test', 'Sonraki soru', 'Tümünü dinle', 'Metin ekle'],
+  tr: ['İfade kitabı', 'İfade kitabında ara', 'Hızlı test', 'Sonraki soru', 'Tümünü dinle', 'Metin ekle'],
   uk: ['Розмовник', 'Пошук у розмовнику', 'Швидка перевірка', 'Наступне запитання', 'Слухати все', 'Додати текст'],
-  ja: ['フレーズ', 'フレーズを検索', '確認テスト', '次の問題', '全て再生', 'テキストを追加'],
-  ar: ['العبارات', 'ابحث في العبارات', 'اختبار سريع', 'السؤال التالي', 'شغّل الكل', 'أضف نصًا'],
+  ja: ['フレーズ集', 'フレーズ集を検索', '確認テスト', '次の問題', 'すべて再生', 'テキストを追加'],
+  ar: ['العبارات', 'ابحث في دليل العبارات', 'اختبار سريع', 'السؤال التالي', 'شغّل الكل', 'أضف نصًا'],
 };
 
 for (const [from, words] of Object.entries(expected)) {
@@ -40,7 +40,7 @@ test('counts can change order, and a title or search term stays literal', () => 
   const term = 'Next $& {0} <img>';
   assert.equal(tr('{0} found for “{1}”', 2, term), '「' + term + '」の検索結果は2件');
   useLabels('ar');
-  assert.equal(tr('Next: {0}', 'Play all'), 'التالي - Play all');
+  assert.equal(tr('Next: {0}', 'Play all'), 'التالي: Play all');
   useLabels('en');
   assert.equal(tr('Next: {0}', term), 'Next: ' + term);
 });

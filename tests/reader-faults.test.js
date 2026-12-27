@@ -27,6 +27,6 @@ test('what was heard is one text, so every language closes its own quotation mar
 
 test('the grammar list does not say that 0 lessons are done', () => {
   const src = read('js/views/learn.js');
-  assert.ok(src.includes("${done ? `${done}レッスン完了。` : ''}"), 'Japanese');
+  assert.ok(src.includes("${done ? `${done}課完了。` : ''}"), 'Japanese');
   assert.ok(src.includes("${done ? ` Tamamlanan · ${done}` : ''}"), 'Turkish');
 });

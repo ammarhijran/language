@@ -59,17 +59,17 @@ export default function topic(ctx, catId) {
     ? h('a', { class: 'btn primary wide', href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, icon('repeat', 18), practiseTopic(lang))
     : h('a', { class: 'btn primary wide', href: `#/learn/${encodeURIComponent(cat.id)}` },
       learned
-        ? t(`Continue · next ${size}`, `Devam et · ${size}`, `Продовжити · ${size}`, `続きの${size}語を学ぶ`, `تابع · ${size}`)
-        : t(`Learn the first ${size}`, `İlk ${size} kelimeyi öğren`, `Почати · ${size}`, `最初の${size}語を学ぶ`, `ابدأ بأول ${size}`),
+        ? t(`Continue · next ${size}`, `Devam et · sonraki ${size}`, `Продовжити · ще ${size}`, `続きの${size}語を学ぶ`, `تابع · الكلمات التالية: ${size}`)
+        : t(`Learn the first ${size}`, `İlk ${size} kelimeyi öğren`, `Вивчити перші ${size}`, `最初の${size}語を学ぶ`, `ابدأ بأول ${size}`),
       icon('arrow', 18));
   const drill = h('a', { class: 'btn small', href: `#/speak/drill/${encodeURIComponent(cat.id)}` });
   ctx.onCleanup(observeRecognition(scored =>
     set(drill, icon(scored ? 'mic' : 'volume', 16), scored
       ? t('Say them', 'Sesli söyle', 'Вимова', '発音練習', 'انطقها')
-      : t('Listen & repeat', 'Dinle ve tekrarla', 'Слухай і повторюй', '聞いてまねする', 'استمع وردّد'))));
+      : t('Listen & repeat', 'Dinle ve tekrarla', 'Слухай і повторюй', '聞いて繰り返す', 'استمع وكرّر'))));
 
   const progress = done
-    ? t(` All ${total} learned`, ` ${total} kelimenin tümü öğrenildi`, ` Вивчено все · ${total}`, ` 全${total}語を学習済み`, ` تعلمت الكل · ${total}`)
+    ? t(` All ${total} learned`, ` ${total} kelimenin tümü öğrenildi`, ` Вивчено все · ${total}`, ` 全${total}語を学習済み`, ` تعلّمت الكل · ${total}`)
     : t(` of ${total} learned`, ` / ${total} öğrenildi`, ` / ${total} вивчено`, ` / ${total}語を学習済み`, ` من ${total} تم تعلّمها`);
   const count = group.id === 'words'
     ? t(`${total} words`, `${total} kelime`, `Слів · ${total}`, `${total}語`, `الكلمات · ${total}`)
@@ -99,15 +99,15 @@ export default function topic(ctx, catId) {
         done ? null : h('a', { class: 'btn small', href: `#/practice/mixed/${encodeURIComponent(cat.id)}` }, icon('repeat', 16), uiText('Practise')),
         canBuild ? h('a', { class: 'btn small', href: `#/practice/build/${encodeURIComponent(cat.id)}` }, icon('tiles', 16), uiText('Sentences')) : null,
         drill,
-        h('a', { class: 'btn small', href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, icon('volume', 16), t('Hands-free', 'Eller serbest', 'Без рук', 'ハンズフリー', 'دون لمس')),
-        h('a', { class: 'btn small', href: `#/known/${encodeURIComponent(cat.id)}` }, icon('check', 16), t('Mark known', 'Bildiklerini işaretle', 'Вказати знайомі', '既習にする', 'حدّد ما تعرفه')))),
+        h('a', { class: 'btn small', href: `#/practice/handsfree/${encodeURIComponent(cat.id)}` }, icon('volume', 16), t('Hands-free', 'Eller serbest', 'Без дотиків', 'ハンズフリー', 'بلا استخدام اليدين')),
+        h('a', { class: 'btn small', href: `#/known/${encodeURIComponent(cat.id)}` }, icon('check', 16), t('Mark known', 'Bildiklerini işaretle', 'Позначити вивчені', '「知っている」にする', 'حدّد ما تعرفه')))),
     h('div', { class: 'list-head', lang: lang.from },
       h('h2', { class: 'section-title' }, count),
       h('div', { class: 'button-row' },
         pairBtn,
         h('button', { type: 'button', class: 'pill', onclick: () => showMode(ctx, words, 0), title: t(
-          'Show them one by one in big letters', 'Tek tek büyük harflerle göster', 'Показувати по одному великим шрифтом', '1件ずつ大きく表示', 'اعرضها واحدة تلو الأخرى بخط كبير'),
-        }, glyph('expand', 16), t('Show', 'Göster', 'Показати', '拡大', 'عرض')),
+          'Show them one by one in big letters', 'Tek tek büyük yazıyla göster', 'Показувати по одному великим шрифтом', '1件ずつ大きく表示', 'اعرضها واحدة تلو الأخرى بخط كبير'),
+        }, glyph('expand', 16), t('Show', 'Göster', 'Показати', '拡大', 'اعرض')),
         // The topic as text, one entry a line: for a notes app, or paper.
         h('button', {
           type: 'button', class: 'pill', id: 'topic-copy', title: t('Copy the list as text', 'Listeyi metin olarak kopyala', 'Копіювати список як текст', 'リストをテキストでコピー', 'انسخ القائمة كنص'),
