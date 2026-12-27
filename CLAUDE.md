@@ -278,9 +278,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   and Verbuzo). App sent build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) for
   production review at 06:17 UTC, full rollout, 178 countries; the result comes from App. 523 (63fb31c,
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
-  Still to settle there: the content rating (every answer was "No", but the lessons mention alcohol and
-  smoking), the older listing text, and the EU trader question. A listing change needs the owner's
-  yes. This repository is public: keep usage numbers from the consoles out of it.
+  The owner said yes twice on 27 December (here and to App) to the corrected full description
+  (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
+  039afa73...): App pastes it once 515's review is over. Still the owner's: the content rating (every
+  answer was "No"; they asked where alcohol and smoking are mentioned, listed in STORE.md 3.4) and the
+  EU trader question. Any other listing change needs its own yes. This repository is public: keep usage numbers from the consoles out of it.
 - Once production is live, release notes are read by everybody, not only testers: no "thank you for
   testing", and nothing a new user cannot understand.
 - An item that matters "before the public release" belongs in the notes under that event, and goes to App
@@ -324,15 +326,16 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName stays 1.0.0. Play's notes are read by Android
-  testers: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
+  the run number, so it always rises; versionName stays 1.0.0. Play's notes are read by people on
+  Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
 - The owner's standing rule since 29 November 2026: merge every change into `main` without
   asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
   320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
 - The owner's standing rule since 5 December 2026 (confirmed directly in the cloud session): App
-  uploads each new Play bundle and sends it for review without asking. Report every new bundle to
+  uploads each new Play bundle and sends it for review without asking. It was given for the closed
+  test: a production release needs the owner's yes each time, until they say otherwise. Report every new bundle to
   App (below) as soon as it is built. Store listing changes and anything else public still need
   the owner's yes. App said on 25 December that the owner told it on 21 December to focus on Zill,
   so it now asks them before each Verbuzo upload or Mac run: a bundle can wait for that answer.
@@ -682,8 +685,8 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: both stores are reviewing (27 December). On Play: the content rating, the corrected
-   listing text, and whether the EU stays in while the trader question is open (item 11).
+6. Store launch: both stores are reviewing (27 December). On Play: the content rating
+   (STORE.md 3.4 lists the words) and whether the EU stays in while the trader question is open (item 11).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
    should change from `Lisan-…`.

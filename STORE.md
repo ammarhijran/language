@@ -24,7 +24,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 **Where things stand (27 December 2026):**
 
-- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. To settle on Play: the content rating (2.3), the listing text (Play has the text from before the corrections of 25 December in `store/listing.md`) and the EU trader question, which the App Store release left out by skipping those countries.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review the same morning, as a full rollout in the 178 countries of the closed test. Google's result is not in yet. The owner agreed to the corrected full description from `store/listing.md` (Play has the text from before 25 December); App enters it once this review is over. To settle on Play: the content rating (2.3) and the EU trader question, which the App Store release left out by skipping those countries.
 - **App Store:** version 1.0.0 (build 7) was submitted on 26 December and goes public by itself once Apple approves it (3.3). Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
@@ -218,6 +218,17 @@ Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and use
 | Parental controls, age assurance | No | |
 | Made for Kids | No | |
 
+Where alcohol and smoking come up, for the same question on either store (searched in all course files by their English text, 27 December 2026). It is 21 of the 5,044 word and phrase entries, some only in an example or a note, plus a few grammar sentences and texts:
+
+| Course | Alcohol | Smoking |
+| --- | --- | --- |
+| Turkish | Food & Drink: the word *wine*, "We had a glass of wine with dinner". Holidays & Celebrations: "to raise a glass", with *rakı* and "Cheers!" in the note. Text: a wedding toast | "I've quit smoking", "I don't smoke anymore"; grammar and texts: "Smoking is forbidden", "Please don't smoke here" |
+| Ukrainian | Eating Out: the word *wine*, "A glass of red wine, please". Problems & Complaints: "we didn't order wine". "Cheers!", "to propose a toast". Text: a wedding toast | A text with house rules: "No smoking on the stairs" |
+| Japanese | Slang & Expressions: "A beer to start with!" (the usual first order in an izakaya). "Cheers!". "I don't drink much alcohol". Grammar: "I drink beer, but not wine", "When I drink alcohol, my face goes red". Text: a wedding toast | Eating Out: "non-smoking". "My father gave up smoking last year". Grammar: "You must not smoke here" |
+| Arabic | None | "I have to stop smoking"; a sign, "No smoking" |
+
+Nothing shows or recommends drinking or smoking; the smoking lines are about not doing it.
+
 **Export compliance: exempt.** The only encryption is the optional passphrase on a sync code (`js/sync.js`: PBKDF2 and AES-256-GCM through `crypto.subtle`), which WebKit in iOS provides; the app ships no encryption code of its own. Apple asks for no documents when encryption is limited to that within its operating system, so `ITSAppUsesNonExemptEncryption` stays false. Reading WebKit's Web Crypto as part of the operating system is our interpretation. Reassess before adding an encryption library.
 
 **Content rights: no third-party content.** The lessons, dialogues, speeches and stories were written for Verbuzo with AI help. Proverbs and tongue twisters are traditional. Eight texts retell folk tales in simple words (Nasreddin Hoca, Keloğlan, The Mitten, Kolobok, Momotaro, Urashima Taro, Juha, Ali Baba). They have not been compared with published versions. The Inter font is under the SIL Open Font License, whose text ships with it. The human recordings and voice clips in `scripts/voice-samples/` are not in the app.
@@ -231,6 +242,6 @@ Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and use
 ## 4. Shipping updates
 1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test; to do it by hand, download the `.aab` and upload it to a new Play release.
+   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
