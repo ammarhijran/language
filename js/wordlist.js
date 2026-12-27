@@ -17,7 +17,7 @@ const cell = (v) => {
  */
 export function wordsCsv(lang, cards, notes = {}) {
   const topics = new Map(lang.categories.map((c) => [c.id, c.name]));
-  const rows = [[tx('Word'), tx('Reading'), tx('Meaning'), tx('Example'), tx('Example meaning'), tx('Topic'), tx('Status'), tx('My note')]];
+  const rows = [[tx('Word'), tx('Reading ## how a word is read, a column of the word list'), tx('Meaning'), tx('Example'), tx('Example meaning'), tx('Topic'), tx('Status'), tx('My note')]];
   for (const w of lang.words) {
     const card = cards[w.id];
     if (!card) continue;

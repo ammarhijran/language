@@ -314,9 +314,9 @@ export default function myWords(ctx, editId, prefill = '') {
   const listPanel = h('div', { class: 'own-list-panel', hidden: true },
     h('label', { class: 'field', for: 'mw-list' }, h('span', null, tx('One entry per line')), listBody),
     h('p', { class: 'hint' }, tx('Write the word, then a dash, “=” or “;”, then its meaning - or paste two columns from a spreadsheet.'),
-      reading ? ` ${lang.code === 'ja' ? tx('The kana can follow the word in brackets: {0}.', '蝶 (ちょう) = butterfly')
-        : lang.code === 'ar' ? tx('The transliteration can follow the word in brackets: {0}.', 'كتاب (kitāb) = book')
-          : tx('The stress can follow the word in brackets: {0}.', 'молоко (3) = milk')}` : ''),
+      reading ? ` ${lang.code === 'ja' ? tx('The kana can follow the word in brackets: {0}.', `蝶 (ちょう) = ${tx('butterfly')}`)
+        : lang.code === 'ar' ? tx('The transliteration can follow the word in brackets: {0}.', `كتاب (kitāb) = ${tx('book')}`)
+          : tx('The stress can follow the word in brackets: {0}.', `молоко (3) = ${tx('milk')}`)}` : ''),
     listMessage,
     h('button', { type: 'button', class: 'btn primary', onclick: addList }, icon('check', 16), tx('Add them all')));
   const listToggle = h('button', {

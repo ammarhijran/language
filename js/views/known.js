@@ -62,7 +62,7 @@ export default function known(ctx, catId) {
     const { add, remove } = changes();
     for (const id of add) store.setCard(lang.code, id, markKnown());
     for (const id of remove) store.deleteCard(lang.code, id);
-    ctx.toast(add.length ? txn(add.length, 'Marked {0} word as already learned', 'Marked {0} words as already learned') : tx('Saved'));
+    ctx.toast(add.length ? txn(add.length, 'Marked {0} word as already learned', 'Marked {0} words as already learned') : tx('Saved ## a short message after saving'));
     // Back to the topic, which shows what changed (back in history when that is where the learner came from).
     const topicPath = `/topic/${encodeURIComponent(cat.id)}`;
     if (ctx.previous?.()?.href === `#${topicPath}`) history.back();

@@ -15,7 +15,7 @@ export function levelCard(ctx, { compact = false } = {}) {
       // Titles (Beginner, Explorer ...) are data in game.js: translated here, where they are shown.
       h('p', { class: 'level-title' }, h('b', null, tx('Level {0}', lv.level)), ` · ${tx(lv.title)}`),
       meter(lv.into, lv.need, 'xp-meter'),
-      h('p', { class: 'muted small' }, tx('{0} XP to level {1} · {2} XP total', lv.need - lv.into, lv.level + 1, lv.total.toLocaleString()))),
+      h('p', { class: 'muted small' }, tx('{0} XP to level {1} · {2} XP total', lv.need - lv.into, lv.level + 1, lv.total.toLocaleString(dateLocale())))),
     compact ? icon('arrow') : null);
 }
 
@@ -196,7 +196,7 @@ export default function journey(ctx) {
       h('a', { href: '#/settings/game' }, tx('Turn them on in Settings.'))),
     on && Object.keys(xpBy).length > 1
       ? h('div', { class: 'chip-row' }, Object.entries(xpBy).map(([code, xp]) =>
-        h('span', { class: 'chip static', dir: 'ltr' }, meta[code]?.flag, ' ', h('b', null, xp.toLocaleString()), ' XP')))
+        h('span', { class: 'chip static', dir: 'ltr' }, meta[code]?.flag, ' ', h('b', null, xp.toLocaleString(dateLocale())), ' XP')))
       : null,
     h('h2', { class: 'section-title' }, tx('Goals')),
     dailyGoalCard(ctx),

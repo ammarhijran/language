@@ -114,8 +114,8 @@ function passField(id, label, placeholder = tx('Optional')) {
   const input = h('input', { id, type: 'password', class: 'select', autocomplete: 'new-password', placeholder, spellcheck: 'false' });
   const toggle = h('button', {
     type: 'button', class: 'btn small ghost', 'aria-pressed': 'false',
-    onclick: () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; toggle.textContent = show ? tx('Hide') : tx('Show'); toggle.setAttribute('aria-pressed', String(show)); },
-  }, tx('Show'));
+    onclick: () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; toggle.textContent = show ? tx('Hide') : tx('Show ## show the passphrase'); toggle.setAttribute('aria-pressed', String(show)); },
+  }, tx('Show ## show the passphrase'));
   return { input, el: h('label', { class: 'field', for: id }, h('span', null, label), h('span', { class: 'pass-row' }, input, toggle)) };
 }
 

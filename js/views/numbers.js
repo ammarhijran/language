@@ -1,4 +1,4 @@
-import { tx, courseName } from '../moreLabels.js';
+import { tx, courseName, fill } from '../moreLabels.js';
 // Practice → Numbers by ear: hear a number, type its digits. Besides the
 // ranges by size there are years, and phone numbers said digit by digit.
 import { h, icon, set } from '../ui.js';
@@ -105,8 +105,10 @@ function round(ctx, range) {
       : range.min >= 1900 && range.max <= 2100 ? String(n) : n.toLocaleString('en');
     set(feedback, h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
       h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite - it was:')),
-      h('p', { class: 'numbers-answer' }, shown),
-      spelled && !ok ? h('p', { class: 'hint' }, tx('You typed {0}.', groupDigits(typed))) : null,
+      // Digits run left to right in every language: without this an Arabic line draws the groups of a
+      // phone number in reverse (15 29 470 for 470 29 15).
+      h('p', { class: 'numbers-answer', dir: 'ltr' }, shown),
+      spelled && !ok ? h('p', { class: 'hint' }, fill(tx('You typed {0}.'), h('bdi', { dir: 'ltr' }, groupDigits(typed)))) : null,
       word ? h('p', { class: 'tr', lang: lang.code }, word.tr) : null,
       word ? readingLine(ctx, word, 'reading small', { full: true }) : null));
     action.textContent = i + 1 < list.length ? tx('Next number') : tx('See my score');

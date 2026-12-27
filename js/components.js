@@ -438,7 +438,7 @@ export function recorder(ctx, target) {
         if (!event.currentTarget.isConnected || disposed || busy || !speech.canPlayRecording()) return;
         speech.cancelSpeech();
         playMine();
-      } }, icon('play', 14), tx('Mine')) : null,
+      } }, icon('play', 14), tx('Mine ## my own recording, beside the voice’s')) : null,
     );
   }
 
