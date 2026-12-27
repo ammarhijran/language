@@ -41,12 +41,29 @@ export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
     throw new Error('Choose two different languages.');
   }
   if (from === 'en') return loadLanguage(code);
-  const [base, { meanings, topicNames, englishExamples, forWord = {} }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
+  // The example sentences of the four older courses have a file for each pair of languages. The
+  // English course keeps its examples in the meanings file, where the first draft put them.
+  const [base, tables, examples] = await Promise.all([
+    loadLanguage(code),
+    import(`./meanings/${from}.js`),
+    code === 'en' ? { default: {} } : import(`./examples/${from}-${code}.js`),
+  ]);
+  return base.withMeanings(from, meta[from].nativeName, meaningIn({ ...tables, examples: examples.default }, code), tables.topicNames);
+}
+
+/**
+ * How a course gets its meanings in the learner's language: (text, example, word) => meaning or null.
+ * `text` is the English sense of a course word, or the English translation of an example sentence;
+ * `word` is the course's own word or sentence, when the meaning is for one entry.
+ */
+export function meaningIn({ meanings, englishExamples = {}, forWord = {}, examples = {} }, code) {
   const own = forWord[code] || {};
-  // `word`: the course word the meaning is for, when it is the meaning of one entry.
-  const meaning = (text, example = false, word = null) => {
+  return (text, example = false, word = null) => {
     if (!text) return null;
     if (example && code === 'en' && Object.hasOwn(englishExamples, text)) return englishExamples[text];
+    // An example is translated from the course's own sentence, never from its English translation:
+    // the English does not say whether "you" is polite, or who is speaking.
+    if (example && word && Object.hasOwn(examples, word)) return examples[word];
     // One English sense is shared by every course word glossed with it: "help" is a noun in one
     // course and a cry in another, a sentence polite here and casual there. A meaning set for
     // this course word alone comes first.
@@ -54,5 +71,4 @@ export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
     const key = senseKey(text);
     return Object.hasOwn(meanings, key) ? meanings[key] : null;
   };
-  return base.withMeanings(from, meta[from].nativeName, meaning, topicNames);
 }

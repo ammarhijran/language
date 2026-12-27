@@ -129,7 +129,7 @@ export function makePack(def) {
   const exampleOf = (w, extra) => {
     if (!w.ex) return undefined;
     const [tr, original] = w.ex;
-    const translated = def.translate?.(def.code === 'en' ? tr : original, true);
+    const translated = def.translate?.(def.code === 'en' ? tr : original, true, tr);
     const en = translated || original;
     const reading = def.exampleReadings?.[tr] || extra?.[2];
     // An example of a dialect entry is in that dialect too (Egyptian stress, badge).
