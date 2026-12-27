@@ -51,17 +51,22 @@ function list(ctx) {
     lessons.length
       ? h('p', { class: 'muted' }, tr('{0} short lessons, from first sentences to everyday speech - each ends with a quick quiz.', lessons.length), done ? ' ' + tr('{0} done.', done) : null)
       : h('p', { class: 'muted' }, tr('Grammar lessons for {0} are coming soon.', target)),
-    // Questions from the lessons already done, mixed - to keep the rules fresh.
-    done >= MIXED_MIN ? h('a', { class: 'quick-link', id: 'g-mixed', href: '#/grammar/review' },
-      h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🔀'),
-      h('span', null, h('b', null, tr('Mixed review')), h('small', null, tr('{0} questions from the {1} lessons you have done', MIXED_COUNT, done))),
-      icon('arrow', 18)) : null,
+    mixedReview(done),
     h('div', { class: 'grammar-list' }, lessons.map((l, i) => lessonCard(ctx, l, i))),
   );
 }
 
 export const MIXED_MIN = 2; // lessons done before a mixed review is offered
 export const MIXED_COUNT = 10;
+
+/**
+ * The way to questions from the lessons already done, mixed, to keep the rules fresh. It stands above the lessons here
+ * and in Learn: until December 2026 only here, on a page that nothing led to any more.
+ */
+export const mixedReview = (done) => (done >= MIXED_MIN ? h('a', { class: 'quick-link', id: 'g-mixed', href: '#/grammar/review' },
+  h('span', { class: 'sc-emoji', 'aria-hidden': 'true' }, '🔀'),
+  h('span', null, h('b', null, tr('Mixed review')), h('small', null, tr('{0} questions from the {1} lessons you have done', MIXED_COUNT, done))),
+  icon('arrow', 18)) : null);
 
 /**
  * Questions for a mixed review: up to `count` from the quizzes of the lessons

@@ -256,14 +256,14 @@ export default function settings(ctx, section = '') {
   const backupText = () => t('Last full backup export: {when}.', { when: agoText(store.lastBackup(), Date.now(), from) });
   const backupLine = h('p', { class: 'hint', 'aria-live': 'polite' }, backupText());
   function exportProgress() {
-    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: tx('Save your Verbuzo backup') })
+    saveTextFile(`Verbuzo backup ${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: tx('Save your Verbuzo backup') })
       .then(() => { store.noteBackup(); backupLine.textContent = backupText(); })
       .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
   function exportWords() {
     const { count, text } = wordsCsv(lang, store.getCards(lang.code), store.getNotes(lang.code));
     if (!count) { ctx.toast(tx('Learn a few words first - then there is a list to export.')); return; }
-    saveTextFile(`lisan-${lang.code}-words-${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: tx('Save your {0} word list', courseName(lang)) })
+    saveTextFile(`Verbuzo words ${lang.code} ${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: tx('Save your {0} word list', courseName(lang)) })
       .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
 

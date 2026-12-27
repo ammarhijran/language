@@ -1,4 +1,4 @@
-import { tx, dateLocale, T } from '../moreLabels.js';
+import { tx, courseName, dateLocale, T } from '../moreLabels.js';
 import { teachingLanguage, IN_ENGLISH } from '../labels.js';
 import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
@@ -65,7 +65,7 @@ export default function word(ctx, id) {
           type: 'button', class: 'link-btn share-btn',
           onclick: async () => {
             const reading = lang.fullReading?.(w);
-            const result = await shareText(`${w.tr}${reading ? ` (${reading})` : ''} - ${w.en}`, { title: `${lang.name}: ${w.tr}`, dialogTitle: tx('Share this word') });
+            const result = await shareText(`${w.tr}${reading ? ` (${reading})` : ''} - ${w.en}`, { title: `${courseName(lang)}: ${w.tr}`, dialogTitle: tx('Share this word') });
             if (result === 'failed') ctx.toast(tx('Couldn’t open the share sheet - use Copy instead.'));
           },
         }, uiText('Share')) : null),

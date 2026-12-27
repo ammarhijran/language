@@ -9,7 +9,7 @@ import { sanitize, mergeAll } from '../js/sync.js';
 import * as store from '../js/store.js';
 import { tripKit } from '../js/kit.js';
 import { NEWS, newsToShow } from '../js/news.js';
-import { rankEntries, scoreEntry, searchGrammar, searchTexts, searchLines, searchTopics, glossesOf } from '../js/views/search.js';
+import { rankEntries, scoreEntry, searchGrammar, searchTexts, searchLines, searchTopics, glossesOf, isCourseWord } from '../js/views/search.js';
 
 const card = (t = Date.now()) => ({ ease: 2.5, interval: 1, reps: 1, lapses: 0, due: t + 86400000, added: t, last: t });
 const group = (c) => c.group || 'words';
@@ -274,6 +274,18 @@ test('search: an entry is found by its other-register form, just below its own f
   const r = rankEntries(tr, 'nasılsın');
   assert.equal(r[0].word.tr, 'nasılsın');
   assert.equal(r[1].word.tr, 'Nasılsınız?', 'the polite entry whose everyday form is “Nasılsın?”');
+});
+
+test('search: a word nobody found is offered as the course’s only when its letters say so', () => {
+  const cases = [
+    ['uk', 'en', 'кіт', true], ['uk', 'en', 'cat', false], ['ja', 'en', '猫', true], ['ja', 'en', 'ねこ', true], ['ar', 'en', 'قطة', true],
+    // Both in Latin letters: it may be either.
+    ['tr', 'en', 'kedi', false], ['en', 'tr', 'kedi', false],
+    // Until December 2026 a Ukrainian who learned English got the Ukrainian word filled in as the English one.
+    ['en', 'uk', 'кіт', false], ['en', 'uk', 'cat', true], ['tr', 'ar', 'قطة', false], ['tr', 'ar', 'kedi', true],
+    ['ja', 'ar', 'قطة', false], ['ja', 'ar', '猫', true], ['ar', 'ja', '猫', false], ['ar', 'uk', 'кіт', false], ['en', 'ja', 'CDを聞く', false],
+  ];
+  for (const [code, from, q, want] of cases) assert.equal(isCourseWord(q, { code, from }), want, `${q}: ${code} learned from ${from}`);
 });
 
 test('search: nothing for an empty query; a limit; a subset', () => {

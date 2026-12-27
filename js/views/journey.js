@@ -61,7 +61,7 @@ function personalGoalCard(ctx) {
         type: 'button', class: `pill${n === words ? ' selected' : ''}`,
         onclick: (e) => { words = n; pills.forEach((b) => b.classList.toggle('selected', b === e.currentTarget)); },
       }, n === total ? tx('All {0}', n) : String(n)));
-      const by = h('input', { type: 'date', class: 'select', value: p.goal?.by || '', min: new Date().toISOString().slice(0, 10), 'aria-label': tx('Target date (optional)') });
+      const by = h('input', { type: 'date', class: 'select', value: p.goal?.by || '', min: ctx.store.dayKey(), 'aria-label': tx('Target date (optional)') });
       set(wrap,
         heading(),
         h('p', { class: 'hint' }, tx('How many {0} words do you want to know? You’ve learned {1} so far.', courseName(lang), p.learned)),

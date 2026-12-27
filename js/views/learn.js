@@ -9,7 +9,7 @@ import { lessonDrillHref } from './pronounce.js';
 import { readLink, loadTexts, cachedTexts, sortTexts, KINDS } from '../reader.js';
 import { nextTopics, topicCounts, stagesOf } from '../stats.js';
 import { tripKit } from '../kit.js';
-import { scriptRuns } from './grammar.js';
+import { scriptRuns, mixedReview } from './grammar.js';
 import { readingLabel } from '../readingLabels.js';
 
 // Keep dynamic lesson prompts in the same language order as labels.js.
@@ -320,6 +320,7 @@ function grammarSection(ctx) {
       `Короткі уроки від A1 до B1. Послухай приклади й дай відповіді на 4 запитання. Пройдено ${done} із ${total}.`,
       `A1からB1までの短いレッスン全${total}課。例文を聞き、最後に4問の確認テストに挑戦しましょう。${done ? `${done}課完了。` : ''}`,
       `دروس قصيرة من A1 إلى B1. استمع للأمثلة وأجب عن 4 أسئلة. أكملت ${done} من ${total}.`)),
+    mixedReview(done),
     h('ul', { class: 'link-list' }, lessons.map((l, i) => {
       const best = ctx.game.grammarBest(lang.code, l.id);
       return h('li', null, h('a', { href: `#/grammar/${encodeURIComponent(l.id)}`, class: best != null ? 'done' : null },

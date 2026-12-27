@@ -647,7 +647,8 @@ export function speak(ctx, word, onDone) {
       cont.disabled = false;
       const r = rate();
       const [tone, text] = r === GOOD ? ['good', tx('Well said!')] : r === HARD ? ['warn', tx('Almost there')] : ['bad', tx('Not yet - try again')];
-      const score = `${attempts > 1 ? 'best ' : ''}${Math.round(best * 100)}%`;
+      const percent = `${Math.round(best * 100)}%`;
+      const score = attempts > 1 ? tx('best {0}', percent) : percent;
       bar.className = `answer-sheet ${tone}`;
       set(verdict, icon(r === AGAIN ? 'x' : 'check', 18), h('span', null, text, ' ', h('small', null, `· ${score}`)));
       verdict.hidden = false;

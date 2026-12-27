@@ -114,7 +114,7 @@ export default function practice(ctx, mode, scope) {
   const missed = [];
 
   return h('div', { class: 'view' }, runSession(ctx, {
-    label: 'Practice',
+    label: tx('Practice'),
     exitHref: '#/practice',
     items,
     onResult(item, r) {

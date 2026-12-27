@@ -1024,7 +1024,7 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
     mic.setAttribute('aria-label', tr('Say the line'));
     if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
-      if (!mic.hidden) status.textContent = speech.RECOGNITION_ERRORS[res.error] || tr('Something went wrong ({0}).', res.error);
+      if (!mic.hidden) status.textContent = speech.recognitionError(res.error) || tr('Something went wrong ({0}).', res.error);
       return;
     }
     const scored = scoreLine(lang, line, res.alternatives);

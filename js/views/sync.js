@@ -12,17 +12,18 @@ import { backLink } from '../components.js';
 
 const kb = (s) => `${(s.length / 1024).toFixed(s.length < 10240 ? 1 : 0)} kB`;
 const when = (t) => new Date(t).toLocaleString(dateLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-const fileName = () => `Verbuzo sync ${new Date().toISOString().slice(0, 10)}.txt`;
 
 // Android routes both clipboard text and Intent.EXTRA_TEXT through Binder.
 // Reserve headroom for metadata and concurrent transactions. File sharing
 // sends only a content URI and preserves the entire code.
 export const preferFile = (code, os = nativePlatform()) => os === 'android' && code.length > 128 * 1024;
 
-// The iPhone app names only what an iPhone has (App Review guideline 2.3.10).
+// Each phone's app names what that phone has (for the iPhone: App Review guideline 2.3.10); the website names both.
 export const moveHint = (os = nativePlatform()) => (os === 'ios'
   ? ' - copy & paste, AirDrop, a note or message to yourself, or save the file to iCloud Drive or another folder you use.'
-  : ' - copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.');
+  : os === 'android'
+    ? ' - copy & paste, Quick Share, a note or message to yourself, or save the file to your own Google Drive.'
+    : ' - copy & paste, AirDrop, Quick Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.');
 
 const canShare = () => hasPlugin('Share') || typeof navigator.share === 'function';
 
@@ -31,7 +32,8 @@ async function shareText(text) {
   return navigator.share({ title: tx('Verbuzo sync code'), text });
 }
 
-const saveFile = (text) => saveTextFile(fileName(), text, { dialogTitle: tx('Save your Verbuzo sync file') });
+// day: the learner's own (store.dayKey). In UTC a file made late in the evening carried tomorrow's or yesterday's date.
+const saveFile = (text, day) => saveTextFile(`Verbuzo sync ${day}.txt`, text, { dialogTitle: tx('Save your Verbuzo sync file') });
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -184,7 +186,7 @@ export default function sync(ctx) {
           }, tx('Share…')) : null,
           h('button', {
             type: 'button', class: fileOnly ? 'btn primary' : 'btn',
-            onclick: () => saveFile(code).catch((e) => { if (!cancelled(e)) ctx.toast(fileOnly ? tx('Couldn’t save the file. Try again or use compression.') : tx('Couldn’t save the file - use Copy instead.')); }),
+            onclick: () => saveFile(code, store.dayKey()).catch((e) => { if (!cancelled(e)) ctx.toast(fileOnly ? tx('Couldn’t save the file. Try again or use compression.') : tx('Couldn’t save the file - use Copy instead.')); }),
           }, tx('Save as file'))),
         h('p', { class: 'hint' }, fill(tx('Next: on your other device open {0}, paste this code (or open the file) and merge.'), h('b', null, tx('Settings → Sync between devices')))));
       sendOut.hidden = false;
@@ -199,7 +201,8 @@ export default function sync(ctx) {
   }
 
   // ---------- Receive ----------
-  const recvPass = passField('recv-pass', tx('Passphrase for this code'));
+  // It shows only for a code that is locked, so nothing about it is optional.
+  const recvPass = passField('recv-pass', tx('Passphrase for this code'), '');
   recvPass.el.hidden = true;
   // A file read or a passphrase check may finish after a different code was selected.
   let generation = 0;

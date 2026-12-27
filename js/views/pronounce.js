@@ -119,22 +119,25 @@ function alphabet(ctx) {
     chart = h('div', { class: 'letter-grid', dir: lang.dir }, lang.alphabet.map(tile));
   }
   const quizzes = letterSets(lang);
+  // The quizzes on this script and its rules. The English course has none so far.
+  const links = [
+    ...quizzes.map((s) => h('a', { class: 'pill', href: `#/speak/alphabet/quiz/${s.id}` }, quizzes.length > 1 ? tx(s.name) : tx('The letters'))),
+    // Turkish: its letters are familiar, its endings are not - they follow the word's last vowel.
+    code === 'tr' ? h('a', { class: 'pill', href: '#/speak/alphabet/harmony' }, tx('🎶 Vowel harmony: -lar or -ler?')) : null,
+    // Arabic: how the article al- is said before each letter.
+    lang.sunLetters ? h('a', { class: 'pill', href: '#/speak/alphabet/sun' }, tx('☀️ Sun or moon letter?')) : null,
+    // Ukrainian: я, ю, є are two sounds in some places and one in others.
+    code === 'uk' ? h('a', { class: 'pill', href: '#/speak/alphabet/iotated' }, h('span', null, fill(tx('{0}: two sounds or one?'), h('span', { lang: 'uk' }, 'я, ю, є')))) : null,
+    // Japanese: は and へ are read differently as particles.
+    code === 'ja' ? h('a', { class: 'pill', href: '#/speak/alphabet/particles' }, h('span', null, tx('は: ha or wa?'))) : null,
+  ].filter(Boolean);
   return h('section', null,
     h('p', { class: 'muted', ...IN_ENGLISH }, lang.alphabetIntro),
     englishForNow(lang),
-    // The quizzes on this script and its rules, as one row of chips under a heading.
-    h('div', { class: 'letter-quizzes' },
+    // As one row of chips under a heading.
+    links.length ? h('div', { class: 'letter-quizzes' },
       h('p', { class: 'kicker' }, tx('Quiz yourself')),
-      h('div', { class: 'button-row letter-quiz-links' },
-        quizzes.map((s) => h('a', { class: 'pill', href: `#/speak/alphabet/quiz/${s.id}` }, quizzes.length > 1 ? tx(s.name) : tx('The letters'))),
-        // Turkish: its letters are familiar, its endings are not - they follow the word's last vowel.
-        code === 'tr' ? h('a', { class: 'pill', href: '#/speak/alphabet/harmony' }, tx('🎶 Vowel harmony: -lar or -ler?')) : null,
-        // Arabic: how the article al- is said before each letter.
-        lang.sunLetters ? h('a', { class: 'pill', href: '#/speak/alphabet/sun' }, tx('☀️ Sun or moon letter?')) : null,
-        // Ukrainian: я, ю, є are two sounds in some places and one in others.
-        code === 'uk' ? h('a', { class: 'pill', href: '#/speak/alphabet/iotated' }, h('span', null, fill(tx('{0}: two sounds or one?'), h('span', { lang: 'uk' }, 'я, ю, є')))) : null,
-        // Japanese: は and へ are read differently as particles.
-        code === 'ja' ? h('a', { class: 'pill', href: '#/speak/alphabet/particles' }, h('span', null, tx('は: ha or wa?'))) : null)),
+      h('div', { class: 'button-row letter-quiz-links' }, links)) : null,
     chart,
     lang.alphabet.some((l) => l.special) ? h('p', { class: 'hint letter-legend' }, h('i', { 'aria-hidden': 'true' }), tx(lang.from && lang.from !== 'en' ? 'Tinted: sounds worth a closer look.' : 'Tinted: sounds English speakers find new.')) : null,
   );
@@ -201,7 +204,7 @@ function ear(ctx) {
         g.course ? h('h2', null, g.contrast)
           : lang.code === 'ar' || lang.code === 'ja' || g.translated ? h('h2', null, rich(g.contrast, lang.code)) : h('h2', { lang: lang.code }, g.contrast),
         g.pairs.map(([a, am, b, bm]) => h('div', { class: 'pair' },
-          pairBtn(a, am), h('span', { class: 'vs' }, 'vs'), pairBtn(b, bm))))),
+          pairBtn(a, am), h('span', { class: 'vs' }, tx('vs ## between two words that are compared')), pairBtn(b, bm))))),
     );
   }
 

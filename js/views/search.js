@@ -13,6 +13,19 @@ import { loadTexts, cachedTexts } from '../reader.js';
 
 // ---------- Ranking (no DOM: tested in tests/nav.test.js) ----------
 
+const SCRIPTS = { ja: /[\u3040-\u30ff\u3400-\u9fff]/, ar: /[\u0600-\u06ff]/, uk: /[\u0400-\u04ff]/, latin: /[a-z\u00c0-\u024f]/i };
+const scriptOf = (code) => (Object.hasOwn(SCRIPTS, code) ? code : 'latin');
+/**
+ * Is a word nobody found one of the course's language, to be filled in as such? Only its letters can tell: they are
+ * the course's and not those of the language the learner speaks. A Ukrainian who learns English types either; Latin
+ * letters are the English word then, and Cyrillic ones what it means.
+ */
+export function isCourseWord(q, lang) {
+  const course = scriptOf(lang.code);
+  if (course === scriptOf(lang.from)) return false;
+  return SCRIPTS[course].test(q) && !(course === 'latin' && SCRIPTS[scriptOf(lang.from)].test(q));
+}
+
 const formsCache = new WeakMap(); // lang → Map(word id → { main, mainStarts, pair, pairStarts, en, pairEn })
 
 const LEADING = /^(?:to|the|a|an)\s+/;
@@ -359,9 +372,8 @@ export default function search(ctx, initial = '') {
       h('section', { class: 'search-group' },
         h('h2', { class: 'section-title' }, entries.length ? tx('Words & phrases ({0})', entries.length) : tx('Words & phrases')),
         entries.length ? list : h('p', { class: 'muted' }, tx('Nothing found for “{0}”.', q), ' ',
-          // A word met elsewhere: it can be added and learned like the course's own. Typed in the
-          // language's script, it is filled in; typed in Latin letters it may be English, so it is not.
-          h('a', { id: 'search-add', href: lang.code !== 'tr' && /[^\u0000-\u024F]/.test(q) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, tx('Add it to My words')))),
+          // A word met elsewhere: it can be added and learned like the course's own.
+          h('a', { id: 'search-add', href: isCourseWord(q, lang) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, tx('Add it to My words')))),
       // Words found by what the learner wrote about them.
       noted.length
         ? h('section', { class: 'search-group' },

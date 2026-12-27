@@ -329,7 +329,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     if (disposed) return;
     if (session) { session.stop(); return; }
     mic.classList.add('live');
-    mic.setAttribute('aria-label', 'Stop listening');
+    mic.setAttribute('aria-label', tx('Stop listening'));
     status.textContent = speech.manualStop() ? tx('Listening… tap the mic again when you’re done') : tx('Listening… speak now');
     session = speech.listenFor(lang, word, { maxMs });
     const res = await session.result;
@@ -337,7 +337,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     // The card or screen went away while listening: don't score or reward the old word.
     if (disposed) return;
     mic.classList.remove('live');
-    mic.setAttribute('aria-label', 'Speak now');
+    mic.setAttribute('aria-label', tx('Speak now'));
     if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
       if (!mic.disabled) status.textContent = speech.recognitionError(res.error) || tx('Something went wrong ({0}).', res.error);
@@ -606,17 +606,6 @@ export function categorySections(ctx, { headingTag = 'h2' } = {}) {
   });
 }
 
-/** Link card to the grammar guide. */
-export function grammarLink(ctx) {
-  const lessons = ctx.lang.grammar || [];
-  if (!lessons.length) return null;
-  const done = lessons.filter((l) => ctx.game?.grammarBest(ctx.lang.code, l.id) != null).length;
-  return h('a', { class: 'quick-link grammar-link', href: '#/grammar' },
-    h('span', { class: 'grammar-icon', 'aria-hidden': 'true' }, '📖'),
-    h('span', null, h('b', null, tr('{0} grammar', courseName(ctx.lang))),
-      h('small', null, done ? tx('{0} short lessons with quizzes · {1} done', lessons.length, done) : tx('{0} short lessons with quizzes', lessons.length))),
-    icon('arrow'));
-}
 
 // ---------- Navigation: icons, device preferences, back links ----------
 
@@ -631,9 +620,9 @@ const GLYPHS = {
 };
 
 /** An icon from GLYPHS (or, by name, from the shared set in ui.js). */
-export function glyph(name, size = 20) {
+export function glyph(name, size = 20, flips = false) { // flips: turned round on a screen that runs from right to left
   if (!GLYPHS[name]) return icon(name, size);
-  const span = h('span', { class: 'icon', 'aria-hidden': 'true' });
+  const span = h('span', { class: flips ? 'icon flips' : 'icon', 'aria-hidden': 'true' });
   span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</svg>`;
   return span;
 }
@@ -959,10 +948,10 @@ export function showMode(ctx, words, start = 0) {
           title: tr('Show the other way to say it'), onclick: () => { flipped = !flipped; paint(); },
         }, glyph('swap', 16), otherLabel) : null),
       h('div', { class: 'show-actions' },
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28)) : null,
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28, true)) : null,
         h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), tr('Play')),
         h('button', { type: 'button', class: 'btn show-slow', 'aria-label': tr('Play slowly'), title: tr('Play slowly'), onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28)) : null));
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28, true)) : null));
     if (focusKey) {
       const again = [...box.querySelectorAll(focusKey.cls ? `.${focusKey.cls}` : 'button')]
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;

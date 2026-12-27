@@ -10,6 +10,9 @@
 - Example sentences are in the language you speak too: 11,550 sentences, each translated from the course's own sentence, so that a polite sentence stays polite.
 - Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage are still in English. Each says so in one line.
 - Sync and backup: both devices need this version. Version 1.0.0 refuses a backup whose chosen course is English, and it takes English words from a code or another backup without showing them.
+- Learn > Grammar offers the mixed review again once two lessons are done. The page it stood on had lost its link.
+- "Add it to My words" under an empty search fills in a word only when its letters are the course's own.
+- Backup and word list files carry the name Verbuzo. Older files still open, and Erase all data still finds them.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27

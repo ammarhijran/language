@@ -1278,9 +1278,6 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* ---------- Topic sections & grammar ---------- */
 .cat-section .section-title { margin-bottom: .1rem; }
 .cat-section .hint { margin: 0 0 .6rem; }
-.grammar-link { margin-top: 1rem; }
-.grammar-link > span:nth-child(2) { flex: 1; }
-.grammar-icon { font-size: var(--fs-2xl); }
 .grammar-list { display: grid; gap: var(--sp-2); }
 .grammar-card {
   display: flex; align-items: center; gap: var(--sp-4); padding: .8rem .9rem; border-radius: var(--r-lg);
@@ -1645,7 +1642,7 @@ html.panel-open { overflow: hidden; }
   position: absolute; inset-block: 0; inset-inline-end: 0; width: min(420px, 88vw);
   display: flex; flex-direction: column; background: var(--bg); color: var(--text);
   border-inline-start: 1px solid var(--border); box-shadow: -12px 0 40px rgb(20 16 12 / 22%);
-  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; /* right: the camera hole of a turned phone */
   animation: panel-in var(--time-move) var(--ease-calm); /* fixed to an edge: a bounce would lift it off */
 }
 .panel-head {
@@ -1659,7 +1656,7 @@ html.panel-open { overflow: hidden; }
 .panel-wrap.leaving .panel-backdrop { animation: fade .22s ease reverse forwards; }
 @keyframes panel-in { from { transform: translateX(100%); } }
 @keyframes panel-out { to { transform: translateX(100%); } }
-[dir="rtl"] .panel { box-shadow: 12px 0 40px rgb(20 16 12 / 22%); }
+[dir="rtl"] .panel { box-shadow: 12px 0 40px rgb(20 16 12 / 22%); padding-right: 0; padding-left: env(safe-area-inset-left); }
 @keyframes panel-in-rtl { from { transform: translateX(-100%); } }
 @keyframes panel-out-rtl { to { transform: translateX(-100%); } }
 [dir="rtl"] .panel { animation-name: panel-in-rtl; }
