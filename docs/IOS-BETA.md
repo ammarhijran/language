@@ -26,6 +26,23 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line. When reporting a wrong or missing text, include the direction, the screen and the text.
 - Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
 
+### The microphone in another language (on a real iPhone)
+
+A simulator has no speech recognition to speak of, so this walk is for the owner's phone. It takes about ten minutes. Note the number of the step and take a screenshot wherever what you see differs.
+
+1. Install the build and open Verbuzo. If you already learn with 1.0.0 on this phone, erase nothing: Home shows "What's new" with three new lines at the top, and your cards are as they were.
+2. Tap the language button in the top bar. Set **I speak** to Türkçe and **I want to learn** to English. The whole screen turns Turkish.
+3. Open **Pratik**, then **Konuş**, and tap the microphone on the first word. iOS asks twice, for the microphone and for speech recognition, in the phone's own language: allow both.
+4. Say the word and tap the microphone again to finish. Expect a score, a line that starts with "Duyulan:" and has an opening and a closing quotation mark, and praise or a hint in Turkish. No English sentence on the card.
+5. Say a different word on purpose. Expect a hint in Turkish.
+6. While the microphone is open, tap the speaker on the same card: the microphone closes first ("Durduruldu."), and Verbuzo does not score its own voice.
+7. In the iPhone's Settings, open Verbuzo and switch the microphone off. Back in Verbuzo tap the microphone: a Turkish message says that access is off ("Mikrofon veya konuşma tanıma izni kapalı ..."). Switch it on again.
+8. Turn on airplane mode and tap the microphone: either it works, or a Turkish message says that speech recognition needs a connection ("Konuşma tanıma için internet bağlantısı gerekli."). Turn airplane mode off.
+9. Open **Oku ve dinle**, a text, and **Sesimi kaydet**. Record one line, then tap **Kaydım** to hear yourself. The button beside it plays the voice.
+10. In Languages set **I speak** to العربية and keep English as the course. Repeat steps 3 to 5. Expect the screen from right to left, the English word from left to right, the digits 0 to 9 in the score, and "ما سُمع: «...»" with both marks.
+11. Set **I speak** to 日本語 and the course to Türkçe, and repeat steps 3 and 4 once: the heard line reads "聞き取り結果：「...」".
+12. Put both languages back the way you learn. Open Progress: the number of words you have learned in each course is what it was before step 2.
+
 ### Regression checks
 
 - Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should say "Damaged in this file: 1 review card" before you confirm, and restore the rest.
