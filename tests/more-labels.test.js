@@ -47,6 +47,20 @@ test('dates follow the learner’s language, and Arabic keeps Western digits', (
   assert.doesNotMatch(date, /[\u0660-\u0669]/);
 });
 
+test('who reads English gets English dates, also on a phone set to another language', () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const phone = (language) => Object.defineProperty(globalThis, 'navigator', { value: { language }, configurable: true, writable: true });
+  try {
+    for (const [language, locale] of [['ar', 'en'], ['tr-TR', 'en'], ['uk', 'en'], ['en-GB', undefined], ['en', undefined]]) {
+      phone(language);
+      assert.equal(dateLocale('en'), locale, language);
+      assert.equal(dateLocale('uk'), 'uk', language);
+    }
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;
+  }
+});
+
 test('a course is named in the learner’s language', () => {
   const turkish = { code: 'tr', name: 'Turkish' };
   assert.equal(courseName(turkish, 'en'), 'Turkish');

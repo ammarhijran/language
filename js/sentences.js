@@ -401,3 +401,14 @@ export function sentencesFor(lang, scope, { cards = {} } = {}) {
   if (scope === 'all') for (const l of lang.grammar || []) out.push(...lessonSentences(lang, l.id));
   return unique(lang, out);
 }
+
+/**
+ * The sentences of a round. Over everything only those whose meaning is in the learner's own language: the
+ * examples of the grammar lessons are still explained in English, and until 27 December 2026 more than half of
+ * these rounds asked somebody who reads Turkish or Arabic to translate from English. A round from one lesson or
+ * one text keeps its sentences: that page says that it is in English, and so does each card (exercises.js, build).
+ */
+export function roundSentences(lang, scope, options) {
+  const reads = lang.from || 'en';
+  return sentencesFor(lang, scope, options).filter((s) => scope !== 'all' || (s.meaningLang || reads) === reads);
+}

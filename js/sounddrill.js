@@ -70,7 +70,6 @@ export function hasSound(lang, tipId, w) {
   return re.test(s);
 }
 
-/** Tips that can be drilled in a language. */
 /**
  * What an example word of a sound tip means in the learner's own language. The tips themselves are in
  * English for now, but the course has most of these words. null: only the tip's English is known.
@@ -81,6 +80,7 @@ export function exampleMeaning(lang, word) {
   return lang.words.find((w) => w.tr.toLowerCase() === key)?.en || null;
 }
 
+/** Tips that can be drilled in a language. */
 export const drillableTips = (lang) => lang.hasSound ? lang.soundTips.map((tip) => tip.id) : Object.keys(PATTERNS[lang.code] || {});
 
 /**

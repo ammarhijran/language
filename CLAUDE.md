@@ -57,7 +57,11 @@ What no browser check showed and one evening on an iPhone simulator and an Andro
 - The question boxes (`confirm`) have the phone's own buttons in the phone's language, whatever the reader chose.
 - On Android "Save as file" opens the share sheet: whether a file can be kept depends on the apps in it.
 - Arrows, swipes and the order of buttons for an Arabic reader: wrong in three places that every check had passed,
-  because the checks opened the screen and not the view on top of it. `npm run direction` opens them now.
+  because the checks opened the screen and not the view on top of it. `npm run direction` opens them now, and it
+  puts a sentence together to see the answer. `READING_AGAIN=10` opens the screens that pick at random many times.
+- A sentence round over the whole course asked a reader of Turkish to translate from English: the text was marked as
+  English, as it should be, so no check minded. `roundSentences()` in `js/sentences.js` leaves such sentences out.
+  Marking a text as English makes it right for a screen reader, not for a person: ask whether it belongs there.
 
 ## Builds
 

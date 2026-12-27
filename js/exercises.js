@@ -49,7 +49,7 @@ function announce(ctx, region, ...parts) {
 }
 
 /** What the live region says about an entry: the word in its own language, then its meaning. */
-const spoken = (ctx, tr, en) => [h('span', { lang: ctx.lang.code }, tr), ' - ', h('span', { lang: ctx.lang.from }, en)];
+const spoken = (ctx, tr, en, meaningLang = ctx.lang.from) => [h('span', { lang: ctx.lang.code }, tr), ' - ', h('span', { lang: meaningLang }, en)];
 
 /**
  * Pad the session by the sheet's height, and when `keep` is given (the options
@@ -802,7 +802,7 @@ function sentenceReveal(ctx, s, correct, mine, usual = true) {
       h('div', null,
         h('p', { class: 'tr', lang: lang.code }, s.display || s.text),
         s.reading ? h('p', { class: 'reading small' }, s.reading) : null,
-        h('p', { class: 'en' }, s.en))),
+        h('p', { class: 'en', lang: s.meaningLang || lang.from, dir: 'auto' }, s.en))),
     correct ? null : h('p', { class: 'hint build-mine' }, fill(tx('Your order: {0}'), h('q', { lang: lang.code }, mine.join(' ')))),
   );
 }
@@ -891,7 +891,7 @@ export function build(ctx, word, onDone, meta = {}) {
     if (!correct) buzzWrong();
     const btn = continueButton(() => finish(result));
     bar.show(correct ? 'good' : 'bad', answerParts(sentenceReveal(ctx, s, correct, mine, usual), btn), line);
-    announce(ctx, live, `${correct ? uiText('Right!') : tx('Not quite. The right order:')} `, spoken(ctx, s.display || s.text, s.en));
+    announce(ctx, live, `${correct ? uiText('Right!') : tx('Not quite. The right order:')} `, spoken(ctx, s.display || s.text, s.en, s.meaningLang));
     ctx.say(s.audio ?? s.audioText, { auto: true });
     btn.focus({ preventScroll: true });
   }
@@ -908,14 +908,17 @@ export function build(ctx, word, onDone, meta = {}) {
   // answer. Without a voice for the language it falls back to the meaning.
   const byEar = !!meta.byEar && canSpeak(lang.speech(s.audio ?? s.audioText).lang) !== false;
   const meaning = h('p', { class: 'prompt-word en build-en', lang: s.meaningLang || ctx.lang.from, dir: 'auto', hidden: byEar }, s.en, ' ', regBadge(s));
+  const inEnglish = s.meaningLang === 'en' ? englishForNow(lang, true) : null; // from a lesson or a text: the meaning is not translated yet
+  if (inEnglish) inEnglish.hidden = byEar;
   if (byEar) {
-    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) meaning.hidden = false; }), 350);
+    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) { meaning.hidden = false; if (inEnglish) inEnglish.hidden = false; } }), 350);
     ctx.onCleanup(() => clearTimeout(t));
   }
   const el = h('div', { class: `exercise build${byEar ? ' by-ear' : ''}` },
     h('p', { class: 'kicker' }, uiText(byEar ? 'Build what you hear' : 'Put the words in order')),
     h('div', { class: 'prompt build-prompt' },
       meaning,
+      inEnglish,
       byEar ? h('p', { class: 'hint build-ear-hint' }, tx('Listen as often as you like - the meaning comes with the answer.')) : null,
       // Labelled buttons, not playButton(): its label would read the answer out to screen readers.
       h('div', { class: 'build-audio' },

@@ -9,7 +9,7 @@ import { stressItem, beatItem, misreadItem, clozeItem } from '../exercises.js';
 import { learnedWords, dueWords, trickyWords, nextReviews, studyMode, typeInMode, STUDY_MODES } from '../stats.js';
 import { observeRecognition, recognitionSupported } from '../speech.js';
 import { GROUPS, missedChips, devicePref } from '../components.js';
-import { sentencesFor, textSentences, MIN_SENTENCES } from '../sentences.js';
+import { sentencesFor, roundSentences, textSentences, MIN_SENTENCES } from '../sentences.js';
 import { cachedTexts, loadTexts } from '../reader.js';
 import { skillSummary } from '../skills.js';
 import handsFree from './handsfree.js';
@@ -166,7 +166,7 @@ function sentenceRound(ctx, scope = 'learned', byEar = false) {
   }
   const text = textId ? (cachedTexts(lang.code) || []).find((t) => t.id === textId) : null;
   const textHref = text && `#/read/${encodeURIComponent(text.id)}`;
-  const pool = textId ? textSentences(lang, text) : sentencesFor(lang, scope, { cards: ctx.store.getCards(lang.code) });
+  const pool = textId ? textSentences(lang, text) : roundSentences(lang, scope, { cards: ctx.store.getCards(lang.code) });
   const lesson = scope.startsWith('grammar:') ? (lang.grammar || []).find((l) => `grammar:${l.id}` === scope) : null;
   const lessonHref = lesson && `#/grammar/${encodeURIComponent(lesson.id)}`;
   if (pool.length < MIN_SENTENCES) {

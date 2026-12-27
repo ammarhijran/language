@@ -625,6 +625,11 @@ test('search finds what the app can do', async () => {
   assert.deepEqual(names('da'), [], 'two letters are not a search');
   assert.deepEqual(names('zzqx'), []);
   assert.ok(searchTips(tr, 'the').length <= 4, 'a few at most');
+  // The reminder is a tip in the two apps only: Tips named it there, Search did not find it.
+  assert.ok(!searchTips(tr, 'reminder').some((x) => x.name === 'Daily reminder'));
+  assert.ok(searchTips(tr, 'reminder', { reminders: true }).some((x) => x.name === 'Daily reminder'));
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../js/views/search.js', import.meta.url), 'utf8'), /searchTips\(lang, q, \{ reminders: remindersSupported\(\), /);
 });
 
 test('a word’s record in a line', async () => {

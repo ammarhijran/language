@@ -9,6 +9,7 @@ import { phraseRow, topicTile, devicePref, setDevicePref, backLink } from '../co
 import { topicCounts } from '../stats.js';
 import { status } from '../srs.js';
 import { searchTips } from './help.js';
+import { remindersSupported } from '../reminders.js';
 import { loadTexts, cachedTexts } from '../reader.js';
 
 // ---------- Ranking (no DOM: tested in tests/nav.test.js) ----------
@@ -355,7 +356,7 @@ export default function search(ctx, initial = '') {
     const entries = rankEntries(lang, q);
     const topics = searchTopics(lang, q);
     const lessons = searchGrammar(lang, q);
-    const appTips = searchTips(lang, q, { scope: Object.keys(store.getCards(lang.code)).length >= 40 ? '' : '/all' });
+    const appTips = searchTips(lang, q, { reminders: remindersSupported(), scope: Object.keys(store.getCards(lang.code)).length >= 40 ? '' : '/all' });
     const noted = searchNotes(lang, store.getNotes(lang.code), q, new Set(entries.map((e) => e.word.id)));
     const textBox = h('section', { class: 'search-group', hidden: true });
     found = entries.length + topics.length + lessons.length + noted.length + appTips.length;

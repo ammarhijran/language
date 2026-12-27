@@ -165,6 +165,13 @@ async function walk(browser, course, reader) {
         break;
       }
     }
+    // A sentence put together, right or wrong: the answer shows it with its meaning.
+    if (/^practice\/(build|dictation)\//.test(route)) {
+      for (let n = 0; n < 12 && await page.locator('.build-bank .tile:not(:disabled)').count(); n++) await page.locator('.build-bank .tile:not(:disabled)').first().click({ timeout: 1500 }).catch(() => {});
+      await page.locator('.session .btn.primary, .exercise-bar .btn.primary, .btn.primary').last().click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(180);
+      if (await page.locator('.reveal').count()) await look(`${route} after an answer`);
+    }
   }
   // A wide window has the menu beside the screen, on the side where the reader's lines begin.
   await page.setViewportSize(WIDE);

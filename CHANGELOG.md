@@ -17,6 +17,9 @@
 - Example words on Speak > Sounds are explained in the language you speak where the course has them.
 - iPhone and iPad: tapping a field no longer enlarges the page. After a tap into the field for a sync code it stayed a tenth larger, with its right edge off the screen, until the phone was turned.
 - Sync: the hint for the other device names Me, where the page is, instead of Settings.
+- Sentences and Dictation over the whole course ask only from your own language. Until now more than half of these rounds held a sentence from a grammar lesson, with its meaning in English. Those stay with their lesson, where each card says that it is in English for now.
+- Reading in English on a phone set to another language: dates and weekdays are in English too.
+- Search finds the daily reminder in the two apps.
 - Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27
