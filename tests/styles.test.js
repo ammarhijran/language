@@ -481,6 +481,12 @@ test('a row on Home with a long heading wraps instead of pushing its arrow off t
   assert.match(prop('.up-next-name', 'flex') || '', /^1 1 \d+rem$/);
 });
 
+test('the label above the next topic stays in one line', () => {
+  // On the iPhone 始める (Start) stood in two lines, 始め and る: Safari gives a centred floating label only half
+  // the width of a topic with a short name. Turkish has two words there (Devam et), which broke apart as well.
+  assert.equal(prop('.path-bubble', 'white-space'), 'nowrap');
+});
+
 test('a long word of the learner’s language is not cut on Practice or in a link card', () => {
   // "Тренування слуху" was cut in the row of four Speak tiles at 375 and 390px: practice.js marks a row
   // whose names hold a word of ten letters or more, and that row goes two by two on a phone.

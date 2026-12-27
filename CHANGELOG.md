@@ -20,7 +20,7 @@
 - Sentences and Dictation over the whole course ask only from your own language. Until now more than half of these rounds held a sentence from a grammar lesson, with its meaning in English. Those stay with their lesson, where each card says that it is in English for now.
 - Reading in English on a phone set to another language: dates and weekdays are in English too.
 - Search finds the daily reminder in the two apps.
-- Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, and the message after "Copy the list" gives the button that takes the list its right name.
+- Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, the label over the next topic on Learn stays in one line on the iPhone, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27
 

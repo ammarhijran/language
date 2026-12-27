@@ -1787,7 +1787,7 @@ html[data-motion="off"] .chest .spark { display: none; }
 .path-step.current .path-node { animation: node-pulse 2s ease-in-out infinite; }
 @keyframes node-pulse { 0%, 100% { box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #000 20%), 0 0 0 0 color-mix(in srgb, var(--action) 40%, transparent); } 50% { box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #000 20%), 0 0 0 12px transparent; } }
 .path-bubble {
-  position: absolute; top: 4px; z-index: 1; padding: 2px 10px; border-radius: var(--r-pill);
+  position: absolute; top: 4px; z-index: 1; padding: 2px 10px; border-radius: var(--r-pill); white-space: nowrap;
   background: var(--action); color: var(--action-ink); font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   animation: bubble-bob 1.6s ease-in-out infinite;
 }
