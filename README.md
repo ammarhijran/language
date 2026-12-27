@@ -6,6 +6,8 @@ A language-learning app focused on **vocabulary** and **pronunciation** in four 
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
 
+**Get it:** [App Store](https://apps.apple.com/us/app/id6846550567) (iPhone and iPad) · [Google Play](https://play.google.com/store/apps/details?id=com.ammarmahdi.lisan) (Android). Version 1.0.0 has been public since 27 December 2026.
+
 ## Quick recall
 
 After learning a word, open Home and scroll to Quick recall. Reveal a translation, then move to another word. This practice leaves the review schedule and scores alone.
@@ -16,7 +18,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 ### Getting around
 - **Five tabs:** Home (today: goal ring, one "what next" button, shortcuts, word of the day, weekly challenges) · Learn (Words, Phrases, Talk like a local, Grammar, Read & Listen) · Practice (reviews, modes, sentences, speaking and ear training) · Phrasebook · Me (progress, goals, already learned, language, sync, tips). Settings open from the top bar. On wide screens such as an iPad the tabs become a side menu.
 - **Topic pages** list every entry with its reading, register, audio and ★, with Learn next 5 / Practise / Sentences / Say them.
-- **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 situations, searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
+- **Phrasebook:** about 400 ready-to-use phrases and everyday expressions in 33 topics (450 in 37 in Turkish), searchable, with a polite ⇄ everyday switch (MSA ⇄ Egyptian in Arabic), ★ favourites (synced between devices) and a big-text **Show** mode for showing your phone to someone.
 - **Search** (top bar) finds words, phrases, topics, grammar lessons and texts by script, reading or English.
 - **Speaking as a woman:** in Ukrainian and Arabic, “I …” phrases that depend on the speaker’s gender can be shown, spoken and checked in the feminine form (Settings → Appearance).
 - **My words:** add your own words and phrases to a language and learn, review and practise them like the course’s (kept on the device, in backups and in sync codes).
@@ -45,11 +47,11 @@ Each language has its own alphabet/kana chart, sound guides and minimal-pair ear
 
 ### Vocabulary
 - **77 topics per language (87 in Turkish), chosen by everyday frequency**, in three groups:
-  - **Words** (44 topics, 781-913 words): Essentials, Numbers, People & Family, Food & Drink, Time & Days, Colors & Descriptions, Places & Travel, Home & Things, Body & Health, Common Verbs, Questions & Little Words, Nature & Animals, More Everyday Verbs, Daily Routine, Feelings & Opinions, Shopping & Money, Connecting Words, Work & Study, Months & Dates, Family & Relationships, Clothes, Free Time & Hobbies, Countries & Languages, Weather, Fruit/Vegetables & Groceries, Doctor & Pharmacy, Phone & Internet, Around Town, Kitchen & Cooking, Jobs, Animals, School & Study, Money & Bank, Eating Out, Sports & Fitness, Arts & Entertainment, Personality & People, More Useful Verbs, Housework & Repairs, Cars & Driving, Holidays & Celebrations, News & Media, Landscape & Environment and More Describing Words. Turkish adds six more: Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail.
-  - **Phrases** (31 situations, about 355 ready-to-use sentences): Small Talk, Café & Restaurant, Shopping, Getting Around, Making Plans, Reactions, Problems & Help, Polite Requests, Language Help, Introducing Yourself, At Someone's Home, Wishes & Occasions, Doctor & Pharmacy, Phone & Messages (including real texting forms), Hotel, Emergencies, Trains/Planes/Taxis, At Work, Opinions, Friends & Compliments, At a Restaurant, Renting & Home, Bank/Post & Paperwork, Airport & Border, Problems & Complaints, Feelings & Support, Handy Extras, Sightseeing & Tickets, Dates/Times & Appointments, Hairdresser/Repairs & Services, Getting to Know People. Turkish adds four: At the Market & Bakery, Talking About the Weather, Around the House and On the Road.
+  - **Words** (44 topics, 50 in Turkish; 781-795 words, 1,033 in Turkish): Essentials, Numbers, People & Family, Food & Drink, Time & Days, Colors & Descriptions, Places & Travel, Home & Things, Body & Health, Common Verbs, Questions & Little Words, Nature & Animals, More Everyday Verbs, Daily Routine, Feelings & Opinions, Shopping & Money, Connecting Words, Work & Study, Months & Dates, Family & Relationships, Clothes, Free Time & Hobbies, Countries & Languages, Weather, Fruit/Vegetables & Groceries, Doctor & Pharmacy, Phone & Internet, Around Town, Kitchen & Cooking, Jobs, Animals, School & Study, Money & Bank, Eating Out, Sports & Fitness, Arts & Entertainment, Personality & People, More Useful Verbs, Housework & Repairs, Cars & Driving, Holidays & Celebrations, News & Media, Landscape & Environment and More Describing Words. Turkish adds six more: Flights & Hotels, Directions & Position, Time Words & Adverbs, Moods & Emotions, Tastes & Cooking and The Body in Detail.
+  - **Phrases** (31 situations, 35 in Turkish; about 355 ready-to-use sentences, 405 in Turkish): Small Talk, Café & Restaurant, Shopping, Getting Around, Making Plans, Reactions, Problems & Help, Polite Requests, Language Help, Introducing Yourself, At Someone's Home, Wishes & Occasions, Doctor & Pharmacy, Phone & Messages (including real texting forms), Hotel, Emergencies, Trains/Planes/Taxis, At Work, Opinions, Friends & Compliments, At a Restaurant, Renting & Home, Bank/Post & Paperwork, Airport & Border, Problems & Complaints, Feelings & Support, Handy Extras, Sightseeing & Tickets, Dates/Times & Appointments, Hairdresser/Repairs & Services, Getting to Know People. Turkish adds four: At the Market & Bakery, Talking About the Weather, Around the House and On the Road.
   - **Talk like a local** (2 topics, 45 entries): everyday spoken forms and slang - Turkish *naber, kanka, aynen*; Ukrainian *норм, класно*; Japanese *やばい, マジで, めっちゃ*; Egyptian Arabic *يلا، خلاص، معلش*.
   Most entries have an example sentence and a usage note.
-- **Trip essentials** in the Phrasebook: the 37-41 things to be able to say first (hello, thank you, “I don’t understand”, “Where is the toilet?”, “How much is this?”, “I need a doctor”…), gathered from all topics - to learn as a short crash course, practise or play hands-free.
+- **Trip essentials** in the Phrasebook: the 39-41 things to be able to say first (hello, thank you, “I don’t understand”, “Where is the toilet?”, “How much is this?”, “I need a doctor”…), gathered from all topics - to learn as a short crash course, practise or play hands-free.
 - **Polite vs everyday speech, side by side.** Words and phrases carry a register (formal, polite, neutral, casual, slang) and, where people say it differently, the other version: *"What people say"* next to *"Proper / polite"* (in Arabic: the Egyptian everyday form next to Modern Standard Arabic). Both sides can be played.
 - **Grammar:** 16 short lessons per language (A1 → B1), each with explanations, tables, playable examples and a 4-question quiz - from Turkish vowel harmony, Ukrainian cases and Japanese particles to Arabic attached pronouns, on to “can / must / want”, commands, comparing, “if” and “when” - and a final lesson on how the spoken language differs from the written one. Lessons earn XP and have their own achievements.
 - **Lessons** introduce 5 words at a time (you can change this). Each word comes with audio, a pronunciation breakdown and an example, then a quick quiz checks you remember them.
@@ -182,7 +184,9 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 ### Getting a build
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
+Most people want the store versions (links at the top). The builds below are for testing.
+
+- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress. They do not install over the Google Play version, which has another key: move your progress with a sync code or a backup, then uninstall one.
 - **iOS:** GitHub's compile check has been off since 25 December 2026, so iPhone changes are built on a Mac before they are merged. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself
@@ -201,7 +205,7 @@ Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.
 
 ### Publishing to the stores
 
-See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Verify the public URLs, privacy answers and signed build before submission.
+See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.0.0 is live in both stores. Verify the public URLs, privacy answers and signed build before each new submission.
 
 ## Browser support
 

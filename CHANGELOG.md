@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Nothing yet.
+
+## 1.0.0 in the App Store and on Google Play - 2026-12-27
+
+The first public version: iPhone and iPad build 7 (63fb31c) and Android build 515 (b711acd). The first two points came after build 515 and change nothing on Android.
+
 - iPhone and iPad: Sync and Settings > Audio name only what these devices have (AirDrop, iCloud Drive, Apple's speech recognition). Android and the website read as before.
 - App Store: `scripts/ios-beta.sh upload-store N` sends a build that can be submitted for review; the iPhone and iPad store pictures show today's design with an iPhone's status bar, and the first one says "lessons offline" instead of "fully offline", since scoring can need the network.
 - Narrow phones: Home no longer cuts "Phrasebook" in two with standard or large text, and language names stay inside their cards on Languages, in Settings and during setup. The Languages screen no longer slides sideways.
@@ -307,5 +313,5 @@
 - Sync codes and backups from this version are only partly readable by the previous one. Update every device you sync.
 - CSS custom properties passed through the DOM helper (`style: { '--pct': … }`) were silently ignored, so the pronunciation score ring never showed its fill.
 
-## 1.0.0 - 2026-11-21
+## First test version (also numbered 1.0.0) - 2026-11-21
 - First release: Turkish vocabulary & pronunciation web app, Android and iOS apps, store preparation.

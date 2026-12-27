@@ -1,4 +1,4 @@
-# Verbuzo on internal TestFlight
+# Verbuzo on TestFlight and the App Store
 
 The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.0.0 is live, so the next build needs a higher one). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 

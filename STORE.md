@@ -33,9 +33,9 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 ## 1. Decide these first
 
-These are hard or impossible to change after your first upload.
+All four are settled, and the ID can no longer change: version 1.0.0 is live with it.
 
-1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) If it ever has to change before the first upload, edit:
+1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) The places that hold it:
    - `appId` in `capacitor.config.json`
    - `applicationId` in `android/app/build.gradle`
    - `PRODUCT_BUNDLE_IDENTIFIER` in `ios/App/App.xcodeproj/project.pbxproj` (2 places)
@@ -51,6 +51,8 @@ These are hard or impossible to change after your first upload.
 ---
 
 ## 2. Google Play
+
+The one-time steps here (2.1, 2.2, creating the app in 2.3, the closed test and production access) were finished by 27 December 2026. They stay as a record; for a new version go to section 4.
 
 ### 2.1 Developer account
 - Sign up at <https://play.google.com/console/signup>. There's a one-time US$25 fee and an identity check.
@@ -84,7 +86,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    - Feature graphic: `store/graphics/play-feature-graphic-1024x500.png`
    - Phone screenshots: `store/screenshots/android-phone/*`; tablets: `android-tablet-7/*` and `android-tablet-10/*`
    - Category: Education
-   - Contact email: yours
+   - Contact email: the one in section 1
 3. **App content** (Policy → App content). Answer:
 
    | Section | Answer |

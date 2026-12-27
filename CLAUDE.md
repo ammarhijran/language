@@ -25,7 +25,11 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
 - A new file under `js/` or `css/` must be listed in `sw.js` (a test enforces it).
 - A new exercise type must be mapped to a skill in `js/skills.js` (a test enforces it).
 - A new achievement changes the count asserted in `tests/game.test.js` and quoted in the README.
-- User-visible changes get a line in `CHANGELOG.md`; features worth finding get an entry in
+- New course content changes numbers quoted in the README and the store text: `tests/claims.test.js`
+  compares them with the data (the README said 781-913 words for a month while Turkish had 1,033). A
+  changed number in `store/listing.md` needs the owner's yes before App enters it in the stores.
+- User-visible changes get a line in `CHANGELOG.md` under Unreleased (since 27 December everything above
+  it is what the stores have; rename the heading when a version goes public); features worth finding get an entry in
   `js/views/help.js` (Tips) and, sparingly, in `js/news.js` (bump its `id`).
 
 ## How changes are verified
@@ -296,21 +300,11 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
   both labelled AI-made in Play's AI declaration; the screenshots are not) are unchanged. The Data safety form declares voice recordings (below). Sending listing changes
   while a build is in review would restart that review: wait for it to go live.
-- Build 296 (12 December; the `work` merge: Quick recall, safer backup restore, reminder and
-  sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) went live on 13
-  December (.aab SHA-256 ace710dd...b356db96; only the usual missing-deobfuscation warning).
-- Build 309 (13 December; the voice settings from `work`; commit 5444e86; run 49037825976,
-  bundle artifact 16644125624; .aab SHA-256 62b93666...7067247f) went live the same day.
-- Build 316 (13 December; the `ios/testflight` merge: Support page, microphone fixes; commit
-  0298a41; run 49045222955, bundle artifact 16647380855; .aab SHA-256 f06988d4...0fda6731) went
-  live the same day.
-- How it got there: 228 (themes) and 240 (settings panel, start screen) went live on 28 and 29
-  November; 253 (the rename to Verbuzo, quests and chest, sounds, 168 Turkish entries; 738315f)
-  went up on the owner's word; 272 (the shared design system with motion and charts; 24cef58)
-  and 281 went up under the owner's 5 December rule (below), each live the same day.
+- Before the release Play's closed test had builds 228 to 515 (253 was the rename). What each held is in CHANGELOG.md and git.
 - **Every Play bundle from `main` is uploaded** (the owner's rule since 26 November 2026; the
   "app" session's uploader takes the newest main-branch `lisan-play-store-bundle`). So a push to
-  `main` that changes the app is on its way to testers: run the full checks first. The Android
+  `main` that changes the app is on its way to testers, and to the public after one more yes: run the
+  full checks first. The Android
   workflow builds a Play bundle only when a push changes app files (what `scripts/build-web.js`
   copies, `android/`, the packages); docs, tests, store art and notes alone make only the test
   APK. App sends each new release for review without asking (the owner's rule, 5 December).
@@ -668,7 +662,17 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   (`git status`, the remote branches) and say plainly if nothing has, instead of inventing edits.
 - App's status messages (in review, live, published) do not each need a push: on 5 December
   four notes-only pushes in a row took eight build numbers. Batch them into the next real change,
-  or one notes push when a round of work ends (the stop hook still wants nothing uncommitted).
+  or one notes push when a round of work ends (the stop hook still wants nothing uncommitted). On 27
+  December it happened again, five notes-only pull requests in two hours: while App is mid-way through
+  something, keep the news for the last report.
+- App and this session can ask the owner the same thing. Before asking about a store, and when an answer
+  here names no subject ("Accept all"), read App's last question: `list_events` with `limit: 100` is saved
+  to a file; go back with `before_id` and search it for the app's name. Pass the owner's exact words on,
+  with what you take them to cover, and ask about anything they did not name (27 December: "not a trader"
+  turned out to cover the whole Apple account, and adding the EU countries was a second question).
+- When something goes public, search every document for words from before ("test build", "Unreleased",
+  "before release", "tester"): the store notes were right on 27 December while the README still offered
+  only a test APK.
 - An open-ended "keep improving" goal produces many small builds. Prefer one verified improvement
   per push, skip sending test-only builds, and stop cleanly when the goal is cleared.
 
