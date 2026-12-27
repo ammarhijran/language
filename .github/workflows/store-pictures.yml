@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   pictures:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.60 does not install on 26.04, which "latest" is now
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
