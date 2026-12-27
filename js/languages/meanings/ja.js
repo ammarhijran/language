@@ -921,7 +921,7 @@ export const meanings = {
   "grilled; grill": "焼いた・グリル",
   "groceries; food": "食料品",
   "grocery shop": "食料品店",
-  "grocery store": "食料品店",
+  "grocery store": "スーパー・食料品店",
   "guest": "お客さん",
   "guesthouse": "ゲストハウス",
   "guided tour; excursion": "ガイド付きの見学・遠足",
@@ -2441,7 +2441,7 @@ export const meanings = {
   "spain": "スペイン",
   "speak": "話す",
   "spectator; viewer": "観客・視聴者",
-  "speed": "スピード",
+  "speed": "スピード・速度",
   "spice; spices": "香辛料",
   "spicy (hot); bitter": "辛い・苦い",
   "spicy (well spiced)": "香辛料がよく効いた",
@@ -2529,7 +2529,7 @@ export const meanings = {
   "tasty; delicious": "おいしい",
   "tax": "税金",
   "taxi": "タクシー",
-  "tea": "お茶",
+  "tea": "お茶・紅茶",
   "teacher": "先生",
   "team": "チーム",
   "teapot (turkish double teapot)": "トルコ式二段ポット",
@@ -2852,7 +2852,7 @@ export const meanings = {
   "to lose": "負ける・失う",
   "to lose (a game)": "負ける",
   "to lose weight": "体重を減らす",
-  "to love; to like": "愛する・好む",
+  "to love; to like": "愛する・好きだ",
   "to make a doctor's appointment": "診察を予約する",
   "to make it (in time); to catch": "間に合う",
   "to melt": "溶ける",
@@ -2955,7 +2955,7 @@ export const meanings = {
   "to wait": "待つ",
   "to wake up": "起きる",
   "to walk": "歩く",
-  "to want": "欲しい",
+  "to want": "欲しい・～したい",
   "to wash (clothes); to do the laundry": "洗濯する",
   "to wash (your face and hands)": "顔や手を洗う",
   "to wash the dishes": "食器を洗う",
@@ -3796,13 +3796,19 @@ export const forWord = {
     "erken": "早く・早い",
     "geç": "遅く・遅い",
     "Gerçekten.": "本当です。",
-    "Elbette.": "ええ、もちろんです。"
+    "Elbette.": "ええ、もちろんです。",
+    "Adın ne?": "名前は何？",
+    "Kaç yaşındasın?": "何歳？",
+    "Ne iş yapıyorsun?": "仕事は何してるの？",
+    "Nerelisin?": "出身はどこ？",
+    "Nereye imza atıyorum?": "どこにサインすればいい？"
   },
   "uk": {
     "там": "そこ・あそこ",
     "допоможіть": "助けてください！",
     "жити": "生きる・住む・暮らす",
     "думати": "考える・思う",
-    "орендувати": "（お金を払って）借りる・レンタルする"
+    "орендувати": "（お金を払って）借りる・レンタルする",
+    "Коли дедлайн?": "締め切りはいつ？"
   }
 };

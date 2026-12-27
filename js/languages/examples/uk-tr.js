@@ -722,7 +722,7 @@ export const examples = {
   "Fabrikada yüz işçi çalışıyor.": "На фабриці працює сто робітників.",
   "Kuzenim bir şirkette yazılımcı.": "Мій двоюрідний брат / моя двоюрідна сестра працює в компанії розробником програмного забезпечення.",
   "Annem ev hanımı, babam emekli.": "Моя мати - домогосподарка, а батько на пенсії.",
-  "— “Umbrella” Türkçede nasıl denir? — “Şemsiye” denir.": "- Як сказати турецькою «umbrella»? - «Şemsiye».",
+  "— Bu Türkçede nasıl denir? — “Şemsiye” denir.": "- Як це сказати турецькою? - «Şemsiye».",
   "Pardon, “kolay gelsin” ne demek?": "Перепрошую, що означає «kolay gelsin»?",
   "— Adım Gökçe. — Nasıl yazılıyor?": "- Мене звати Гьокче. - Як це пишеться?",
   "— “Teşekkürler.” Doğru mu söyledim? — Evet, çok güzel!": "- «Teşekkürler». Я правильно сказав / сказала? - Так, дуже добре!",

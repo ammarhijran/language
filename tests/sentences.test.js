@@ -306,7 +306,7 @@ test('valid other orders count: “please”, time words, Ukrainian object prono
     [tr, 'Lütfen bir doktor çağırın!', 'bir doktor çağırın lütfen'],
     [tr, 'Bir çay, lütfen.', 'lütfen bir çay'],
     [tr, 'Bebek uyuyor, lütfen sessiz olun.', 'bebek uyuyor sessiz olun lütfen'],
-    [ar, 'الْحِسَابُ مِنْ فَضْلِكَ.', 'مِنْ فَضْلِكَ الْحِسَابُ'],
+    [ar, 'الْحِسَابُ، مِنْ فَضْلِكَ.', 'مِنْ فَضْلِكَ الْحِسَابُ'],
     [ar, 'الْجَوُّ حَارٌّ جِدًّا الْيَوْمَ.', 'الْيَوْمَ الْجَوُّ حَارٌّ جِدًّا'],
     [ja, '母は毎朝お弁当を作ります。', 'まいあさ はは は おべんとう を つくります'], // a time word before or after the topic
     [ja, 'お父さんは今、家にいますか。', 'いま おとうさん は いえ に います か'],
