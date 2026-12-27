@@ -179,7 +179,8 @@ node scripts/language-pairs.cjs  # all 20 directions on a shared test profile
 SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic as a small phone with extra-large text
 MOBILE_BROWSER=webkit npm run smoke                # all five courses in WebKit
 npm run words    # no word cut in two and no sideways scrolling, 320 to 1000 px, three text sizes (needs Playwright)
-npm run direction   # course text keeps its own direction on an Arabic screen, and Arabic on the others (needs Playwright)
+npm run direction   # course text keeps its own direction on an Arabic screen, and Arabic on the others; lists texts that are
+                    # still English for a reader of Arabic, Ukrainian or Japanese without saying so (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 

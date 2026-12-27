@@ -114,7 +114,10 @@ export function scriptLang(text) {
 function regionVoiceNote(ctx, word) {
   const sp = ctx.lang.speech(word);
   if (!sp.alt || !ctx.lang.altVoiceHint) return null;
-  const el = h('p', { class: 'hint', hidden: true }, ctx.lang.altVoiceHint);
+  const hint = h('p', { class: 'hint', ...IN_ENGLISH }, ctx.lang.altVoiceHint);
+  const note = englishForNow(ctx.lang, true);
+  const el = note ? h('div', null, hint, note) : hint;
+  el.hidden = true;
   const update = () => { el.hidden = !speech.voicesReady() || speech.hasRegionVoice(sp.lang) || speech.canSpeak(sp.alt.lang) === false; };
   update();
   ctx.onCleanup(speech.onVoicesChanged(update));
@@ -490,8 +493,10 @@ const pathLabel = (name, done, learned, total, here) => {
 };
 
 export function voiceInstallHelp(lang) {
+  const steps = lang.voiceHelp[platform()] || lang.voiceHelp.other;
+  const note = steps ? englishForNow(lang, true) : null;
   return [
-    lang.voiceHelp[platform()] || lang.voiceHelp.other,
+    note ? [h('div', IN_ENGLISH, steps), note] : steps,
     speech.canInstallVoices()
       ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, tx('Install voice data')))
       : null,
@@ -569,7 +574,7 @@ export function registerBlock(ctx, word, { compact = false } = {}) {
   const everyday = CASUAL.has(me.reg) || (!CASUAL.has(other.reg) && me.reg !== 'formal' && other.reg === 'formal') ? me : other;
   const proper = everyday === me ? other : me;
   const side = (w, title, cls) => h('div', { class: `reg-side ${cls}` },
-    h('p', { class: 'kicker' }, title, w.dialect ? ` · ${w.dialect}` : ''),
+    h('p', { class: 'kicker' }, title, w.dialect ? ` · ${tr(w.dialect)}` : ''),
     h('p', { class: 'reg-text' },
       playButton(ctx, w),
       h('span', null,

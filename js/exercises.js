@@ -357,7 +357,7 @@ export function stress(ctx, word, onDone) {
     // review it comes back sooner (Hard) without starting again from the first step.
     wrong: HARD,
     // Where stress follows rules (Arabic), the answer says which one applied.
-    extra: ctx.lang.stressNote?.(word) ? h('p', { class: 'beats-line' }, ctx.lang.stressNote(word)) : null,
+    extra: ctx.lang.stressNote?.(word) ? [h('p', { class: 'beats-line', ...IN_ENGLISH }, ctx.lang.stressNote(word)), englishForNow(ctx.lang, true)] : null,
     // The stressed syllable stands for the entry itself: that is what choice() counts as right.
     options: item.syllables.map((text, i) => ({ id: i === item.stressed ? word.id : `${word.id}#${i}`, text })),
     label: (o) => o.text,
@@ -450,7 +450,7 @@ export function letters(ctx, word, onDone) {
     options: shuffle([{ id: word.id, text: item.right }, ...shuffle(item.wrong).slice(0, 3).map((text, i) => ({ id: `${word.id}#${i}`, text }))]),
     label: (o) => o.text,
     wrong: HARD,
-    extra: notes.length ? h('p', { class: 'beats-line' }, notes.map((n, i) => [i ? ' · ' : null, h('b', { lang: ctx.lang.code }, n.letter), ` ${n.hint}`])) : null,
+    extra: notes.length ? h('p', { class: 'beats-line' }, notes.map((n, i) => [i ? ' · ' : null, h('b', { lang: ctx.lang.code }, n.letter), ' ', h('span', IN_ENGLISH, n.hint)])) : null,
   });
 }
 

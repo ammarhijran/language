@@ -71,7 +71,7 @@ export default function word(ctx, id) {
         }, uiText('Share')) : null),
       pronunciationPanel(ctx, w),
       // Where stress follows rules (Arabic): the rule behind this word's stress.
-      stressNote ? h('p', { class: 'hint stress-note' }, h('b', null, tx('Why the stress is there:'), ' '), stressNote) : null,
+      stressNote ? [h('p', { class: 'hint stress-note' }, h('b', null, tx('Why the stress is there:'), ' '), h('span', IN_ENGLISH, stressNote)), englishForNow(lang, true)] : null,
       voiceFix(ctx, w),
       registerBlock(ctx, w),
       exampleBlock(ctx, w, { links: true }),

@@ -352,7 +352,7 @@ export function autoGlossary(lang, lines, max = 60) {
     const [word] = list;
     const meanings = [...new Set(list.map((w) => w.en))];
     items.set(k, {
-      tr: written, en: meanings.join(' · or: '), exact: true,
+      tr: written, en: meanings.join(` · ${tx('or:')} `), exact: true,
       ...(meanings.length === 1 ? { wordId: word.id } : {}),
       ...(list.length === 1 && word.kana ? { kana: word.kana } : {}),
       ...(list.length === 1 && word.tl ? { tl: word.tl } : {}),

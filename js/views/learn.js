@@ -10,6 +10,7 @@ import { readLink, loadTexts, cachedTexts, sortTexts, KINDS } from '../reader.js
 import { nextTopics, topicCounts, stagesOf } from '../stats.js';
 import { tripKit } from '../kit.js';
 import { scriptRuns } from './grammar.js';
+import { readingLabel } from '../readingLabels.js';
 
 // Keep dynamic lesson prompts in the same language order as labels.js.
 // Only the fixed interface copy is translated. Topic names come from the pack.
@@ -348,7 +349,7 @@ function readSection(ctx) {
       return h('li', null, h('a', { href: `#/read/${encodeURIComponent(t.id)}`, class: best != null ? 'done' : null },
         h('span', { class: 'll-icon', 'aria-hidden': 'true' }, best != null ? '✓' : KINDS[t.kind]?.emoji || '📄'),
         h('span', { class: 'll-text' }, h('b', IN_ENGLISH, t.title),
-          h('small', null, t.titleNative ? h('span', { lang: lang.code }, t.titleNative) : null, t.titleNative ? ' · ' : null, KINDS[t.kind]?.one || '')),
+          h('small', null, t.titleNative ? h('span', { lang: lang.code }, t.titleNative) : null, t.titleNative ? ' · ' : null, KINDS[t.kind] ? readingLabel(KINDS[t.kind].one) : '')),
         h('span', { class: `badge level-${t.level}` }, t.level)));
     }));
   };

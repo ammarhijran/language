@@ -61,7 +61,10 @@ translated on Opus; the older tables came with pull request 7, from another assi
 - Floors keep the number the course word teaches; brother, sister and spouse follow the course's English; the word
   on a form for uyruk, 国籍 and جنسية is citizenship in Ukrainian, while національність is milliyet in Turkish.
 - Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage stay in English
-  for now, and say so in one line where they show.
+  for now, and say so in one line where they show. The hint for one letter does not (a word's page, the letter
+  quiz, "How is this read?"): the line would be longer than the hint.
+- `npm run direction` finds a text that is English by oversight: Latin words on the screen of a reader of Arabic,
+  Ukrainian or Japanese that are not marked as English. It cannot see them for Turkish.
 
 ## The tools
 

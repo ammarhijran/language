@@ -152,7 +152,7 @@ export default function settings(ctx, section = '') {
             onclick: () => preview(v),
           }, icon('volume')),
           h('span', { class: 'voice-name' },
-            h('b', null, name),
+            h('b', { translate: 'no' }, name),
             h('small', null, [speech.isOnlineVoice(v) ? welcome.online : t('on device'),
               automatic?.voiceURI === v.voiceURI ? t('suggested') : null].filter(Boolean).join(' · '))),
           active ? h('span', { class: 'voice-on' }, icon('check', 16), t('In use'))

@@ -451,7 +451,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
         h('p', { class: 'kicker' }, item.exact ? tr('From your word lists') : tr('Glossary')),
         h('h2', { id: 'sheet-word', class: 'sheet-word', ...textAttrs(lang) }, item.tr),
         readingText(reading),
-        h('p', { id: 'sheet-en', class: 'sheet-en', dir: 'auto' }, item.en),
+        h('p', { id: 'sheet-en', class: 'sheet-en', ...(text.own || item.exact ? { dir: 'auto' } : IN_ENGLISH) }, item.en),
         h('div', { class: 'button-row' },
           listen,
           h('button', { type: 'button', class: 'btn small', onclick: () => say(sayable(ctx, text, item), { slow: true }) }, icon('slow', 16), tr('Slowly'))),
@@ -837,7 +837,7 @@ function readerView(ctx, texts, text) {
         const btn = h('button', { type: 'button', class: 'read-gloss-item', 'aria-haspopup': 'dialog', onclick: () => sheet.open(gi, btn) },
           h('b', { ...textAttrs(lang) }, g.tr),
           reading ? h('span', { class: 'reading small' }, reading) : null,
-          h('span', { class: 'read-gloss-en', dir: 'auto' }, g.en));
+          h('span', { class: 'read-gloss-en', ...(text.own ? { dir: 'auto' } : IN_ENGLISH) }, g.en));
         const play = h('button', { type: 'button', class: 'icon-btn play', 'aria-label': tr('Listen: {0}', g.tr), onclick: () => sayAside(sayable(ctx, text, g)) }, icon('volume'));
         return h('li', null, play, btn);
       }))) : null,
@@ -877,7 +877,7 @@ function readerView(ctx, texts, text) {
 function practiceHead(ctx, text, title) {
   return [
     backLink(ctx, href(text.id), tr('Back to the text')),
-    h('p', { class: 'kicker' }, h('span', { 'aria-hidden': 'true' }, `${(KINDS[text.kind] || KINDS.story).emoji} `), tr('Practise'), ' · ', text.title),
+    h('p', { class: 'kicker' }, h('span', { 'aria-hidden': 'true' }, `${(KINDS[text.kind] || KINDS.story).emoji} `), tr('Practise'), ' · ', h('span', text.own ? textAttrs(ctx.lang) : IN_ENGLISH, text.title)),
     h('h1', null, title),
   ];
 }
@@ -1442,8 +1442,8 @@ function rolePlay(ctx, texts, text, who) {
 
   return [
     h('div', { class: 'read-parts-switch' }, tr('Part:'), ' ', names.map((name, i) => (name === me
-      ? h('b', { class: `spk-name spk-${i % 5}` }, name)
-      : h('a', { href: href(text.id, 'roleplay', String(i)) }, name))).flatMap((x, i) => (i ? [' · ', x] : [x]))),
+      ? h('b', { class: `spk-name spk-${i % 5}`, translate: 'no' }, name)
+      : h('a', { href: href(text.id, 'roleplay', String(i)), translate: 'no' }, name))).flatMap((x, i) => (i ? [' · ', x] : [x]))),
     controls,
     transcript,
   ];
@@ -1486,7 +1486,7 @@ function gapMode(ctx, text) {
         blank.classList.add('filled', ok ? 'right' : 'missed');
         const g = text.glossary[it.gloss];
         set(feedback,
-          h('p', null, h('b', null, ok ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { ...textAttrs(lang) }, g.tr), ' - ', h('span', { dir: 'auto' }, g.en)),
+          h('p', null, h('b', null, ok ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { ...textAttrs(lang) }, g.tr), ' - ', h('span', text.own ? { dir: 'auto' } : IN_ENGLISH, g.en)),
           readingText(lang.reading(line), 'reading small'),
           h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry) }, icon('volume', 16), tr('Listen to the line')));
         next.hidden = false;

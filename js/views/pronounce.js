@@ -55,9 +55,9 @@ const TATWEEL = 'ـ';
 /** An Arabic letter's shapes: [label, text], in reading order (isolated first). */
 function arabicForms(letter) {
   if (letter === 'ء') return [];
-  const forms = [['isolated', letter]];
-  if (!AR_NON_JOINING.has(letter)) forms.push(['initial', letter + TATWEEL], ['medial', TATWEEL + letter + TATWEEL]);
-  forms.push(['final', TATWEEL + letter]);
+  const forms = [[T('isolated ## a shape of an Arabic letter'), letter]];
+  if (!AR_NON_JOINING.has(letter)) forms.push([T('initial ## a shape of an Arabic letter'), letter + TATWEEL], [T('medial ## a shape of an Arabic letter'), TATWEEL + letter + TATWEEL]);
+  forms.push([T('final ## a shape of an Arabic letter'), TATWEEL + letter]);
   return forms;
 }
 
@@ -83,13 +83,13 @@ function alphabet(ctx) {
       opener: from,
       className: 'letter-sheet',
       build: () => [
-        h('p', { class: 'kicker' }, code === 'ja' ? tx('Kana') : tx('Letter'), l.lowerIsName ? ` · ${l.lower}` : '', l.special ? ` · ${tx('worth a closer look')}` : ''),
+        h('p', { class: 'kicker' }, code === 'ja' ? tx('Kana') : tx('Letter'), l.lowerIsName ? h('span', { translate: 'no' }, ` · ${l.lower}`) : '', l.special ? ` · ${tx('worth a closer look')}` : ''),
         h('p', { class: 'letter-sheet-glyph' },
           h('span', { lang: code }, l.upper),
           !l.lowerIsName && l.lower !== l.upper ? h('small', { lang: code }, l.lower) : null,
           h('span', { class: 'ipa' }, `/${l.ipa}/`)),
         forms.length > 1 ? h('ul', { class: 'letter-forms', 'aria-label': tx('Its shapes in a word') }, forms.map(([name, text]) =>
-          h('li', null, h('b', { lang: 'ar' }, text), h('small', null, name)))) : null,
+          h('li', null, h('b', { lang: 'ar' }, text), h('small', null, tx(name))))) : null,
         h('p', IN_ENGLISH, rich(l.hint, code)),
         h('div', { class: 'letter-sheet-ex' },
           h('div', { class: 'example-text' }, h('b', { lang: code }, l.ex[0]), h('p', { class: 'muted', ...IN_ENGLISH }, l.ex[1]))),

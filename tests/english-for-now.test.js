@@ -15,8 +15,9 @@ test('each part that is still English says so to a reader of another language', 
     ['js/views/grammar.js', 2, 'the list of grammar lessons and each lesson'],
     ['js/views/pronounce.js', 2, 'the note on the alphabet and the notes on sounds'],
     ['js/views/read.js', 1, 'a text of the course, not one the learner wrote'],
-    ['js/views/word.js', 1, 'the usage note on a word’s page'],
-    ['js/exercises.js', 1, 'the usage note on a new word in a lesson'],
+    ['js/views/word.js', 2, 'the reason for the stress and the usage note on a word’s page'],
+    ['js/exercises.js', 2, 'the usage note on a new word in a lesson, the reason for the stress in an answer'],
+    ['js/components.js', 3, 'the line itself, the steps to add a voice, the note on a missing Egyptian voice'],
   ]) {
     assert.equal(read(file).split('englishForNow(').length - 1, times, what);
   }

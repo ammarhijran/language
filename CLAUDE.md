@@ -82,12 +82,18 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   locale of a number or a date); Ukrainian says ти; an arrow between two Arabic names is `←`; small letters
   with `lower()`, not `toLowerCase()` (Turkish has two letters i).
 - **Still English, and saying so:** grammar lessons, the texts of Read & Listen, notes on sounds, letters
-  and usage (`englishForNow()` draws the line), and the paths through the phone's Settings to add a voice.
+  and usage, the reason for an Arabic word's stress, the note on a missing Egyptian voice, and the paths through the
+  phone's Settings to add a voice (`englishForNow()` draws the line). Only marked, without a line of its own because the
+  line would be longer: the hint for one letter on a word's page, in the letter quiz and in the "How is this read?"
+  exercise. On the alphabet screen the line stands at the top.
 - **Direction:** an Arabic reader has every screen from right to left (`speakerAttrs`), and the course's text keeps
   its own direction there: give it `lang` (the styles do the rest) or `dir: lang.dir`, give a part that is still in
   English `IN_ENGLISH`, write a count with `countOf()`, and use `start` / `end` in styles, not `left` / `right`.
   `npm run direction` fails on one line that runs the wrong way, both ways round. Until 27 December 2026 nothing
   looked: "Hoş geldiniz, kaç kişisiniz?" stood on an Arabic screen with its halves swapped, 219 lines in one course.
+  The same walk fails on Latin words that claim to be in the reader's language (Arabic, Ukrainian, Japanese):
+  `label-keys.mjs` only knows the texts that go through `tx()`, so a text shown without it was found by reading.
+  Give a name or a transliteration `translate: 'no'`. Turkish has Latin letters too: the walk cannot see it there.
 - **Checks:** `npm run words -- en:uk` reads a course as a speaker of another language and finds cut words;
   `node scripts/language-pairs.cjs` walks the 20 directions. The translations are AI work read by a second
   AI reader per language. No native speaker has reviewed them, and the store text says so.
