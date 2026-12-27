@@ -132,7 +132,8 @@ Speech recognition may require a network connection and may send audio to Apple 
 > the Verbuzo agent on 27 December 2026; only the lines that differ were written anew.
 >
 > **To decide with it:** the name "English" as a short course is said in the description and in What's New;
-> the subtitle and the app name stay as they are; the screenshots still show four courses.
+> the subtitle and the app name stay as they are; the screenshots in the stores still show four courses (the seven
+> that name the languages are redrawn in pull request 24, a draft).
 
 ### Short description (Google Play)
 _76 / 80 characters_

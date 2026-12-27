@@ -48,6 +48,17 @@ does not prove how a real phone voice sounds. Say so when reporting anything abo
 Emulating a touch phone (`isMobile`, `hasTouch`, 320 px, text size `xl`) has found layout bugs the
 desktop viewport missed. Use it for anything with wide content in narrow columns.
 
+What no browser check showed and one evening on an iPhone simulator and an Android emulator did (27 December 2026):
+
+- An iPhone enlarges the page when a field with letters under 16 px is tapped, until they have 16, and leaves it so
+  until the phone is turned: 9.5 percent for a sync code, 1.5 in My words (1.0.0, 402 points wide). A list does not do
+  it. `keepPageSize()` in `js/boot.js` stops it. Text is about an eighth larger on that phone than in Chromium, so
+  measure on the phone and not from the styles.
+- The question boxes (`confirm`) have the phone's own buttons in the phone's language, whatever the reader chose.
+- On Android "Save as file" opens the share sheet: whether a file can be kept depends on the apps in it.
+- Arrows, swipes and the order of buttons for an Arabic reader: wrong in three places that every check had passed,
+  because the checks opened the screen and not the view on top of it. `npm run direction` opens them now.
+
 ## Builds
 
 Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
@@ -79,6 +90,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   loaded). `tests/translations.test.js` fails until they are there; `node scripts/label-keys.mjs` lists what
   is missing. The tables of the first draft (`labels.js`, `shelfLabels.js`, `readingLabels.js`, tables inside
   views) still serve their screens; `tx()` looks there too, so a text has one translation everywhere.
+- **A text that names a button** puts the button's name in quotes: “Add several at once”. `tests/more-labels.test.js`
+  looks the name up and compares it in all five languages (until December 2026 a message sent people to “Paste a
+  list”, which no button was called). A word in quotes that is no button goes into the test's short list.
 - **One English word, two meanings:** say which after " ## " (`'moon ## the kind of Arabic letter'`).
   English shows the part before it.
 - **Meanings of course words** are in `js/languages/meanings/<from>.js`, keyed by the English sense, so
