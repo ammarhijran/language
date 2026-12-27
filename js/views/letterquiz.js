@@ -37,7 +37,7 @@ export default function letterQuiz(ctx, setId) {
   let goOn = () => {};
   const round = cleanupScope(ctx);
 
-  const pair = (x) => [h('b', { lang: lang.code }, x.glyph), ' ', chosen.native ? h('span', { lang: lang.code }, `${x.label} · ${lang.letterName(x.letter)}`) : x.label];
+  const pair = (x) => [h('b', { lang: lang.code }, x.glyph), ' ', chosen.native ? h('span', { lang: lang.code }, `${x.label} · ${lang.letterName(x.letter)}`) : h('span', IN_ENGLISH, x.label)];
 
   function show() {
     answered = false;
