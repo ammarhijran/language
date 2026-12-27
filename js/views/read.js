@@ -1,6 +1,6 @@
 import { tx, fill } from '../moreLabels.js';
 import { readingLabel as tr } from '../readingLabels.js';
-import { IN_ENGLISH, countOf } from '../labels.js';
+import { IN_ENGLISH, countOf, xpGain } from '../labels.js';
 import { languageLabels } from './language.js';
 // Read & Listen: graded dialogues, stories, everyday texts, speeches, proverbs and tongue twisters.
 //   #/read                         the list, with level and kind filters
@@ -481,7 +481,7 @@ function textQuiz(ctx, texts, text) {
     const box = h('div', { class: 'summary g-result' },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, correct === qs.length ? '🌟' : '📘'),
       title,
-      xp ? h('p', { class: 'muted' }, `+${xp} XP`) : h('p', { class: 'hint' }, tr('XP for a text is counted once a day - your best score is kept.')),
+      xp ? h('p', { class: 'muted' }, xpGain(xp)) : h('p', { class: 'hint' }, tr('XP for a text is counted once a day - your best score is kept.')),
       h('div', { class: 'actions stack' },
         next ? h('a', { class: 'btn primary wide', href: href(next.id) }, tr('Next: {0}', next.title), icon('arrow', 18)) : null,
         canPractise(text) ? h('a', { class: 'btn wide', href: href(text.id, 'practice', 'repeat') }, text.kind === 'speech' ? `🎤 ${tr('Practise this speech')}` : `🎤 ${tr('Practise saying them')}`) : null,
@@ -1057,7 +1057,7 @@ function practiceSummary(ctx, text, { emoji, title, lines, mode, practiced, agai
     h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, emoji),
     heading,
     lines.map((l) => h('p', { class: 'muted' }, l)),
-    xp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), `+${xp} XP`) : null,
+    xp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), xpGain(xp)) : null,
     h('div', { class: 'actions stack' },
       again,
       h('a', { class: 'btn wide', href: href(text.id) }, tr('Back to the text')),
@@ -1282,7 +1282,7 @@ function recordMode(ctx, text) {
       rewarded = true;
       const xp = ctx.game.textPractised({ lang: lang.code, id: text.id, mode: 'record', own: !!text.own });
       ctx.store.logActivity(lang.code, { practiced: 1 });
-      set(summary, h('p', { class: 'read-best' }, icon('check', 16), tr('Speech recorded.'), xp ? ` +${xp} XP` : ''));
+      set(summary, h('p', { class: 'read-best' }, icon('check', 16), tr('Speech recorded.'), xp ? ` ${xpGain(xp)}` : ''));
       ctx.flushRewards?.();
     },
   });

@@ -53,7 +53,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
   const firstTry = new Map(); // word id → right first time?
   const comboEl = h('span', { class: 'session-combo', hidden: true, 'aria-live': 'polite' });
   // Shown from the first XP earned (css: [data-xp="0"] is hidden); celebrate.js bumps it.
-  const xpChip = h('span', { class: 'session-xp', hidden: !gameOn, dataset: { xp: '0' }, title: tx('XP earned this session') }, h('b', null, '+0'), h('span', { class: 'xp-unit' }, ' XP'));
+  const xpChip = h('span', { class: 'session-xp', hidden: !gameOn, dataset: { xp: '0' }, dir: 'ltr', title: tx('XP earned this session') }, h('b', null, '+0'), h('span', { class: 'xp-unit' }, ' XP'));
   const fill = h('div', { class: 'meter-fill' });
   const counter = h('span', { class: 'session-count' });
   const stage = h('div', { class: 'stage' });
@@ -260,7 +260,7 @@ export function roundResult({ xp, right, total, bestCombo }) {
   const stars = starsFor(right, total);
   const perfect = total > 0 && right === total;
   const title = perfect ? tx('Perfect round!') : stars === 3 ? tx('Brilliant!') : stars === 2 ? tx('Great work!') : tx('Round done!');
-  const xpNum = h('b', { class: 'count-up' }, '+0');
+  const xpNum = h('b', { class: 'count-up', dir: 'ltr' }, '+0');
   const card = h('div', { class: `round-result${perfect ? ' perfect' : ''}`, 'aria-label': tx('{0} {1} of 3 stars', title, stars) },
     h('div', { class: 'round-stars', 'aria-hidden': 'true' },
       [1, 2, 3].map((i) => h('span', { class: `round-star${i <= stars ? ' on' : ''}`, style: { '--i': i } }, '★'))),
@@ -268,7 +268,7 @@ export function roundResult({ xp, right, total, bestCombo }) {
     h('div', { class: 'round-tiles' },
       h('div', { class: 'round-tile xp' }, xpNum, h('span', null, 'XP')),
       h('div', { class: 'round-tile acc' }, h('b', null, `${total ? Math.round((right / total) * 100) : 0}%`), h('span', null, tx('{0}/{1} right first time', right, total))),
-      bestCombo >= 3 ? h('div', { class: 'round-tile combo' }, h('b', null, `🔥 ${bestCombo}`), h('span', null, 'best combo')) : null));
+      bestCombo >= 3 ? h('div', { class: 'round-tile combo' }, h('b', null, `🔥 ${bestCombo}`), h('span', null, tx('best combo'))) : null));
   countUp(xpNum, xp);
   return card;
 }

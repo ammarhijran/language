@@ -1,5 +1,5 @@
 import { readingLabel as tr } from '../readingLabels.js';
-import { IN_ENGLISH } from '../labels.js';
+import { IN_ENGLISH, xpGain } from '../labels.js';
 import { languageLabels } from './language.js';
 // Grammar guide: a list of short lessons per language, each with explanations,
 // tables, audio examples and a 4-question quiz.
@@ -151,7 +151,7 @@ function quiz(ctx, lesson, next) {
     set(stage, h('div', { class: 'summary g-result' },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, correct === qs.length ? '🌟' : '📘'),
       h('h3', { class: 'g-result-title', tabindex: '-1' }, tr('{0} / {1} correct', correct, qs.length)),
-      xp ? h('p', { class: 'muted' }, `+${xp} XP`) : null,
+      xp ? h('p', { class: 'muted' }, xpGain(xp)) : null,
       h('ul', { class: 'g-review' }, qs.map((q, i) => h('li', { class: answers[i] === q.answer ? 'right' : 'wrong' },
         icon(answers[i] === q.answer ? 'check' : 'x', 16),
         h('span', IN_ENGLISH, rich(q.q, code),

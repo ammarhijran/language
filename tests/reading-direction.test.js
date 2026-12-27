@@ -52,7 +52,11 @@ test('the text of a course keeps its own direction on an Arabic screen', async (
   for (const file of [...readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), ...readdirSync(new URL('../js/views/', import.meta.url)).map((f) => `js/views/${f}`)]) {
     assert.doesNotMatch(read(file), /dir === 'rtl' \? 'rtl' : null/, file);
   }
+  // The slashes and the stress mark of "/ˈna.sɯl/" have no direction of their own: the mark went to the end.
+  assert.match(css, /\.ipa, \.respell \{ direction: ltr; unicode-bidi: isolate; \}/);
+  const { xpGain } = await import('../js/labels.js');
   useLabels('ar');
+  assert.equal(xpGain(15), '\u2066+15 XP\u2069');
   assert.equal(countOf(3, 12), '\u20663 / 12\u2069', 'a count reads from left to right inside an Arabic line');
   useLabels('tr');
   assert.equal(countOf(3, 12), '3 / 12');

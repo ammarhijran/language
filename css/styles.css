@@ -580,6 +580,9 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .wotd .muted { margin: 0; }
 .wotd .respell { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-3); margin-top: var(--sp-1); }
 .wotd .respell > span { min-width: 0; overflow-wrap: anywhere; }
+/* A pronunciation reads from left to right on every screen. Its slashes and its stress mark have no direction
+   of their own: on an Arabic line "/ˈna.sɯl/" stood as "/na.sɯlˈ/", the stress on the wrong syllable. */
+.ipa, .respell { direction: ltr; unicode-bidi: isolate; }
 .respell { font-weight: 600; letter-spacing: .02em; }
 .respell.small { font-size: var(--fs-sm); color: var(--muted); margin: 0; }
 .ipa { font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Lucida Sans Unicode", "Segoe UI", serif; color: var(--muted); }
@@ -1466,7 +1469,7 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    at the right edge, where its Arabic meaning starts. Whole paragraphs in English stay left-aligned. */
 [lang="ar"][dir="rtl"] :is(.ex-tr, .ex-en, .reveal .tr, .reg-text b, .known-text > b, .word-row > b, .option-label, .option-label > *, .pr-tr,
   .pr-pair-text b, .tt-native, .topic-native, .letter-sheet-ex b, .letter-sheet-ex p, .ll-text > b, .ll-text small, .read-native, .read-native-title, .read-card-text > b,
-  .read-head h1, .read-tr, .read-en, .read-gloss-item b, .read-gloss-en, .sheet-word, .sheet-en, .read-big, .g-q-text, .grammar-text, .answer-sheet .reveal-word p) {
+  .pron-facts dd, .respell, .read-head h1, .read-tr, .read-en, .read-gloss-item b, .read-gloss-en, .sheet-word, .sheet-en, .read-big, .g-q-text, .grammar-text, .answer-sheet .reveal-word p) {
   text-align: right;
 }
 [lang="ar"][dir="rtl"] .sheet-word { margin: 0 0 .1rem 2.5rem; }

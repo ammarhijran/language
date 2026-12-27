@@ -15,9 +15,11 @@ const PAIRS = ['tr:ar', 'uk:ar', 'ja:ar', 'en:ar', 'ar:en', 'ar:tr', 'ar:uk', 'a
 
 /** Runs in the page. `wrong`: lines set the wrong way; `mixed`: lines with both scripts and loose punctuation. */
 function lookAtLines() {
-  const LTR = /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u3040-\u30ff\u4e00-\u9fff]/;
+  const LTR = /[A-Za-z\u00c0-\u02af\u0400-\u04ff\u3040-\u30ff\u4e00-\u9fff]/; // up to \u02af: the letters of a pronunciation
   const RTL = /[\u0590-\u08ff\ufb50-\ufeff]/;
-  const MARK = '.…!?,:;()«»“”"\'\\-\u060c\u061b\u061f\u2013\u2014\u3002\u300c-\u300f\uff01\uff1f';
+  // Signs without a direction of their own: at the edge of a line they follow the box. The slash and the stress
+  // mark of a pronunciation are such signs: "/ˈna.sɯl/" stood as "/na.sɯlˈ/", the stress on the wrong syllable.
+  const MARK = '.…!?,:;()«»“”"\'\\-\u060c\u061b\u061f\u2013\u2014\u3002\u300c-\u300f\uff01\uff1f/\\[\\]~=+*\u02c2-\u02cf\u2190-\u21ff';
   const EDGE = new RegExp(`^\\s*[${MARK}]|[${MARK}]\\s*$`);
   // A mark that ends a run of the other script, before the line goes on: it may belong to either.
   const LOOSE = { rtl: /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u3040-\u30ff\u4e00-\u9fff][.?!)»”"](\s|$)/, ltr: /[\u0590-\u08ff][.!)»”"](\s|$)/ };
@@ -39,6 +41,8 @@ function lookAtLines() {
     }
     const all = `${text} ${boxes.join(' ')}`.replace(/\s+/g, ' ').trim();
     const [other, own] = dir === 'rtl' ? [LTR, RTL] : [RTL, LTR];
+    // "+15" on its own: the sign goes to the other side of the number.
+    if (dir === 'rtl' && /^\s*[+\-\u2212]\s?\d/.test(text) && !RTL.test(text)) wrong.add(`${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, '.')}: ${all.slice(0, 80)}`);
     if (!other.test(all)) return;
     const line = `${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, '.')}: ${all.slice(0, 80)}`;
     if (own.test(all)) { if (other.test(text) && LOOSE[dir].test(text)) mixed.add(line); return; }

@@ -3,7 +3,7 @@ import { tx } from './moreLabels.js';
 // achievements, challenges and goals. Overlays wait while a session is running
 // so they never interrupt an exercise; they appear on the summary screen.
 import { h, icon, dialogKey } from './ui.js';
-import { speakerAttrs } from './labels.js';
+import { speakerAttrs, xpGain } from './labels.js';
 import { feedbackTap } from './native.js';
 import * as game from './game.js';
 import { sfx } from './sfx.js';
@@ -20,7 +20,7 @@ export function initCelebrations(ctx) {
       if (!on) return;
       const chip = document.querySelector('.session-xp');
       if (chip && ctx.inSession) bumpChip(chip, r.amount);
-      else if (r.reason === 'speak' || r.reason === 'ear') ctx.toast(`+${r.amount} XP`);
+      else if (r.reason === 'speak' || r.reason === 'ear') ctx.toast(xpGain(r.amount));
       return;
     }
     if (r.kind === 'quest') {
@@ -126,7 +126,7 @@ function show(batch, done) {
       h('div', { class: 'celebrate-emoji', 'aria-hidden': 'true' }, c.emoji),
       h('h2', { id: 'celebrate-title' }, c.title),
       c.text ? h('p', { class: 'muted' }, c.text) : null,
-      c.xp || extraXp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), `+${(c.xp || 0) + extraXp} XP`) : null,
+      c.xp || extraXp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), xpGain((c.xp || 0) + extraXp)) : null,
       more.length
         ? h('ul', { class: 'celebrate-more', 'aria-label': tx('Also earned') }, more.map((x) => {
           const m = content(x);

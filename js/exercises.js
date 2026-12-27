@@ -399,7 +399,7 @@ export function cloze(ctx, word, onDone) {
   const { lang } = ctx;
   const prompt = h('div', { class: 'prompt' },
     h('p', { class: 'prompt-word build-en cloze-sentence', lang: lang.code, dir: lang.dir },
-      item.before, h('span', { class: 'gap-blank', role: 'img', 'aria-label': 'blank' }), item.after),
+      item.before, h('span', { class: 'gap-blank', role: 'img', 'aria-label': tx('blank') }), item.after),
     h('p', { class: 'prompt-gloss', lang: word.example?.meaningLang || ctx.lang.from, dir: 'auto' }, item.en));
   return choice(ctx, word, onDone, {
     kicker: tx('Which word is missing?'), prompt, label: (w) => w.tr, optionLang: lang.code,

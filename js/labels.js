@@ -101,6 +101,8 @@ export const speakerAttrs = (from = teaching) => ({ lang: from, dir: from === 'a
  */
 export const IN_ENGLISH = Object.freeze({ lang: 'en', dir: 'ltr' });
 /** "3 / 12": a count reads from left to right on every screen, like the "3/12" of the goals. */
+/** "+15 XP": the plus stays before the number on an Arabic screen. */
+export const xpGain = (n) => (teaching === 'ar' ? `\u2066+${n} XP\u2069` : `+${n} XP`);
 export const countOf = (n, of) => (teaching === 'ar' ? `\u2066${n} / ${of}\u2069` : `${n} / ${of}`);
 // What a speaker of each language calls the five. The language picker shows them, and any
 // sentence that names the course takes its name from here (courseName below).
