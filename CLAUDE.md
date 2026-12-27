@@ -271,20 +271,20 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
 - Writing an escape like `\u2014` through a tool call can arrive as the real character (the call
   is JSON). Write escapes into files from Python with `chr(92)`, then grep for the character.
 
-## Store launch (in progress)
+## Store launch (live in both stores since 27 December 2026)
 
 - **Google Play now (27 December 2026, read in App's session):** Google granted production access,
   and the owner told App that morning: "they both got approved so release them for production" (Zill
-  and Verbuzo). App sent build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) for
-  production review at 06:17 UTC, full rollout, 178 countries; the result comes from App. 523 (63fb31c,
+  and Verbuzo). Build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) went to
+  production review at 06:17 UTC and is live since the same morning, full rollout, 178 countries. 523 (63fb31c,
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
   The owner said yes twice on 27 December (here and to App) to the corrected full description
   (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
-  039afa73...): App pastes it once 515's review is over. The same day they said "yes, redo
+  039afa73...): App entered it after 515 went live and read it back; it is in review. The same day they said "yes, redo
   the age rating with the true answers" (every answer was "No"; the mentions are listed in STORE.md
   3.4): App fills in the form and shows them the new rating before sending it. Still the owner's: the
   EU trader question. Any other listing change needs its own yes. This repository is public: keep usage numbers from the consoles out of it.
-- Once production is live, release notes are read by everybody, not only testers: no "thank you for
+- Production is live, so release notes are read by everybody, not only testers: no "thank you for
   testing", and nothing a new user cannot understand.
 - An item that matters "before the public release" belongs in the notes under that event, and goes to App
   the moment the event is near. The content rating and listing were noted as "at the next listing
@@ -295,8 +295,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   permission.
 - The listing "Verbuzo: Speak & Learn" shows the design-system look: the 24 screenshots from
   bec9f56 (phone, 7-inch, 10-inch) are published; the icon and feature graphic (29 November,
-  both labelled AI-made in Play's AI declaration; the screenshots are not) and the listing text
-  are unchanged. The Data safety form declares voice recordings (below). Sending listing changes
+  both labelled AI-made in Play's AI declaration; the screenshots are not) are unchanged. The Data safety form declares voice recordings (below). Sending listing changes
   while a build is in review would restart that review: wait for it to go live.
 - Build 296 (12 December; the `work` merge: Quick recall, safer backup restore, reminder and
   sync fixes; commit e28806f; run 49024096622, bundle artifact 16637454377) went live on 13
@@ -689,7 +688,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: the App Store version is live; Google is reviewing 515 (27 December). On Play: the new
+6. Store launch: live in both stores (27 December). On Play: the new
    content rating, once App shows it, and whether the EU stays in while the trader question is open (item 11).
 7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
    whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
