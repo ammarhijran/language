@@ -1,11 +1,12 @@
 # Publishing Verbuzo to Google Play and the App Store
 
-This repository contains store assets and the source for a TestFlight candidate. Before distribution, verify the existing app record, the signed build and the disclosures for the intended audience. See [TestFlight on a Mac](docs/IOS-BETA.md) and the checks below before distribution.
+Verbuzo is live in the App Store and on Google Play (where things stand is below). This file holds what was entered, why, and what to check before the next version. iPhone builds are made as described in [TestFlight on a Mac](docs/IOS-BETA.md).
 
 | Prepared | Where |
 | --- | --- |
 | Listing text (name, subtitle, descriptions, keywords, review notes) with character counts | [`store/listing.md`](store/listing.md) |
-| Screenshots: iPhone 6.9″ (1290×2796) | `store/screenshots/ios-iphone-6.9/` |
+| Screenshots: iPhone 6.3″ (1206×2622, the size Apple requires) | `store/screenshots/ios-iphone-6.3/` |
+| Screenshots: iPhone 6.9″ (1290×2796, optional) | `store/screenshots/ios-iphone-6.9/` |
 | Screenshots: iPad 13″ (2064×2752) | `store/screenshots/ios-ipad-13/` |
 | Screenshots: Android phone (1080×1920) | `store/screenshots/android-phone/` |
 | Screenshots: Android 7″ tablet (1200×1920) | `store/screenshots/android-tablet-7/` |
@@ -19,12 +20,12 @@ This repository contains store assets and the source for a TestFlight candidate.
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
-To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
+To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (25 December 2026):**
+**Where things stand (27 December 2026):**
 
-- **Google Play:** the app (`com.ammarmahdi.lisan`, "Verbuzo: Speak & Learn") is on **Closed testing**, track Alpha, with testers invited through a Google Group. Build 474 (1.0.0) is live there since 25 December. The conditions for production (a closed release, at least 12 testers, at least 14 days) are met, and production access was applied for on 25 December. Google answers the owner by email, usually within 7 days. Nothing is public yet, and a production release needs the owner's yes.
-- **App Store:** the Apple Developer membership is active and the app record exists (3.1). Internal TestFlight has builds 1 to 5 (13 and 14 December, then three on 25 December). The newest, build 5, is `main` f28f22a. The store page, privacy answers and public review are still to do.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console.
+- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
@@ -34,9 +35,9 @@ Android bundle 507 and iPhone build 5 predate the new courses. The draft notes i
 
 ## 1. Decide these first
 
-These are hard or impossible to change after your first upload.
+All four are settled, and the ID can no longer change: version 1.0.0 is live with it.
 
-1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) If it ever has to change before the first upload, edit:
+1. **App ID / bundle ID: `com.ammarmahdi.lisan`.** It's permanent in both stores once the first build is uploaded, so create the app records with exactly this ID. (It was `app.lisan.turkish` in test builds up to 192: a build with the new ID installs as a separate app, see the note below.) The places that hold it:
    - `appId` in `capacitor.config.json`
    - `applicationId` in `android/app/build.gradle`
    - `PRODUCT_BUNDLE_IDENTIFIER` in `ios/App/App.xcodeproj/project.pbxproj` (2 places)
@@ -52,6 +53,8 @@ These are hard or impossible to change after your first upload.
 ---
 
 ## 2. Google Play
+
+The one-time steps here (2.1, 2.2, creating the app in 2.3, the closed test and production access) were finished by 27 December 2026. They stay as a record; for a new version go to section 4.
 
 ### 2.1 Developer account
 - Sign up at <https://play.google.com/console/signup>. There's a one-time US$25 fee and an identity check.
@@ -85,7 +88,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    - Feature graphic: `store/graphics/play-feature-graphic-1024x500.png`
    - Phone screenshots: `store/screenshots/android-phone/*`; tablets: `android-tablet-7/*` and `android-tablet-10/*`
    - Category: Education
-   - Contact email: yours
+   - Contact email: the one in section 1
 3. **App content** (Policy → App content). Answer:
 
    | Section | Answer |
@@ -93,7 +96,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    | Privacy policy | your privacy URL (step 1.4) |
    | Ads | No, my app does not contain ads |
    | App access | All functionality is available without special access |
-   | Content rating | Run the questionnaire with category Education and answer **No** to everything. Result: Everyone / PEGI 3 |
+   | Content rating | Answered again on 27 December 2026 (approved the same day), because the November form said **No** to everything. Category "All Other App Types". **Yes** to: content that matters for a rating; violence, only against non-humans, fantastical and only referred to (the ogres in Momotaro); minor profanities, rarely (the notes on mild insults); references to medical drugs (the pharmacy phrases), alcohol and tobacco, each rarely (the words are in 3.4); a news or educational product. Everything else **No**. Ratings: Everyone (North America), PEGI 3, all ages (Brazil), USK 6+ (Germany, 0 before), 3+ elsewhere. The owner saw them and agreed to IARC's terms |
    | Target audience | **13 and over** is simplest. Including under-13s opts you into the Families policy, which needs extra review. |
    | Data safety | Collects data: **Yes** (one type, below). Shares data: **No**. See the note below. |
    | Government / financial / health apps | No / none / no |
@@ -123,7 +126,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
 
 ### 3.1 Existing app record
 
-The release coordinator reported an active Apple Developer membership and the following App Store Connect record on 12 December 2026. Verify it under **Apps** before archiving. Reuse the existing record.
+The app is published under this App Store Connect record (made on 12 December 2026). Always reuse it.
 
 | Field | Value |
 | --- | --- |
@@ -131,7 +134,7 @@ The release coordinator reported an active Apple Developer membership and the fo
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | App Store draft 1.0, candidate 1.0.0 from `package.json` |
+| Version | 1.0.0 (build 7), live since 27 December 2026. The next one needs a higher version and build 8 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
@@ -162,28 +165,87 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 ### 3.3 Prepare the store page
 
-Internal testing and public submission are separate. An internal-only build needs a new distribution build for App Store review. Confirm that the App Store version matches the selected release build before attempting to attach it.
+Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The version in App Store Connect must match the app's, as 1.0.0 does.
 
 | Field | Source |
 | --- | --- |
-| Screenshots | Compare `store/screenshots/ios-iphone-6.9/` and `store/screenshots/ios-ipad-13/` against the current UI. Regenerate if needed. |
+| Screenshots | `store/screenshots/ios-iphone-6.3/` (required), `ios-iphone-6.9/` and `ios-ipad-13/`. Compare them with the current app; regenerate only these with `STORE_ONLY=ios-iphone-6.3,ios-iphone-6.9,ios-ipad-13 node scripts/store-screenshots.cjs`. |
 | Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (live since 13 December 2026). |
-| App Review information | No sign-in required. See [review notes](store/listing.md). |
+| App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
 | Copyright | Enter the actual rights holder and year. |
 
-### 3.4 Privacy and release decisions
+**Version 1.0.0, build 7: submitted on 26 December 2026, 01:00 (UTC+3), approved without changes and live since 27 December, 04:25.** The owner asked for it in App's chat on 25 December: launch the iPhone apps "on production to be available to download for everybody". Built from main 63fb31c5. As reported by App, which entered it:
 
-- Verify `https://ammarhijran.github.io/language/privacy.html` against the version in the release. Review the privacy report from the Xcode archive including bundled SDKs.
-- The app keeps progress locally. System speech recognition may send audio to Apple for transcription. The separate recording feature keeps a temporary clip in memory. Online voices may send text to their provider. Confirm the applicable App Privacy responses using the current [Apple guidance](https://developer.apple.com/app-store/app-privacy-details/) and the selected service behavior before publishing. Review the Audio Data classification and align the manifest and disclosures if needed.
-- `PrivacyInfo.xcprivacy` declares UserDefaults and file timestamp access. `Info.plist` describes microphone and speech recognition use and sets `ITSAppUsesNonExemptEncryption` to false. Reassess that answer before adding any encryption feature.
-- Complete the age rating, pricing, countries and availability from the actual build. Confirm the support URL, privacy answers and release build with the release owner before requesting public review.
+| Field | Entered |
+| --- | --- |
+| Texts and review notes | As in `store/listing.md` at that commit; the four long ones compared by checksum |
+| Category | Education, second Reference |
+| Price and release | Free; released by itself after approval |
+| Countries | 174: all except mainland China (extra filings). The 27 EU countries were left out at first and added on 27 December, on the owner's word; Apple says their pages can take up to 24 hours. Mac and Vision Pro off |
+| Age rating, privacy, content rights | 13+; Data Not Collected, published; no third-party content |
+| Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
+
+Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. Pictures change only with a new version.
+
+### 3.4 Answers for App Store Connect
+
+Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and used for the submission in 3.3. For the next version check them against the app again. If the form asks something different from what is written here, answer from the app, not from this page.
+
+**App Privacy: "Data Not Collected".** Apple counts data as collected when it leaves the device in a way that lets the developer, or partners whose code is in the app, keep access to it beyond serving the request. It also says "You are not responsible for disclosing data collected by Apple" ([Apple](https://developer.apple.com/app-store/app-privacy-details/)).
+
+| Data | What the app does | Answer |
+| --- | --- | --- |
+| Speech for scoring | `ios/plugins/speech` hands the microphone to Apple's `SFSpeechRecognizer`. Apple may process it on its servers. Verbuzo gets the text, scores it and drops it | Not collected by the developer |
+| Record myself | Held in memory for playback, never written or sent | Not collected |
+| Text read aloud | Apple's voices on the device | Not collected |
+| Progress, notes, own words and texts | On the device; in the person's own device backup if they keep one | Not collected |
+| Sync codes and backup files | Made on the device and moved by the person through the share sheet | Not collected |
+| Crash and usage data | No crash or analytics SDK, and no network request in the app's code. Reports people share with Apple are Apple's | Not collected |
+| Tracking | None | No |
+
+`PrivacyInfo.xcprivacy` says the same (nothing collected, no tracking; UserDefaults CA92.1, file timestamps C617.1), and so do `privacy.html` and the listing. Google Play's form declares voice recordings because Google counts data an app hands to another service; the two stores ask different questions. The owner has not settled this answer personally (see CLAUDE.md, "Still open").
+
+**Age rating: 13+.** The questionnaire works out the rating.
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| Alcohol, tobacco or drug use or references | Infrequent | Vocabulary such as wine, rakı and "A beer to start with!", glasses raised in a toast, "I've quit smoking" |
+| Profanity or crude humor | Infrequent | A few notes say that a word is also a mild insult; no swear words are taught |
+| Cartoon or fantasy violence | Infrequent | In the Japanese folk tale Momotaro fights ogres |
+| Realistic violence, weapons, horror, sexual content, nudity | None | |
+| Medical or treatment information; health or wellness | None / No | Phrases for a pharmacy or a doctor, no advice |
+| Gambling, simulated gambling, contests | None | Weekly challenges are personal goals |
+| Loot boxes | No | The daily chest always gives the same 40 XP; nothing can be bought |
+| User-generated content, messaging, social media, advertising, shared location, dating | No | Own words and texts stay on the device |
+| Unrestricted web access | No | Links go only to the support and privacy pages, email, and Apple's and Google's privacy policies |
+| Parental controls, age assurance | No | |
+| Made for Kids | No | |
+
+Where alcohol and smoking come up, for the same question on either store (searched in all course files by their English text, 27 December 2026). It is 21 of the 5,044 word and phrase entries, some only in an example or a note, plus a few grammar sentences and texts:
+
+| Course | Alcohol | Smoking |
+| --- | --- | --- |
+| Turkish | Food & Drink: the word *wine*, "We had a glass of wine with dinner". Holidays & Celebrations: "to raise a glass", with *rakı* and "Cheers!" in the note. Text: a wedding toast | "I've quit smoking", "I don't smoke anymore"; grammar and texts: "Smoking is forbidden", "Please don't smoke here" |
+| Ukrainian | Eating Out: the word *wine*, "A glass of red wine, please". Problems & Complaints: "we didn't order wine". "Cheers!", "to propose a toast". Text: a wedding toast | A text with house rules: "No smoking on the stairs" |
+| Japanese | Slang & Expressions: "A beer to start with!" (the usual first order in an izakaya). "Cheers!". "I don't drink much alcohol". Grammar: "I drink beer, but not wine", "When I drink alcohol, my face goes red". Text: a wedding toast | Eating Out: "non-smoking". "My father gave up smoking last year". Grammar: "You must not smoke here" |
+| Arabic | None | "I have to stop smoking"; a sign, "No smoking" |
+
+Nothing shows or recommends drinking or smoking; the smoking lines are about not doing it.
+
+**Export compliance: exempt.** The only encryption is the optional passphrase on a sync code (`js/sync.js`: PBKDF2 and AES-256-GCM through `crypto.subtle`), which WebKit in iOS provides; the app ships no encryption code of its own. Apple asks for no documents when encryption is limited to that within its operating system, so `ITSAppUsesNonExemptEncryption` stays false. The [same table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) asks for the French declaration only for encryption beyond the system's own, so Verbuzo is sold in France without one (checked 27 December 2026). Reading WebKit's Web Crypto as part of the operating system is our interpretation. Reassess before adding an encryption library.
+
+**Content rights: no third-party content.** The lessons, dialogues, speeches and stories were written for Verbuzo with AI help. Proverbs and tongue twisters are traditional. Eight texts retell folk tales in simple words (Nasreddin Hoca, Keloğlan, The Mitten, Kolobok, Momotaro, Urashima Taro, Juha, Ali Baba). They have not been compared with published versions. The Inter font is under the SIL Open Font License, whose text ships with it. The human recordings and voice clips in `scripts/voice-samples/` are not in the app.
+
+**Only the owner can say:** the copyright name; the App Review contact; whether they are a trader under the EU Digital Services Act; and any country to leave out. On 27 December 2026 the owner said "I am not a trader". App saved Apple's option "I'm not a trader under the DSA or I don't plan to distribute in the EU", which is one answer for the whole Apple account. Verbuzo is free, with no ads or purchases: ask again before any app on the account earns money.
+
+**Known gaps, open when 1.0.0 went live:** the microphone, scoring, voices and phone interruptions have not been checked on a real iPhone, and no native speaker has reviewed the lessons. The listing and Settings > About the lessons say the second.
 
 ---
 
 ## 4. Shipping updates
-1. Bump the version: `npm version patch`, `minor` or `major`. Android builds and the **iOS → TestFlight** workflow read the version name from `package.json`. Once a version is approved, App Store Connect only accepts higher versions.
+1. Raise the version with `npm version patch --no-git-tag-version` (or `minor`, `major`), and set both `MARKETING_VERSION` lines in `ios/App/App.xcodeproj/project.pbxproj` to the same number. Android builds, `scripts/ios-beta.sh` and the **iOS → TestFlight** workflow read it from `package.json`; the Xcode lines matter only when somebody builds in Xcode by hand. `npm test` fails while they differ. Once a version is approved, App Store Connect only accepts higher versions.
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test; to do it by hand, download the `.aab` and upload it to a new Play release.
+   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
 3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.

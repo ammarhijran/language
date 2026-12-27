@@ -38,7 +38,7 @@ function verifyBundle(os) {
   console.log(os, files.length, 'matching bundled files and all ten Capacitor plugins');
 }
 
-function bridge({ os, locales, simulateOffline, lockedStore }) {
+function bridge({ os, locales, lockedStore }) {
   // Unlike the in-page bridge, a notification already in the tray survives a reload.
   if (!sessionStorage.getItem('seeded')) sessionStorage.setItem('tray', JSON.stringify([4100, 4127, 91]));
   if (!sessionStorage.getItem('seeded')) localStorage.setItem('lisan:v1', JSON.stringify({
@@ -82,9 +82,7 @@ function bridge({ os, locales, simulateOffline, lockedStore }) {
     getUserMedia: async () => ({ getTracks: () => [{ enabled: true, stop() { mock.released++; } }] }),
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: mediaDevices });
-  if (simulateOffline) {
-    Object.defineProperty(navigator, 'onLine', { get: () => sessionStorage.getItem('mockOffline') !== '1' });
-  }
+  Object.defineProperty(navigator, 'onLine', { get: () => sessionStorage.getItem('mockOffline') !== '1' });
   window.MediaRecorder = class {
     start() { this.state = 'recording'; mock.clips++; }
     // An empty recording is discarded, so hand over some synthetic audio first.
@@ -176,11 +174,8 @@ async function openPhone(browser, os, lockedStore) {
     if (url.origin !== site) { problems.push(url.origin); return route.abort(); }
     return route.fulfill({ path: path.join(root, bundles[os], 'public', url.pathname === '/' ? 'index.html' : url.pathname) });
   });
-  // WebKit blocks even intercepted local assets during an offline reload.
-  // Simulate connectivity across reloads while keeping the route restriction.
-  const simulateOffline = engine === 'webkit';
-  await p.addInitScript(bridge, { os, locales, simulateOffline, lockedStore });
-  return { p, ctx, width, height, problems, simulateOffline };
+  await p.addInitScript(bridge, { os, locales, lockedStore });
+  return { p, ctx, width, height, problems };
 }
 
 // Exercise the packaged lesson header without changing the profiles used for screenshot pairs.
@@ -306,15 +301,17 @@ async function check(browser, os) {
   verifyBundle(os);
   await checkInterruptedErase(browser, os);
   await checkLessonHeader(browser, os);
-  const { p, ctx, width, height, problems, simulateOffline } = await openPhone(browser, os);
+  const { p, ctx, width, height, problems } = await openPhone(browser, os);
   const screens = {};
   const paired = new Map();
-  const setOffline = offline => {
-    if (!simulateOffline) return ctx.setOffline(offline);
-    return p.evaluate(value => {
-      sessionStorage.setItem('mockOffline', value ? '1' : '0');
-      window.dispatchEvent(new Event(value ? 'offline' : 'online'));
-    }, offline);
+  // The page reads navigator.onLine from sessionStorage (see bridge): Chromium 148 (Playwright's 1223)
+  // answers true again after an offline reload, though its network is still cut. Chromium's network is
+  // really cut and sends its own event. WebKit's cannot be: it then blocks even the intercepted local
+  // files on a reload, so it gets the event by hand and only the route restriction.
+  const setOffline = async offline => {
+    await p.evaluate(value => sessionStorage.setItem('mockOffline', value ? '1' : '0'), offline);
+    if (engine === 'chromium') return ctx.setOffline(offline);
+    return p.evaluate(value => window.dispatchEvent(new Event(value ? 'offline' : 'online')), offline);
   };
   const button = name => p.getByRole('button', { name, exact: true }).first();
   const go = async route => {
@@ -561,6 +558,13 @@ async function check(browser, os) {
     await go('settings/audio');
     await setOffline(true);
     await p.getByText(/Saved voice unavailable/).waitFor();
+    // One sentence differs on purpose: the iPhone app names only Apple. Check each phone's own, then
+    // give both the same words, so that every other pixel of the pair is still compared.
+    const provider = p.locator('.hint', { hasText: 'Speech recognition depends on' });
+    const wording = await provider.textContent();
+    if (os === 'ios') assert.match(wording, /Your iPhone or iPad may send audio to Apple for transcription\.$/);
+    else assert.match(wording, /may send audio to Google, Apple or your browser provider for transcription\.$/);
+    await provider.evaluate((el) => { el.textContent = 'Speech recognition depends on the language and connection.'; });
     await shot('offline-audio', true);
     await setOffline(false);
     await go('settings/reminder');
@@ -661,7 +665,7 @@ async function check(browser, os) {
     // after the same navigation. Keep every pixel in the comparison below.
     : await chromium.launch({ executablePath: process.env.SMOKE_CHROMIUM, args: ['--disable-partial-raster'] });
   try {
-    console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'browser offline mode');
+    console.log(engine, browser.version(), engine === 'webkit' ? 'simulated offline events' : 'network really cut when offline');
     const [ios, android] = await Promise.all([check(browser, 'ios'), check(browser, 'android')]);
     await ios.receive(android.encrypted);
     await android.receive(ios.encrypted);

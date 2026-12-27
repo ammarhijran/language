@@ -463,3 +463,12 @@ test('the top bar never pushes Search off a narrow screen: a long language name 
   assert.match(prop('.topbar .top-search', 'flex') || '', /^none$/);
   assert.match(prop('.topbar .brand', 'flex') || '', /^none$/);
 });
+
+test('language cards follow the text size, so a long name stays inside its card', () => {
+  // A fixed 160px let "Ukrainian" and "Українська" run past the card's edge at 362 to 437px.
+  // The picker of the five courses is a size container: its two columns become one under a width
+  // counted in rem, which grows with the text size. The name has the card's whole width (the flag sits above it).
+  assert.equal(prop('.language-picker', 'container-type'), 'inline-size');
+  assert.match(src, /@container \(max-width: [\d.]+rem\) \{\s*\.lang-grid \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\}/);
+  assert.equal(prop('.lang-names', 'grid-column'), '1 / -1');
+});

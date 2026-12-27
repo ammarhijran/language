@@ -6,6 +6,8 @@ Build vocabulary and practise pronunciation in **English 🇺🇸, Turkish 🇹�
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
 
+**Get it:** [App Store](https://apps.apple.com/us/app/id6846550567) (iPhone and iPad) · [Google Play](https://play.google.com/store/apps/details?id=com.ammarmahdi.lisan) (Android). Version 1.0.0 has been public since 27 December 2026; it teaches four languages from English, and the five languages in every direction described here come with the next version.
+
 ## Choose your languages
 
 1. Setup starts in the first supported language on your device, with English as a fallback. Set **I speak** to the language you want to use for meanings. Each option appears in its own script.
@@ -171,12 +173,12 @@ npm test         # unit tests, including the iOS speech replay when swiftc is av
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build an offline comparison page with ten clips and three speeds
-bash scripts/checks.sh   # unit tests, smoke at two sizes, parity, monkey and word layout
-npm run smoke    # Chromium walkthrough of all five courses (needs Playwright)
+bash scripts/checks.sh   # all of the checks below and npm test, in groups side by side
+npm run smoke    # browser smoke test: every topic and screen in all five courses (needs Playwright)
 node scripts/language-pairs.cjs  # all 20 directions on a shared test profile
-SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic at the narrowest test width
+SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic as a small phone with extra-large text
 MOBILE_BROWSER=webkit npm run smoke                # all five courses in WebKit
-npm run words    # no word cut in two by the layout, 320 to 1000 px, three text sizes (needs Playwright)
+npm run words    # no word cut in two and no sideways scrolling, 320 to 1000 px, three text sizes (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 
@@ -202,8 +204,10 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 ### Getting a build
 
-- **Android** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs on `main` publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress.
-- **iOS** simulator checks run [locally on a Mac](docs/IOS-BETA.md#on-the-mac). The GitHub simulator workflow was switched off on 25 December 2026. To install on an iPhone, use Xcode or the [internal TestFlight guide](docs/IOS-BETA.md).
+Most people want the store versions (links at the top). The builds below are for testing.
+
+- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress. They do not install over the Google Play version, which has another key: move your progress with a sync code or a backup, then uninstall one.
+- **iOS:** GitHub's compile check has been off since 25 December 2026, so iPhone changes are built on a Mac before they are merged. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself
 
@@ -221,7 +225,7 @@ Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.
 
 ### Publishing to the stores
 
-See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Verify the public URLs, privacy answers and signed build before submission.
+See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.0.0 is live in both stores. Verify the public URLs, privacy answers and signed build before each new submission.
 
 ## Browser support
 

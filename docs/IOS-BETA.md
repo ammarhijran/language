@@ -1,19 +1,12 @@
-# Verbuzo on internal TestFlight
+# Verbuzo on TestFlight and the App Store
 
-The iPhone app targets `com.ammarmahdi.lisan` version `1.0.0`. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.0.0 is live, so the next build needs a higher one). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds 1 through 5 of version 1.0.0 used `0298a41f`, `44da4a40`, `b1793815`, `79f7b8dd` and `f28f22ac`. Builds 3 through 5 reached internal testing on 25 December.
-
-
-Builds 1 through 5 predate PR 7. To test English and all 20 learning directions, use a later build from a tested `main` revision containing the course changes. You can test a branch locally without uploading. The existing internal group uses automatic distribution, so a new upload may reach testers.
-
-## Before signing
-
-Record the tested revision, simulator model, OS, build configuration and result together. The [combined check record](mobile-parity.md#verification-record-for-afe3a68) distinguishes the earlier simulator run from the merged candidate. Repeat the Mac checks on the exact revision selected for release. Browser comparisons and a Swift replay with simulated input cannot establish recognition on a real iPhone.
+Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. The next free number is 8, and it needs a version above 1.0.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
-The GitHub iOS simulator workflow has been disabled since 25 December. Use a fresh Mac checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
+Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD`. Use a current Xcode, the iPhone simulator runtime and Node 22.12+ with npm and CocoaPods. CocoaPods needs a UTF-8 shell: if `pod install` stops with "Unicode Normalization not appropriate for ASCII-8BIT", run `export LANG=en_US.UTF-8` first. The target uses the App workspace. Open Simulator and boot one iPhone. If several are running, set `SIMULATOR_UDID` to the desired booted device from `xcrun simctl list devices booted`.
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
@@ -56,20 +49,31 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Builds 1 through 5 have been used. Check App Store Connect before archiving. The examples use **6** only if it is unused and higher than every previous upload. Otherwise use the next available higher number throughout. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. The builds used so far are listed at the top of this page. In the examples below, replace `N` with the next free number, and add it to that list after the upload. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
-scripts/ios-beta.sh archive 6
+scripts/ios-beta.sh archive N
 ```
 
-The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/1.0.0/6/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
+The archive uses the committed files at HEAD. It excludes local edits and generated project state. Check the printed commit and the archive in `~/Library/Developer/iOSBetas/com.ammarmahdi.lisan/<version>/N/`. The command checks identity, version, resources, code signature and team. Use a new build number if any source changes. The script reserves the build directory before archiving. If the operation is interrupted, inspect the pending archive and choose a new number. Never upload an unchecked archive.
 
 Only after checking the archive and the matching app record, run the upload with the same team, commit and build number.
 
 ```sh
-scripts/ios-beta.sh upload 6
+scripts/ios-beta.sh upload N
 ```
 
 This sends an **internal testing only** build. After processing, review any export compliance questions, then assign the build to the intended internal group in App Store Connect > TestFlight. Use the authorized tester's Apple Account in TestFlight on iPhone. Repeat the device checks above. Include the version, build, iOS version and steps with any bug report. Leave private records and credentials out.
 
 If an upload stops midway, check App Store Connect before retrying. The script refuses a duplicate locally recorded upload. An internal-only build cannot be used for public review or external testing. Those require a separate distribution build.
+
+## A build for the App Store
+
+Use this only when the owner has asked for a public release. A build number can be uploaded once, so take a new one: a build already sent with `upload` cannot be sent again.
+
+```sh
+scripts/ios-beta.sh archive N
+scripts/ios-beta.sh upload-store N
+```
+
+`upload-store` makes the same checks as `upload` and leaves out `testFlightInternalTestingOnly`. Nothing is submitted for review or released by it. The build also appears in TestFlight, where the existing group may receive it automatically. In App Store Connect choose it for the App Store version, whose number must match the app's. The answers for the forms are in [STORE.md](../STORE.md), section 3.4.

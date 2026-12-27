@@ -162,6 +162,13 @@ const labels = {
     '音声認識は言語や接続状況によります。端末が文字起こしのために音声をGoogle、Apple、またはブラウザの提供元に送信することがあります。',
     'يعتمد التعرّف على الكلام على اللغة والاتصال. قد يرسل جهازك الصوت إلى Google أو Apple أو مزوّد المتصفّح لتحويله إلى نص.',
   ],
+  // The iPhone app names only Apple (see speechDataHint in views/settings.js).
+  'Speech recognition depends on the language and connection. Your iPhone or iPad may send audio to Apple for transcription.': [
+    'Konuşma tanıma, dile ve bağlantıya bağlıdır. iPhone’un veya iPad’in, yazıya dökülmesi için sesi Apple’a gönderebilir.',
+    'Розпізнавання мовлення залежить від мови та з’єднання. iPhone або iPad може надсилати аудіо Apple для перетворення на текст.',
+    '音声認識は言語や接続状況によります。iPhoneやiPadが文字起こしのために音声をAppleに送信することがあります。',
+    'يعتمد التعرّف على الكلام على اللغة والاتصال. قد يرسل جهاز iPhone أو iPad الصوت إلى Apple لتحويله إلى نص.',
+  ],
   'Compare voices': ['Sesleri karşılaştır', 'Порівняти голоси', '音声を聴き比べる', 'مقارنة الأصوات'],
   'Find a more natural voice': ['Daha doğal bir ses bul', 'Знайти природніший голос', 'より自然な音声を探す', 'العثور على صوت أكثر طبيعية'],
   'Standard Arabic voice': ['Standart Arapça sesi', 'Голос літературною арабською', '標準アラビア語の音声', 'صوت العربية الفصحى'],

@@ -3,7 +3,7 @@
 // dashes (the owner's rule for store text), at most one dark shot.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../scripts/store-screenshots.cjs', import.meta.url), 'utf8');
 const block = src.match(/const SHOTS = \[([\s\S]*?)\n\];/)[1];
@@ -19,6 +19,22 @@ test('store screenshots: 6 to 8, short headlines, one short subline, no dashes, 
     assert.doesNotMatch(s.title + s.sub, /[\u2013\u2014]/, `${s.id}: no em or en dashes`);
   }
   assert.ok(shots.filter((s) => s.dark).length <= 1, 'at most one dark-mode shot');
+});
+
+test('store screenshots: every set holds every shot at the exact size its store asks for', () => {
+  const targets = [...src.matchAll(/\{ dir: '([^']+)', w: (\d+), h: (\d+),/g)].map((m) => ({ dir: m[1], w: +m[2], h: +m[3] }));
+  const root = new URL('../store/screenshots/', import.meta.url);
+  assert.deepEqual(readdirSync(root).sort(), targets.map((t) => t.dir).sort(), 'one folder per set, and no leftover one');
+  // Apple requires this iPhone size (December 2026).
+  assert.ok(targets.some((t) => t.dir.startsWith('ios-iphone') && t.w === 1206 && t.h === 2622));
+  for (const t of targets) {
+    assert.deepEqual(readdirSync(new URL(t.dir + '/', root)).sort(), shots.map((s) => s.id + '.png'), t.dir);
+    for (const s of shots) {
+      const png = readFileSync(new URL(`${t.dir}/${s.id}.png`, root));
+      // A PNG names its width and height in the header, at bytes 16 and 20.
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [t.w, t.h], `${t.dir}/${s.id}`);
+    }
+  }
 });
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');

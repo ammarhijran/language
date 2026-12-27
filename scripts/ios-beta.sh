@@ -1,5 +1,7 @@
 #!/bin/bash
-# Xcode's local account signs the archive. Only 'upload' can send a build to Apple.
+# Xcode's local account signs the archive. Only the two upload modes send a build to Apple:
+#   upload        internal TestFlight only. Apple does not accept that build for public review.
+#   upload-store  a build that can be submitted to the App Store. It submits and releases nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -8,12 +10,12 @@ scheme=App
 project=(-workspace ios/App/App.xcworkspace -scheme "$scheme")
 
 fail() { printf 'Error - %s\n' "$*" >&2; exit 1; }
-usage() { echo "Usage: $0 simulator | launch | archive BUILD | upload BUILD"; }
+usage() { echo "Usage: $0 simulator | launch | archive BUILD | upload BUILD | upload-store BUILD"; }
 mode=${1:-}
 case "$mode" in
   --help|-h) usage; exit 0 ;;
   simulator|launch) [[ $# == 1 ]] || { usage; exit 2; } ;;
-  archive|upload)
+  archive|upload|upload-store)
     [[ $# == 2 && $2 =~ ^[1-9][0-9]{0,3}$ ]] || fail "Supply a build number from 2 to 9999."
     (( $2 >= 2 )) || fail "Build 1 went to TestFlight. Use 2 or higher, above the latest build in App Store Connect."
     [[ ${APPLE_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]] || fail "Set APPLE_TEAM_ID to the ten-character identifier for your Apple Developer team."
@@ -24,7 +26,11 @@ command -v xcodebuild >/dev/null || fail "Run on a Mac with Xcode selected."
 xcodebuild -version
 root="$HOME/Library/Developer/iOSBetas/$bundle"
 revision=$(git rev-parse --verify HEAD)
-version=1.0.0
+# package.json holds the app's version, for Android too. A signed build uses the committed file.
+command -v node >/dev/null || fail "Install Node first."
+if [[ $mode == simulator || $mode == launch ]]; then package=$(cat package.json); else package=$(git show "$revision:package.json"); fi
+version=$(node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' <<< "$package")
+[[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || fail "package.json needs a version like 1.2.3, not $version."
 printf '%s %s at %s\n' "$bundle" "$version" "$revision"
 
 prepare() {
@@ -46,7 +52,8 @@ inspect_app() {
   local entry
   entry=$(sed -En 's@.*<script[[:space:]][^>]*src="(\.?/)?((assets|js)/[A-Za-z0-9_.-]+\.js)".*@\2@p' "$app/public/index.html")
   [[ -n "$entry" && -f "$app/public/$entry" && -s "$app/public/$entry" ]] || fail "Missing web app JavaScript entry point."
-  if [[ $mode != upload ]]; then
+  # An upload starts from a finished archive, with no synced web files beside it to compare.
+  if [[ $mode != upload && $mode != upload-store ]]; then
     # Freshly synced assets must all survive the Xcode copy phase, including lazy chunks.
     cmp -s ios/App/App/capacitor.config.json "$app/capacitor.config.json" || fail "Packaged Capacitor configuration differs."
     diff -qr ios/App/App/public "$app/public" || fail "Packaged web assets differ."
@@ -71,7 +78,8 @@ if [[ $mode == simulator || $mode == launch ]]; then
   [[ $derived == /* && $derived != / ]] || fail "Use an absolute directory for simulator DerivedData."
   prepare
   xcodebuild "${project[@]}" -configuration Debug -sdk iphonesimulator \
-    -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO build
+    -destination "$destination" -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO \
+    MARKETING_VERSION="$version" build
   product="$derived/Build/Products/Debug-iphonesimulator/$scheme.app"
   inspect_app "$product"
   echo "Simulator app at $product"
@@ -107,7 +115,7 @@ if [[ $mode == archive ]]; then
   mkdir "$folder" || fail "Could not reserve $folder. Check for an existing or interrupted archive."
   xcodebuild "${project[@]}" -configuration Release -destination 'generic/platform=iOS' \
     -archivePath "$pending" -allowProvisioningUpdates DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-    CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$build" archive
+    CODE_SIGN_STYLE=Automatic MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" archive
   check_archive "$pending"
   mv "$pending" "$archive"
   printf '%s\n' "$revision" > "$folder/commit.txt"
@@ -121,12 +129,15 @@ trap 'rmdir "$folder/upload.lock"' EXIT
 [[ ! -e "$folder/uploaded" ]] || fail "This build was already uploaded."
 check_archive "$archive"
 options="$folder/ExportOptions.plist"
+# Apple refuses public review for a build exported with this key, so only 'upload' sets it.
+internal=
+[[ $mode == upload ]] && internal='<key>testFlightInternalTestingOnly</key><true/>'
 cat > "$options" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
-  <key>testFlightInternalTestingOnly</key><true/>
+  $internal
   <key>signingStyle</key><string>automatic</string>
   <key>teamID</key><string>$APPLE_TEAM_ID</string>
   <key>manageAppVersionAndBuildNumber</key><false/>
@@ -134,5 +145,9 @@ cat > "$options" <<PLIST
 PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
   -exportPath "$folder/Export" -allowProvisioningUpdates
-touch "$folder/uploaded"
-echo "Upload finished. Check processing and internal tester access in App Store Connect."
+printf '%s\n' "$mode" > "$folder/uploaded"
+if [[ $mode == upload-store ]]; then
+  echo "Upload finished. Nothing is submitted: choose this build for the App Store version in App Store Connect."
+else
+  echo "Upload finished. Check processing and internal tester access in App Store Connect."
+fi

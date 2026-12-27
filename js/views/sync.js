@@ -17,6 +17,11 @@ const fileName = () => `Verbuzo sync ${new Date().toISOString().slice(0, 10)}.tx
 // sends only a content URI and preserves the entire code.
 export const preferFile = (code, os = nativePlatform()) => os === 'android' && code.length > 128 * 1024;
 
+// The iPhone app names only what an iPhone has (App Review guideline 2.3.10).
+export const moveHint = (os = nativePlatform()) => (os === 'ios'
+  ? ' - copy & paste, AirDrop, a note or message to yourself, or save the file to iCloud Drive or another folder you use.'
+  : ' - copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.');
+
 const canShare = () => hasPlugin('Share') || typeof navigator.share === 'function';
 
 async function shareText(text) {
@@ -306,7 +311,7 @@ export default function sync(ctx) {
     h('section', { class: 'card how' },
       h('ol', { class: 'steps' },
         h('li', null, h('b', null, 'Create a code'), ' on the device with the progress you want to copy.'),
-        h('li', null, h('b', null, 'Move it yourself'), ' - copy & paste, AirDrop, Nearby Share, a note or message to yourself, or save the file to your own iCloud Drive / Google Drive.'),
+        h('li', null, h('b', null, 'Move it yourself'), moveHint()),
         h('li', null, h('b', null, 'Paste it and merge'), ' on the other device. Progress from both is combined - nothing is overwritten.')),
       h('p', { class: 'privacy-note' }, '🔒 No account and no server: Verbuzo never uploads your progress. The code only exists where you put it.')),
     sendCard,
