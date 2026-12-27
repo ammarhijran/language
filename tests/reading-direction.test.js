@@ -43,6 +43,14 @@ test('the screen and everything drawn over it carry the learner’s language and
   assert.match(read('js/components.js'), /class: 'show-mode', \.\.\.speakerAttrs\(lang\.from\)/);
 });
 
+test('a letter’s name in Latin letters says so in the letter quiz: as the question, as an answer and in the result', () => {
+  // The question did not: "hamza" claimed to be Japanese. A screen shows one letter of 29, so a walk seldom meets it.
+  const quiz = read('js/views/letterquiz.js');
+  assert.match(quiz, /as-label'\}`, \.\.\.\(read \|\| chosen\.native \? \{ lang: lang\.code \} : IN_ENGLISH\) \}/, 'the question');
+  assert.match(quiz, /letter-option'\}`, \.\.\.\(read && !chosen\.native \? IN_ENGLISH : \{\}\) \}/, 'an answer');
+  assert.match(quiz, /h\('span', IN_ENGLISH, x\.label\)/, 'the result');
+});
+
 test('whatever is laid over the page brings its own direction', () => {
   // Outside #view nothing is inherited. boot.js speaks before any language is known, native.js only copies text.
   const files = [

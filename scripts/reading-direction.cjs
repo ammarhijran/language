@@ -9,6 +9,8 @@
 // the readers whose language has other letters. What is English on purpose says so (IN_ENGLISH).
 //   READING_ALL=1     every line, not one for each place that draws them
 //   READING_MIXED=1   also the lines that hold both scripts, to look at by eye (they are not counted)
+//   READING_AGAIN=10  only the screens that pick a letter, a word or a sentence at random, ten times each: the usual
+//                     walk opens them once, and one letter of 29 without its language passed it for a day
 const { BASE, runBrowser, stubs } = require('./smoke.cjs');
 
 const PHONE = { width: 390, height: 844 };
@@ -116,6 +118,7 @@ function wrongRows(dir) {
 async function walk(browser, course, reader) {
   const { loadCourse } = await import('../js/languages/index.js');
   const { loadTexts } = await import('../js/reader.js');
+  const { letterSets } = await import('../js/letterquiz.js');
   const pack = await loadCourse(course, reader);
   const texts = await loadTexts(course, reader);
   const enc = encodeURIComponent;
@@ -125,14 +128,17 @@ async function walk(browser, course, reader) {
   const topic = pack.categories.find((c) => c.group === 'phrases') || pack.categories[0];
   const dialogue = texts.find((t) => t.kind === 'dialogue') || texts[0];
   const speech = texts.find((t) => t.kind === 'speech');
-  const routes = ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'practice', 'phrases', `phrases/${enc(topic.id)}`, `topic/${enc(topic.id)}`, `word/${enc(phrase.id)}`, `word/${enc(noted.id)}`,
+  const rules = { tr: ['harmony'], uk: ['iotated'], ja: ['particles'], ar: ['sun'] }[course] || [];
+  const rounds = ['mixed', 'listen', 'meaning', 'type', 'flashcard', 'build', 'dictation', 'script', 'cloze', 'stress', 'beats'].map((m) => `practice/${m}/all`);
+  const picks = [...letterSets(pack).map((s) => `speak/alphabet/quiz/${s.id}`), ...rules.map((r) => `speak/alphabet/${r}`), 'speak/drill', 'numbers/years', 'placement/go', ...rounds];
+  const again = Number(process.env.READING_AGAIN) || 0;
+  const routes = again ? Array.from({ length: again }, () => picks).flat() : ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'practice', 'phrases', `phrases/${enc(topic.id)}`, `topic/${enc(topic.id)}`, `word/${enc(phrase.id)}`, `word/${enc(noted.id)}`,
     'search', `search/${enc(phrase.tr.slice(0, 3))}`, 'known', 'mywords', 'progress', 'journey', 'sync', 'help', 'language',
-    'settings', 'settings/audio', 'settings/display', 'speak', 'speak/alphabet', 'speak/sounds', 'speak/drill', 'speak/ear', 'speak/alphabet/quiz', 'numbers', 'numbers/100', 'numbers/years', 'numbers/phone',
+    'settings', 'settings/audio', 'settings/display', 'speak', 'speak/alphabet', 'speak/sounds', 'speak/drill', 'speak/ear', 'speak/alphabet/quiz', ...rules.map((r) => `speak/alphabet/${r}`), 'numbers', 'numbers/100', 'numbers/years', 'numbers/phone',
     'grammar', `grammar/${enc(pack.grammar[0].id)}`, `grammar/${enc(pack.grammar.at(-1).id)}`, 'read',
     ...(dialogue ? [`read/${enc(dialogue.id)}`, `read/${enc(dialogue.id)}/gaps`, `read/${enc(dialogue.id)}/roleplay/0`, `practice/build/${enc(`text:${dialogue.id}`)}`] : []),
     ...(speech ? ['repeat', 'shadow', 'record'].map((m) => `read/${enc(speech.id)}/practice/${m}`) : []),
-    `learn/${enc(topic.id)}`, 'learn/kit', 'placement', 'practice/handsfree/all',
-    ...['mixed', 'listen', 'meaning', 'type', 'flashcard', 'build', 'dictation', 'script', 'cloze', 'stress', 'beats'].map((m) => `practice/${m}/all`)];
+    `learn/${enc(topic.id)}`, 'learn/kit', 'placement', 'practice/handsfree/all', ...rounds];
   const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.addInitScript(stubs, [course, 'm', reader]);

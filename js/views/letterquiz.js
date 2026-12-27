@@ -105,7 +105,7 @@ export default function letterQuiz(ctx, setId) {
         h('p', { class: 'kicker' }, tx('{0} · {1} of {2}', tx(chosen.name), i + 1, qs.length)),
         hear
           ? h('p', { class: 'letter-quiz-prompt' }, h('button', { type: 'button', class: 'icon-btn play big', id: 'letter-hear', 'aria-label': tx('Play the word again'), onclick: () => audio.play() }, icon('volume', 28)))
-          : h('p', { class: `letter-quiz-prompt${read || chosen.native ? '' : ' as-label'}`, ...(read || chosen.native ? { lang: lang.code } : {}) }, read ? q.item.glyph : q.item.label),
+          : h('p', { class: `letter-quiz-prompt${read || chosen.native ? '' : ' as-label'}`, ...(read || chosen.native ? { lang: lang.code } : IN_ENGLISH) }, read ? q.item.glyph : q.item.label),
         prompt,
         // Two columns, unless the glyphs are long (きゃ キャ) and are what is being picked: then one, so none is cut off.
         h('div', { class: `options${!read && wideGlyphs ? '' : ' two'}` }, buttons),
