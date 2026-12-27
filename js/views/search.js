@@ -3,6 +3,7 @@ import { tx, txn, courseName } from '../moreLabels.js';
 // romanisation, or the teaching language, including each entry's other-register form),
 // topics, grammar lessons and Read & Listen texts. Opened from the search
 // button in the top bar; recent searches are kept on this device.
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, growList, debounce, searchEvents } from '../ui.js';
 import { phraseRow, topicTile, devicePref, setDevicePref, backLink } from '../components.js';
 import { topicCounts } from '../stats.js';
@@ -319,7 +320,7 @@ export default function search(ctx, initial = '') {
             h('button', { type: 'button', class: 'link-btn', onclick: () => { forgetSearches(lang.code); update(); } }, tx('Clear'))),
           h('div', { class: 'chip-row' }, recent.map((q) => h('button', {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
-          }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
+          }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code, dir: 'auto' }, q)))))
         : null,
       // One whole sentence for each course, so a translation can put the three parts in its own order.
       h('p', { class: 'hint' }, tx(lang.code === 'ja' ? 'Type a word in {0} - in its own script, kana or rōmaji - or in {1}.'
@@ -369,14 +370,14 @@ export default function search(ctx, initial = '') {
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📝'),
             h('span', { class: 'll-text' },
               h('b', null, h('span', { lang: lang.code }, word.tr), ` - ${word.en}`),
-              h('small', null, note)))))))
+              h('small', { dir: 'auto' }, note)))))))
         : null,
       lessons.length
         ? h('section', { class: 'search-group' },
           h('h2', { class: 'section-title' }, tx('Grammar ({0})', lessons.length)),
           h('ul', { class: 'link-list' }, lessons.map((l) => h('li', null, h('a', { href: `#/grammar/${encodeURIComponent(l.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📖'),
-            h('span', { class: 'll-text' }, h('b', null, l.title), h('small', null, l.summary)),
+            h('span', { class: 'll-text' }, h('b', IN_ENGLISH, l.title), h('small', IN_ENGLISH, l.summary)),
             h('span', { class: `badge level-${l.level}` }, l.level))))))
         : null,
       textBox,
@@ -404,7 +405,7 @@ export default function search(ctx, initial = '') {
           h('h2', { class: 'section-title' }, tx('Read & Listen ({0})', hits.length)),
           h('ul', { class: 'link-list' }, hits.map((t) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(t.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '🎧'),
-            h('span', { class: 'll-text' }, h('b', null, t.title), t.titleNative ? h('small', { lang: lang.code }, t.titleNative) : null),
+            h('span', { class: 'll-text' }, h('b', IN_ENGLISH, t.title), t.titleNative ? h('small', { lang: lang.code }, t.titleNative) : null),
             h('span', { class: `badge level-${t.level}` }, t.level))))),
         ] : null,
         // Sentences inside the texts (a proverb, a line of a dialogue).
@@ -413,8 +414,8 @@ export default function search(ctx, initial = '') {
           h('ul', { class: 'link-list' }, lines.map(({ text, line }) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(text.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '💬'),
             h('span', { class: 'll-text' },
-              h('b', { lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null }, line.tr),
-              h('small', null, `${line.en} · ${text.title}`)))))),
+              h('b', { lang: lang.code, dir: lang.dir }, line.tr),
+              h('small', IN_ENGLISH, `${line.en} · ${text.title}`)))))),
         ] : null);
     };
     const cached = cachedTexts(lang.code);

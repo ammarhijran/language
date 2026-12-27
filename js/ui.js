@@ -118,7 +118,7 @@ export function growList(list, items, row, { first = 60, step = 120, label = tx(
     shown += rows.length;
     if (more.isConnected) more.before(...rows); else list.append(...rows);
     if (shown < items.length) {
-      button.textContent = `${label} (${items.length - shown} more)`;
+      button.textContent = tx('{0} ({1} more)', label, items.length - shown);
       if (!more.isConnected) list.append(more);
       // Observing again reports at once if the end is still near the screen.
       io?.unobserve(more);

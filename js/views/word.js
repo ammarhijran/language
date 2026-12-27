@@ -1,5 +1,5 @@
 import { tx, dateLocale, T } from '../moreLabels.js';
-import { teachingLanguage } from '../labels.js';
+import { teachingLanguage, IN_ENGLISH } from '../labels.js';
 import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
 import { audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow } from '../components.js';
@@ -38,8 +38,8 @@ export default function word(ctx, id) {
       h('h2', { class: 'card-title' }, tx('🎧 In Read & Listen')),
       h('ul', { class: 'seen-list' }, found.map((f) => h('li', null,
         h('a', { href: `#/read/${encodeURIComponent(f.id)}` },
-          h('b', null, f.title, f.level ? h('span', { class: `badge level-${f.level}` }, f.level) : null),
-          h('span', { lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null }, f.line))))));
+          h('b', IN_ENGLISH, f.title, f.level ? h('span', { class: `badge level-${f.level}` }, f.level) : null),
+          h('span', { lang: lang.code, dir: lang.dir }, f.line))))));
   }).catch(() => { /* the texts are optional here */ });
 
   return h('div', { class: 'view' },
@@ -77,7 +77,7 @@ export default function word(ctx, id) {
       exampleBlock(ctx, w, { links: true }),
       // The example sentence can be respelled for the voice too.
       w.ex ? voiceFix(ctx, w.example || { tr: w.ex[0], en: w.ex[1] }, { ask: tx('Voice reads the sentence wrong?'), idBase: 'voice-fix-ex' }) : null,
-      w.note ? [h('p', { class: 'note' }, rich(w.note, lang.code)), englishForNow(lang, true)] : null,
+      w.note ? [h('p', { class: 'note', ...IN_ENGLISH }, rich(w.note, lang.code)), englishForNow(lang, true)] : null,
       w.own ? null : myNote(ctx, w),
       w.own ? h('p', { class: 'hint' }, tx('One of your own words.'), ' ', h('a', { href: `#/mywords/${encodeURIComponent(w.id)}` }, tx('Change or delete it'))) : null,
       st === 'new'

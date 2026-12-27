@@ -319,6 +319,8 @@ export function makeSentence(lang, src, source, id) {
     audio: src,
     audioText: src.tr,
     source,
+    // The lines of a text or a lesson have an English translation only.
+    meaningLang: src.meaningLang || (source.kind === 'text' || source.kind === 'grammar' ? 'en' : lang.from),
     reg: src.reg,
     dialect: src.dialect,
     ...(src.orders ? { orders: src.orders } : {}),

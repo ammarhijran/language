@@ -1,6 +1,6 @@
 import { englishForNow } from './components.js';
 import { tx, fill, courseName } from './moreLabels.js';
-import { label as uiText } from './labels.js';
+import { label as uiText, IN_ENGLISH, countOf } from './labels.js';
 // Exercise types. Each takes (ctx, word, onDone, meta) and returns an element.
 // onDone receives { correct, rating } (rating uses the SRS scale) or { skipped: true }.
 // 'build' (the sentence builder) takes its sentence from meta.sentence, or builds one from the phrase.
@@ -234,7 +234,8 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
   const el = h('div', { class: 'exercise' },
     h('p', { class: 'kicker' }, uiText(kicker)),
     prompt,
-    h('div', { class: `options ${cls}`.trim() }, buttons),
+    // The syllables of a word stand in the order they are said (Arabic ones in transliteration).
+    h('div', { class: `options ${cls}`.trim(), dir: cls === 'syllables' ? 'ltr' : null }, buttons),
     live,
   );
   return el;
@@ -397,7 +398,7 @@ export function cloze(ctx, word, onDone) {
   if (!item) return produce(ctx, word, onDone);
   const { lang } = ctx;
   const prompt = h('div', { class: 'prompt' },
-    h('p', { class: 'prompt-word build-en cloze-sentence', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null },
+    h('p', { class: 'prompt-word build-en cloze-sentence', lang: lang.code, dir: lang.dir },
       item.before, h('span', { class: 'gap-blank', role: 'img', 'aria-label': 'blank' }), item.after),
     h('p', { class: 'prompt-gloss', lang: word.example?.meaningLang || ctx.lang.from, dir: 'auto' }, item.en));
   return choice(ctx, word, onDone, {
@@ -743,7 +744,7 @@ export function intro(ctx, word, onDone, meta = {}) {
   ctx.onCleanup(unbind);
 
   return h('div', { class: 'exercise intro' },
-    h('p', { class: 'kicker' }, ctx.lang.from && ctx.lang.from !== 'en' ? `${uiText('New word')} ${meta.index + 1} / ${meta.total}` : `New word ${meta.index + 1} of ${meta.total}`),
+    h('p', { class: 'kicker' }, ctx.lang.from && ctx.lang.from !== 'en' ? `${uiText('New word')} ${countOf(meta.index + 1, meta.total)}` : `New word ${meta.index + 1} of ${meta.total}`),
     h('div', { class: 'word-hero' },
       h('h2', { class: 'hero-tr', lang: ctx.lang.code }, word.tr),
       readingLine(ctx, word, 'reading', { full: true }),
@@ -753,7 +754,7 @@ export function intro(ctx, word, onDone, meta = {}) {
     pronunciationPanel(ctx, word),
     registerBlock(ctx, word),
     exampleBlock(ctx, word),
-    word.note ? [h('p', { class: 'note' }, word.note), englishForNow(ctx.lang, true)] : null,
+    word.note ? [h('p', { class: 'note', ...IN_ENGLISH }, word.note), englishForNow(ctx.lang, true)] : null,
     myNoteLine(ctx, word),
     h('details', { class: 'try-speak' },
       h('summary', null, icon('mic', 16), tx('Try saying it')),
@@ -904,7 +905,7 @@ export function build(ctx, word, onDone, meta = {}) {
   // By ear (dictation): the sentence is only heard - its meaning shows with the
   // answer. Without a voice for the language it falls back to the meaning.
   const byEar = !!meta.byEar && canSpeak(lang.speech(s.audio ?? s.audioText).lang) !== false;
-  const meaning = h('p', { class: 'prompt-word en build-en', hidden: byEar }, s.en, ' ', regBadge(s));
+  const meaning = h('p', { class: 'prompt-word en build-en', lang: s.meaningLang || ctx.lang.from, dir: 'auto', hidden: byEar }, s.en, ' ', regBadge(s));
   if (byEar) {
     const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) meaning.hidden = false; }), 350);
     ctx.onCleanup(() => clearTimeout(t));

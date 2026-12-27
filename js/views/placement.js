@@ -77,7 +77,7 @@ export default function placement(ctx, started) {
             h('p', { class: 'muted' }, tx('You got every sampled word right in these topics. Untick any you would still like to go through:')),
             h('ul', { class: 'known-list placement-topics' }, passed.map((c) => h('li', null, h('label', { class: 'known-row' },
               h('input', { type: 'checkbox', checked: true, onchange: (e) => { if (e.target.checked) chosen.add(c.id); else chosen.delete(c.id); paint(); } }),
-              h('span', { class: 'known-text' }, h('b', null, `${c.emoji} ${c.name}`), h('span', { class: 'muted' }, `${lang.wordsIn(c.id).length} words`)))))),
+              h('span', { class: 'known-text' }, h('b', null, `${c.emoji} ${c.name}`), h('span', { class: 'muted' }, tx('{0} words', lang.wordsIn(c.id).length))))))),
             h('div', { class: 'actions stack' }, button,
               h('a', { class: 'btn ghost wide', href: '#/learn' }, tx('Keep everything in my lessons'))),
           ]

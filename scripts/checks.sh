@@ -66,6 +66,14 @@ for pair in en:uk uk:ja tr:ar ar:tr; do
   port=$((port + 1))
 done
 finish_wave
+# Every line runs the way its language is written: each course read in Arabic, the Arabic course read in the others.
+port=8231
+for pairs in "tr:ar uk:ar" "ja:ar en:ar" "ar:en ar:tr" "ar:uk ar:ja"; do
+  # shellcheck disable=SC2086  # two pairs for each run
+  start_check "direction-${pairs// /-}" env "SMOKE_PORT=$port" npm run direction -- $pairs
+  port=$((port + 1))
+done
+finish_wave
 
 if (( ${#failed[@]} )); then
   for name in "${failed[@]}"; do echo; echo "== $name"; tail -n 15 "$logs/$name.log"; done

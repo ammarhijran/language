@@ -1,5 +1,6 @@
 import { tx, fill } from '../moreLabels.js';
 import { readingLabel as tr } from '../readingLabels.js';
+import { IN_ENGLISH, countOf } from '../labels.js';
 import { languageLabels } from './language.js';
 // Read & Listen: graded dialogues, stories, everyday texts, speeches, proverbs and tongue twisters.
 //   #/read                         the list, with level and kind filters
@@ -52,7 +53,7 @@ const reduceMotion = motionOff;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const href = (...parts) => `#/read/${parts.map((p) => encodeURIComponent(p)).join('/')}`;
 const pct = (x) => `${Math.round(x * 100)}%`;
-const textAttrs = (lang) => ({ lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
+const textAttrs = (lang) => ({ lang: lang.code, dir: lang.dir });
 
 /**
  * What to hand ctx.say for a line or glossary item: the entry itself when the
@@ -181,9 +182,9 @@ function lineBody(ctx, text, line, { glossary = null, extra = [], onGloss } = {}
   return [
     h('p', { class: 'read-tr', ...textAttrs(lang) }, parts),
     readingText(reading, 'reading small read-reading'),
-    h('p', { class: 'read-en', lang: 'en', dir: 'auto' }, line.en),
+    h('p', { class: 'read-en', ...IN_ENGLISH }, line.en),
     // Proverbs and tongue twisters: what it means, or which sounds it trains.
-    line.note ? h('p', { class: 'read-note', lang: 'en' }, line.note) : null,
+    line.note ? h('p', { class: 'read-note', ...IN_ENGLISH }, line.note) : null,
   ];
 }
 
@@ -236,7 +237,7 @@ function textCard(ctx, t) {
   return h('a', { class: `read-card${best != null ? ' done' : ''}`, href: href(t.id) },
     h('span', { class: 'read-emoji', 'aria-hidden': 'true' }, kind.emoji),
     h('span', { class: 'read-card-text' },
-      h('b', null, t.title),
+      h('b', IN_ENGLISH, t.title),
       h('span', { class: 'read-native', ...textAttrs(lang) }, t.titleNative),
       h('span', { class: 'read-meta' },
         levelBadge(t.level),
@@ -450,7 +451,7 @@ function glossSheet(ctx, text, host, { say = ctx.say, onOpen, items = text.gloss
         h('p', { class: 'kicker' }, item.exact ? tr('From your word lists') : tr('Glossary')),
         h('h2', { id: 'sheet-word', class: 'sheet-word', ...textAttrs(lang) }, item.tr),
         readingText(reading),
-        h('p', { id: 'sheet-en', class: 'sheet-en' }, item.en),
+        h('p', { id: 'sheet-en', class: 'sheet-en', dir: 'auto' }, item.en),
         h('div', { class: 'button-row' },
           listen,
           h('button', { type: 'button', class: 'btn small', onclick: () => say(sayable(ctx, text, item), { slow: true }) }, icon('slow', 16), tr('Slowly'))),
@@ -506,7 +507,7 @@ function textQuiz(ctx, texts, text) {
             if (j === q.answer) b.classList.add('correct');
             else if (j === oi) b.classList.add('wrong');
           });
-          set(feedback, h('b', null, oi === q.answer ? tr('Correct.') : tr('Not quite.'), ' '), rich(q.explain || ''));
+          set(feedback, h('b', null, oi === q.answer ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { class: 'g-why', ...IN_ENGLISH }, rich(q.explain || '')));
           if (answers.every((a) => a !== null)) {
             const correct = answers.filter((a, i) => a === qs[i].answer).length;
             ctx.store.logActivity(lang.code, { practiced: qs.length });
@@ -521,9 +522,9 @@ function textQuiz(ctx, texts, text) {
             requestAnimationFrame(() => wrap.querySelectorAll('.g-q')[nextQ]?.querySelector('.option')?.focus({ preventScroll: true }));
           }
         },
-      }, h('span', { class: 'option-label' }, rich(opt))));
+      }, h('span', { class: 'option-label', ...IN_ENGLISH }, rich(opt))));
       return h('div', { class: 'g-q', role: 'group', 'aria-label': tr('Question {0}', qi + 1) },
-        h('p', { class: 'g-q-text' }, h('b', null, `${qi + 1}. `), rich(q.q)),
+        h('p', { class: 'g-q-text', ...IN_ENGLISH }, h('b', null, `${qi + 1}. `), rich(q.q)),
         h('div', { class: 'options' }, buttons),
         feedback);
     });
@@ -589,7 +590,7 @@ function readerView(ctx, texts, text) {
   let current = -1;
 
   const live = h('p', { class: 'read-sr', 'aria-live': 'polite', 'aria-atomic': 'true' });
-  const counter = h('span', { class: 'read-count', 'aria-hidden': 'true' }, `0 / ${n}`);
+  const counter = h('span', { class: 'read-count', 'aria-hidden': 'true' }, countOf(0, n));
 
   const rows = text.lines.map((line, i) => {
     const en = () => li.querySelector('.read-en');
@@ -659,7 +660,7 @@ function readerView(ctx, texts, text) {
     current = i;
     rows[i].classList.add('current');
     rows[i].setAttribute('aria-current', 'true');
-    counter.textContent = `${i + 1} / ${n}`;
+    counter.textContent = countOf(i + 1, n);
     const line = text.lines[i];
     live.textContent = tr('Line {0} of {1}', i + 1, n) + (line.speaker && spk.size > 1 ? `, ${line.speaker}` : '');
     bringIntoView(rows[i], bar);
@@ -671,7 +672,7 @@ function readerView(ctx, texts, text) {
     // Stopped part-way (paused, or a line tapped): play() carries on from the
     // current line, so the label must not promise the whole text.
     const midway = player.index > 0 && !player.ended;
-    set(playBtn, playing ? glyph('pause', 16) : icon('play', 16), playing ? tr('Pause') : midway ? tr('Continue') : tr('Play all'));
+    set(playBtn, playing ? glyph('pause', 16) : icon('play', 16), playing ? tr('Pause') : midway ? tx('Continue ## after a pause') : tr('Play all'));
   }
   paintPlay(false);
 
@@ -778,8 +779,10 @@ function readerView(ctx, texts, text) {
   const bar = h('div', { class: 'read-bar', role: 'region', 'aria-label': tr('Player') },
     h('div', { class: 'read-transport' },
       playBtn,
+      // The controls of a player keep their places on every screen: back on the left, forward on the right.
+      h('span', { class: 'read-stepper', dir: 'ltr' },
       h('button', { type: 'button', class: 'icon-btn read-step', 'aria-label': tr('Previous line'), 'aria-keyshortcuts': 'ArrowLeft', title: tr('Previous line') + ' (←)', onclick: () => player.prev() }, glyph('prev')),
-      h('button', { type: 'button', class: 'icon-btn read-step', 'aria-label': tr('Next line'), 'aria-keyshortcuts': 'ArrowRight', title: tr('Next line') + ' (→)', onclick: () => player.next() }, glyph('next')),
+      h('button', { type: 'button', class: 'icon-btn read-step', 'aria-label': tr('Next line'), 'aria-keyshortcuts': 'ArrowRight', title: tr('Next line') + ' (→)', onclick: () => player.next() }, glyph('next'))),
       counter,
       toggle([icon('slow', 16), h('span', { class: 'read-long' }, tr('Slow'))], p.slow, (on) => { p.slow = on; ctx.store.updateSettings({ readSlow: on }); }, { 'aria-label': tr('Slow') })),
     h('div', { class: 'read-options' },
@@ -814,11 +817,11 @@ function readerView(ctx, texts, text) {
       ? h('p', { class: 'kicker read-kicker' }, h('span', { 'aria-hidden': 'true' }, '✍️ '), tr('My text'), ' · ', lineCount(n), ' · ', tr('~{0} min', estimateMinutes(text)))
       : h('p', { class: 'kicker read-kicker' }, h('span', { 'aria-hidden': 'true' }, `${kind.emoji} `), tr(kind.one), ' · ', levelBadge(text.level), ' · ', lineCount(n), ' · ', tr('~{0} min', estimateMinutes(text))),
     h('div', { class: 'read-head' },
-      h('h1', { ...(text.own ? textAttrs(lang) : {}) }, text.title),
+      h('h1', text.own ? textAttrs(lang) : IN_ENGLISH, text.title),
       text.titleNative ? h('p', { class: 'read-native-title', ...textAttrs(lang) }, text.titleNative) : null,
       text.own
         ? h('p', { class: 'muted read-summary' }, tr('Your own text, read by the voice as written.'), ' ', text.glossary.length ? tr('Underlined words are in the course: tap one for its meaning.') + ' ' : '', h('a', { href: href(text.id, 'edit') }, tr('Edit or delete')))
-        : h('p', { class: 'muted read-summary' }, text.summary, ' ', registerBadge(text.register), ' ', dialectBadge(text.dialect)),
+        : h('p', { class: 'muted read-summary' }, h('span', IN_ENGLISH, text.summary), ' ', registerBadge(text.register), ' ', dialectBadge(text.dialect)),
       text.own ? null : englishForNow(lang),
       best != null ? h('p', { class: 'read-best' }, icon('check', 16), tr('Done · best score {0}', pct(best))) : null),
     voiceBanner(ctx),
@@ -834,7 +837,7 @@ function readerView(ctx, texts, text) {
         const btn = h('button', { type: 'button', class: 'read-gloss-item', 'aria-haspopup': 'dialog', onclick: () => sheet.open(gi, btn) },
           h('b', { ...textAttrs(lang) }, g.tr),
           reading ? h('span', { class: 'reading small' }, reading) : null,
-          h('span', { class: 'read-gloss-en' }, g.en));
+          h('span', { class: 'read-gloss-en', dir: 'auto' }, g.en));
         const play = h('button', { type: 'button', class: 'icon-btn play', 'aria-label': tr('Listen: {0}', g.tr), onclick: () => sayAside(sayable(ctx, text, g)) }, icon('volume'));
         return h('li', null, play, btn);
       }))) : null,
@@ -953,10 +956,10 @@ function recorderWidget(ctx, { maxMs, playModel, stopModel, onRecorded, big = fa
     button.disabled = true;
     interrupt();
     speech.cancelSpeech();
-    const time = h('span', { class: 'read-clock' }, `0:00 / ${clock(maxMs)}`);
+    const time = h('span', { class: 'read-clock' }, countOf('0:00', clock(maxMs)));
     let r;
     try {
-      r = await recordClip({ maxMs, signal: lifetime.signal, onTick: (ms) => { time.textContent = `${clock(ms)} / ${clock(maxMs)}`; } });
+      r = await recordClip({ maxMs, signal: lifetime.signal, onTick: (ms) => { time.textContent = countOf(clock(ms), clock(maxMs)); } });
     } catch {
       if (!disposed) ctx.toast(tr('Microphone unavailable - check microphone access in Settings.'));
     }
@@ -1091,7 +1094,7 @@ function repeatMode(ctx, text) {
       meter(i + 1, n, '', tr('Reading progress')),
       h('p', { class: 'read-big', ...textAttrs(lang) }, line.tr),
       reading ? h('p', { class: 'reading small' }, reading) : null,
-      h('p', { class: 'read-en', lang: 'en', dir: 'auto' }, line.en),
+      h('p', { class: 'read-en', ...IN_ENGLISH }, line.en),
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry) }, icon('volume', 16), tr('Listen')),
         h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry, { slow: true }) }, icon('slow', 16), tr('Slowly'))),
@@ -1409,7 +1412,7 @@ function rolePlay(ctx, texts, text, who) {
     const heading = h('p', { class: 'kicker read-turn-title', tabindex: '-1' }, tr('Your turn - {0}', line.speaker));
     const turn = h('li', { class: `read-line your-turn${speakerClass(line, spk)} mine` },
       heading,
-      h('p', { class: 'read-en', lang: 'en', dir: 'auto' }, line.en),
+      h('p', { class: 'read-en', ...IN_ENGLISH }, line.en),
       textBox,
       h('div', { class: 'button-row' },
         revealBtn,
@@ -1483,7 +1486,7 @@ function gapMode(ctx, text) {
         blank.classList.add('filled', ok ? 'right' : 'missed');
         const g = text.glossary[it.gloss];
         set(feedback,
-          h('p', null, h('b', null, ok ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { ...textAttrs(lang) }, g.tr), ` - ${g.en}`),
+          h('p', null, h('b', null, ok ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { ...textAttrs(lang) }, g.tr), ' - ', h('span', { dir: 'auto' }, g.en)),
           readingText(lang.reading(line), 'reading small'),
           h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry) }, icon('volume', 16), tr('Listen to the line')));
         next.hidden = false;
@@ -1497,7 +1500,7 @@ function gapMode(ctx, text) {
       meter(i + 1, items.length, '', tr('Practice progress')),
       line.speaker ? h('span', { class: 'read-speaker' }, line.speaker) : null,
       h('p', { class: 'read-big gap-line', ...textAttrs(lang) }, it.before, blank, it.after),
-      line.en ? h('p', { class: 'read-en', lang: 'en', dir: 'auto' }, line.en) : null,
+      line.en ? h('p', { class: 'read-en', ...IN_ENGLISH }, line.en) : null,
       h('div', { class: 'options' }, buttons),
       feedback,
       next);

@@ -2,6 +2,7 @@ import { dateLocale } from '../moreLabels.js';
 // Me: the learner's own corner - a summary of progress, and the way to
 // Progress, Journey (or Goals, with game features off), Already learned,
 // the language, Sync and Settings.
+import { countOf } from '../labels.js';
 import { h, icon } from '../ui.js';
 import { computeStats } from '../stats.js';
 import { levelCard } from './journey.js';
@@ -51,7 +52,7 @@ export default function me(ctx) {
   const goal = ctx.game.personalGoal(lang.code);
   let goalLine = '';
   if (goal.goal && !goal.goal.doneAt) {
-    const progress = `${Math.min(goal.learned, goal.goal.words)} / ${goal.goal.words}`;
+    const progress = countOf(Math.min(goal.learned, goal.goal.words), goal.goal.words);
     goalLine = t('Goal: {progress} words', { progress });
     if (goal.goal.by) {
       const date = new Date(`${goal.goal.by}T12:00`).toLocaleDateString(dateLocale(from), { month: 'short', day: 'numeric' });

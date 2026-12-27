@@ -1,5 +1,6 @@
 import { tx, fill } from '../moreLabels.js';
 // Speak → Alphabet → Quiz: ten letters, one at a time (js/letterquiz.js).
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, bindKeys } from '../ui.js';
 import { backLink, cleanupScope, playButton, devicePref, quizAudio, setDevicePref } from '../components.js';
 import { rich } from './grammar.js';
@@ -50,7 +51,7 @@ export default function letterQuiz(ctx, setId) {
       ...(read && !chosen.native ? {} : { lang: lang.code }),
     },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
-      h('span', { class: `option-label${read && !chosen.native ? '' : ' letter-option'}` }, read ? o.label : o.glyph)));
+      h('span', { class: `option-label${read && !chosen.native ? '' : ' letter-option'}`, ...(read && !chosen.native ? IN_ENGLISH : {}) }, read ? o.label : o.glyph)));
     const prompt = h('p', { class: 'muted letter-quiz-ask', role: hear ? 'status' : null },
       hear ? tx('Which one does the word start with?') : chosen.asks ? tx(chosen.asks[read ? 0 : 1]) : read ? tx('How is it read?') : tx('Which one is it?'));
     const audio = hear ? quizAudio(round.ctx, word, buttons, prompt,
@@ -84,9 +85,9 @@ export default function letterQuiz(ctx, setId) {
           h('p', { class: 'letter-answer' }, pair(q.item), l.ipa ? h('span', { class: 'ipa' }, ` /${l.ipa}/`) : null),
           // What was picked instead: the two side by side are what to tell apart.
           ok ? null : h('p', { class: 'hint' }, fill(tx('You picked {0}.'), pair(q.options[k]))),
-          l.hint ? h('p', { class: 'small' }, rich(l.hint, lang.code)) : null,
+          l.hint ? h('p', { class: 'small', ...IN_ENGLISH }, rich(l.hint, lang.code)) : null,
           l.ex ? h('div', { class: 'letter-quiz-ex' }, playButton(ctx, l.ex[0]),
-            h('span', null, h('b', { lang: lang.code }, l.ex[0]), ' ', h('span', { class: 'muted' }, l.ex[1]))) : null),
+            h('span', null, h('b', { lang: lang.code }, l.ex[0]), ' ', h('span', { class: 'muted', ...IN_ENGLISH }, l.ex[1]))) : null),
         next);
       if (l.ex && ctx.settings.autoplay) ctx.say(l.ex[0], { auto: true });
       next.focus({ preventScroll: true });

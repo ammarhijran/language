@@ -1,4 +1,4 @@
-import { label as uiText } from '../labels.js';
+import { label as uiText, IN_ENGLISH } from '../labels.js';
 import { studyMode, typeInMode } from '../stats.js';
 import { h, icon, shuffle, set } from '../ui.js';
 import { GROUPS, topicTile, topicPath, devicePref, setDevicePref } from '../components.js';
@@ -324,7 +324,7 @@ function grammarSection(ctx) {
       return h('li', null, h('a', { href: `#/grammar/${encodeURIComponent(l.id)}`, class: best != null ? 'done' : null },
         h('span', { class: 'll-num', 'aria-hidden': 'true' }, best != null ? '✓' : String(i + 1)),
         // Arabic / Japanese words inside the English text get their own font
-        h('span', { class: 'll-text' }, h('b', null, scriptRuns(l.title, lang.code)), h('small', null, scriptRuns(l.summary, lang.code))),
+        h('span', { class: 'll-text' }, h('b', IN_ENGLISH, scriptRuns(l.title, lang.code)), h('small', IN_ENGLISH, scriptRuns(l.summary, lang.code))),
         h('span', { class: `badge level-${l.level}` }, l.level)));
     })));
 }
@@ -347,7 +347,7 @@ function readSection(ctx) {
       const best = ctx.game.textBest(lang.code, t.id);
       return h('li', null, h('a', { href: `#/read/${encodeURIComponent(t.id)}`, class: best != null ? 'done' : null },
         h('span', { class: 'll-icon', 'aria-hidden': 'true' }, best != null ? '✓' : KINDS[t.kind]?.emoji || '📄'),
-        h('span', { class: 'll-text' }, h('b', null, t.title),
+        h('span', { class: 'll-text' }, h('b', IN_ENGLISH, t.title),
           h('small', null, t.titleNative ? h('span', { lang: lang.code }, t.titleNative) : null, t.titleNative ? ' · ' : null, KINDS[t.kind]?.one || '')),
         h('span', { class: `badge level-${t.level}` }, t.level)));
     }));

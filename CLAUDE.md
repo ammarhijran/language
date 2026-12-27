@@ -83,6 +83,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   with `lower()`, not `toLowerCase()` (Turkish has two letters i).
 - **Still English, and saying so:** grammar lessons, the texts of Read & Listen, notes on sounds, letters
   and usage (`englishForNow()` draws the line), and the paths through the phone's Settings to add a voice.
+- **Direction:** an Arabic reader has every screen from right to left (`speakerAttrs`), and the course's text keeps
+  its own direction there: give it `lang` (the styles do the rest) or `dir: lang.dir`, give a part that is still in
+  English `IN_ENGLISH`, write a count with `countOf()`, and use `start` / `end` in styles, not `left` / `right`.
+  `npm run direction` fails on one line that runs the wrong way, both ways round. Until 27 December 2026 nothing
+  looked: "Hoş geldiniz, kaç kişisiniz?" stood on an Arabic screen with its halves swapped, 219 lines in one course.
 - **Checks:** `npm run words -- en:uk` reads a course as a speaker of another language and finds cut words;
   `node scripts/language-pairs.cjs` walks the 20 directions. The translations are AI work read by a second
   AI reader per language. No native speaker has reviewed them, and the store text says so.

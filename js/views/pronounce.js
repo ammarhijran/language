@@ -1,4 +1,5 @@
 import { tx, fill, T } from '../moreLabels.js';
+import { IN_ENGLISH, countOf } from '../labels.js';
 import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
 import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet, englishForNow } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
@@ -89,9 +90,9 @@ function alphabet(ctx) {
           h('span', { class: 'ipa' }, `/${l.ipa}/`)),
         forms.length > 1 ? h('ul', { class: 'letter-forms', 'aria-label': tx('Its shapes in a word') }, forms.map(([name, text]) =>
           h('li', null, h('b', { lang: 'ar' }, text), h('small', null, name)))) : null,
-        h('p', null, rich(l.hint, code)),
+        h('p', IN_ENGLISH, rich(l.hint, code)),
         h('div', { class: 'letter-sheet-ex' },
-          h('div', { class: 'example-text' }, h('b', { lang: code }, l.ex[0]), h('p', { class: 'muted' }, l.ex[1]))),
+          h('div', { class: 'example-text' }, h('b', { lang: code }, l.ex[0]), h('p', { class: 'muted', ...IN_ENGLISH }, l.ex[1]))),
         h('div', { class: 'button-row' },
           h('button', { type: 'button', class: 'btn primary sheet-focus', onclick: () => ctx.say(l.ex[0]) }, icon('volume', 18), tx('Listen')),
           h('button', { type: 'button', class: 'btn', onclick: () => ctx.say(l.ex[0], { slow: true }) }, icon('slow', 18), tx('Slowly'))),
@@ -111,15 +112,15 @@ function alphabet(ctx) {
     }));
     const extra = lang.alphabet.filter((l) => !placed.has(l));
     chart = [
-      h('div', { class: 'letter-grid gojuon' }, cells),
-      extra.length ? h('div', { class: 'letter-grid letter-extra' }, extra.map(tile)) : null,
+      h('div', { class: 'letter-grid gojuon', dir: 'ltr' }, cells),
+      extra.length ? h('div', { class: 'letter-grid letter-extra', dir: 'ltr' }, extra.map(tile)) : null,
     ];
   } else {
-    chart = h('div', { class: 'letter-grid', dir: lang.dir === 'rtl' || code === 'ar' ? 'rtl' : null }, lang.alphabet.map(tile));
+    chart = h('div', { class: 'letter-grid', dir: lang.dir }, lang.alphabet.map(tile));
   }
   const quizzes = letterSets(lang);
   return h('section', null,
-    h('p', { class: 'muted' }, lang.alphabetIntro),
+    h('p', { class: 'muted', ...IN_ENGLISH }, lang.alphabetIntro),
     englishForNow(lang),
     // The quizzes on this script and its rules, as one row of chips under a heading.
     h('div', { class: 'letter-quizzes' },
@@ -160,11 +161,11 @@ function sounds(ctx) {
     // The course's words with this sound, the learner's own first, for the speaking drill.
     const words = soundWords(lang, t.id, { learned });
     return h('article', { class: 'card tip' },
-      h('h2', null, rich(t.title, lang.code), t.ipa ? h('span', { class: 'ipa' }, ` /${t.ipa}/`) : null),
-      h('p', null, rich(t.body, lang.code)),
+      h('h2', IN_ENGLISH, rich(t.title, lang.code), t.ipa ? h('span', { class: 'ipa' }, ` /${t.ipa}/`) : null),
+      h('p', IN_ENGLISH, rich(t.body, lang.code)),
       h('div', { class: 'chip-row' }, t.examples.map(([w, en]) =>
         h('button', { type: 'button', class: 'chip', onclick: () => ctx.say(w, { slow: true }) },
-          icon('volume', 14), h('b', { lang: lang.code }, w), h('span', null, en)))),
+          icon('volume', 14), h('b', { lang: lang.code }, w), h('span', IN_ENGLISH, en)))),
       words.length >= 4
         ? h('a', { class: 'btn small tip-drill', href: wordsDrillHref(words) }, icon('mic', 16), tx('Practise this sound · {0} words', words.length))
         : null,
@@ -332,7 +333,7 @@ function drill(ctx, scope, ...ids) {
     const c = card.ctx;
     const w = words[i];
     set(stage, h('div', { class: 'card drill-card' },
-      h('p', { class: 'kicker' }, `${i + 1} / ${words.length}`),
+      h('p', { class: 'kicker' }, countOf(i + 1, words.length)),
       h('div', { class: 'word-hero' },
         h('h2', { class: 'hero-tr', lang: lang.code }, w.tr),
         readingLine(c, w),

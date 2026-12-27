@@ -1,4 +1,5 @@
 import { readingLabel as tr } from '../readingLabels.js';
+import { IN_ENGLISH } from '../labels.js';
 import { languageLabels } from './language.js';
 // Grammar guide: a list of short lessons per language, each with explanations,
 // tables, audio examples and a 4-question quiz.
@@ -25,14 +26,14 @@ export function rich(text, code) {
   return String(text).split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? h('b', null, scriptRuns(part, code)) : scriptRuns(part, code)));
 }
 const plain = (text) => String(text).replace(/\*\*/g, '');
-const paragraphs = (text, code) => String(text || '').split(/\n{2,}/).map((p) => h('p', null, rich(p, code)));
+const paragraphs = (text, code) => String(text || '').split(/\n{2,}/).map((p) => h('p', IN_ENGLISH, rich(p, code)));
 const LESSONS_HREF = '#/learn/g/grammar';
 
 function lessonCard(ctx, lesson, index) {
   const best = ctx.game.grammarBest(ctx.lang.code, lesson.id);
   return h('a', { class: `grammar-card${best != null ? ' done' : ''}`, href: `#/grammar/${encodeURIComponent(lesson.id)}` },
     h('span', { class: 'grammar-num', 'aria-hidden': 'true' }, best != null ? '✓' : String(index + 1)),
-    h('span', { class: 'grammar-text' },
+    h('span', { class: 'grammar-text', ...IN_ENGLISH },
       h('b', null, rich(lesson.title, ctx.lang.code)),
       h('small', null, rich(lesson.summary, ctx.lang.code))),
     h('span', { class: `badge level-${lesson.level}` }, lesson.level));
@@ -98,8 +99,8 @@ function example(ctx, ex) {
     h('div', null,
       h('p', { class: 'ex-tr', lang: lang.code }, ex.tr),
       readingText(lang.reading({ ...ex, en: ex.en }), 'reading small'),
-      h('p', { class: 'ex-en' }, ex.en),
-      ex.note ? h('p', { class: 'g-note' }, rich(ex.note, lang.code)) : null));
+      h('p', { class: 'ex-en', ...IN_ENGLISH }, ex.en),
+      ex.note ? h('p', { class: 'g-note', ...IN_ENGLISH }, rich(ex.note, lang.code)) : null));
 }
 
 /**
@@ -112,7 +113,7 @@ function table(t, code) {
   // Stacked on phones when a row would not fit: 4+ columns, or 3 with long cells.
   const rowLen = t.rows.reduce((sum, r) => sum + r.reduce((n, c) => n + [...plain(c)].length, 0), 0) / (t.rows.length || 1);
   const stack = t.head.length >= 4 || (t.head.length === 3 && rowLen > 28);
-  return h('div', { class: `g-table-wrap${stack ? ' stacked' : ''}` },
+  return h('div', { class: `g-table-wrap${stack ? ' stacked' : ''}`, ...IN_ENGLISH },
     h('table', { class: `g-table${stack ? ' stack' : ''}`, role: 'table' },
       h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, t.head.map((c) => h('th', { scope: 'col', role: 'columnheader' }, rich(c, code))))),
       h('tbody', { role: 'rowgroup' }, t.rows.map((r) => h('tr', { role: 'row' }, r.map((c, i) => (i === 0
@@ -153,7 +154,7 @@ function quiz(ctx, lesson, next) {
       xp ? h('p', { class: 'muted' }, `+${xp} XP`) : null,
       h('ul', { class: 'g-review' }, qs.map((q, i) => h('li', { class: answers[i] === q.answer ? 'right' : 'wrong' },
         icon(answers[i] === q.answer ? 'check' : 'x', 16),
-        h('span', null, rich(q.q, code),
+        h('span', IN_ENGLISH, rich(q.q, code),
           // In a mixed review: the lesson a missed question comes from, to read it again.
           q.from && answers[i] !== q.answer ? [' ', h('a', { class: 'small', href: `#/grammar/${encodeURIComponent(q.from.id)}` }, `→ ${q.from.title}`)] : null)))),
       h('div', { class: 'actions stack' },
@@ -186,16 +187,16 @@ function quiz(ctx, lesson, next) {
       });
       if (right) buttons[oi].classList.add('picked');
       feedback.className = `g-explain ${right ? 'good' : 'bad'}`;
-      set(feedback, h('b', null, tr(right ? 'Correct.' : 'Not quite.'), ' '), rich(q.explain || '', code));
+      set(feedback, h('b', null, tr(right ? 'Correct.' : 'Not quite.'), ' '), h('span', { class: 'g-why', ...IN_ENGLISH }, rich(q.explain || '', code)));
       paintDots();
       nextBtn.hidden = false;
       nextBtn.focus({ preventScroll: true });
     };
     const buttons = q.options.map((opt, oi) => h('button', { type: 'button', class: 'option', onclick: () => choose(oi) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(oi + 1)),
-      h('span', { class: 'option-label' }, rich(opt, code))));
+      h('span', { class: 'option-label', ...IN_ENGLISH }, rich(opt, code))));
     set(stage,
-      h('p', { class: 'g-q-text' }, rich(q.q, code)),
+      h('p', { class: 'g-q-text', ...IN_ENGLISH }, rich(q.q, code)),
       h('div', { class: 'options' }, buttons),
       feedback,
       h('div', { class: 'actions' }, nextBtn));
@@ -245,7 +246,7 @@ function lessonNav(ctx, view, parts) {
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
       mark(i);
     },
-  }, h('span', { class: 'g-nav-n', 'aria-hidden': 'true' }, p.n), h('span', null, scriptRuns(p.label, ctx.lang.code))));
+  }, h('span', { class: 'g-nav-n', 'aria-hidden': 'true' }, p.n), h('span', p.english ? IN_ENGLISH : null, scriptRuns(p.label, ctx.lang.code))));
   const nav = h('nav', { class: 'g-nav', 'aria-label': tr('In this lesson') }, chips);
   let current = -1;
   function mark(i) {
@@ -286,14 +287,14 @@ function lessonView(ctx, id) {
   const lesson = lessons[i];
   const next = lessons[i + 1];
   const sections = lesson.sections.map((s, si) => h('section', { class: 'card g-section', id: `g-s-${si + 1}`, 'aria-labelledby': `g-h-${si + 1}` },
-    h('h2', { class: 'card-title', id: `g-h-${si + 1}` }, h('span', { class: 'g-section-n', 'aria-hidden': 'true' }, `${si + 1}`), h('span', null, rich(s.heading, code))),
+    h('h2', { class: 'card-title', id: `g-h-${si + 1}` }, h('span', { class: 'g-section-n', 'aria-hidden': 'true' }, `${si + 1}`), h('span', IN_ENGLISH, rich(s.heading, code))),
     paragraphs(s.body, code),
     s.table ? table(s.table, code) : null,
     s.examples?.length ? h('ul', { class: 'g-examples' }, s.examples.map((ex) => example(ctx, ex))) : null));
   const quizCard = lesson.quiz?.length ? quiz(ctx, lesson, next) : null;
   const practise = practiseCard(ctx, lesson);
   const parts = [
-    ...sections.map((el, si) => ({ el, n: String(si + 1), label: plain(lesson.sections[si].heading) })),
+    ...sections.map((el, si) => ({ el, n: String(si + 1), label: plain(lesson.sections[si].heading), english: true })),
     quizCard ? { el: quizCard, n: '✏️', label: tr('Quick check') } : null,
     practise ? { el: practise, n: '🧩', label: tr('Sentences') } : null,
   ].filter(Boolean);
@@ -301,8 +302,8 @@ function lessonView(ctx, id) {
   set(view,
     backLink(ctx, LESSONS_HREF, tr('Grammar')),
     h('p', { class: 'kicker' }, tr('Lesson {0} of {1}', i + 1, lessons.length), ' · ', h('span', { class: `badge level-${lesson.level}` }, lesson.level)),
-    h('h1', null, rich(lesson.title, code)),
-    h('p', { class: 'muted' }, rich(lesson.summary, code)),
+    h('h1', IN_ENGLISH, rich(lesson.title, code)),
+    h('p', { class: 'muted', ...IN_ENGLISH }, rich(lesson.summary, code)),
     englishForNow(lang),
     parts.length > 1 ? lessonNav(ctx, view, parts) : null,
     sections,

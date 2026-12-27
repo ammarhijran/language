@@ -2,12 +2,14 @@
 
 /* ---------- Shell: top bar and the five tabs ---------- */
 
-.topbar .top-search { margin-right: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
+.topbar .top-search { margin-inline-end: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
 .topbar .top-search[aria-current="page"] { color: var(--action); background: var(--action-soft); }
 .tabbar a { min-width: 0; padding: 0 2px; }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
+.tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
 .tab-dot {
-  position: absolute; top: 9px; left: calc(50% + 7px);
+  position: absolute; top: 9px; inset-inline-start: calc(50% + 7px);
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--accent); border: 2px solid var(--surface);
 }
@@ -51,7 +53,7 @@
   }
   .tabbar a:hover, .tabbar a:focus-visible { color: var(--action); background: var(--bg); }
   .tabbar a.active { background: var(--action-soft); }
-  .tab-badge, .tab-dot { left: 26px; }
+  .tab-badge, .tab-dot { inset-inline-start: 26px; }
 }
 body.showing { overflow: hidden; }
 

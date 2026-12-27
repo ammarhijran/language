@@ -179,6 +179,7 @@ node scripts/language-pairs.cjs  # all 20 directions on a shared test profile
 SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic as a small phone with extra-large text
 MOBILE_BROWSER=webkit npm run smoke                # all five courses in WebKit
 npm run words    # no word cut in two and no sideways scrolling, 320 to 1000 px, three text sizes (needs Playwright)
+npm run direction   # course text keeps its own direction on an Arabic screen, and Arabic on the others (needs Playwright)
 npm run monkey   # random clicking through the app, failing on any script error (needs Playwright)
 ```
 
@@ -276,7 +277,7 @@ js/views/language.js           setup and language selection, including swaps
 js/labels.js                   translated interface labels
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
 scripts/                       language-pairs.cjs, serve.js (npm start), checks.sh (grouped local checks), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
-                               wordbreak.mjs (npm run words), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
+                               wordbreak.mjs (npm run words), reading-direction.cjs (npm run direction), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```
 

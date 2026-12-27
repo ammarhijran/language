@@ -12,6 +12,7 @@
     "parity": "npm run build && cap sync android && cap copy ios && node scripts/mobile-parity.cjs",
     "monkey": "node scripts/monkey.mjs",
     "words": "node scripts/wordbreak.mjs",
+    "direction": "node scripts/reading-direction.cjs",
     "build": "node scripts/build-web.js",
     "cap:sync": "npm run build && cap sync",
     "android:open": "cap open android",

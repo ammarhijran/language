@@ -41,6 +41,39 @@ test('the screen and everything drawn over it carry the learner’s language and
   assert.match(read('js/celebrate.js'), /class: 'celebrate', \.\.\.speakerAttrs\(\)/);
 });
 
+test('the text of a course keeps its own direction on an Arabic screen', async () => {
+  // "Hoş geldiniz, kaç kişisiniz?" stood there with its halves swapped and its question mark in front.
+  assert.match(css, /\[dir="rtl"\] :is\(\[lang="en"\], \[lang="tr"\], \[lang="uk"\], \[lang="ja"\]\) \{ direction: ltr; unicode-bidi: isolate; \}/);
+  const { IN_ENGLISH, countOf, useLabels } = await import('../js/labels.js');
+  assert.deepEqual({ ...IN_ENGLISH }, { lang: 'en', dir: 'ltr' });
+  // Every part that is still English carries it: lessons, notes, the texts' translations and questions.
+  for (const file of ['js/views/grammar.js', 'js/views/read.js', 'js/views/word.js', 'js/views/pronounce.js', 'js/exercises.js']) assert.match(read(file), /IN_ENGLISH/, file);
+  // No view picks the direction by hand and forgets the left-to-right courses.
+  for (const file of [...readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`), ...readdirSync(new URL('../js/views/', import.meta.url)).map((f) => `js/views/${f}`)]) {
+    assert.doesNotMatch(read(file), /dir === 'rtl' \? 'rtl' : null/, file);
+  }
+  useLabels('ar');
+  assert.equal(countOf(3, 12), '\u20663 / 12\u2069', 'a count reads from left to right inside an Arabic line');
+  useLabels('tr');
+  assert.equal(countOf(3, 12), '3 / 12');
+  useLabels('en');
+});
+
+test('both bars, the wide window’s menu and the close buttons follow the reader’s side', () => {
+  const nav = read('css/nav.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const reader = read('css/read.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(read('js/app.js'), /h\('nav', \{ class: 'tabbar', dir, /);
+  assert.match(read('js/app.js'), /h\('header', \{ class: 'topbar', dir \}/);
+  // In a wide window the menu stood on the left, over the screen, which leaves its room on the right in Arabic.
+  assert.match(nav, /inset-inline-start: calc\(\(100% - var\(--shell-width\)\) \/ 2 \+ var\(--sp-4\)\)/);
+  assert.match(reader, /\.sheet-close \{ position: absolute; top: \.5rem; inset-inline-end: \.5rem; \}/);
+  for (const [name, sheet] of Object.entries({ nav, reader, css })) {
+    for (const rule of sheet.match(/[^{}]*\{[^{}]*text-align: (left|right)[^{}]*\}/g) || []) {
+      assert.match(rule, /lang|dir=|:lang/, `${name}: a fixed side belongs to a language, use start or end: ${rule.trim().slice(0, 90)}`);
+    }
+  }
+});
+
 test('a word of another language inside Arabic or Japanese text keeps the app’s own face', () => {
   // Left to inherit, Cyrillic came out full-width in the Japanese face: "Привіт!" on Home, "Українська" cut in two.
   assert.match(css, /:root :is\(:lang\(ar\), :lang\(ja\)\) :is\(\[lang="en"\], \[lang="tr"\], \[lang="uk"\]\) \{ font-family: var\(--font\); \}/);

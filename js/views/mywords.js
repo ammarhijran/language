@@ -87,8 +87,8 @@ export function ownWordProblem(lang, { id = null, tr = '', en = '', read = '' },
   const key = lang.normalize(word);
   // `known` (a pasted list checks many entries): the pack's words by their normalised form.
   const same = key && (known ? [known.get(key)].find((w) => w && w.id !== id) : lang.words.find((w) => w.id !== id && lang.normalize(w.tr) === key));
-  if (same?.own) return { field: 'tr', message: tx('“{0}” is already in your words.', same.tr) };
-  if (same) return { field: 'tr', message: tx('“{0}” ({1}) is already in the course.', same.tr, same.en), word: same };
+  if (same?.own) return { field: 'tr', short: tx('already in your words'), message: tx('“{0}” is already in your words.', same.tr) };
+  if (same) return { field: 'tr', short: tx('already in the course'), message: tx('“{0}” ({1}) is already in the course.', same.tr, same.en), word: same };
   return null;
 }
 
@@ -153,7 +153,7 @@ export default function myWords(ctx, editId, prefill = '') {
 
   const input = (id, attrs = {}) => h('input', { type: 'text', class: 'select', id: `mw-${id}`, maxlength: String(limits[id]), autocomplete: 'off', ...attrs });
   const fields = {
-    tr: input('tr', { lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
+    tr: input('tr', { lang: lang.code, dir: lang.dir, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
     en: input('en', { placeholder: lang.sampleWords?.[0]?.[1] ? tx(lang.sampleWords[0][1]) : tx('What it means') }),
     read: reading ? (reading.picked ? h('input', { type: 'hidden', id: 'mw-read' }) : input('read', { ...reading.attrs, autocapitalize: 'off', spellcheck: 'false' })) : null,
     note: input('note', { placeholder: tx('Where you met it, how it is used…') }),
@@ -282,7 +282,7 @@ export default function myWords(ctx, editId, prefill = '') {
     const { entries, unread } = parseWordList(listBody.value, lang);
     if (!entries.length && !unread.length) { set(listMessage, tx('Paste or type a list first: one word and its meaning per line.')); listBody.focus(); return; }
     let added = 0;
-    const skipped = unread.map((u) => `line ${u.line} (no meaning found)`);
+    const skipped = unread.map((u) => tx('line {0} (no meaning found)', u.line));
     const done = new Set(); // lines that were added
     const known = new Map();
     for (const w of lang.words) { const k = lang.normalize(w.tr); if (k && !known.has(k)) known.set(k, w); }
@@ -300,7 +300,7 @@ export default function myWords(ctx, editId, prefill = '') {
         known.set(lang.normalize(e.tr.replace(/\s+/g, ' ').trim()), { id, tr: e.tr, en: e.en, own: true });
         continue;
       }
-      skipped.push(`“${e.tr}” (${problem ? (/already/.test(problem.message) ? (problem.word ? 'already in the course' : 'already in your words') : problem.message) : `the list is full: ${store.OWN_WORDS_MAX} words`})`);
+      skipped.push(`“${e.tr}” (${problem ? problem.short || problem.message : tx('the list is full: {0} words', store.OWN_WORDS_MAX)})`);
     }
     // What was added leaves the box; what was not stays there to be corrected.
     listBody.value = listBody.value.split(/\r?\n/).filter((l, i) => l.trim() && !done.has(i + 1)).join('\n');

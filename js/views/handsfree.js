@@ -1,6 +1,7 @@
 import { tx, T, txn } from '../moreLabels.js';
 import { sourceVoices } from '../languages/index.js';
 // Practice → Hands-free: listen and repeat a round of words without tapping.
+import { countOf } from '../labels.js';
 import { h, icon, set, shuffle } from '../ui.js';
 import * as speech from '../speech.js';
 import { readingLine, backLink } from '../components.js';
@@ -38,15 +39,15 @@ export default function handsFree(ctx, pool) {
   const keepAwake = (on) => keepScreenOn(on);
 
   const count = h('p', { class: 'kicker' });
-  const word = h('p', { class: 'hero-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
+  const word = h('p', { class: 'hero-tr', lang: lang.code, dir: lang.dir });
   const reading = h('div');
   const english = h('p', { class: 'hero-en', lang: lang.from, dir: 'auto' });
   const step = h('p', { class: 'hf-step', 'aria-live': 'polite' }, tx('Press play, then put your phone down.'));
   const playBtn = h('button', { type: 'button', class: 'btn primary hf-play', onclick: () => round.player.toggle() });
-  const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? tx('Pause') : round.player.index < 0 ? tx('Start') : tx('Continue'));
+  const paintPlay = (playing) => set(playBtn, playing ? h('span', { class: 'hf-pause', 'aria-hidden': 'true' }) : icon('play', 22), playing ? tx('Pause') : round.player.index < 0 ? tx('Start') : tx('Continue ## after a pause'));
   const show = (i) => {
     const e = items[i];
-    count.textContent = `${i + 1} / ${items.length}`;
+    count.textContent = countOf(i + 1, items.length);
     word.textContent = e.tr;
     set(reading, readingLine(ctx, e, 'reading', { full: true }));
     english.textContent = e.en;
@@ -56,7 +57,7 @@ export default function handsFree(ctx, pool) {
     exEn.textContent = e.example?.en || '';
   };
   // The example sentence, shown while it is being said.
-  const exTr = h('p', { class: 'hf-ex-tr', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null });
+  const exTr = h('p', { class: 'hf-ex-tr', lang: lang.code, dir: lang.dir });
   const exEn = h('p', { class: 'hf-ex-en muted', dir: 'auto' });
   const exBox = h('div', { class: 'hf-example', hidden: true }, exTr, exEn);
   const card = h('section', { class: 'card hf-card' }, count, h('div', { class: 'word-hero' }, word, reading, english), exBox, step);

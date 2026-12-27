@@ -1,6 +1,6 @@
 import { tx, fill, courseName } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
-import { label as uiText, speakerAttrs } from './labels.js';
+import { label as uiText, speakerAttrs, IN_ENGLISH, countOf } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
@@ -70,7 +70,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
     !compact ? regionVoiceNote(ctx, word) : null,
     !compact && notes.length
       ? h('ul', { class: 'letter-notes' }, notes.map((n) =>
-        h('li', null, h('b', { lang: lang.code }, n.letter), h('span', { class: 'ipa' }, `/${n.ipa}/`), ' ', n.hint)))
+        h('li', IN_ENGLISH, h('b', { lang: lang.code }, n.letter), h('span', { class: 'ipa' }, `/${n.ipa}/`), ' ', n.hint)))
       : null,
   );
 }
@@ -376,7 +376,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
       diffLine(diff, { lang: lang.code, 'aria-label': tx('Target with letters to work on highlighted') }),
       tips.length
         ? h('ul', { class: 'letter-notes' }, tips.map((l) =>
-          h('li', null, h('b', { lang: lang.code }, l.lower), h('span', { class: 'ipa' }, `/${l.ipa}/`), ' ', l.hint)))
+          h('li', IN_ENGLISH, h('b', { lang: lang.code }, l.lower), h('span', { class: 'ipa' }, `/${l.ipa}/`), ' ', l.hint)))
         : null,
       onOverride && scored.score < 0.85
         ? h('button', { type: 'button', class: 'link-btn', onclick: () => onOverride() }, tx('I said it right - the recogniser misheard'))
@@ -669,7 +669,7 @@ export function backLink(ctx, href, label) {
         e.preventDefault();
         history.back();
       },
-    }, icon('back', 16), h('span', { lang: /[A-Za-z]/.test(prev.title) ? null : scriptLang(prev.title) }, uiText(prev.title)));
+    }, icon('back', 16), h('span', { lang: /[A-Za-z]/.test(prev.title) ? null : scriptLang(prev.title), dir: 'auto' }, uiText(prev.title)));
   }
   return h('a', { href, class: 'back-link' }, icon('back', 16), uiText(label));
 }
@@ -732,7 +732,7 @@ export function topicTile(ctx, cat, counts, { current = false, href } = {}) {
     h('span', { class: 'tt-meta', 'aria-hidden': 'true' },
       done
         ? h('span', { class: 'tt-done' }, icon('check', 14), uiText('Done'))
-        : h('span', { class: 'tt-count' }, current ? uiText('Continue') + ' · ' : '', `${learned}/${total}`),
+        : h('span', { class: 'tt-count' }, current ? tx('Continue ## go on with this topic') + ' · ' : '', `${learned}/${total}`),
       h('span', { class: 'mini-meter' }, h('span', { style: { width: `${pct}%` } }))));
 }
 
@@ -755,7 +755,7 @@ export function topicPath(ctx, cats, counts, { current = null } = {}) {
     const pct = total ? Math.round((learned / total) * 100) : 0;
     const here = current === c.id;
     return h('li', { class: `path-step${done ? ' done' : ''}${here ? ' current' : ''}`, style: { '--x': `${PATH_SWING[i % PATH_SWING.length]}px` } },
-      here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, uiText(learned ? 'Continue' : 'Start')) : null,
+      here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, learned ? tx('Continue ## go on with this topic') : uiText('Start')) : null,
       h('a', {
         class: 'path-node', href: `#/topic/${encodeURIComponent(c.id)}`, style: { '--pct': pct },
         'aria-label': pathLabel(c.name, done, learned, total, here),
@@ -942,7 +942,7 @@ export function showMode(ctx, words, start = 0) {
     const otherLabel = sides ? sideLabel(lang, flipped ? w : sides.other, !shownEveryday).replace(/^\S+\s/, '') : '';
     set(box,
       h('div', { class: 'show-top' },
-        h('span', { class: 'show-count' }, words.length > 1 ? `${i + 1} / ${words.length}` : ''),
+        h('span', { class: 'show-count' }, words.length > 1 ? countOf(i + 1, words.length) : ''),
         h('button', { type: 'button', class: 'icon-btn show-close', 'aria-label': tr('Close'), onclick: close }, icon('x', 26))),
       h('div', { class: 'show-body', 'aria-live': 'polite' },
         sides ? h('p', { class: 'show-label' }, sideLabel(lang, shown, shownEveryday)) : null,

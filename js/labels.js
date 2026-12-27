@@ -94,6 +94,14 @@ export function useLabels(from) { teaching = from; }
  * a sheet, a toast. Fonts, text direction and mirrored arrows all follow from these two attributes.
  */
 export const speakerAttrs = (from = teaching) => ({ lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' });
+/**
+ * The same for a part of the course that is still in English for every reader: lessons, the texts' own
+ * translations and questions, notes on usage, sounds and letters. Without it an Arabic screen lays the
+ * English out from right to left, and a screen reader says it with the learner's voice.
+ */
+export const IN_ENGLISH = Object.freeze({ lang: 'en', dir: 'ltr' });
+/** "3 / 12": a count reads from left to right on every screen, like the "3/12" of the goals. */
+export const countOf = (n, of) => (teaching === 'ar' ? `\u2066${n} / ${of}\u2069` : `${n} / ${of}`);
 // What a speaker of each language calls the five. The language picker shows them, and any
 // sentence that names the course takes its name from here (courseName below).
 export const LANGUAGE_NAMES = {

@@ -192,7 +192,10 @@ const ctx = {
 };
 
 function shell() {
-  const tabbar = h('nav', { class: 'tabbar', 'aria-label': tx('Main') },
+  // Both bars read the way the screen reads: Home is the first tab from the right in Arabic, and on a wide
+  // window the rail stands on the side where the screen leaves room for it.
+  const { dir } = speakerAttrs(lang.from);
+  const tabbar = h('nav', { class: 'tabbar', dir, 'aria-label': tx('Main') },
     TABS.map((t) => h('a', { href: `#/${t.id}`, dataset: { tab: t.id } },
       glyph(t.icon, 22), h('span', { lang: lang.from, dir: 'auto' }, uiText(t.label)),
       t.badge ? h('i', { class: 'tab-badge', hidden: true }) : null,
@@ -203,7 +206,7 @@ function shell() {
       href: '#/', class: 'skip-link',
       onclick: (e) => { e.preventDefault(); document.getElementById('view').focus(); },
     }, tx('Skip to content')),
-    h('header', { class: 'topbar' },
+    h('header', { class: 'topbar', dir },
       h('a', { href: '#/', class: 'brand', 'aria-label': tx('Verbuzo home') },
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
       h('a', { class: 'lang-pill', href: '#/language', title: tx('Learning {0} - change language', courseName(lang)) }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),

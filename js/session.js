@@ -3,6 +3,7 @@ import { tx } from './moreLabels.js';
 // while it runs, body.in-session hides the app's top bar and tab bar and the
 // session head (✕, progress, XP) stays at the top (css/session.css). The bars
 // come back on the summary, and whenever the screen goes away (✕, back, a link).
+import { countOf } from './labels.js';
 import { h, icon, set, motionOff, dialogKey } from './ui.js';
 import { sfx } from './sfx.js';
 import { EXERCISES } from './exercises.js';
@@ -210,7 +211,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
       ctx.flushRewards?.();
       return;
     }
-    counter.textContent = `${done + 1} / ${total}`;
+    counter.textContent = countOf(done + 1, total);
     const item = queue.shift();
     const render = EXERCISES[item.type] || EXERCISES.flashcard;
     // An exercise reports its verdict as soon as it is shown (onAnswer), so XP
@@ -260,7 +261,7 @@ export function roundResult({ xp, right, total, bestCombo }) {
   const perfect = total > 0 && right === total;
   const title = perfect ? tx('Perfect round!') : stars === 3 ? tx('Brilliant!') : stars === 2 ? tx('Great work!') : tx('Round done!');
   const xpNum = h('b', { class: 'count-up' }, '+0');
-  const card = h('div', { class: `round-result${perfect ? ' perfect' : ''}`, 'aria-label': `${title} ${stars} of 3 stars` },
+  const card = h('div', { class: `round-result${perfect ? ' perfect' : ''}`, 'aria-label': tx('{0} {1} of 3 stars', title, stars) },
     h('div', { class: 'round-stars', 'aria-hidden': 'true' },
       [1, 2, 3].map((i) => h('span', { class: `round-star${i <= stars ? ' on' : ''}`, style: { '--i': i } }, '★'))),
     h('p', { class: 'round-title' }, title),
