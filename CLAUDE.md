@@ -302,11 +302,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   on port 8000). Android uses the foreground without an inset, a colour background and a
   monochrome layer.
 - The owner's rule: plain hyphens, no em or en dashes, in store text and (since PR #2, merged on 29
-  November) in the app, docs and comments. Course text in the four languages keeps the dialogue
-  dashes those languages use (Ukrainian, Arabic and Turkish `tr` fields, the first line of each
-  `ex` pair, `ar/readings.js`). `tests/dashes.test.js` guards it; code that must recognise a dash
-  in course text writes `\u2014` or `\u2013`. CLAUDE.md, the workflows and `.gitignore` were left
-  for the owner to decide.
+  November) in the app, docs and comments. Course text keeps its existing punctuation. This includes
+  dialogue and Ukrainian uses such as grammar examples and menu prices. Keep the wording and
+  punctuation consistent in quiz options, readings and example keys. See `tests/dashes.test.js`
+  for the exceptions. Code that must recognise a dash in course text writes `\u2014` or `\u2013`.
+  The owner has yet to decide about CLAUDE.md, the workflows and `.gitignore`.
 - Writing an escape like `\u2014` through a tool call can arrive as the real character (the call
   is JSON). Write escapes into files from Python with `chr(92)`, then grep for the character.
 
@@ -696,9 +696,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: live in both stores, all reviews done (27 December). Nothing to decide.
-7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
-   whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
-   should change from `Lisan-…`.
+7. PR #2 (plain hyphens) is merged. The owner still has to decide whether to change course
+   punctuation, extend the rule to CLAUDE.md, workflows and `.gitignore`, or rename the test
+   APK from `Lisan-…`.
 8. Decided by the owner here on 25 December: account sync, the home-screen widgets and the Apple
    Watch app stay on hold, and their branches stay. Keep `work` (account sync, widgets) and
    `review/watch-integration`, `review/verbuzo-device-input` and `parity/iphone-features` (Watch);
@@ -729,15 +729,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
     reading texts. Its translations (about 3,500 per language) and English course were AI-written
     and only sampled here. Check the listing against the final set of courses before release.
 
-## Check these against PR 22 before opening new work
+## Checks already covered in PR 22
 
-App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 2 match the code as read here; the
-leftover server is App's finding. Start each with a failing test. (From the same list, done: parity's
-offline reload, 27 December; silence on iPhone; and backups with unreadable rows: `progressFaults` in `sync.js` counts what a
-restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
-
-1. "I already use Verbuzo on another device", then going back, marks setup as done
-   (`js/views/welcome.js`). PR 7 fixed this. Check PR 22 for that fix before duplicating it.
-2. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
-   browser fails to launch. PR 7 touched both scripts. Check the current PR 22 diff and tests
-   before starting a separate fix.
+- Going back from Sync during setup leaves setup pending. See
+  [the onboarding test](tests/onboarding.test.js) before changing this flow.
+- [The random interaction script](scripts/monkey.mjs) and [the word break check](scripts/wordbreak.mjs)
+  use `SMOKE_CHROMIUM`. If Chromium fails to launch, both stop their server and report the error.
+- The 25 December list also covered offline reload, silence on iPhone and unreadable backup
+  rows. For a restore, `progressFaults` in `js/sync.js` counts the omitted rows. `prepareRestore`
+  returns those counts in `leftOut` for the import question.
