@@ -176,6 +176,9 @@ async function walk(browser, lang, pack, texts) {
   let pages = 0;
   const open = async (route, { wait = 160, selector = null } = {}) => {
     await page.goto(`${BASE}#/${route}`);
+    // The side panel takes up to 400 ms to slide away. Opened again before that, the page holds two
+    // for a moment, and a control looked up by its name is found twice (seen on a fast Mac).
+    await page.waitForFunction(() => !document.querySelector('.panel-wrap.leaving'), null, { timeout: 2000 }).catch(() => {});
     if (selector) await page.waitForSelector(selector, { timeout: 8000 }).catch(() => problems.push(`${lang} /${route}: “${selector}” never appeared`));
     else await page.waitForTimeout(wait);
     pages++;
