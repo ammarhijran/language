@@ -16,7 +16,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
 
-Topic names, vocabulary and phrase meanings, and key controls use the language you speak. Some interface text, grammar explanations, example notes and story translations still appear in English. English readings use simpler English paraphrases. The translations are bundled with the app and still need native-speaker review.
+Everything on screen uses the language you speak: the whole interface, topic names and the meanings of words and phrases. The course's own teaching texts (grammar lessons, the texts of Read & Listen, notes on sounds, letters and usage, and most example sentences) are still in English, and say so in one line where they show. English readings use simpler English paraphrases. The translations are bundled with the app. They were written and cross-read with AI help and still need native-speaker review.
 
 ## Quick recall
 

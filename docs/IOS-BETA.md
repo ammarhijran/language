@@ -22,7 +22,9 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - In **Languages**, change only **I speak** to Arabic. Confirm *ماء* appears, the picker runs right to left and the same English card remains learned after reopening. Swap the languages and check that the Arabic course has separate progress.
 - Export a full backup of that test profile. Change the active pair, restore the backup and verify both the selected languages and the card. Older backups without a teaching language should keep the original target and review dates.
 - Download an English voice on the phone. Compare *sit* with *seat*, then listen to the English clinic dialogue and take a speaking turn. Try hands-free meanings with the other language’s voice installed. Repeat offline. Some services require a network connection.
-- Some controls, grammar explanations and story translations remain in English. When reporting a missing vocabulary meaning, include the direction, topic and entry.
+- Every control is in the language chosen under **I speak**. Walk Home, a lesson, Practice, Progress, Settings and Sync in Turkish, Ukrainian, Japanese and Arabic: no English button or message should be left, no word cut in two, and Arabic shows the digits 0 to 9.
+- Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line. When reporting a wrong or missing text, include the direction, the screen and the text.
+- Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
 
 ### Regression checks
 

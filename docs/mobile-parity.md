@@ -17,7 +17,7 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 
 The English course adds 344 entries in 27 topics, 16 grammar lessons and nine readings. Course meanings are bundled for offline use. English audio uses the device speech service. A full backup saves the active pair and every target’s progress. A sync code merges by target while leaving both language settings local.
 
-The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December. Both predate the PR 7 courses.
+The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December. Both predate the five courses, and so does 1.0.0 in the stores (iPhone build 7, Android build 515). Pull request 22 replaced PR 7: besides the courses it translates the whole interface into Turkish, Ukrainian, Japanese and Arabic, the same web files on both platforms.
 
 At `2bcb538`, 166 focused Node tests passed. Chromium at 390 by 844 verified first launch in Turkish, Ukrainian, Japanese, Arabic and English. On each profile, reloading Sync and backing out of a code preview left setup pending. Confirming the password-free transfer preserved the imported card after reopening. The Settings button and panel title matched the selected teaching language. Native Back and speech recognition still need device checks.
 

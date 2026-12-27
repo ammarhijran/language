@@ -342,6 +342,8 @@ export default function sync(ctx) {
   return h('div', { class: 'view sync' },
     backLink(ctx, '#/me', 'Me'),
     h('h1', null, tx('Sync between devices')),
+    // A code or a backup from this version can hold the English course, which 1.0.0 cannot read.
+    h('p', { class: 'hint' }, tx('Both devices need the same version of Verbuzo. Update the older one first.')),
     h('section', { class: 'card how' },
       h('ol', { class: 'steps' },
         // Each step is a bold lead and the rest of its sentence: two texts, so a translation can shape both.

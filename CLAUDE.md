@@ -15,7 +15,7 @@ Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/langu
   background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
-- `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
+- `npm run smoke`: every screen in all five courses (about a minute each). For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
 - `npm run words` — no word cut in two by the layout and no screen scrolling sideways, every
@@ -59,6 +59,33 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   If one fails on new content, first decide whether the content or the allow-list is wrong.
 - Hand-picked word lists (for example `HARMONY_WORDS`) must stay on words that follow the rule;
   borrowed words such as *saat* are deliberately excluded.
+
+## Learner languages (the interface and the meanings in five languages)
+
+Since the five-course work a learner reads the app in English, Turkish, Ukrainian, Japanese or Arabic
+(`settings.from`, "I speak") and learns any of the other four (`settings.lang`). What that asks of a change:
+
+- **Every text on screen goes through a table.** New code writes `tx('English text {0}', value)` from
+  `js/moreLabels.js`; the English text is the key. A text in a table of data is marked `T('...')` and passed
+  through `tx()` where it is shown. A count uses `txn(n, 'one', 'many')`. An element inside a sentence goes
+  in with `fill(tx('... {0} ...'), element)`. Never glue a sentence from pieces or add an "s".
+- **Each text needs four translations** in `js/labels/{tr,uk,ja,ar}.js` (only the learner's file is
+  loaded). `tests/translations.test.js` fails until they are there; `node scripts/label-keys.mjs` lists what
+  is missing. The tables of the first draft (`labels.js`, `shelfLabels.js`, `readingLabels.js`, tables inside
+  views) still serve their screens; `tx()` looks there too, so a text has one translation everywhere.
+- **One English word, two meanings:** say which after " ## " (`'moon ## the kind of Arabic letter'`).
+  English shows the part before it.
+- **Meanings of course words** are in `js/languages/meanings/<from>.js`, keyed by the English sense, so
+  every course word with that gloss shares one translation. Where that is wrong (a noun here, a cry there;
+  polite in one course, casual in another) `forWord` in the same file sets the meaning for one course word.
+- **Decided style:** digits 0 to 9 on Arabic screens (`dateLocale()`, never `'ar'` or `'ar-EG'` as the
+  locale of a number or a date); Ukrainian says ти; an arrow between two Arabic names is `←`; small letters
+  with `lower()`, not `toLowerCase()` (Turkish has two letters i).
+- **Still English, and saying so:** grammar lessons, the texts of Read & Listen, notes on sounds, letters
+  and usage (`englishForNow()` draws the line), and the paths through the phone's Settings to add a voice.
+- **Checks:** `npm run words -- en:uk` reads a course as a speaker of another language and finds cut words;
+  `node scripts/language-pairs.cjs` walks the 20 directions. The translations are AI work read by a second
+  AI reader per language. No native speaker has reviewed them, and the store text says so.
 
 ## Where state lives
 
