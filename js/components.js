@@ -705,6 +705,44 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
   return close;
 }
 
+/**
+ * A question before something that cannot be taken back, in the app's own words and look. The question box
+ * of the two apps (window.confirm) always has the English buttons OK and Cancel, whatever language the app and
+ * the phone are in. Resolves to true only for the button `yes`. Escape, Android's Back, a touch beside the
+ * card and leaving the screen mean no.
+ */
+export function askFirst(ctx, question, yes, { danger = false } = {}) {
+  return new Promise((resolve) => {
+    const opener = document.activeElement;
+    const answer = (said) => {
+      if (!box.isConnected) return;
+      document.removeEventListener('keydown', onKey, true);
+      box.remove();
+      if (opener?.isConnected) opener.focus?.({ preventScroll: true });
+      resolve(said);
+    };
+    const stay = h('button', { type: 'button', class: 'btn wide', id: 'ask-no', onclick: () => answer(false) }, tx('Cancel'));
+    const go = h('button', { type: 'button', class: `btn ${danger ? 'danger' : 'primary'} wide`, id: 'ask-yes', onclick: () => answer(true) }, yes);
+    const box = h('div', {
+      class: 'session-confirm ask-first', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ask-question',
+      onclick: (e) => { if (e.target === box) answer(false); },
+    },
+      h('div', { class: 'session-confirm-card' },
+        h('p', { id: 'ask-question', class: 'session-confirm-q' }, question),
+        h('div', { class: 'actions split' }, stay, go)));
+    const onKey = (e) => {
+      if (!dialogKey(e, box)) return;
+      e.stopPropagation(); // the screen's own shortcuts stay off while the question is open
+      if (e.key === 'Escape') { e.preventDefault(); answer(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === stay ? go : stay).focus(); }
+    };
+    document.body.append(box);
+    document.addEventListener('keydown', onKey, true);
+    ctx.onCleanup?.(() => answer(false));
+    stay.focus({ preventScroll: true });
+  });
+}
+
 // ---------- Topic tiles ----------
 
 /**

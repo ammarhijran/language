@@ -189,6 +189,11 @@ body.in-session .session-head {
   animation: sheet-up var(--time-move) var(--ease-calm);
 }
 .session-confirm-q { font-weight: 700; font-size: var(--fs-md); margin-bottom: .25rem; }
+/* The same card for a question before something that cannot be taken back (askFirst() in js/components.js). A long
+   one has paragraphs; with large text on a small phone it scrolls, its two buttons stay in view. */
+.ask-first .session-confirm-card { display: flex; flex-direction: column; max-height: 100%; }
+.ask-first .session-confirm-q { white-space: pre-line; overflow-y: auto; }
+.ask-first .actions { flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .session .exercise, .answer-sheet, .session-confirm-card, .option, .tile, .answer-input, .build-line, .session-xp, .session-combo, .combo-burst, .round-star {

@@ -3,7 +3,7 @@ import { tx, txn, courseName, T } from '../moreLabels.js';
 // more topic of the language pack (pack.setOwnWords), so lessons, reviews,
 // practice, search and the word page work for them like for the course's own.
 import { h, icon, set } from '../ui.js';
-import { backLink, playButton, readingText } from '../components.js';
+import { askFirst, backLink, playButton, readingText } from '../components.js';
 import { status } from '../srs.js';
 import { OWN_CATEGORY } from '../languages/common.js';
 import { copyText } from '../native.js';
@@ -229,8 +229,8 @@ export default function myWords(ctx, editId, prefill = '') {
     fields.tr.focus();
   }
 
-  function remove(w) {
-    if (!confirm(tx('Delete “{0}”? What you have learned about it is forgotten too.', w.tr))) return;
+  async function remove(w) {
+    if (!await askFirst(ctx, tx('Delete “{0}”? What you have learned about it is forgotten too.', w.tr), tx('Delete'), { danger: true })) return;
     store.deleteOwnWord(lang.code, w.id);
     ctx.refreshOwnWords?.();
     if (editing?.id === w.id) edit(null);

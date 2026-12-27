@@ -11,7 +11,7 @@ import { languageLabels } from './language.js';
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint, englishForNow } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -343,8 +343,8 @@ function editor(ctx, rec) {
     store.flush?.();
     ctx.replace(`/read/${id}`);
   };
-  const remove = () => {
-    if (!confirm(tr('Delete this text? This can’t be undone.'))) return;
+  const remove = async () => {
+    if (!await askFirst(ctx, tr('Delete this text? This can’t be undone.'), tr('Delete'), { danger: true })) return;
     store.deleteOwnText(lang.code, rec.id);
     ctx.replace('/read');
   };

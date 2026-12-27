@@ -76,12 +76,9 @@ async function checkCourseRestore(browser) {
     const input = page.locator('input[type=file][accept*="json"]');
     const select = () => input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     for (const accepted of [false, true]) {
-      const confirmation = page.waitForEvent('dialog', { timeout: 5000 });
-      const chosen = select();
-      const dialog = await confirmation;
-      const message = dialog.message();
-      await (accepted ? dialog.accept() : dialog.dismiss());
-      await chosen;
+      await select();
+      const message = await page.locator('#ask-question').innerText({ timeout: 5000 });
+      await page.locator(accepted ? '#ask-yes' : '#ask-no').click();
       if (!message.includes('Course: Japanese')) throw new Error('Restore omitted the course.');
       if (!message.includes('Review cards: 1 ') || !message.includes('Damaged in this file: 1 review card. ')) throw new Error('Restore hid a damaged card: ' + message);
       if (!accepted && await page.locator('.lang-pill [lang="tr"]').count() !== 1) throw new Error('Cancelled restore changed course.');
@@ -171,7 +168,7 @@ async function walk(browser, lang, pack, texts) {
   const where = () => decodeURIComponent(page.url().split('#')[1] || '/');
   page.on('pageerror', (e) => problems.push(`${lang} ${where()}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${lang} ${where()}: ${m.text()}`); });
-  page.on('dialog', (d) => d.accept());
+  page.on('dialog', (d) => { problems.push(`${lang} ${where()}: the phone's own question box, with English buttons: ${d.message()}`); d.accept(); });
 
   let pages = 0;
   const open = async (route, { wait = 160, selector = null } = {}) => {
@@ -283,6 +280,7 @@ async function walk(browser, lang, pack, texts) {
   // The button that deletes the word: found by its place, since its label is in the reader's language. (The first
   // icon button of the row plays the word.)
   await page.click('.own-words .pr-tools button.icon-btn');
+  await page.click('#ask-yes');
   if (await page.locator('.own-words li').count()) problems.push(`${lang} my words: the word was not deleted`);
 
   // Read & Listen: a glossary word that is not in the course can be added to My words.
@@ -346,6 +344,7 @@ async function walk(browser, lang, pack, texts) {
   await open(`${own.slice(1)}/practice/repeat`, { wait: 300 });
   await open(`${own.slice(1)}/edit`, { selector: '#own-body' });
   await page.click('.btn.danger');
+  await page.click('#ask-yes');
   await page.waitForTimeout(300);
   if (await page.$$eval('.read-own .read-card', (e) => e.length)) problems.push(`${lang}: my text was not deleted`);
 

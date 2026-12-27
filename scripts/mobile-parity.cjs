@@ -603,8 +603,8 @@ async function check(browser, os) {
       mock.locked = true;
       for (const id of [4100, 4127, 91]) mock.pending[id] = { id };
     });
-    p.once('dialog', dialog => dialog.accept());
     await button('Erase all data').click();
+    await p.locator('#ask-yes').click();
     await button('Retry erasing data').waitFor();
     assert.deepEqual(await p.evaluate(() => Object.keys(mock.pending)), ['91']);
     assert.deepEqual(await p.evaluate(() => JSON.parse(sessionStorage.getItem('tray'))), [91]);

@@ -7,7 +7,7 @@
 // answer buzzes where the device can. Also checks css/session.css.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // ---------- Fake browser (set up before the app modules load) ----------
 
@@ -133,7 +133,9 @@ function press(key, target = document.activeElement, flags = {}) {
 
 const { languages } = await import('./all-languages.js');
 const { runSession, FOCUS_CLASS } = await import('../js/session.js');
-const { bottomSheet } = await import('../js/components.js');
+const { askFirst, bottomSheet } = await import('../js/components.js');
+const { useLabels } = await import('../js/labels.js');
+const { loadMoreLabels } = await import('../js/moreLabels.js');
 const { EXERCISES, buzzWrong } = await import('../js/exercises.js');
 const { GOOD, AGAIN } = await import('../js/srs.js');
 const { phraseSentence } = await import('../js/sentences.js');
@@ -262,6 +264,48 @@ test('the ✕ leaves at once, unless the session asks first and answers would be
   assert.ok(!root.find((e) => e.getAttribute('role') === 'dialog'), 'Escape keeps going');
   root.remove();
   ctx.leave();
+});
+
+test('a question before something is deleted has both its buttons in the reader’s language', async () => {
+  // The question box of the two apps (window.confirm) says OK and Cancel in English under a Turkish or an Arabic question.
+  for (const folder of ['../js/', '../js/views/']) {
+    for (const file of readdirSync(new URL(folder, import.meta.url)).filter((f) => f.endsWith('.js'))) {
+      const code = readFileSync(new URL(folder + file, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+      assert.doesNotMatch(code, /(?<![\w.])(?:window\.)?(?:confirm|prompt)\(/, file);
+    }
+  }
+  const box = () => body.find((e) => e.getAttribute('role') === 'dialog');
+  const button = (id) => box().find((e) => e.getAttribute('id') === id);
+  const opener = new FakeEl('button');
+  body.append(opener);
+  try {
+    for (const [from, cancel] of [['tr', 'Vazgeç'], ['uk', 'Скасувати'], ['ja', 'キャンセル'], ['ar', 'إلغاء'], ['en', 'Cancel']]) {
+      useLabels(from);
+      await loadMoreLabels(from);
+      const ctx = fakeCtx(tr);
+      const ask = () => { opener.focus(); return askFirst(ctx, 'question', 'yes', { danger: true }); };
+      let said = ask();
+      assert.equal(button('ask-no').textContent, cancel, from);
+      assert.equal(box().getAttribute('dir'), from === 'ar' ? 'rtl' : 'ltr');
+      assert.equal(document.activeElement, button('ask-no'), 'Enter by habit deletes nothing');
+      press('Tab');
+      assert.equal(document.activeElement, button('ask-yes'));
+      button('ask-yes').click();
+      assert.equal(await said, true);
+      assert.equal(box(), null);
+      assert.equal(document.activeElement, opener, 'the focus goes back');
+      for (const no of [() => button('ask-no').click(), () => press('Escape'), () => box().click(), () => ctx.leave()]) {
+        said = ask();
+        no();
+        assert.equal(await said, false);
+        assert.equal(box(), null);
+      }
+    }
+  } finally {
+    opener.remove();
+    useLabels('en');
+    await loadMoreLabels('en');
+  }
 });
 
 test('one Escape dismisses only the upper sheet and a held key cannot close the lower one', () => {
