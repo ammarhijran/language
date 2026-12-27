@@ -2,6 +2,8 @@
 # Run the pre-push checks on separate ports. Each result is reported.
 # Any failure makes the script exit 1 after the remaining checks finish.
 #   bash scripts/checks.sh            # private logs under $CHECK_LOGS or the temporary directory
+#   bash scripts/checks.sh smoke-tr words   # only these: a check's whole name, or the part before its dash
+# The workflow "Browser checks" runs all of them on GitHub, side by side, in about five minutes.
 # Work on something else in another worktree meanwhile: these read the files
 # of this one as they run. Needs `npm ci` (parity) and Playwright's Chromium.
 set -u
@@ -18,10 +20,22 @@ check() { # name, command...
   if "$@" > "$logs/$name.log" 2>&1; then echo "ok      $name"
   else echo "FAILED  $name"; return 1; fi
 }
+want=("$@")
+ran=0
+wanted() { # name
+  local w
+  (( ${#want[@]} )) || return 0
+  for w in "${want[@]}"; do
+    [[ $1 == "$w" || $1 == "$w"-* ]] && return 0
+  done
+  return 1
+}
 pids=()
 names=()
 failed=()
 start_check() {
+  wanted "$1" || return 0
+  ran=$((ran + 1))
   check "$@" &
   pids+=("$!")
   names+=("$1")
@@ -75,8 +89,9 @@ for pairs in "tr:ar uk:ar" "ja:ar en:ar" "ar:en ar:tr" "ar:uk ar:ja"; do
 done
 finish_wave
 
+if (( ! ran )); then echo "No check is called ${want[*]}."; exit 1; fi
 if (( ${#failed[@]} )); then
   for name in "${failed[@]}"; do echo; echo "== $name"; tail -n 15 "$logs/$name.log"; done
   exit 1
 fi
-echo "All checks passed."
+if (( ${#want[@]} )); then echo "All $ran passed."; else echo "All checks passed."; fi
