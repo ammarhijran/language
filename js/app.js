@@ -9,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, retryStorage } from './boot.js';
+import { bootDone, keepPageSize, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -82,6 +82,7 @@ function applyDisplaySettings() {
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's
 }
 applyDisplaySettings();
+keepPageSize(document.querySelector('meta[name="viewport"]'));
 
 const ROUTES = {
   '': home,

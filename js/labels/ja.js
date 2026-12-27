@@ -138,7 +138,7 @@ export default {
   'Verbuzo in Turkish, Ukrainian, Japanese and Arabic': 'Verbuzoがトルコ語・ウクライナ語・日本語・アラビア語に対応',
   'English: a first, short course': '英語：まずは短いコースから',
   'Sync and backups need this version on both devices': '同期とバックアップには、両方の端末でこのバージョンが必要です',
-  'Settings → Sync between devices': '設定 → 端末間で同期',
+  'Me → Sync between devices': 'マイページ → 端末間で同期',
   'Try a learned word without moving its next review': '次の復習予定を変えずに、学んだ単語を思い出そう',
   'Daily quests and a reward chest': '今日のクエストとごほうびの宝箱',
   'Your topics as a path': 'トピックをルート形式で表示',

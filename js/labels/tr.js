@@ -138,7 +138,7 @@ export default {
   'Verbuzo in Turkish, Ukrainian, Japanese and Arabic': 'Verbuzo artık Türkçe, Ukraynaca, Japonca ve Arapça dillerinde de var',
   'English: a first, short course': 'İngilizce: kısa bir başlangıç kursu',
   'Sync and backups need this version on both devices': 'Eşitleme ve yedekler için iki cihazda da bu sürüm gerekir',
-  'Settings → Sync between devices': 'Ayarlar → Cihazlar arası eşitleme',
+  'Me → Sync between devices': 'Ben → Cihazlar arası eşitleme',
   'Try a learned word without moving its next review': 'Öğrendiğin bir kelimeyi dene, sonraki tekrarı değişmesin',
   'Daily quests and a reward chest': 'Günlük görevler ve ödül sandığı',
   'Your topics as a path': 'Konuların yol görünümünde',

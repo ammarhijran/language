@@ -120,7 +120,7 @@ A **full backup** from Settings > Data and backup includes all languages, settin
 
 Import progress accepts complete version 1 exports up to 32 MiB. Check the course, review card, personal word and text counts before confirming. Verbuzo reopens when either language or the speaker changes. Entries that can't be read are counted in the same question and left out; the rest is restored. A file with nothing readable is refused. Import replaces this device's progress and settings. If browser storage refuses the replacement, the active progress stays unchanged. Use Sync instead to merge progress with another device.
 
-Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Settings → Sync between devices**:
+Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Me → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
 2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.

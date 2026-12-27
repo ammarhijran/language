@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { introWait, isDeepLink, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
+import { introWait, isDeepLink, keepPageSize, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -16,6 +16,26 @@ test('the start screen: about a second, a short beat on ordinary starts, no extr
   assert.equal(introWait(200, { skipped: true }), 0, 'a tap skips it');
   for (const h of ['', '#', '#/', '#/welcome']) assert.equal(isDeepLink(h), false, h);
   for (const h of ['#/review', '#/word/su', '#/settings']) assert.equal(isDeepLink(h), true, h);
+});
+
+test('an iPhone does not enlarge the page when a field is tapped; on Android two fingers still can', () => {
+  // Seen on an iPhone simulator in December 2026: after one tap into the sync code field Settings and the tab Me
+  // were off the screen, and stayed there. No check in a desktop browser shows it.
+  const html = read('index.html');
+  const [, content] = html.match(/<meta name="viewport" content="([^"]+)">/);
+  assert.doesNotMatch(content, /maximum-scale|user-scalable/, 'the page itself forbids nobody to enlarge it');
+  const phone = { content };
+  keepPageSize(phone, 'ios');
+  assert.equal(phone.content, `${content}, maximum-scale=1`);
+  keepPageSize(phone, 'ios');
+  assert.equal(phone.content, `${content}, maximum-scale=1`, 'only once');
+  for (const system of ['android', 'mac', 'windows', 'other']) {
+    const other = { content };
+    keepPageSize(other, system);
+    assert.equal(other.content, content, system);
+  }
+  keepPageSize(null, 'ios');
+  assert.match(read('js/app.js'), /keepPageSize\(document\.querySelector\('meta\[name="viewport"\]'\)\)/);
 });
 
 test('the start screen and the Android splash show the same picture', () => {

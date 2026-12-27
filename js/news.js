@@ -5,7 +5,7 @@ export const NEWS = {
   items: [
     { emoji: '🌍', text: 'Verbuzo in Turkish, Ukrainian, Japanese and Arabic', where: 'Languages', href: '#/language' },
     { emoji: '🆕', text: 'English: a first, short course', where: 'Languages', href: '#/language' },
-    { emoji: '🔄', text: 'Sync and backups need this version on both devices', where: 'Settings → Sync between devices', href: '#/sync' },
+    { emoji: '🔄', text: 'Sync and backups need this version on both devices', where: 'Me → Sync between devices', href: '#/sync' },
     { emoji: '💡', text: 'Try a learned word without moving its next review', where: 'Home', href: '#/' },
     { emoji: '🎁', text: 'Daily quests and a reward chest', where: 'Home', href: '#/' },
     { emoji: '🗺️', text: 'Your topics as a path', where: 'Learn', href: '#/learn' },

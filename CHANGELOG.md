@@ -15,6 +15,8 @@
 - Backup and word list files carry the name Verbuzo. Older files still open, and Erase all data still finds them.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
 - Example words on Speak > Sounds are explained in the language you speak where the course has them.
+- iPhone and iPad: tapping a field no longer enlarges the page. It stayed enlarged, with Settings, the tab Me and the end of every line off the screen.
+- Sync: the hint for the other device names Me, where the page is, instead of Settings.
 - Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, and a button that is off no longer lets the list shine through.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27

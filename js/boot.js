@@ -2,10 +2,20 @@ import { tx } from './moreLabels.js';
 // Start-up helpers: hand over from the loading screen in index.html, then
 // (website only) the service worker with its "Update ready" prompt, a request
 // for persistent storage, and a warning when progress can't be saved.
-import { h, icon } from './ui.js';
+import { h, icon, platform } from './ui.js';
 import { isNative } from './native.js';
 
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
+
+/**
+ * An iPhone enlarges the page when a field with letters under 16 px is tapped (most of ours have 14), and
+ * leaves it so: Settings, the tab Me and the end of every line were off the screen. A largest scale of 1
+ * stops that. On the website two fingers still enlarge the page: Safari does not keep them to the limit.
+ * Android does, and enlarges nothing by itself, so its page is left alone.
+ */
+export function keepPageSize(meta, system = platform()) {
+  if (system === 'ios' && meta && !/maximum-scale/.test(meta.content)) meta.content += ', maximum-scale=1';
+}
 
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the

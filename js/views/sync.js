@@ -188,7 +188,7 @@ export default function sync(ctx) {
             type: 'button', class: fileOnly ? 'btn primary' : 'btn',
             onclick: () => saveFile(code, store.dayKey()).catch((e) => { if (!cancelled(e)) ctx.toast(fileOnly ? tx('Couldn’t save the file. Try again or use compression.') : tx('Couldn’t save the file - use Copy instead.')); }),
           }, tx('Save as file'))),
-        h('p', { class: 'hint' }, fill(tx('Next: on your other device open {0}, paste this code (or open the file) and merge.'), h('b', null, tx('Settings → Sync between devices')))));
+        h('p', { class: 'hint' }, fill(tx('Next: on your other device open {0}, paste this code (or open the file) and merge.'), h('b', null, tx('Me → Sync between devices')))));
       sendOut.hidden = false;
       store.syncLog({ kind: 'sent', encrypted: !!passphrase });
       refreshLog();
