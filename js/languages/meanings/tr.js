@@ -3538,6 +3538,7 @@ export const forWord = {
     "Я вам передзвоню.": "Sizi tekrar arayacağım.",
     "Я тобою пишаюся!": "Seninle gurur duyuyorum.",
     "Ви чудово розмовляєте англійською!": "Çok iyi İngilizce konuşuyorsunuz!",
-    "Що тут смачного?": "Burada lezzetli ne var?"
+    "Що тут смачного?": "Burada lezzetli ne var?",
+    "національність": "milliyet"
   }
 };
