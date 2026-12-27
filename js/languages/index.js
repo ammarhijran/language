@@ -46,9 +46,9 @@ export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
   const [base, tables, examples] = await Promise.all([
     loadLanguage(code),
     import(`./meanings/${from}.js`),
-    code === 'en' ? { default: {} } : import(`./examples/${from}-${code}.js`),
+    code === 'en' ? { examples: {} } : import(`./examples/${from}-${code}.js`),
   ]);
-  return base.withMeanings(from, meta[from].nativeName, meaningIn({ ...tables, examples: examples.default }, code), tables.topicNames);
+  return base.withMeanings(from, meta[from].nativeName, meaningIn({ ...tables, examples: examples.examples }, code), tables.topicNames);
 }
 
 /**

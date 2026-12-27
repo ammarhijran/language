@@ -32,7 +32,7 @@ test('every pair of the four older courses has its file of examples, kept for of
   const offline = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.equal(pairs.length, 12);
   for (const [from, course] of pairs) {
-    const table = (await import(`../js/languages/examples/${from}-${course}.js`)).default;
+    const table = (await import(`../js/languages/examples/${from}-${course}.js`)).examples;
     assert.equal(typeof table, 'object');
     assert.ok(offline.includes(`'js/languages/examples/${from}-${course}.js'`), `sw.js lists ${from}-${course}`);
     // Nothing in a file that is not an example sentence of that course, and nothing empty.
@@ -41,12 +41,16 @@ test('every pair of the four older courses has its file of examples, kept for of
       assert.ok(sentences.has(sentence), `${from}-${course}: "${sentence}" is not an example of the course`);
       assert.ok(translation.trim() && !/[\u2013\u2014]/.test(translation), `${from}-${course}: ${sentence}`);
     }
+    // A pair that has its translations has all of them: no example of the course is left in English.
+    if (Object.keys(table).length) {
+      for (const sentence of sentences) assert.ok(Object.hasOwn(table, sentence), `${from}-${course}: no translation of "${sentence}"`);
+    }
   }
 });
 
 test('a translated example is marked as the learner’s language, an untranslated one as English', async () => {
   for (const [from, course] of pairs) {
-    const table = (await import(`../js/languages/examples/${from}-${course}.js`)).default;
+    const table = (await import(`../js/languages/examples/${from}-${course}.js`)).examples;
     const pack = await loadCourse(course, from);
     for (const word of pack.words) {
       if (!word.example) continue;
