@@ -41,10 +41,16 @@ export async function loadCourse(code, from = code === 'en' ? 'tr' : 'en') {
     throw new Error('Choose two different languages.');
   }
   if (from === 'en') return loadLanguage(code);
-  const [base, { meanings, topicNames, englishExamples }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
-  const meaning = (text, example = false) => {
+  const [base, { meanings, topicNames, englishExamples, forWord = {} }] = await Promise.all([loadLanguage(code), import(`./meanings/${from}.js`)]);
+  const own = forWord[code] || {};
+  // `word`: the course word the meaning is for, when it is the meaning of one entry.
+  const meaning = (text, example = false, word = null) => {
     if (!text) return null;
     if (example && code === 'en' && Object.hasOwn(englishExamples, text)) return englishExamples[text];
+    // One English sense is shared by every course word glossed with it: "help" is a noun in one
+    // course and a cry in another, a sentence polite here and casual there. A meaning set for
+    // this course word alone comes first.
+    if (word && Object.hasOwn(own, word)) return own[word];
     const key = senseKey(text);
     return Object.hasOwn(meanings, key) ? meanings[key] : null;
   };

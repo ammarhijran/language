@@ -27,7 +27,7 @@ test('every direction has the full target deck, localized topics and offline mea
       if (from === 'en') continue;
       pairs++;
       assert.notEqual(label('Learn', from), 'Learn');
-      const { meanings, topicNames } = await import('../js/languages/meanings/' + from + '.js');
+      const { meanings, topicNames, forWord } = await import('../js/languages/meanings/' + from + '.js');
       for (const category of pack.categories) {
         assert.ok(topicNames[category.id]?.trim());
         assert.equal(category.name, topicNames[category.id]);
@@ -38,7 +38,8 @@ test('every direction has the full target deck, localized topics and offline mea
           const sense = senseKey(code === 'en' ? entry.tr : entry.gloss);
           assert.ok(Object.hasOwn(meanings, sense), from + ' missing ' + sense);
           assert.ok(meanings[sense].trim());
-          assert.equal(entry.en, meanings[sense]);
+          // A meaning set for this one course word comes before the shared row of its English sense.
+          assert.equal(entry.en, forWord[code]?.[entry.tr] ?? meanings[sense]);
         }
         assert.equal(pack.byId(word.id), word);
       }

@@ -215,11 +215,11 @@ export function makePack(def) {
   pack.withMeanings = (from, sourceName, translate, topicNames) => {
     const vocab = def.vocab.map((word) => {
       const gloss = word.en;
-      const en = translate(def.code === 'en' ? word.tr : gloss);
+      const en = translate(def.code === 'en' ? word.tr : gloss, false, word.tr);
       const w = { ...word, gloss, en: en || gloss };
       if (word.pair?.en) {
         const pair = word.pair;
-        w.pair = { ...pair, gloss: pair.en, en: translate(def.code === 'en' ? pair.tr : pair.en) || en || pair.en };
+        w.pair = { ...pair, gloss: pair.en, en: translate(def.code === 'en' ? pair.tr : pair.en, false, pair.tr) || en || pair.en };
       }
       return w;
     });
