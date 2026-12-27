@@ -24,7 +24,7 @@ test('no screen picks another icon for Arabic', () => {
     ...readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`),
     ...readdirSync(new URL('../js/views/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `js/views/${f}`),
   ];
-  for (const file of files) assert.doesNotMatch(read(file), /'ar' \? '(back|arrow)' : '(back|arrow)'/, file);
+  for (const file of files) assert.doesNotMatch(read(file), /[?] '(back|arrow)' : '(back|arrow)'/, file); // however it is asked: setup said "rtl ?", and its arrows were turned twice
 });
 
 test('the screen and everything drawn over it carry the learner’s language and direction', async () => {
