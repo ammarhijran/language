@@ -2,7 +2,7 @@
 
 Copy each field into App Store Connect / Google Play Console. The character counts are shown against each store's limit.
 
-> The app now teaches four languages, so this text was rewritten from the Turkish-only version. The **app name** is “Verbuzo” (the owner’s choice on 29 November 2026, checked free as .com, .app and .io and with no app, site or service of that name; it replaced “Four Tongues”, which had replaced “Lisan”). The package ID stays `com.ammarmahdi.lisan`. The screenshots and the feature graphic in `store/` show the current design and all four languages (regenerate them with `node scripts/store-screenshots.cjs`).
+> The app now teaches four languages, so this text was rewritten from the Turkish-only version. The **app name** is “Verbuzo” (the owner’s choice on 29 November 2026, checked free as .com, .app and .io and with no app, site or service of that name; it replaced “Four Tongues”, which had replaced “Lisan”). The package ID stays `com.ammarmahdi.lisan`. The screenshots and the feature graphic in `store/` are those of 1.1.0: the current design and all five languages (regenerate them with `node scripts/store-screenshots.cjs`).
 >
 > **Decided:** the store description says the lessons were written and checked with AI help and have not been reviewed by native speakers yet (its last section), as the app does in Settings → About the lessons.
 
@@ -124,16 +124,14 @@ Speech recognition may require a network connection and may send audio to Apple 
 | Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |
 | Copyright (App Store) | The year and the rights holder's legal name, for example `2026 Name`. Only the owner can confirm the name; it is not written here. |
 
-## Draft for the version with five courses (not in the stores)
+## Version 1.1.0 (sent to both stores on 28 December 2026)
 
-> **Not published.** These are the texts for the version that adds English as a course and shows the app in
-> five languages (pull request 22). The owner decides each one before it goes into App Store Connect or the
-> Play Console. Until then the fields above are what the stores show. Built from the live description by
-> the Verbuzo agent on 27 December 2026; only the lines that differ were written anew.
+> **Waiting for approval.** These texts went to Apple and Google with version 1.1.0 (iPhone build 8, Android build 694), on
+> the owner's yes of 28 December 2026. Until the stores have approved it, the fields above are what they show. After that these
+> take their place: move them up. Built from the live description on 27 December; only the lines that differ were written anew.
 >
-> **To decide with it:** the name "English" as a short course is said in the description and in What's New;
-> the subtitle and the app name stay as they are; the pictures for five courses are in `store/`: the second of each set
-> shows the app read in Arabic (the owner's choice, 28 December 2026).
+> The name "English" as a short course is said in the description and in What's New; the subtitle and the app name stay as they
+> are. The second picture of each set shows the app read in Arabic (the owner's choice, 28 December 2026).
 
 ### Short description (Google Play)
 _76 / 80 characters_

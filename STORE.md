@@ -22,14 +22,14 @@ Verbuzo is live in the App Store and on Google Play (where things stand is below
 
 To make the pictures again after changing the app, start the workflow **Store pictures** in the Actions tab. It makes every set on Linux, so that fonts and emoji stay as they are, and puts them into an artifact, with a contact sheet of the old and the new pictures for each set. Nothing is committed by itself: look at the sheets, then commit the pictures that are wanted. For a quick look on your own computer run `npm start`, then `node scripts/store-screenshots.cjs`: `feature` makes only the feature graphic, `graphics` the icons too, `STORE_ONLY=android-phone` one set, and `STORE_SHOTS=01-home` one picture in it. A Mac draws Apple's emoji, so do not commit Google Play pictures made on one. Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (27 December 2026):**
+**Where things stand (28 December 2026):**
 
-- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console.
-- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console. Version 1.1.0 (build 694, `main` 574ec361) was sent on 28 December, 11:29 (UTC+3), on the owner's yes of the same morning: straight into production, full rollout, the same 178 countries, no device lost. The short and the full description, the feature graphic and the three picture sets went with it. The graphic is labelled as made with AI, like the one before it; the pictures are not. Build 515 stays live until Google approves the new one.
+- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Version 1.1.0 (build 8, `main` 574ec361) was sent on 28 December, 11:23 (UTC+3), and waits for review; once approved it goes live by itself (3.3). Internal TestFlight has builds 1 to 8.
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. With the upload key configured, the Android workflow builds a bundle on `main` for app changes and manual runs. It also builds one if it cannot rule out app changes. A push limited to docs, tests or store art normally produces only the test APK. The bundle artifact includes `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and `build.txt` alongside the `.aab`.
 
-The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The pictures for it are in `store/` since 28 December 2026: the first of each set and the feature graphic name English, the second shows the app read in Arabic (the owner's choice, in place of the themes picture), and the others are those of 1.0.0, from the lesson to the reader one place further back. The stores show the four-course ones until this version goes in.
+Until the stores have approved 1.1.0 they show 1.0.0, which teaches four courses in English. 1.1.0 adds English as a fifth course and the app in five languages. Its texts are in [store/listing.md](store/listing.md) under "Version 1.1.0", its pictures in `store/`: the first of each set and the feature graphic name English, the second shows the app read in Arabic (the owner's choice, in place of the themes picture), and the others are those of 1.0.0, from the lesson to the reader one place further back.
 
 ---
 
@@ -134,7 +134,7 @@ The app is published under this App Store Connect record (made on 12 December 20
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | 1.0.0 (build 7), live since 27 December 2026. The next one is 1.1.0 (the five courses) with build 8 or later |
+| Version | 1.0.0 (build 7), live since 27 December 2026. 1.1.0 (build 8) waits for review since 28 December. The next one needs a higher version, and build 9 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
@@ -187,6 +187,8 @@ Internal testing and public submission are separate. An internal-only build cann
 | Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
 
 Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. Pictures change only with a new version.
+
+**Version 1.1.0, build 8: sent on 28 December 2026, 11:23 (UTC+3), waiting for review.** The owner's yes to both stores came at 11:06, on a card with the new texts and pictures. Built from main 574ec361 and sent with `upload-store`, so that the same build could go to TestFlight (since 11:14) and to the App Store. As reported by App, which entered it: every text is the one in `store/listing.md`, compared by checksum (description 3584 characters, promotional text 145, What's New 440, keywords 97, review notes 1128); on iPhone and iPad pictures 1 and 2 are new, the one of the themes is gone, and the rest keeps its order; it goes to everybody at once and by itself after approval, and the rating is kept.
 
 ### 3.4 Answers for App Store Connect
 

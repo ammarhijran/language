@@ -16,11 +16,11 @@ Both apps ship the same bundled web files. Capacitor loads them locally, includi
 | Reminders | Local schedule for up to two weeks, tap to review, cancel in Settings | Delivery time depends on notification permissions, focus modes and battery policy. Android uses inexact alarms. |
 | Progress | Local storage mirrored to Capacitor Preferences. Code or file transfer merges after preview. A full backup replaces data only after confirmation. | Each OS supplies the share sheet, destinations, cache retention and optional device backups. |
 
-## Five-course candidate
+## The five courses
 
 The English course adds 344 entries in 27 topics, 16 grammar lessons and nine readings. Course meanings are bundled for offline use. English audio uses the device speech service. A full backup saves the active pair and every target’s progress. A sync code merges by target while leaving both language settings local.
 
-The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December. Both predate the five courses, and so does 1.0.0 in the stores (iPhone build 7, Android build 515). Pull request 22 replaced PR 7: besides the courses it translates the whole interface into Turkish, Ukrainian, Japanese and Arabic, the same web files on both platforms.
+The checks below record earlier builds. Repeat the [local verification](#local-verification) and [device checks](#device-checks) on the revision selected for release. Internal TestFlight build 5 (`f28f22a`) followed build 4 on 25 December. Both predate the five courses, and so does 1.0.0 in the stores (iPhone build 7, Android build 515). The first builds with them are those of 1.1.0, sent to the stores on 28 December (iPhone build 8, Android build 694). Pull request 22 brought them: besides the courses it translates the whole interface into Turkish, Ukrainian, Japanese and Arabic, the same web files on both platforms.
 
 At `2bcb538`, 166 focused Node tests passed. Chromium at 390 by 844 verified first launch in Turkish, Ukrainian, Japanese, Arabic and English. On each profile, reloading Sync and backing out of a code preview left setup pending. Confirming the password-free transfer preserved the imported card after reopening. The Settings button and panel title matched the selected teaching language. Native Back and speech recognition still need device checks.
 

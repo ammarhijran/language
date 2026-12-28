@@ -1,8 +1,8 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.1.0 since the five courses; 1.0.0 is live, and Apple takes only higher ones). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. The next free number is 8, and it needs a version above 1.0.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. Build 8 (`574ec361`) is version 1.1.0, uploaded on 28 December, 11:10 (UTC+3), with `upload-store`, so that one build could go to TestFlight and to the App Store. The next free number is 9, and it needs a version above 1.1.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
@@ -14,7 +14,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ## Test this build
 
-### Five-course candidate
+### The five courses (since 1.1.0)
 
 - Start with a fresh profile and the phone set to Turkish. Expect Turkish instructions and English as the suggested target. Try Arabic and check right-to-left setup. A profile with a saved pair should keep it when the phone language changes.
 - Open Sync from the first screen, preview a test code and go back. Setup should still appear after reopening. Repeat and confirm a merge containing review cards. Verify the imported cards after relaunch.
