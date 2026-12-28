@@ -189,6 +189,26 @@ async function checkSecondTouch(browser) {
     await page.mouse.up();
     await page.waitForTimeout(700);
     if (!await read()) throw new Error('A second touch after a slow press on “Show answer” rated the card before its answer could be read.');
+    // One button that shows and then goes on: each touch gets a new one, or the second takes away what the first has shown.
+    await page.evaluate(async () => {
+      const { setCard } = await import('/js/store.js');
+      for (const id of ['merhaba', 'evet']) setCard('tr', id, { ease: 2.5, interval: 3, reps: 2, lapses: 0, due: Date.now() + 1e8, added: Date.now(), last: Date.now() });
+    });
+    await page.goto(BASE + '#/me');
+    await page.goto(BASE + '#/');
+    const recall = page.locator('.recall-card button');
+    await recall.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(450);
+    await taps(recall, [90]);
+    if (!await page.locator('.recall-answer').count()) throw new Error('A second touch on “Reveal meaning” took the meaning away again.');
+    await page.goto(BASE + '#/numbers');
+    await page.locator('#view button.btn, #view .link-list a, #view .choice').first().click();
+    const typed = page.locator('#number-answer');
+    await typed.waitFor();
+    await typed.fill('5');
+    await page.waitForTimeout(450);
+    await taps(page.locator('.numbers-card button[type=submit]'), [90]);
+    if (!await page.locator('.numbers-answer').count()) throw new Error('A second touch on “Check” went past the answer in Numbers by ear.');
     await page.goto(BASE + '#/');
     const gear = page.locator('.topbar a[href="#/settings"]');
     await gear.waitFor();

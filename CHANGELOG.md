@@ -2,9 +2,18 @@
 
 ## Unreleased
 
-## 1.1.0, sent to the App Store and Google Play - 2026-12-28
+Version 1.1.1.
 
-iPhone and iPad build 8 and Android build 694, both from 574ec361. Waiting for the stores' approval.
+- When another of the five languages is chosen in the phone's own settings, the app asks at its next start, once, whether to follow. (iOS has such a setting for Verbuzo alone: Settings > Apps > Verbuzo > Language.)
+- Arabic letters are whole in every list and title. On an iPhone the marks over tall letters were gone from the topic names on Learn (النّاس والعائلة) and cut on the title of that page (تعلّم), on Android the two dots under the last letter (في المدينة), with large text also in the tab bar, on a computer with the font Noto Naskh Arabic the hamza in two rows on Home, and in the list of texts of the Arabic course the tops of the titles (1.0.0 too).
+- Quick recall on Home: a quick second touch on "Reveal meaning" no longer takes the meaning away before it can be read (1.0.0 too).
+- The lists of texts, on Learn, in Read & Listen and on a word's page, say that their titles are in English for now. Each text did already.
+- With the largest text of an Android phone the words stay inside the ring on Home, and the number on the Practice tab is whole (1.0.0 too).
+- A long message at the bottom of the screen uses the width of the screen, and stays as long as it takes to read. It stood in five short lines in half the width, its corners cut, and was gone after 2.6 seconds (1.0.0 too).
+
+## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
+
+iPhone and iPad build 8 and Android build 694, both from 574ec361. Live on Google Play, waiting for Apple's approval.
 
 - Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.

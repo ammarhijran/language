@@ -254,19 +254,25 @@ function recallCard(ctx, learned) {
   const t = homeText(ctx.lang.from);
   let index = localDayIndex() % learned.length;
   const prompt = h('div', { 'aria-live': 'polite' });
-  const button = h('button', { type: 'button', class: 'btn ghost small' });
+  let button = null;
   let revealed = false;
-  function draw() {
-    const word = learned[index];
-    prompt.replaceChildren(h('strong', { class: 'wotd-word', lang: ctx.lang.code, dir: 'auto' }, word.tr));
-    if (revealed) prompt.append(h('p', { class: 'recall-answer' }, word.en));
-    button.textContent = !revealed ? t('reveal') : learned.length > 1 ? uiText('Next word') : t('hide');
-  }
-  button.addEventListener('click', () => {
+  const turn = () => {
     if (revealed) index = (index + 1) % learned.length;
     revealed = !revealed;
     draw();
-  });
+  };
+  // A new button each time: a quick second touch belongs to the one before it (noStrayTouch() in boot.js). On one that only
+  // changed its words it took the meaning away again before it could be read.
+  function draw() {
+    const word = learned[index], old = button;
+    prompt.replaceChildren(h('strong', { class: 'wotd-word', lang: ctx.lang.code, dir: 'auto' }, word.tr));
+    if (revealed) prompt.append(h('p', { class: 'recall-answer' }, word.en));
+    button = h('button', { type: 'button', class: 'btn ghost small', onclick: turn }, !revealed ? t('reveal') : learned.length > 1 ? uiText('Next word') : t('hide'));
+    if (!old) return;
+    const held = document.activeElement === old;
+    old.replaceWith(button);
+    if (held) button.focus({ preventScroll: true });
+  }
   draw();
   return h('section', { class: 'card recall-card' },
     h('p', { class: 'kicker' }, `${uiText('Quick recall')} · ${t('own')}`), prompt, button);

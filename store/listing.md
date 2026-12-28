@@ -126,9 +126,9 @@ Speech recognition may require a network connection and may send audio to Apple 
 
 ## Version 1.1.0 (sent to both stores on 28 December 2026)
 
-> **Waiting for approval.** These texts went to Apple and Google with version 1.1.0 (iPhone build 8, Android build 694), on
-> the owner's yes of 28 December 2026. Until the stores have approved it, the fields above are what they show. After that these
-> take their place: move them up. Built from the live description on 27 December; only the lines that differ were written anew.
+> **Waiting for Apple's approval.** These texts went to Apple and Google with version 1.1.0 (iPhone build 8, Android build 694), on
+> the owner's yes of 28 December 2026. Google Play shows them since the same day. Until Apple has approved 1.1.0, the fields above
+> are what the App Store shows. After that these take their place in both: move them up. Built from the live description on 27 December; only the lines that differ were written anew.
 >
 > The name "English" as a short course is said in the description and in What's New; the subtitle and the app name stay as they
 > are. The second picture of each set shows the app read in Arabic (the owner's choice, 28 December 2026).
@@ -240,4 +240,17 @@ The optional daily reminder (Settings → Daily reminder) is a local notificatio
 All lessons, texts and grammar ship inside the app and work offline. On the device the app also uses speech recognition, voice recording and playback, local notifications, haptics, and file export through the share sheet. There are no purchases, ads, accounts or user-to-user features.
 
 Speech recognition may require a network connection and may send audio to Apple for transcription.
+```
+
+## Version 1.1.1 (not in the stores)
+
+> **A draft.** 1.1.1 follows 1.1.0 and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
+
+### What's New in This Version (App Store) and release notes (Google Play)
+_218 / 500 characters_
+
+```
+When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
+
+Arabic: the dots and small marks of the letters are whole in every list and title.
 ```

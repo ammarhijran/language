@@ -87,7 +87,8 @@ export function feedbackTap(duration) {
   if (motionOff()) return;
   try {
     if (nativePlatform() !== 'ios' && typeof globalThis.navigator?.vibrate === 'function') {
-      navigator.vibrate(duration);
+      // Before the first touch Chrome refuses, and writes an error (seen by the random walk of the browser checks).
+      if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(duration);
     } else if (hasPlugin('Haptics')) {
       void plugin('Haptics').impact({ style: 'LIGHT' }).catch(() => {});
     }

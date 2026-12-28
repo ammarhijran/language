@@ -275,6 +275,22 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   anything of today belongs in its list `SAYS_TODAY`. It waits for a round, an open window, somebody who types or chooses,
   and somebody far down in the word list. Each answer counts for the day on which it is given, also in a round over midnight.
   `checkNewDay()` in `scripts/smoke.cjs` moves the clock.
+- **The iPhone has a row "Language" for Verbuzo in its own Settings** (Apps > Verbuzo), because the app declares its five
+  languages (`ios/App/App/*.lproj`). iOS ends the app when someone changes it, and the page finds another
+  `navigator.language` at the next start. Nothing else happens by itself: `askForPhoneLanguage()` in `js/views/language.js`
+  asks once for each change. What the phone said last is kept on this device only (`lisan:nav`, `phoneLanguage`).
+- **A box that folds long text away cuts Arabic letters.** `-webkit-line-clamp` and `text-overflow` need `overflow: hidden`, and that hides
+  the hamza and the shadda over the first line and the dots under the last. Every phone has another Arabic font at another height: an iPhone
+  cut the tops of the topic names on Learn, Android the dots of في in the same grid, GitHub's machine two rows on Home that are whole on both
+  phones. So neither a browser nor one phone tells about the others. In `css/styles.css` ("A box that folds") a name of several lines is not
+  folded in Arabic, and a name of one line has room above and below. Room under several lines is no way out: the tops of the hidden next line
+  look out there. A new box of that kind goes into one of the two lists; a test compares them with every rule that folds.
+- **Safari paints what comes in with a movement in a layer as big as its box.** A mark over an Arabic title that stands higher than the box is
+  left out, and stays away until something paints that place again (the shadda of تعلّم on an iPhone). Chrome does not do this. A transparent
+  `text-shadow` upwards makes the layer higher and moves nothing.
+- **Android's own text size enlarges letters, and a line height in pixels with them, but no box.** What has to stay inside a box of a fixed size
+  divides by `--text-zoom` (`js/app.js` measures it): `.goal-ring`, `.tab-badge`. A test refuses a line height in pixels.
+- **To add a part that may be left out, use `set()` from `js/ui.js`.** The browser's own `append(null)` writes the word "null" on the page.
 - **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
   (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
   page as well, and took it back to the top.
@@ -412,6 +428,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   and Verbuzo). Build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) went to
   production review at 06:17 UTC and is live since the same morning, full rollout, 178 countries. 523 (63fb31c,
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
+  Since 28 December production is build 694 (574ec36, version 1.1.0): sent at 11:29, seen live by App at 14:14 (UTC+3).
   The owner said yes twice on 27 December (here and to App) to the corrected full description
   (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
   039afa73...): App entered it after 515 went live, and saw it on the public page at 11:49 (UTC+3). The same day the owner had
@@ -446,7 +463,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses, with the stores for approval since 28 December; until then they show 1.0.0). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.1 since the question about the phone's language; Google Play has 1.1.0 since 28 December, the App Store shows 1.0.0 until Apple has approved 1.1.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
@@ -455,8 +472,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   25 December instruction is to get small, checked changes onto `main` the same day. Open a small
   pull request from a fresh branch. Run the checks above, including the 320 px pass for layout
   changes, and send the exact commit and results to the release coordinator for the Mac check.
-  The coordinator handles the merge. For PR 22 and other changes to what the public web app offers,
-  the coordinator first confirms the owner's approval.
+  The coordinator handles the merge, and first confirms the owner's approval for a change to what
+  the public web app offers.
   Confirm deployment from the Pages workflow and the published page.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
@@ -483,7 +500,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
-  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review.
+  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review; 694 is live.
   Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
   needs a higher version as well as build 9. `scripts/ios-beta.sh` reads it from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
@@ -791,7 +808,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Store launch: live in both stores, all reviews done (27 December). Nothing to decide.
+6. Stores: 1.0.0 is live in both since 27 December, 1.1.0 on Google Play since 28 December, and Apple still has it
+   for approval. 1.1.1 goes to a store only on a new yes of the owner.
 7. PR #2 (plain hyphens) is merged. The owner still has to decide whether to change course
    punctuation, extend the rule to CLAUDE.md, workflows and `.gitignore`, or rename the test
    APK from `Lisan-…`.

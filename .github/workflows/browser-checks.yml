@@ -52,11 +52,22 @@ jobs:
           node-version: 22
           cache: npm
       - name: Packages, browser and fonts
+        # A download that hangs is broken off after three minutes and tried again. On 28 December 2026 one of the thirteen
+        # machines stood here for more than ten minutes; the others needed half a minute.
         run: |
-          npm ci --no-audit --no-fund
-          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.60.0
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
-          sudo apt-get install -y --no-install-recommends fonts-noto-color-emoji fonts-noto-cjk fonts-noto-core
+          again() {
+            for n in 1 2 3; do
+              timeout --kill-after=10 180 "$@" && return
+              echo "try $n failed: $*"
+              sudo pkill -x apt-get || true
+              sleep 5
+            done
+            return 1
+          }
+          again npm ci --no-audit --no-fund
+          again npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.60.0
+          again "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          again sudo apt-get install -y --no-install-recommends fonts-noto-color-emoji fonts-noto-cjk fonts-noto-core
           if [[ "$GITHUB_REF_NAME" == *chrome* ]]; then sudo apt-get install -y google-chrome-stable; google-chrome --version; fi
       - name: Run them
         env:

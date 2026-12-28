@@ -1095,6 +1095,8 @@ export default {
   'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.': 'Hatırlatıcılar güncellenemedi. Önceki hatırlatıcılar hâlâ etkin olabilir. Bildirim iznini kontrol edip tekrar dene.',
   '{0} reminders scheduled at {1}. Today is skipped if your goal is met.': '{0} hatırlatıcı kuruldu, saat: {1}. Hedefine ulaşırsan bugünkü atlanır.',
   'Reminders off.': 'Hatırlatıcılar kapalı.',
+  '{0} is now chosen in your phone’s settings. Show Verbuzo in that language too?': 'Telefonunun ayarlarında artık {0} seçili. Verbuzo da bu dilde olsun mu?',
+  '{0} is the language you are learning, so Verbuzo keeps explaining it in yours.': '{0}, şu an öğrendiğin dil. Bu yüzden Verbuzo onu konuştuğun dilde anlatmaya devam ediyor.',
   'Allow notifications for Verbuzo in phone settings, then switch this on again.': 'Telefon ayarlarından Verbuzo için bildirimlere izin ver, sonra bunu yeniden aç.',
   'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.': 'Hatırlatıcılar bu telefonda kurulur, hiçbir yere bir şey gönderilmez. Günlük hedefine ulaşınca o günkü atlanır. Uygulamayı iki hafta açmazsan kendiliğinden dururlar.',
   'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.': 'Günlük hatırlatıcılar Android ve iOS için Verbuzo uygulamasında var. Bir web sitesi kapalıyken sana güvenilir şekilde bildirim gönderemez.',

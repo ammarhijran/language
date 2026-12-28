@@ -37,6 +37,17 @@ test('iPhone wrong answers and celebrations each use a single light impact', () 
   assert.deepEqual(pulses, []);
 });
 
+test('nothing buzzes before somebody has touched the page: Chrome would refuse, and call it an error', () => {
+  platform = 'android';
+  navigator.userActivation = { hasBeenActive: false };
+  feedbackTap(35);
+  assert.deepEqual([pulses, impacts], [[], []]);
+  navigator.userActivation.hasBeenActive = true;
+  feedbackTap(35);
+  assert.deepEqual(pulses, [35]);
+  delete navigator.userActivation;
+});
+
 test('Android keeps its original vibration lengths without firing a second cue', () => {
   platform = 'android';
   feedbackTap(35);

@@ -155,9 +155,6 @@ async function capture(browser, t, shot, state) {
     }, focus);
     await page.waitForTimeout(300);
   }
-  // The machine of the workflow has Noto Naskh Arabic by its name, which no phone does, and it stands higher in the line:
-  // the hamza of أساسيات lost its top there. On both phones these rows are whole (28 December 2026).
-  await page.addStyleTag({ content: '.up-next-name:lang(ar) { padding-block: .35em; margin-block: -.35em; }' });
   const buf = await page.screenshot();
   await ctx.close();
   return buf;

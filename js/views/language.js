@@ -3,6 +3,7 @@ import { tx } from '../moreLabels.js';
 import { h, icon, set } from '../ui.js';
 import { defaultLanguage, loadCourse, meta } from '../languages/index.js';
 import { LANGUAGE_NAMES } from '../labels.js';
+import { askFirst, devicePref, setDevicePref } from '../components.js';
 
 const labels = {
   en: {
@@ -80,6 +81,32 @@ export function switchLanguage(ctx, code, path = '/') {
 
 export function switchPair(ctx, pair, path) {
   return changePack(ctx, 'pair', pair, path);
+}
+
+/**
+ * iOS has a page of its own for Verbuzo's language (Settings > Apps > Verbuzo), because the app declares the five it
+ * speaks, and says there that the app will use the chosen one. The app hears of it as another navigator.language at its
+ * next start. A learner has chosen a language in Verbuzo as well, so it asks, once for each change. A phone that is
+ * set to another language as a whole looks the same from here, on Android too.
+ */
+export async function askForPhoneLanguage(ctx) {
+  const now = ctx.store.deviceLanguage();
+  const before = devicePref('phoneLanguage');
+  if (!now || now === before) return;
+  const { lang, from } = currentPair(ctx);
+  const name = LANGUAGE_NAMES[from][now];
+  let said = false;
+  // The first time there is nothing to compare with, and a learner who reads in another language meant it.
+  if (before && ctx.store.getSettings().onboarded && now !== from) {
+    if (now === lang) ctx.toast(tx('{0} is the language you are learning, so Verbuzo keeps explaining it in yours.', name));
+    else {
+      const here = location.hash;
+      said = await askFirst(ctx, tx('{0} is now chosen in your phone’s settings. Show Verbuzo in that language too?', name), meta[now].nativeName);
+      if (!said && location.hash !== here) return; // a reminder led away from the question: it comes again at the next start
+    }
+  }
+  setDevicePref('phoneLanguage', now);
+  if (said) await switchPair(ctx, { lang, from: now });
 }
 
 export function switchSpeaker(ctx, value) {

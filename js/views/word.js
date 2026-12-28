@@ -2,7 +2,7 @@ import { tx, courseName, dateLocale, T } from '../moreLabels.js';
 import { teachingLanguage, IN_ENGLISH } from '../labels.js';
 import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
-import { askFirst, audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow } from '../components.js';
+import { askFirst, audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow, titlesInEnglish } from '../components.js';
 import { status, STATUS_LABEL, markKnown } from '../srs.js';
 import { rich } from './grammar.js';
 import { loadTexts, textsWithWord } from '../reader.js';
@@ -34,8 +34,9 @@ export default function word(ctx, id) {
     const found = textsWithWord(lang, texts, w.id).slice(0, 4);
     if (!found.length) return;
     seen.hidden = false;
-    seen.append(
+    set(seen, // not append(): that writes the word "null" where a part is left out
       h('h2', { class: 'card-title' }, tx('🎧 In Read & Listen')),
+      titlesInEnglish(lang, true),
       h('ul', { class: 'seen-list' }, found.map((f) => h('li', null,
         h('a', { href: `#/read/${encodeURIComponent(f.id)}` },
           h('b', IN_ENGLISH, f.title, f.level ? h('span', { class: `badge level-${f.level}` }, f.level) : null),

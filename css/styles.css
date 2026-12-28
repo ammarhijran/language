@@ -300,14 +300,20 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
   position: absolute; top: 6px; inset-inline-start: calc(50% + 6px);
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-sm);
   background: var(--accent); color: var(--accent-ink);
-  font: 700 var(--fs-2xs)/18px var(--font); font-style: normal; text-align: center;
+  font: 700 var(--fs-2xs)/1 var(--font); font-style: normal; text-align: center;
+  /* The badge keeps its size. Android's own text size enlarges the letters, and a line height in pixels with them: with its
+     largest text the number was cut, and then stood too low. */
+  font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); line-height: calc(18px / var(--text-zoom, 1));
 }
 
 #toast {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
-  background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-pill);
-  font-size: var(--fs-sm); transition: opacity var(--time-fade) var(--ease-fade), transform var(--time-move-fast) var(--move-ease-fast); max-width: calc(100% - 32px);
+  background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-lg); text-align: center;
+  font-size: var(--fs-sm); transition: opacity var(--time-fade) var(--ease-fade), transform var(--time-move-fast) var(--move-ease-fast);
+  /* As wide as its words. Without this a box that starts at 50% gets half the screen, and a long message stood in five lines
+     whose first and last letters lay outside the round corners. */
+  width: max-content; max-width: min(calc(100% - 32px), 480px);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -484,8 +490,10 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   width: 68px; height: 68px; border-radius: 50%; background: var(--bg);
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
-.goal-ring b { font: 800 var(--fs-xl) var(--font-display); }
-.goal-ring small { max-width: 56px; font-size: var(--fs-2xs); line-height: 1.15; color: var(--muted); text-align: center; }
+/* The ring keeps its size, so what stands in it stops growing, whoever enlarges it: the app's own text size, or Android's
+   (--text-zoom, js/app.js). "goal met" and "of 40 today" ran over the ring there. A line above says the same in words. */
+.goal-ring b { font: 800 var(--fs-xl) var(--font-display); font-size: clamp(5px, var(--fs-xl), calc(26px / var(--text-zoom, 1))); }
+.goal-ring small { max-width: 56px; font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); line-height: 1.15; color: var(--muted); text-align: center; }
 .goal-ring.done .icon { color: var(--done); }
 
 .center-row { justify-content: center; }
@@ -1484,6 +1492,34 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 :root .tt-native:lang(ar) { font-size: calc(var(--fs-2xs) * 1.2); line-height: 1.45; }
 :root .tt-native:lang(ja) { font-size: var(--fs-xs); }
 :root .option-label > :lang(ar) { font-size: calc(var(--fs-md) * 1.2); font-weight: 600; line-height: 1.8; }
+/* A box that folds a long name away also hides what stands over its first line and under its last. In Arabic that is a part
+   of the letters: the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands
+   high in its line), the two dots under في (gone in the grid on Android, whose font stands low). So a name of several lines is
+   not folded in Arabic. They are short: only very large text needs a line more. (Room under the last line, as below, would
+   show the tops of the next one, which is hidden.) */
+:root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted):lang(ar) {
+  -webkit-line-clamp: none; line-clamp: none; overflow: visible;
+}
+/* A name of one line ends in "…", and its box has to hide the rest. Room for the letters that moves nothing, and grows with
+   Android's own text size (--text-zoom, js/app.js), which enlarges the letters and no length. On the left for the last letter,
+   which reaches a little over the edge (the tip of ط). The tab names have the same in nav.css. A test compares both lists with
+   every box that folds. */
+:root :is(.cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
+  padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
+  padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
+}
+/* The list of texts of the Arabic course: the Arabic title in a line of the reader's language, as short. */
+:root .ll-text small:not([lang]):has(:lang(ar)) { -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+/* What a lesson of that course is about, in English with Arabic words: two lines show, and room is over the first one only. */
+:root .ll-text small[lang]:has(:lang(ar)) {
+  padding-top: calc(.45em * var(--text-zoom, 1)); margin-top: calc(-.45em * var(--text-zoom, 1));
+  padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
+}
+/* The title of a page stands close under the top bar, and the mark over تعلّم had one pixel to spare. */
+:root h1:lang(ar) { padding-top: .1em; }
+/* What comes in with a movement is painted by Safari in a layer as big as its box, and a mark that stands over the box stays
+   away: the shadda of the title تعلّم, of تم تعلّمها on a topic. A shadow nobody sees makes that layer higher and moves nothing. */
+:root :is(h1, h2, h3, .topic-progress p):lang(ar) { text-shadow: 0 calc(-.45em * var(--text-zoom, 1)) transparent; }
 :root .wotd .reading, :root .word-hero .reading { margin-top: 0; }
 /* A right-to-left line inside a left-aligned block starts where the
    transliteration and the meaning under it start (it still reads right to left). */
@@ -1829,7 +1865,8 @@ html[data-motion="off"] .chest .spark { display: none; }
 /* Narrow phones: a smaller swing, so the labels stay on screen. */
 @media (max-width: 380px) { .path-step { translate: calc(var(--x) * .7) 0; } }
 
-.recall-card { background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--action) 10%,var(--surface))); overflow-wrap:anywhere; }
+/* Not to be marked: the meaning comes up where the button was, and Android took the second of two quick taps for "mark this word". */
+.recall-card { background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--action) 10%,var(--surface))); overflow-wrap:anywhere; -webkit-user-select: none; user-select: none; }
 .recall-card button { margin-top:var(--sp-3); }
 .recall-answer { margin:var(--sp-2) 0 0; font-weight:600; }
 @media (prefers-reduced-motion:no-preference) {
