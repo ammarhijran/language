@@ -25,6 +25,7 @@
 - The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
 - With large text, chosen in the app or in Android's own settings, the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
 - A quick second touch no longer presses what has just come up under the finger. On flashcards a double tap on "Show answer" rated the word before its answer could be read, in a lesson a double tap on "Next word" skipped a word, and Settings opened and closed again (1.0.0 too).
+- When a round opens, its button stands at the bottom of the screen at once. For half a second it stood under the first card and then jumped (1.0.0 too).
 - Role-play goes on where the phone has no voice for the course, and says so once: the other lines stay long enough to be read. Until now it stopped at the first of them.
 - A long press on a button no longer marks its words.
 - Phrasebook, big letters: on a turned iPhone the phrase keeps clear of the camera.

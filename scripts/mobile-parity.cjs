@@ -4,6 +4,7 @@ const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync, readdirSync, statSync } = require('node:fs');
 const path = require('node:path');
+const { patientHand } = require('./smoke.cjs');
 const site = 'https://verbuzo.invalid';
 const engine = process.env.MOBILE_BROWSER ?? 'chromium';
 const output = process.env.PARITY_SHOTS;
@@ -175,6 +176,7 @@ async function openPhone(browser, os, lockedStore) {
     return route.fulfill({ path: path.join(root, bundles[os], 'public', url.pathname === '/' ? 'index.html' : url.pathname) });
   });
   await p.addInitScript(bridge, { os, locales, lockedStore });
+  await p.addInitScript(patientHand);
   return { p, ctx, width, height, problems };
 }
 

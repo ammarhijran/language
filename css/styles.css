@@ -1546,8 +1546,9 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 /* The rings' value can be animated once the browser knows it is a number. */
 @property --pct { syntax: '<number>'; inherits: false; initial-value: 0; }
 
-/* A new screen: each block a moment after the one above it (sessions have their own). */
-.view.enter:not(.session) > * { animation: enter-up var(--time-move) var(--move-ease) backwards; }
+/* A new screen: each block a moment after the one above it. A round has its own way in, without a transform: its sheet
+   is docked to the screen, and a transform above it docks it to the card for as long as it runs. */
+.view.enter > :not(.session) { animation: enter-up var(--time-move) var(--move-ease) backwards; }
 .view.enter:not(.session) > :nth-child(2) { animation-delay: .04s; }
 .view.enter:not(.session) > :nth-child(3) { animation-delay: .08s; }
 .view.enter:not(.session) > :nth-child(4) { animation-delay: .12s; }

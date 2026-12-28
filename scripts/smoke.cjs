@@ -50,6 +50,16 @@ function stubs([lang, textSize, from = 'en']) {
   });
 }
 
+// Playwright presses faster than any hand, often on a spot that it has only just scrolled to, and noStrayTouch()
+// (js/boot.js) takes that for a second touch. Here each touch gets a second of its own. checkSecondTouch() touches quickly.
+function patientHand() {
+  const own = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
+  let at = 0;
+  Object.defineProperty(PointerEvent.prototype, 'timeStamp', {
+    configurable: true, get() { return /^pointer(down|up)$/.test(this.type) ? (at += 1000) : own.call(this); },
+  });
+}
+
 async function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve, reject) => {
@@ -161,7 +171,24 @@ async function checkSecondTouch(browser) {
     const show = page.getByRole('button', { name: 'Show answer' });
     await show.waitFor();
     await taps(show, [120]);
-    if (await count() !== 1 || !await page.getByRole('button', { name: /^Good/ }).count()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    const read = async () => await count() === 1 && await page.getByRole('button', { name: /^Good/ }).count() > 0;
+    if (!await read()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    // A slow, heavy press, and down again at once.
+    await page.goto(BASE + '#/');
+    await page.goto(BASE + '#/practice/flashcard/all');
+    await show.waitFor();
+    const at = await show.boundingBox();
+    if (at.y < 700) throw new Error(`“Show answer” stands at ${Math.round(at.y)} when a round opens, and jumps to the bottom later.`);
+    await page.waitForTimeout(450);
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await page.waitForTimeout(90);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    if (!await read()) throw new Error('A second touch after a slow press on “Show answer” rated the card before its answer could be read.');
     await page.goto(BASE + '#/');
     const gear = page.locator('.topbar a[href="#/settings"]');
     await gear.waitFor();
@@ -249,6 +276,7 @@ async function walk(browser, lang, pack, texts) {
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
   await ctx.addInitScript(stubs, [lang, TEXT, pack.from]);
+  await ctx.addInitScript(patientHand);
   const page = await ctx.newPage();
   const where = () => decodeURIComponent(page.url().split('#')[1] || '/');
   page.on('pageerror', (e) => problems.push(`${lang} ${where()}: ${e.message}`));
@@ -512,7 +540,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, checkDoubleTap, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkDoubleTap, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
