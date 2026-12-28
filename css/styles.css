@@ -301,6 +301,7 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-sm);
   background: var(--accent); color: var(--accent-ink);
   font: 700 var(--fs-2xs)/18px var(--font); font-style: normal; text-align: center;
+  font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); /* the badge keeps its size: with Android's largest text its number was cut */
 }
 
 #toast {
@@ -487,10 +488,10 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   width: 68px; height: 68px; border-radius: 50%; background: var(--bg);
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
 }
-.goal-ring b { font: 800 var(--fs-xl) var(--font-display); }
-/* The ring keeps its size, so what stands in it stops growing at 15 px, whoever enlarges it: the app's own text size, or
-   Android's (--text-zoom, js/app.js). "goal met" ran over the ring there. */
-.goal-ring small { max-width: 56px; font-size: clamp(5px, var(--fs-2xs), calc(15px / var(--text-zoom, 1))); line-height: 1.15; color: var(--muted); text-align: center; }
+/* The ring keeps its size, so what stands in it stops growing, whoever enlarges it: the app's own text size, or Android's
+   (--text-zoom, js/app.js). "goal met" and "of 40 today" ran over the ring there. A line above says the same in words. */
+.goal-ring b { font: 800 var(--fs-xl) var(--font-display); font-size: clamp(5px, var(--fs-xl), calc(26px / var(--text-zoom, 1))); }
+.goal-ring small { max-width: 56px; font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); line-height: 1.15; color: var(--muted); text-align: center; }
 .goal-ring.done .icon { color: var(--done); }
 
 .center-row { justify-content: center; }
@@ -1848,7 +1849,8 @@ html[data-motion="off"] .chest .spark { display: none; }
 /* Narrow phones: a smaller swing, so the labels stay on screen. */
 @media (max-width: 380px) { .path-step { translate: calc(var(--x) * .7) 0; } }
 
-.recall-card { background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--action) 10%,var(--surface))); overflow-wrap:anywhere; }
+/* Not to be marked: the meaning comes up where the button was, and Android took the second of two quick taps for "mark this word". */
+.recall-card { background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--action) 10%,var(--surface))); overflow-wrap:anywhere; -webkit-user-select: none; user-select: none; }
 .recall-card button { margin-top:var(--sp-3); }
 .recall-answer { margin:var(--sp-2) 0 0; font-weight:600; }
 @media (prefers-reduced-motion:no-preference) {
