@@ -197,6 +197,33 @@ async function checkSecondTouch(browser) {
   } finally { await ctx.close(); }
 }
 
+// A phone is turned to show a phrase in big letters. Every entry of the course has to be whole there: above the edge of a
+// box that scrolls nobody can get to it, and most Arabic phrases had their first line there in 1.0.0.
+async function checkBigLetters(browser, lang, from) {
+  const ctx = await browser.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(stubs, [lang, 'm', from]);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/phrases');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    const cut = await page.evaluate(async ([code, reader]) => {
+      const { loadCourse } = await import('/js/languages/index.js');
+      const { showMode } = await import('/js/components.js');
+      await document.fonts.ready;
+      const { words } = await loadCourse(code, reader), wrong = [];
+      showMode({ lang: await loadCourse(code, reader), say() {}, onCleanup() {} }, words);
+      for (const w of words) {
+        const body = document.querySelector('.show-body');
+        const above = body.getBoundingClientRect().top - body.firstElementChild.getBoundingClientRect().top;
+        if (above > 1 || body.scrollHeight > body.clientHeight + 1) wrong.push(w.tr);
+        document.querySelector('.show-step:last-child').click();
+      }
+      return wrong;
+    }, [lang, from]);
+    if (cut.length) throw new Error(`${lang}: ${cut.length} entries in big letters do not fit a turned phone, for example “${cut[0]}”.`);
+  } finally { await ctx.close(); }
+}
+
 // The website in two tabs: after one erases everything, the other loads again
 // as new instead of writing the old lessons back.
 async function checkTwoTabs(browser) {
@@ -540,7 +567,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, patientHand, checkDoubleTap, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -553,6 +580,7 @@ if (require.main === module) runBrowser(async browser => {
     if (code === 'ja') await checkReaderFocus(browser);
     if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
+    await checkBigLetters(browser, code, from);
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
     const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));

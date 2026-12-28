@@ -951,6 +951,9 @@ const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Ma
  * to show the phone to someone (a waiter, a taxi driver). Arrow keys, swipes
  * and the arrow buttons step through `words`; ⇄ shows the other-register
  * form; Escape, the close button or Android back closes it.
+ *
+ * A turned phone is low. The letters shrink there until the whole phrase is in view, to two fifths at the most: what is
+ * still too tall scrolls.
  */
 export function showMode(ctx, words, start = 0) {
   const { lang } = ctx;
@@ -960,10 +963,19 @@ export function showMode(ctx, words, start = 0) {
   let flipped = false;
   const box = h('div', { class: 'show-mode', ...speakerAttrs(lang.from), role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
 
+  const fit = () => {
+    const body = box.querySelector('.show-body');
+    for (let size = 1; ; size -= 0.05) {
+      body.style.setProperty('--fit', size.toFixed(2));
+      if (size < 0.42 || body.scrollHeight <= body.clientHeight + 1) return;
+    }
+  };
+
   function close() {
     if (!box.isConnected) return;
     box.remove();
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', fit);
     document.body.classList.remove('showing');
     ctx.speech?.cancelSpeech?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
@@ -1013,6 +1025,7 @@ export function showMode(ctx, words, start = 0) {
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;
       again.focus({ preventScroll: true });
     }
+    if (box.isConnected) fit();
   }
 
   // Keys go to the dialog wherever focus is (the page underneath gets none):
@@ -1051,6 +1064,8 @@ export function showMode(ctx, words, start = 0) {
 
   paint();
   document.body.append(box);
+  fit();
+  window.addEventListener('resize', fit); // the phone is turned with a phrase on it
   document.addEventListener('keydown', onKey, true);
   document.body.classList.add('showing');
   box.querySelector('.show-play')?.focus({ preventScroll: true });

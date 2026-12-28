@@ -223,6 +223,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - Look-ups on plain objects keyed by user data need `Object.hasOwn` (`constructor`, `toString`).
 - A bottom sheet stops key events in the capture phase, so key handlers on inputs inside it never
   fire; use a `<form>` and its submit instead.
+- **`justify-content: center` in a box that scrolls cuts off its top.** What is too tall begins above the edge, and nobody
+  can scroll there. Centre with `margin-top: auto` on the first child and `margin-bottom: auto` on the last. In big letters on
+  a turned phone 1,046 of 1,185 Arabic entries had lost their first line that way (1.0.0).
 - `flex-shrink: 0` on a button in the reader's player bar overflows at 320 px with large text
   unless the row can wrap.
 - Two-glyph options (きゃ キャ) do not fit two columns on a narrow phone; use one column.

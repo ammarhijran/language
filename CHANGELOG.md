@@ -25,10 +25,11 @@
 - The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
 - With large text, chosen in the app or in Android's own settings, the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
 - A quick second touch no longer presses what has just come up under the finger. On flashcards a double tap on "Show answer" rated the word before its answer could be read, in a lesson a double tap on "Next word" skipped a word, and Settings opened and closed again (1.0.0 too).
+- Several rewards at once on a turned phone, or on a small one with extra-large text: the window scrolls, and with one reward its buttons are in view. They lay below the screen, and an iPhone had to be turned back to get on (1.0.0 too).
 - When a round opens, its button stands at the bottom of the screen at once. For half a second it stood under the first card and then jumped (1.0.0 too).
 - Role-play goes on where the phone has no voice for the course, and says so once: the other lines stay long enough to be read. Until now it stopped at the first of them.
 - A long press on a button no longer marks its words.
-- Phrasebook, big letters: on a turned iPhone the phrase keeps clear of the camera.
+- Phrasebook, big letters on a turned phone: the whole phrase is in view. The first line of most Arabic, many Japanese and some Turkish and Ukrainian entries stood above the edge of the screen, where nobody could get to it (1.0.0 too). The letters take the size that fits, the reading and the meaning are smaller, and the phrase keeps clear of an iPhone's camera.
 - iPhone: the time of the daily reminder and the date of a personal goal stay inside their cards.
 - On a word's page the two forms of a word (polite and everyday) stand one above the other where the longer one would lose its last letters to a second line.
 - The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them. The button that says yes can be pressed once the question has stood still for half a second, so a double tap cannot press it.
