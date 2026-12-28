@@ -494,6 +494,13 @@ test('a long press on a button does not mark its words', () => {
   for (const text of ['body', '.gloss', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
 });
 
+test('the two forms of a word stand side by side only where their longest words fit', () => {
+  assert.equal(prop('.register', 'flex-wrap'), 'wrap');
+  assert.equal(prop('.reg-side', 'min-width'), null, 'a side is as wide as its longest word, or the row wraps');
+  assert.equal(prop('.reg-text b', 'word-break'), null, 'no letter is left alone in a second line');
+  assert.equal(prop('.reg-text b', 'overflow-wrap'), 'break-word', 'but a word longer than the card stays inside it');
+});
+
 test('the label above the next topic stays in one line', () => {
   // On the iPhone 始める (Start) stood in two lines, 始め and る: Safari gives a centred floating label only half
   // the width of a topic with a short name. Turkish has two words there (Devam et), which broke apart as well.

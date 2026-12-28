@@ -17,6 +17,8 @@ Egyptian, and a first, short English one) under `js/languages/<code>/`, built wi
 - **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
   "Browser checks": the same 31 parts on thirteen machines at once. Its last job, "Result", prints one line for each. The run is
   never red, so read the result, not the colour. Delete the branch afterwards.
+  With `chrome` in that branch's name the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
+  Playwright's own Chromium is 148, months older than what people's phones have. Run it again when GitHub's machines get 159.
 - Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
   later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
@@ -224,6 +226,23 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - `flex-shrink: 0` on a button in the reader's player bar overflows at 320 px with large text
   unless the row can wrap.
 - Two-glyph options (きゃ キャ) do not fit two columns on a narrow phone; use one column.
+- **The phones' question box speaks English only.** Capacitor writes OK and Cancel into `confirm()` on both phones, under a
+  question in any language. A question before something is lost goes through `askFirst()` in `js/components.js`; its second
+  button names the deed ("Delete", "Erase all data"). A test refuses `confirm(` and `prompt(` in `js/`.
+- **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
+  (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
+  page as well, and took it back to the top.
+- **Safari breaks lines in other places than Chrome,** so no browser check here sees it. On 28 December 2026 every single word
+  and short label was looked at on an iPhone (13,524 on 62 pages each, for readers of Japanese, Turkish, Ukrainian, Arabic and
+  English). Two stood in two lines there and not in Chrome: the label over the next topic on Learn (始める, *Devam et*) and the
+  second form of a word on its page (*Nasılsınız?* with large text). A floating label needs `white-space: nowrap`; Japanese
+  breaks between any two characters.
+- **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
+  `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
+  193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until
+  `xcrun simctl spawn <device> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false`.
+- **A new language of the interface** needs an `InfoPlist.strings` under `ios/App/App/<code>.lproj` and its lines in the Xcode
+  project (`tests/iphone-languages.test.js`), or the App Store does not list it and iOS asks for the microphone in English.
 - `overflow-wrap: anywhere` hides a squeeze: a tile too narrow for its longest word cuts it
   ("Phraseboo/k" on the 10-inch tablet, 5 December, after Inter made labels wider). Give the
   word room instead (fewer columns, the icon above, buttons under), and check with `npm run

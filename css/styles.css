@@ -1272,9 +1272,11 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .badge.reg-slang { background: color-mix(in srgb, var(--reg-slang) 18%, transparent); color: var(--reg-slang-ink); }
 .badge.reg-polite, .badge.reg-formal { background: color-mix(in srgb, var(--reg-proper) 16%, transparent); color: var(--reg-proper-ink); }
 .hero-en .badge { vertical-align: middle; font-size: var(--fs-2xs); }
-.register { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0 0 1rem; }
+/* The two forms stand side by side where each side's longest word fits, else one above the other. With large text on
+   an iPhone "Nasılsınız?" lost its last letter to a second line. */
+.register { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 1rem; }
 .register.compact { margin: .6rem 0 0; }
-.reg-side { border-radius: var(--r-md); padding: .6rem .75rem; min-width: 0; }
+.reg-side { flex: 1 1 9rem; border-radius: var(--r-md); padding: .6rem .75rem; }
 .reg-side.everyday { background: color-mix(in srgb, var(--reg-casual) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--reg-casual) 30%, var(--border)); }
 .reg-side.proper { background: color-mix(in srgb, var(--reg-proper) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--reg-proper) 28%, var(--border)); }
 .reg-side .kicker { margin-bottom: .2rem; font-size: var(--fs-2xs); }
@@ -1282,8 +1284,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .reg-text { display: flex; align-items: flex-start; gap: 2px; }
 .reg-text .icon-btn { margin: -.25rem 0 0 -.5rem; }
 .reg-text > span { display: flex; flex-direction: column; min-width: 0; padding-top: .35rem; }
-.reg-text b { font-size: var(--fs-md); word-break: break-word; }
-@media (max-width: 360px) { .register { grid-template-columns: 1fr; } }
+.reg-text b { font-size: var(--fs-md); overflow-wrap: break-word; }
+@media (max-width: 360px) { .reg-side { flex-basis: 100%; } }
 
 /* ---------- Topic sections & grammar ---------- */
 .cat-section .section-title { margin-bottom: .1rem; }
