@@ -52,14 +52,16 @@ jobs:
           node-version: 22
           cache: npm
       - name: Packages, browser and fonts
-        # A download that hangs is broken off after three minutes and tried again. On 28 December 2026 one of the thirteen
-        # machines stood here for more than ten minutes; the others needed half a minute.
+        # The step takes half a minute. On 28 December 2026 one of the thirteen machines needed more than ten minutes, twice:
+        # Azure's copy of Ubuntu's packages gave it 60 to 350 kB a second. A download is broken off after 100 seconds, and the
+        # next try goes to Ubuntu itself.
         run: |
           again() {
             for n in 1 2 3; do
-              timeout --kill-after=10 180 "$@" && return
+              timeout --kill-after=10 100 "$@" && return
               echo "try $n failed: $*"
               sudo pkill -x apt-get || true
+              sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt || true
               sleep 5
             done
             return 1
