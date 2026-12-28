@@ -241,3 +241,16 @@ All lessons, texts and grammar ship inside the app and work offline. On the devi
 
 Speech recognition may require a network connection and may send audio to Apple for transcription.
 ```
+
+## Version 1.1.1 (not in the stores)
+
+> **A draft.** 1.1.1 follows 1.1.0 and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
+
+### What's New in This Version (App Store) and release notes (Google Play)
+_202 / 500 characters_
+
+```
+When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
+
+Arabic: the small marks over tall letters are whole in every list.
+```

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Version 1.1.1.
+
+- When another of the five languages is chosen in the phone's own settings, the app asks at its next start, once, whether to follow. (iOS has such a setting for Verbuzo alone: Settings > Apps > Verbuzo > Language.)
+- Arabic: the marks over tall letters and the hamza are whole in every list. On an iPhone they were gone from the topic names on the path of Learn (النّاس والعائلة), on a computer with the font Noto Naskh Arabic from two rows on Home, and in the list of texts of the Arabic course their tops were cut (1.0.0 too).
+
 ## 1.1.0, sent to the App Store and Google Play - 2026-12-28
 
 iPhone and iPad build 8 and Android build 694, both from 574ec361. Waiting for the stores' approval.
@@ -40,7 +45,6 @@ iPhone and iPad build 8 and Android build 694, both from 574ec361. Waiting for t
 - The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them. The button that says yes can be pressed once the question has stood still for half a second, so a double tap cannot press it.
 - Learn > Grammar, and repeating, filling the gaps and role-play in Read & Listen, say too that they are in English for now.
 - iPhone and iPad: the app tells iOS that it speaks five languages, so the App Store can list them, and the questions for the microphone and for speech recognition are asked in them.
-- When another of the five languages is chosen in the phone's own settings, the app asks at its next start, once, whether to follow. (iOS has such a setting for Verbuzo alone: Settings > Apps > Verbuzo > Language.)
 - Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, the label over the next topic on Learn stays in one line on the iPhone, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27

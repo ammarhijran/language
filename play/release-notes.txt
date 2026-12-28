@@ -1,7 +1,5 @@
 <en-US>
-Learn English, Turkish, Ukrainian, Japanese or Arabic from any of the other four. Buttons and screens, every word's meaning and the example sentences are now in the language you read. Grammar lessons, texts, and notes on sounds and usage are in English for now.
+When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
 
-English is new: a first, short course of 344 words and phrases, 16 grammar lessons and nine readings.
-
-Do you sync two devices or restore a backup? Update Verbuzo on both first.
+Arabic: the small marks over tall letters are whole in every list.
 </en-US>
