@@ -9,8 +9,34 @@
 - English is a first, short course: 344 words and phrases in 27 topics, 16 grammar lessons and nine readings.
 - Example sentences are in the language you speak too: 11,550 sentences, each translated from the course's own sentence, so that a polite sentence stays polite.
 - Grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage are still in English. Each says so in one line.
-- Sync and backup: both devices need this version. Version 1.0.0 refuses a backup that holds the English course.
+- Sync and backup: both devices need this version. Version 1.0.0 refuses a backup whose chosen course is English, and it takes English words from a code or another backup without showing them.
+- Learn > Grammar offers the mixed review again once two lessons are done. The page it stood on had lost its link.
+- "Add it to My words" under an empty search fills in a word only when its letters are the course's own.
+- Backup and word list files carry the name Verbuzo. Older files still open, and Erase all data still finds them.
 - Read in Ukrainian, a long word no longer breaks in two on Practice and in link cards.
+- Example words on Speak > Sounds are explained in the language you speak where the course has them.
+- iPhone and iPad: tapping a field no longer enlarges the page. After a tap into the field for a sync code it stayed a tenth larger, with its right edge off the screen, until the phone was turned.
+- Sync: the hint for the other device names Me, where the page is, instead of Settings.
+- Sentences and Dictation over the whole course ask only from your own language. Until now more than half of these rounds held a sentence from a grammar lesson, with its meaning in English. Those stay with their lesson, where each card says that it is in English for now.
+- Reading in English on a phone set to another language: dates and weekdays are in English too.
+- Search finds the daily reminder in the two apps.
+- iPhone: "Back to Verbuzo" on the support and the privacy page can be tapped. It stood under the clock, where iOS keeps every touch for itself, so the only way back was to close the app (1.0.0 too). On both pages it now stays in view while you read.
+- Back opens a list where you left it, at the topic or word you had opened. Until now a long list began again at its top.
+- The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
+- With large text, chosen in the app or in Android's own settings, the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
+- The app notices a new day. Left open in the evening, Home still said "Daily goal met" the next morning, until another screen was opened (1.0.0 too). What says "today" is drawn again at midnight and when the app comes back to the front. A round that is running goes on, and each answer counts for the day on which it is given.
+- A quick second touch no longer presses what has just come up under the finger. On flashcards a double tap on "Show answer" rated the word before its answer could be read, in a lesson a double tap on "Next word" skipped a word, and Settings opened and closed again (1.0.0 too).
+- Several rewards at once on a turned phone, or on a small one with extra-large text: the window scrolls, and with one reward its buttons are in view. They lay below the screen, and an iPhone had to be turned back to get on (1.0.0 too).
+- When a round opens, its button stands at the bottom of the screen at once. For half a second it stood under the first card and then jumped (1.0.0 too).
+- Role-play goes on where the phone has no voice for the course, and says so once: the other lines stay long enough to be read. Until now it stopped at the first of them.
+- A long press on a button no longer marks its words.
+- Phrasebook, big letters on a turned phone: the whole phrase is in view. The first line of most Arabic, many Japanese and some Turkish and Ukrainian entries stood above the edge of the screen, where nobody could get to it (1.0.0 too). The letters take the size that fits, the reading and the meaning are smaller, and the phrase keeps clear of an iPhone's camera.
+- iPhone: the time of the daily reminder and the date of a personal goal stay inside their cards.
+- On a word's page the two forms of a word (polite and everyday) stand one above the other where the longer one would lose its last letters to a second line.
+- The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them. The button that says yes can be pressed once the question has stood still for half a second, so a double tap cannot press it.
+- Learn > Grammar, and repeating, filling the gaps and role-play in Read & Listen, say too that they are in English for now.
+- iPhone and iPad: the app tells iOS that it speaks five languages, so the App Store can list them, and the questions for the microphone and for speech recognition are asked in them.
+- Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, the label over the next topic on Learn stays in one line on the iPhone, and the message after "Copy the list" gives the button that takes the list its right name.
 
 ## 1.0.0 in the App Store and on Google Play - 2026-12-27
 
@@ -120,7 +146,7 @@ The first public version: iPhone and iPad build 7 (63fb31c) and Android build 51
 - **Search → My words:** when a search finds no word, “Add it to My words” is one tap away - with the word filled in when you typed it in the language’s own script.
 - **Go on by itself after a right answer** (Settings → Lessons; off by default): in multiple-choice questions, a right answer moves on to the next question once the word has been said - one tap a question instead of two. A wrong answer always waits for you.
 - **Review ahead** (the Review screen, when nothing is due): the words that come up by the end of tomorrow can be reviewed today - for the evening before a day without time. They are scheduled from today, like any review.
-- **Copy My words** (My words → “Copy the list”): all your own words as text, one a line - word, meaning, reading, note. It pastes into a spreadsheet as columns, and into “Paste a list” on another device as the same words.
+- **Copy My words** (My words → “Copy the list”): all your own words as text, one a line - word, meaning, reading, note. It pastes into a spreadsheet as columns, and into “Add several at once” on another device as the same words.
 - **Sleep timer** (Read & Listen, in a text’s player bar): ⏱ 10, 20, 30 or 60 minutes - when the time is up, playing stops, and Keep playing does not go on to the next text. The timer carries on from text to text and shows the minutes left.
 - **Speed in the reader** (Read & Listen, in a text’s player bar): the voice’s speed can be changed while listening - 0.6× to 1.1× - and the next line is read with it. It is the same speaking speed as in Settings → Audio.
 - **Two more word-list filters** (Progress → Word list): “Missed before”, the words you have got wrong in reviews with the most-missed first, and “With a note of mine”.

@@ -3,6 +3,7 @@ import { tx } from '../moreLabels.js';
 // al- said before this letter, or does the letter take its place? A rule with
 // no exceptions - fourteen sun letters, the rest moon letters - and one that
 // decides how every word with the article is pronounced.
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
 
@@ -81,7 +82,7 @@ export default function sunQuiz(ctx) {
     const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const buttons = order.map((kind, k) => h('button', { type: 'button', class: 'option', onclick: () => pick(k) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
-      h('span', { class: 'option-label' }, h('b', null, said[kind]), h('small', null, tx(kind === 'sun' ? 'the l is not said' : 'the l is said')))));
+      h('span', { class: 'option-label' }, h('b', IN_ENGLISH, said[kind]), h('small', null, tx(kind === 'sun' ? 'the l is not said' : 'the l is said')))));
     pick = (k) => {
       if (answered || !order[k]) return;
       answered = true;
@@ -99,7 +100,7 @@ export default function sunQuiz(ctx) {
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
           h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite:')),
-          h('p', { class: 'letter-answer' }, h('b', { lang: lang.code }, q.glyph), ' ', q.name, ' - ', tx(q.sun ? 'a sun letter' : 'a moon letter')),
+          h('p', { class: 'letter-answer' }, h('b', { lang: lang.code }, q.glyph), ' ', h('span', IN_ENGLISH, q.name), ' - ', tx(q.sun ? 'a sun letter' : 'a moon letter')),
           q.entry ? h('div', { class: 'letter-quiz-ex' }, playButton(ctx, q.entry),
             h('span', null, h('b', { lang: lang.code }, q.entry.tr), ' ', h('span', { class: 'reading' }, q.entry.tl), ' ', h('span', { class: 'muted' }, q.entry.en))) : null,
           h('p', { class: 'small' }, q.sun
@@ -137,7 +138,7 @@ export default function sunQuiz(ctx) {
         h('p', { class: 'big-number' }, `${right}/${qs.length}`),
         unique.length
           ? [h('p', { class: 'muted' }, tx('Worth another look:')),
-            h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, h('b', { lang: lang.code }, x.glyph), ' ', x.name, ` · ${tx(x.sun ? 'sun ## the kind of Arabic letter, after its name' : 'moon ## the kind of Arabic letter, after its name')}`))))]
+            h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, h('b', { lang: lang.code }, x.glyph), ' ', h('span', IN_ENGLISH, x.name), ` · ${tx(x.sun ? 'sun ## the kind of Arabic letter, after its name' : 'moon ## the kind of Arabic letter, after its name')}`))))]
           : h('p', { class: 'muted' }, tx('Every one right.')),
         h('p', { class: 'hint' }, tx('The sun letters are the ones made with the tip or blade of the tongue - t, d, s, z, r, l, n and their neighbours - the same place as the l they replace.')),
         h('div', { class: 'actions stack' },

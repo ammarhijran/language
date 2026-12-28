@@ -4,6 +4,7 @@ import { tx, T } from '../moreLabels.js';
 // vowel and after an apostrophe; after a consonant they are the vowel alone
 // and make that consonant soft. Where the letter stands decides it - a rule
 // without exceptions - and the questions are the course's own words.
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
 
@@ -63,7 +64,7 @@ export default function iotated(ctx) {
     const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const buttons = order.map((isTwo, k) => h('button', { type: 'button', class: 'option', onclick: () => pick(k) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
-      h('span', { class: 'option-label' }, h('b', null, isTwo ? `“${two}”` : `“${one}”`), h('small', null, isTwo ? tx('two sounds: y + vowel') : tx('the vowel alone, after a soft consonant')))));
+      h('span', { class: 'option-label' }, h('b', IN_ENGLISH, isTwo ? `“${two}”` : `“${one}”`), h('small', null, isTwo ? tx('two sounds: y + vowel') : tx('the vowel alone, after a soft consonant')))));
     pick = (k) => {
       if (answered || order[k] === undefined) return;
       answered = true;

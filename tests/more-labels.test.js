@@ -47,6 +47,20 @@ test('dates follow the learner’s language, and Arabic keeps Western digits', (
   assert.doesNotMatch(date, /[\u0660-\u0669]/);
 });
 
+test('who reads English gets English dates, also on a phone set to another language', () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const phone = (language) => Object.defineProperty(globalThis, 'navigator', { value: { language }, configurable: true, writable: true });
+  try {
+    for (const [language, locale] of [['ar', 'en'], ['tr-TR', 'en'], ['uk', 'en'], ['en-GB', undefined], ['en', undefined]]) {
+      phone(language);
+      assert.equal(dateLocale('en'), locale, language);
+      assert.equal(dateLocale('uk'), 'uk', language);
+    }
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator;
+  }
+});
+
 test('a course is named in the learner’s language', () => {
   const turkish = { code: 'tr', name: 'Turkish' };
   assert.equal(courseName(turkish, 'en'), 'Turkish');
@@ -78,6 +92,34 @@ test('each language file keeps the placeholders of its key, uses plain hyphens a
       assert.doesNotMatch(text, /[\u2013\u2014]/, `${from}: a dash in “${key}”`);
     }
   }
+});
+
+// Quoted in a text, but words of a lesson and not the name of a button.
+const NOT_BUTTONS = new Set(['not', 'the', 'The', 'I …', 'In / at', 'in / at / on it', 'Is it a …?', 'to, towards', '=', ';']);
+
+test('a button that a text names is called so on the button itself, in every language', async () => {
+  // Until December 2026 "Copy the list" sent people to “Paste a list”, and the button said “Add several at once”.
+  const older = ['labels', 'readingLabels', 'shelfLabels'].flatMap((file) =>
+    [...readFileSync(new URL(`../js/${file}.js`, import.meta.url), 'utf8').matchAll(/^ {2}(?:'([^']+)'|(\w+)):/gm)].map((m) => m[1] || m[2]));
+  const keys = [...new Set([...keysInCode().keys(), ...(await keysInData()).keys(), ...older])];
+  const bare = (text) => text.replace(/^[^\p{L}\p{N}“]+/u, ''); // without the picture in front
+  let compared = 0;
+  for (const key of keys) {
+    for (const [, name] of key.matchAll(/“([^”{}]+)”/g)) {
+      if (NOT_BUTTONS.has(name)) continue;
+      const button = keys.find((k) => bare(k) === name) || keys.find((k) => bare(k).startsWith(name));
+      assert.ok(button, `no button or page is called “${name}”: ${key}`);
+      for (const from of MORE_LANGUAGES) {
+        useLabels(from); // the texts of the reader go by the language in use
+        const named = [...translationOf(key, from, tables[from]).matchAll(/[“«「]([^”»」]+)[”»」]/g)].map((m) => m[1].toLowerCase());
+        const label = translationOf(button, from, tables[from]).toLowerCase();
+        assert.ok(named.some((n) => label.includes(n)), `${from}: the text says ${named.join(', ')}, the button ${label}`);
+        compared++;
+      }
+    }
+  }
+  useLabels('en');
+  assert.ok(compared >= 40, `only ${compared} compared`);
 });
 
 test('no language file holds a text the app never asks for', async () => {

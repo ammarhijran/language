@@ -3,7 +3,7 @@ import { tx } from './moreLabels.js';
 // while it runs, body.in-session hides the app's top bar and tab bar and the
 // session head (✕, progress, XP) stays at the top (css/session.css). The bars
 // come back on the summary, and whenever the screen goes away (✕, back, a link).
-import { countOf } from './labels.js';
+import { countOf, percent } from './labels.js';
 import { h, icon, set, motionOff, dialogKey } from './ui.js';
 import { sfx } from './sfx.js';
 import { EXERCISES } from './exercises.js';
@@ -267,7 +267,7 @@ export function roundResult({ xp, right, total, bestCombo }) {
     h('p', { class: 'round-title' }, title),
     h('div', { class: 'round-tiles' },
       h('div', { class: 'round-tile xp' }, xpNum, h('span', null, 'XP')),
-      h('div', { class: 'round-tile acc' }, h('b', null, `${total ? Math.round((right / total) * 100) : 0}%`), h('span', null, tx('{0}/{1} right first time', right, total))),
+      h('div', { class: 'round-tile acc' }, h('b', null, percent(total ? Math.round((right / total) * 100) : 0)), h('span', null, tx('{0}/{1} right first time', right, total))),
       bestCombo >= 3 ? h('div', { class: 'round-tile combo' }, h('b', null, `🔥 ${bestCombo}`), h('span', null, tx('best combo'))) : null));
   countUp(xpNum, xp);
   return card;

@@ -2,6 +2,7 @@
 import { isDue, status, startOfDay } from './srs.js';
 import { recognitionSupported } from './speech.js';
 import { phraseSentence } from './sentences.js';
+import { dateLocale } from './moreLabels.js';
 
 export function dueWords(ctx, now = Date.now()) {
   const { lang, store } = ctx;
@@ -370,8 +371,8 @@ export function nextReviews(lang, cards, now = Date.now()) {
   }
   const days = Math.round((from - startOfDay(now)) / 86400000);
   const when = days <= 0 ? 'later today' : days === 1 ? 'tomorrow'
-    : days < 7 ? `on ${new Date(from).toLocaleDateString(undefined, { weekday: 'long' })}`
-      : `on ${new Date(from).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`;
+    : days < 7 ? `on ${new Date(from).toLocaleDateString(dateLocale('en'), { weekday: 'long' })}`
+      : `on ${new Date(from).toLocaleDateString(dateLocale('en'), { weekday: 'long', month: 'short', day: 'numeric' })}`;
   return { n, days, text: `${n} word${n === 1 ? '' : 's'} ${when}` };
 }
 

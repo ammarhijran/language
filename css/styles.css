@@ -132,6 +132,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* A long press on a button is a slow tap: it must not mark the button's words, as a phone does with text. */
+.btn, .pill, .chip, .link-btn, .option, .tile, .seg a, .tabbar a, .topbar a { -webkit-user-select: none; user-select: none; }
 /* Settings → Text size: everything is sized in rem, so the whole app scales. */
 html[data-text-size="l"] { font-size: 112.5%; }
 html[data-text-size="xl"] { font-size: 125%; }
@@ -231,11 +233,16 @@ button, a[href], summary, label, input, select, textarea { touch-action: manipul
   color: var(--text); text-decoration: none;
 }
 .lang-pill:hover { box-shadow: inset 0 0 0 1px var(--action); }
-/* A long language name with large text on a narrow phone (Українська at 320px):
-   the name is cut with an ellipsis instead of pushing Search off the screen. */
-.topbar .brand, .topbar .top-search, .topbar .top-settings { flex: none; }
+/* Search and Settings keep their size. When the bar is too tight for the course's name (Українська with large
+   text), the app's own name goes first and leaves its mark: it moves into a second line that is not shown. Only
+   then is the course's name cut, with an ellipsis, instead of pushing Search off the screen. (The number is that
+   large because a hundredth of a pixel taken from the course's name is enough for the ellipsis.) */
+.topbar .top-search, .topbar .top-settings { flex: none; }
+.topbar .brand { flex: 0 100000 auto; min-width: 28px; height: var(--tap); flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
+.topbar .brand img { margin-block: calc((var(--tap) - 28px) / 2); }
 /* On a narrow phone the brand keeps its mark and drops its name, to leave room for Search and Settings. */
 @media (max-width: 400px) { .topbar .brand-name { display: none; } }
+@media (max-width: 340px) { .topbar { gap: var(--sp-2); } }
 .lang-pill { min-width: 0; }
 .lang-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .language-picker {
@@ -371,7 +378,8 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
 .actions.split > * { flex: 1; }
 .actions.sticky {
   position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
-  padding-top: .5rem; background: linear-gradient(transparent, var(--bg) 40%);
+  /* Solid from where the button begins: a button that is off lets through what lies under it. */
+  padding-top: .5rem; background: linear-gradient(transparent, var(--bg) .5rem);
 }
 .button-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 
@@ -414,6 +422,9 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
   min-height: var(--tap); padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface); width: 100%;
 }
+/* An iPhone gives a date or a time field with its own look a box of its own: as wide as the card, plus the padding.
+   It ran 29 px over the card's edge. Without that look the field keeps its width and still opens the phone's wheel. */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; }
 /* The browser's default placeholder grey is only ~3.7:1 on the dark surfaces
    (and ~4:1 on the sync code box in light mode); --muted keeps AA in both themes. */
 ::placeholder { color: var(--muted); opacity: 1; }
@@ -850,13 +861,16 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .pill.selected { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .pill:disabled { opacity: .45; cursor: not-allowed; }
 
+/* "Skip this letter", when a word would not play: under the sentence, not in it */
+.leave-question { display: flex; width: max-content; max-width: 100%; margin: var(--sp-2) auto 0; }
+
 /* Pronunciation lab */
 .tabs {
   display: flex; gap: var(--sp-1); padding: var(--sp-1); background: var(--surface-2); border-radius: var(--r-md);
   overflow-x: auto; scrollbar-width: none;
 }
 .tabs a {
-  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: var(--tap);
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .35em; min-height: var(--tap);
   white-space: nowrap; text-align: center; padding: 0 var(--sp-2); border-radius: var(--r-sm);
   color: var(--muted); text-decoration: none; font-weight: 600; font-size: var(--fs-sm);
 }
@@ -1197,6 +1211,8 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .celebrate {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
   background: rgb(20 16 12 / 55%); backdrop-filter: blur(3px); animation: fade .2s ease;
+  /* Several rewards at once are taller than a turned phone, and the window stays until its button is pressed. */
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .celebrate.leaving { opacity: 0; transition: opacity .18s; }
 .celebrate-card {
@@ -1230,6 +1246,16 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .celebrate-more li > span:first-child { font-size: var(--fs-xl); }
 .celebrate-more li > span:last-child { display: flex; flex-direction: column; line-height: 1.25; }
 .celebrate-more small { color: var(--muted); font-size: var(--fs-2xs); }
+/* On a turned phone the window is lower and wider, so that its buttons are in view. */
+@media (max-height: 480px) {
+  .celebrate { padding: 8px 16px; }
+  .celebrate-card { width: min(580px, 100%); padding: .7rem 1.2rem .9rem; }
+  .celebrate-emoji { font-size: var(--fs-3xl); margin-bottom: 0; }
+  .celebrate .actions { margin-top: .5rem; }
+  .celebrate .actions.stack { flex-flow: row-reverse nowrap; }
+  .celebrate .actions.stack > .btn { flex: 1 1 0; min-width: 0; }
+  .celebrate-more { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .5rem; max-height: none; }
+}
 
 @media (max-width: 400px) {
   .session-head { gap: var(--sp-2); }
@@ -1262,9 +1288,11 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .badge.reg-slang { background: color-mix(in srgb, var(--reg-slang) 18%, transparent); color: var(--reg-slang-ink); }
 .badge.reg-polite, .badge.reg-formal { background: color-mix(in srgb, var(--reg-proper) 16%, transparent); color: var(--reg-proper-ink); }
 .hero-en .badge { vertical-align: middle; font-size: var(--fs-2xs); }
-.register { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0 0 1rem; }
+/* The two forms stand side by side where each side's longest word fits, else one above the other. With large text on
+   an iPhone "Nasılsınız?" lost its last letter to a second line. */
+.register { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 1rem; }
 .register.compact { margin: .6rem 0 0; }
-.reg-side { border-radius: var(--r-md); padding: .6rem .75rem; min-width: 0; }
+.reg-side { flex: 1 1 9rem; border-radius: var(--r-md); padding: .6rem .75rem; }
 .reg-side.everyday { background: color-mix(in srgb, var(--reg-casual) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--reg-casual) 30%, var(--border)); }
 .reg-side.proper { background: color-mix(in srgb, var(--reg-proper) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--reg-proper) 28%, var(--border)); }
 .reg-side .kicker { margin-bottom: .2rem; font-size: var(--fs-2xs); }
@@ -1272,15 +1300,12 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .reg-text { display: flex; align-items: flex-start; gap: 2px; }
 .reg-text .icon-btn { margin: -.25rem 0 0 -.5rem; }
 .reg-text > span { display: flex; flex-direction: column; min-width: 0; padding-top: .35rem; }
-.reg-text b { font-size: var(--fs-md); word-break: break-word; }
-@media (max-width: 360px) { .register { grid-template-columns: 1fr; } }
+.reg-text b { font-size: var(--fs-md); overflow-wrap: break-word; }
+@media (max-width: 360px) { .reg-side { flex-basis: 100%; } }
 
 /* ---------- Topic sections & grammar ---------- */
 .cat-section .section-title { margin-bottom: .1rem; }
 .cat-section .hint { margin: 0 0 .6rem; }
-.grammar-link { margin-top: 1rem; }
-.grammar-link > span:nth-child(2) { flex: 1; }
-.grammar-icon { font-size: var(--fs-2xl); }
 .grammar-list { display: grid; gap: var(--sp-2); }
 .grammar-card {
   display: flex; align-items: center; gap: var(--sp-4); padding: .8rem .9rem; border-radius: var(--r-lg);
@@ -1533,8 +1558,9 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 /* The rings' value can be animated once the browser knows it is a number. */
 @property --pct { syntax: '<number>'; inherits: false; initial-value: 0; }
 
-/* A new screen: each block a moment after the one above it (sessions have their own). */
-.view.enter:not(.session) > * { animation: enter-up var(--time-move) var(--move-ease) backwards; }
+/* A new screen: each block a moment after the one above it. A round has its own way in, without a transform: its sheet
+   is docked to the screen, and a transform above it docks it to the card for as long as it runs. */
+.view.enter > :not(.session) { animation: enter-up var(--time-move) var(--move-ease) backwards; }
 .view.enter:not(.session) > :nth-child(2) { animation-delay: .04s; }
 .view.enter:not(.session) > :nth-child(3) { animation-delay: .08s; }
 .view.enter:not(.session) > :nth-child(4) { animation-delay: .12s; }
@@ -1645,7 +1671,7 @@ html.panel-open { overflow: hidden; }
   position: absolute; inset-block: 0; inset-inline-end: 0; width: min(420px, 88vw);
   display: flex; flex-direction: column; background: var(--bg); color: var(--text);
   border-inline-start: 1px solid var(--border); box-shadow: -12px 0 40px rgb(20 16 12 / 22%);
-  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; /* right: the camera hole of a turned phone */
   animation: panel-in var(--time-move) var(--ease-calm); /* fixed to an edge: a bounce would lift it off */
 }
 .panel-head {
@@ -1659,7 +1685,7 @@ html.panel-open { overflow: hidden; }
 .panel-wrap.leaving .panel-backdrop { animation: fade .22s ease reverse forwards; }
 @keyframes panel-in { from { transform: translateX(100%); } }
 @keyframes panel-out { to { transform: translateX(100%); } }
-[dir="rtl"] .panel { box-shadow: 12px 0 40px rgb(20 16 12 / 22%); }
+[dir="rtl"] .panel { box-shadow: 12px 0 40px rgb(20 16 12 / 22%); padding-right: 0; padding-left: env(safe-area-inset-left); }
 @keyframes panel-in-rtl { from { transform: translateX(-100%); } }
 @keyframes panel-out-rtl { to { transform: translateX(-100%); } }
 [dir="rtl"] .panel { animation-name: panel-in-rtl; }
@@ -1786,7 +1812,7 @@ html[data-motion="off"] .chest .spark { display: none; }
 .path-step.current .path-node { animation: node-pulse 2s ease-in-out infinite; }
 @keyframes node-pulse { 0%, 100% { box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #000 20%), 0 0 0 0 color-mix(in srgb, var(--action) 40%, transparent); } 50% { box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #000 20%), 0 0 0 12px transparent; } }
 .path-bubble {
-  position: absolute; top: 4px; z-index: 1; padding: 2px 10px; border-radius: var(--r-pill);
+  position: absolute; top: 4px; z-index: 1; padding: 2px 10px; border-radius: var(--r-pill); white-space: nowrap;
   background: var(--action); color: var(--action-ink); font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   animation: bubble-bob 1.6s ease-in-out infinite;
 }

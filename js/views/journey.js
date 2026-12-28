@@ -4,6 +4,7 @@ import { meta } from '../languages/index.js';
 import { GOALS, welcomeLabels } from './welcome.js';
 import { bottomSheet } from '../components.js';
 import { tx, fill, courseName, dateLocale } from '../moreLabels.js';
+import { percent } from '../labels.js';
 
 const fmtDate = (d) => d.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
 
@@ -61,7 +62,7 @@ function personalGoalCard(ctx) {
         type: 'button', class: `pill${n === words ? ' selected' : ''}`,
         onclick: (e) => { words = n; pills.forEach((b) => b.classList.toggle('selected', b === e.currentTarget)); },
       }, n === total ? tx('All {0}', n) : String(n)));
-      const by = h('input', { type: 'date', class: 'select', value: p.goal?.by || '', min: new Date().toISOString().slice(0, 10), 'aria-label': tx('Target date (optional)') });
+      const by = h('input', { type: 'date', class: 'select', value: p.goal?.by || '', min: ctx.store.dayKey(), 'aria-label': tx('Target date (optional)') });
       set(wrap,
         heading(),
         h('p', { class: 'hint' }, tx('How many {0} words do you want to know? You’ve learned {1} so far.', courseName(lang), p.learned)),
@@ -175,7 +176,7 @@ function stats(ctx) {
   return h('section', null,
     h('h2', { class: 'section-title' }, tx('Lifetime')),
     h('div', { class: 'stat-row' },
-      row(tx('best streak'), m.streak), row(tx('best combo'), m.bestCombo), row(tx('accuracy'), `${acc}%`),
+      row(tx('best streak'), m.streak), row(tx('best combo'), m.bestCombo), row(tx('accuracy'), percent(acc)),
       row(tx('words learned'), m.words), row(tx('goals met'), m.goalsMet), row(tx('challenges'), m.challenges)));
 }
 

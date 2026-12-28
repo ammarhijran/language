@@ -58,6 +58,8 @@ test('English pronunciation and sound drills account for stress and silent lette
     const analysis = en.analyze(word);
     assert.ok(analysis.ipa && !analysis.ipa.includes('?'), word.tr);
     assert.ok(analysis.respell, word.tr);
+    // Seen on a phone in December 2026: "good night" was "gud neyet", and so were 53 of the 344 entries.
+    assert.doesNotMatch(analysis.respell, /eye/i, `${word.tr}: ${analysis.respell}`);
     assert.equal(analysis.chipsSpeakable, false);
   }
 });

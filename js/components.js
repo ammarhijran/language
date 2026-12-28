@@ -1,6 +1,6 @@
 import { tx, fill, courseName } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
-import { label as uiText, speakerAttrs, IN_ENGLISH, countOf } from './labels.js';
+import { label as uiText, speakerAttrs, IN_ENGLISH, countOf, percent } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
@@ -224,6 +224,7 @@ export function sayLater(ctx, target, ms = 300) {
 /** A listening question needs a completed word before either a tap or a shortcut can answer it. */
 export function quizAudio(ctx, target, buttons, prompt, leave, delay = 0) {
   const question = prompt.textContent;
+  leave.classList.add('leave-question'); // on a line of its own under the sentence
   let attempt = 0, timer;
   let ready = false, answered = false, closed = false;
 
@@ -329,7 +330,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     if (disposed) return;
     if (session) { session.stop(); return; }
     mic.classList.add('live');
-    mic.setAttribute('aria-label', 'Stop listening');
+    mic.setAttribute('aria-label', tx('Stop listening'));
     status.textContent = speech.manualStop() ? tx('Listening… tap the mic again when you’re done') : tx('Listening… speak now');
     session = speech.listenFor(lang, word, { maxMs });
     const res = await session.result;
@@ -337,7 +338,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     // The card or screen went away while listening: don't score or reward the old word.
     if (disposed) return;
     mic.classList.remove('live');
-    mic.setAttribute('aria-label', 'Speak now');
+    mic.setAttribute('aria-label', tx('Speak now'));
     if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
       if (!mic.disabled) status.textContent = speech.recognitionError(res.error) || tx('Something went wrong ({0}).', res.error);
@@ -369,7 +370,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     result.className = `speak-result ${fb.cls}`;
     set(result, 
       h('div', { class: 'score-row' },
-        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, `${pct}%`)),
+        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, percent(pct))),
         h('div', null,
           h('p', { class: 'score-title' }, praiseLine(lang, fb.title)),
           h('p', { class: 'heard' }, fill(tx('Heard: “{0}”'), h('bdi', { lang: lang.code }, scored.raw || '…'))),
@@ -606,17 +607,6 @@ export function categorySections(ctx, { headingTag = 'h2' } = {}) {
   });
 }
 
-/** Link card to the grammar guide. */
-export function grammarLink(ctx) {
-  const lessons = ctx.lang.grammar || [];
-  if (!lessons.length) return null;
-  const done = lessons.filter((l) => ctx.game?.grammarBest(ctx.lang.code, l.id) != null).length;
-  return h('a', { class: 'quick-link grammar-link', href: '#/grammar' },
-    h('span', { class: 'grammar-icon', 'aria-hidden': 'true' }, '📖'),
-    h('span', null, h('b', null, tr('{0} grammar', courseName(ctx.lang))),
-      h('small', null, done ? tx('{0} short lessons with quizzes · {1} done', lessons.length, done) : tx('{0} short lessons with quizzes', lessons.length))),
-    icon('arrow'));
-}
 
 // ---------- Navigation: icons, device preferences, back links ----------
 
@@ -631,9 +621,9 @@ const GLYPHS = {
 };
 
 /** An icon from GLYPHS (or, by name, from the shared set in ui.js). */
-export function glyph(name, size = 20) {
+export function glyph(name, size = 20, flips = false) { // flips: turned round on a screen that runs from right to left
   if (!GLYPHS[name]) return icon(name, size);
-  const span = h('span', { class: 'icon', 'aria-hidden': 'true' });
+  const span = h('span', { class: flips ? 'icon flips' : 'icon', 'aria-hidden': 'true' });
   span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</svg>`;
   return span;
 }
@@ -713,6 +703,60 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
   const first = sheet.querySelector('.sheet-focus') || sheet.querySelector('button:not(.sheet-close), a[href]') || sheet.querySelector('button');
   first?.focus({ preventScroll: true });
   return close;
+}
+
+/** The card of a question stands still this long before its "yes" can be pressed. */
+export const ASK_STILL_MS = 500;
+
+/**
+ * A question before something that cannot be taken back, in the app's own words and look. The question box
+ * of the two apps (window.confirm) always has the English buttons OK and Cancel, whatever language the app and
+ * the phone are in. Resolves to true only for the button `yes`. Escape, Android's Back, a touch beside the
+ * card and leaving the screen mean no.
+ *
+ * `yes` can stand exactly where the button was that opened the question, so the second tap of a double tap would
+ * press it. It is off until the card has come to rest and nobody has touched the screen for half a second. The same
+ * goes for the touch beside the card, or a double tap would close the question before it is read. Cancel works at once.
+ */
+export function askFirst(ctx, question, yes, { danger = false } = {}) {
+  return new Promise((resolve) => {
+    const opener = document.activeElement;
+    let still;
+    const waitForCalm = () => {
+      clearTimeout(still);
+      still = setTimeout(() => { go.disabled = false; }, ASK_STILL_MS);
+    };
+    const answer = (said) => {
+      if (!box.isConnected) return;
+      clearTimeout(still);
+      document.removeEventListener('keydown', onKey, true);
+      box.remove();
+      if (opener?.isConnected) opener.focus?.({ preventScroll: true });
+      resolve(said);
+    };
+    const stay = h('button', { type: 'button', class: 'btn wide', id: 'ask-no', onclick: () => answer(false) }, tx('Cancel'));
+    const go = h('button', { type: 'button', class: `btn ${danger ? 'danger' : 'primary'} wide`, id: 'ask-yes', disabled: true, onclick: () => { if (!go.disabled) answer(true); } }, yes);
+    const card = h('div', { class: 'session-confirm-card' },
+      h('p', { id: 'ask-question', class: 'session-confirm-q' }, question),
+      h('div', { class: 'actions split' }, stay, go));
+    const box = h('div', {
+      class: 'session-confirm ask-first', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ask-question',
+      onclick: (e) => { if (e.target === box && !go.disabled) answer(false); },
+      onpointerdown: () => { if (go.disabled) waitForCalm(); },
+    }, card);
+    const onKey = (e) => {
+      if (!dialogKey(e, box)) return;
+      e.stopPropagation(); // the screen's own shortcuts stay off while the question is open
+      if (e.key === 'Escape') { e.preventDefault(); answer(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === stay ? go : stay).focus(); }
+    };
+    document.body.append(box);
+    document.addEventListener('keydown', onKey, true);
+    ctx.onCleanup?.(() => answer(false));
+    stay.focus({ preventScroll: true });
+    // The card slides up, except for someone who wants less motion.
+    Promise.allSettled((card.getAnimations?.() ?? []).map((a) => a.finished)).then(() => { if (box.isConnected) waitForCalm(); });
+  });
 }
 
 // ---------- Topic tiles ----------
@@ -907,6 +951,9 @@ const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Ma
  * to show the phone to someone (a waiter, a taxi driver). Arrow keys, swipes
  * and the arrow buttons step through `words`; ⇄ shows the other-register
  * form; Escape, the close button or Android back closes it.
+ *
+ * A turned phone is low. The letters shrink there until the whole phrase is in view, to two fifths at the most: what is
+ * still too tall scrolls.
  */
 export function showMode(ctx, words, start = 0) {
   const { lang } = ctx;
@@ -914,16 +961,26 @@ export function showMode(ctx, words, start = 0) {
   const opener = document.activeElement;
   let i = Math.max(0, Math.min(start, words.length - 1));
   let flipped = false;
-  const box = h('div', { class: 'show-mode', lang: lang.from, role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
+  const box = h('div', { class: 'show-mode', ...speakerAttrs(lang.from), role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
+
+  const fit = () => {
+    const body = box.querySelector('.show-body');
+    for (let size = 1; ; size -= 0.05) {
+      body.style.setProperty('--fit', size.toFixed(2));
+      if (size < 0.42 || body.scrollHeight <= body.clientHeight + 1) return;
+    }
+  };
 
   function close() {
     if (!box.isConnected) return;
     box.remove();
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', fit);
     document.body.classList.remove('showing');
     ctx.speech?.cancelSpeech?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
+  const ahead = speakerAttrs(lang.from).dir === 'rtl' ? -1 : 1; // the next one lies to the left for who reads Arabic
   const step = (d) => {
     if (words.length < 2) return;
     i = (i + d + words.length) % words.length;
@@ -959,15 +1016,16 @@ export function showMode(ctx, words, start = 0) {
           title: tr('Show the other way to say it'), onclick: () => { flipped = !flipped; paint(); },
         }, glyph('swap', 16), otherLabel) : null),
       h('div', { class: 'show-actions' },
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28)) : null,
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28, true)) : null,
         h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), tr('Play')),
         h('button', { type: 'button', class: 'btn show-slow', 'aria-label': tr('Play slowly'), title: tr('Play slowly'), onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28)) : null));
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28, true)) : null));
     if (focusKey) {
       const again = [...box.querySelectorAll(focusKey.cls ? `.${focusKey.cls}` : 'button')]
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;
       again.focus({ preventScroll: true });
     }
+    if (box.isConnected) fit();
   }
 
   // Keys go to the dialog wherever focus is (the page underneath gets none):
@@ -980,7 +1038,7 @@ export function showMode(ctx, words, start = 0) {
       if (e.target.matches?.('input, select, textarea')) return;
       e.preventDefault();
       e.stopPropagation();
-      step(e.key === 'ArrowRight' ? 1 : -1);
+      step(e.key === 'ArrowRight' ? ahead : -ahead);
       return;
     }
     if (e.key === 'Tab') {
@@ -1001,11 +1059,13 @@ export function showMode(ctx, words, start = 0) {
     if (x0 == null) return;
     const dx = e.clientX - x0;
     x0 = null;
-    if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60) step(dx < 0 ? ahead : -ahead);
   });
 
   paint();
   document.body.append(box);
+  fit();
+  window.addEventListener('resize', fit); // the phone is turned with a phrase on it
   document.addEventListener('keydown', onKey, true);
   document.body.classList.add('showing');
   box.querySelector('.show-play')?.focus({ preventScroll: true });

@@ -33,10 +33,12 @@ export function translationOf(key, from = teachingLanguage(), own = table) {
 }
 
 /**
- * The locale for dates and weekday names next to translated text. English keeps the device's own, as
- * before. Arabic uses Western digits, like every other number the app draws.
+ * The locale for dates and weekday names next to translated text. English keeps the device's own English
+ * (Dec 25 or 25 Dec); on a phone set to another language it is plain English, or "Next: 3 words on" would end
+ * with an Arabic weekday. Arabic uses Western digits, like every other number the app draws.
  */
-export const dateLocale = (from = teachingLanguage()) => ({ tr: 'tr', uk: 'uk', ja: 'ja', ar: 'ar-u-nu-latn' })[from];
+export const dateLocale = (from = teachingLanguage()) => ({ tr: 'tr', uk: 'uk', ja: 'ja', ar: 'ar-u-nu-latn' })[from]
+  ?? (/^en\b/i.test(globalThis.navigator?.language || 'en') ? undefined : 'en');
 
 const put = (text, values) => (values.length
   ? text.replace(/\{(\d+)\}/g, (slot, n) => (Number(n) < values.length ? values[n] : slot))

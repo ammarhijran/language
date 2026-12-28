@@ -9,6 +9,8 @@
 // the readers whose language has other letters. What is English on purpose says so (IN_ENGLISH).
 //   READING_ALL=1     every line, not one for each place that draws them
 //   READING_MIXED=1   also the lines that hold both scripts, to look at by eye (they are not counted)
+//   READING_AGAIN=10  only the screens that pick a letter, a word or a sentence at random, ten times each: the usual
+//                     walk opens them once, and one letter of 29 without its language passed it for a day
 const { BASE, runBrowser, stubs } = require('./smoke.cjs');
 
 const PHONE = { width: 390, height: 844 };
@@ -89,7 +91,6 @@ function lookAtLines(reader) {
       // A pronunciation, a transliteration, a name (translate: 'no'), the page a back link names and what the
       // learner typed are no words to translate.
       if (el.closest('.ipa, .respell, [class*="reading"], .rd-part, .syl, .kbd, .read-speaker, .spk-btn, .back-link, [translate="no"], option, input, textarea, script, style')) continue;
-      if (/practice\/(script|stress|letters)/.test(location.hash) && el.closest('.option')) continue; // answers in transliteration
       if (text.match(/[A-Za-z]{3,}/g).every((w) => NAMES.test(w))) continue;
       wrong.add(`still English in ${el.tagName.toLowerCase()}.${String(el.className).trim().replace(/\s+/g, '.')}: ${text.slice(0, 80)}`);
     }
@@ -104,12 +105,19 @@ function wrongRows(dir) {
   for (const [selector, want] of Object.entries(need)) {
     for (const row of document.querySelectorAll(selector)) if (getComputedStyle(row).direction !== want) out.push(`${selector} runs ${getComputedStyle(row).direction}`);
   }
+  // An arrow points along the lines of the place it stands in. The groups of Settings turn theirs up and down.
+  for (const svg of document.querySelectorAll('.icon.flips > svg')) {
+    if (!svg.getClientRects().length || svg.closest('.set-group > summary')) continue;
+    const turned = new DOMMatrix(getComputedStyle(svg).transform).a < 0;
+    if (turned !== (getComputedStyle(svg.parentElement).direction === 'rtl')) out.push(`an arrow points against the lines: ${svg.closest('button, a')?.className || 'no button'}`);
+  }
   return out;
 }
 
 async function walk(browser, course, reader) {
   const { loadCourse } = await import('../js/languages/index.js');
   const { loadTexts } = await import('../js/reader.js');
+  const { letterSets } = await import('../js/letterquiz.js');
   const pack = await loadCourse(course, reader);
   const texts = await loadTexts(course, reader);
   const enc = encodeURIComponent;
@@ -119,14 +127,17 @@ async function walk(browser, course, reader) {
   const topic = pack.categories.find((c) => c.group === 'phrases') || pack.categories[0];
   const dialogue = texts.find((t) => t.kind === 'dialogue') || texts[0];
   const speech = texts.find((t) => t.kind === 'speech');
-  const routes = ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'practice', 'phrases', `phrases/${enc(topic.id)}`, `topic/${enc(topic.id)}`, `word/${enc(phrase.id)}`, `word/${enc(noted.id)}`,
+  const rules = { tr: ['harmony'], uk: ['iotated'], ja: ['particles'], ar: ['sun'] }[course] || [];
+  const rounds = ['mixed', 'listen', 'meaning', 'type', 'flashcard', 'build', 'dictation', 'script', 'cloze', 'stress', 'beats'].map((m) => `practice/${m}/all`);
+  const picks = [...letterSets(pack).map((s) => `speak/alphabet/quiz/${s.id}`), ...rules.map((r) => `speak/alphabet/${r}`), 'speak/drill', 'numbers/years', 'placement/go', ...rounds];
+  const again = Number(process.env.READING_AGAIN) || 0;
+  const routes = again ? Array.from({ length: again }, () => picks).flat() : ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'practice', 'phrases', `phrases/${enc(topic.id)}`, `topic/${enc(topic.id)}`, `word/${enc(phrase.id)}`, `word/${enc(noted.id)}`,
     'search', `search/${enc(phrase.tr.slice(0, 3))}`, 'known', 'mywords', 'progress', 'journey', 'sync', 'help', 'language',
-    'settings', 'settings/audio', 'settings/display', 'speak', 'speak/alphabet', 'speak/sounds', 'speak/drill', 'speak/ear', 'speak/alphabet/quiz', 'numbers', 'numbers/100', 'numbers/years', 'numbers/phone',
+    'settings', 'settings/audio', 'settings/display', 'speak', 'speak/alphabet', 'speak/sounds', 'speak/drill', 'speak/ear', 'speak/alphabet/quiz', ...rules.map((r) => `speak/alphabet/${r}`), 'numbers', 'numbers/100', 'numbers/years', 'numbers/phone',
     'grammar', `grammar/${enc(pack.grammar[0].id)}`, `grammar/${enc(pack.grammar.at(-1).id)}`, 'read',
     ...(dialogue ? [`read/${enc(dialogue.id)}`, `read/${enc(dialogue.id)}/gaps`, `read/${enc(dialogue.id)}/roleplay/0`, `practice/build/${enc(`text:${dialogue.id}`)}`] : []),
     ...(speech ? ['repeat', 'shadow', 'record'].map((m) => `read/${enc(speech.id)}/practice/${m}`) : []),
-    `learn/${enc(topic.id)}`, 'learn/kit', 'placement', 'practice/handsfree/all',
-    ...['mixed', 'listen', 'meaning', 'type', 'flashcard', 'build', 'dictation', 'script', 'cloze', 'stress', 'beats'].map((m) => `practice/${m}/all`)];
+    `learn/${enc(topic.id)}`, 'learn/kit', 'placement', 'practice/handsfree/all', ...rounds];
   const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, serviceWorkers: 'block' });
   const page = await ctx.newPage();
   await page.addInitScript(stubs, [course, 'm', reader]);
@@ -145,7 +156,7 @@ async function walk(browser, course, reader) {
     await page.waitForTimeout(260);
     await look(route || 'home');
     // A sheet, an answer or the back of a card shows more of the course.
-    for (const selector of ['.gloss', '.read-gloss-item', '.medal', '.letter', '.flashcard', '.option', '.intro-actions .btn', '#show-answer']) {
+    for (const selector of ['.gloss', '.read-gloss-item', '.medal', '.letter', '.flashcard', '.option', '.intro-actions .btn', '#show-answer', '.show-btn']) {
       const el = page.locator(selector).first();
       if (await el.count() && await el.isVisible().catch(() => false) && await el.isEnabled().catch(() => false)) {
         await el.click({ timeout: 1500 }).catch(() => {});
@@ -153,6 +164,13 @@ async function walk(browser, course, reader) {
         await look(`${route} after ${selector}`);
         break;
       }
+    }
+    // A sentence put together, right or wrong: the answer shows it with its meaning.
+    if (/^practice\/(build|dictation)\//.test(route)) {
+      for (let n = 0; n < 12 && await page.locator('.build-bank .tile:not(:disabled)').count(); n++) await page.locator('.build-bank .tile:not(:disabled)').first().click({ timeout: 1500 }).catch(() => {});
+      await page.locator('.session .btn.primary, .exercise-bar .btn.primary, .btn.primary').last().click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(180);
+      if (await page.locator('.reveal').count()) await look(`${route} after an answer`);
     }
   }
   // A wide window has the menu beside the screen, on the side where the reader's lines begin.

@@ -29,7 +29,7 @@ To make the pictures again after changing the app, start the workflow **Store pi
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
-The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The seven pictures that name the languages (the first of each set, and the feature graphic) were made again on 27 December; the other 42 still match the app. The stores show the four-course ones until the owner has said yes to the new ones.
+The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The pictures for it are in `store/` since 28 December 2026: the first of each set and the feature graphic name English, the second shows the app read in Arabic (the owner's choice, in place of the themes picture), and the others are those of 1.0.0, from the lesson to the reader one place further back. The stores show the four-course ones until this version goes in.
 
 ---
 
@@ -134,7 +134,7 @@ The app is published under this App Store Connect record (made on 12 December 20
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | 1.0.0 (build 7), live since 27 December 2026. The next one needs a higher version and build 8 or later |
+| Version | 1.0.0 (build 7), live since 27 December 2026. The next one is 1.1.0 (the five courses) with build 8 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 

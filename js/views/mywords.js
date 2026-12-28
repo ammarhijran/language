@@ -3,7 +3,7 @@ import { tx, txn, courseName, T } from '../moreLabels.js';
 // more topic of the language pack (pack.setOwnWords), so lessons, reviews,
 // practice, search and the word page work for them like for the course's own.
 import { h, icon, set } from '../ui.js';
-import { backLink, playButton, readingText } from '../components.js';
+import { askFirst, backLink, playButton, readingText } from '../components.js';
 import { status } from '../srs.js';
 import { OWN_CATEGORY } from '../languages/common.js';
 import { copyText } from '../native.js';
@@ -133,7 +133,7 @@ export function parseWordList(text, lang) {
 /**
  * The learner's own words as text, one a line, in the columns a pasted list
  * is read from (word, meaning, reading, note - separated by tabs): what is
- * copied here can be pasted into a spreadsheet, or back into "Paste a list"
+ * copied here can be pasted into a spreadsheet, or into "Add several at once"
  * on another device.
  */
 export function ownWordsText(list) {
@@ -229,8 +229,8 @@ export default function myWords(ctx, editId, prefill = '') {
     fields.tr.focus();
   }
 
-  function remove(w) {
-    if (!confirm(tx('Delete “{0}”? What you have learned about it is forgotten too.', w.tr))) return;
+  async function remove(w) {
+    if (!await askFirst(ctx, tx('Delete “{0}”? What you have learned about it is forgotten too.', w.tr), tx('Delete'), { danger: true })) return;
     store.deleteOwnWord(lang.code, w.id);
     ctx.refreshOwnWords?.();
     if (editing?.id === w.id) edit(null);
@@ -254,7 +254,7 @@ export default function myWords(ctx, editId, prefill = '') {
         h('a', { class: 'btn', href: `#/topic/${OWN_CATEGORY.id}` }, tx('Open as a topic')),
         h('button', {
           type: 'button', class: 'btn', id: 'own-copy',
-          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? tx('Copied {0} - paste them into a spreadsheet, or into “Paste a list” on another device', words.length) : tx('Couldn’t copy the list.')),
+          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? tx('Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device', words.length) : tx('Couldn’t copy the list.')),
         }, tx('Copy the list'))) : null,
       words.length && words.length < 4 ? h('p', { class: 'hint' }, tx('With four or more words you can practise them on their own; until then they are mixed in with the course’s.')) : null);
     // Newest first: the word just added is at the top.

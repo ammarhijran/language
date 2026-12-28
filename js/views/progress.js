@@ -1,4 +1,5 @@
 import { tx, txn, courseName, dateLocale, lower } from '../moreLabels.js';
+import { percent } from '../labels.js';
 import { h, icon, meter, set, growList, debounce } from '../ui.js';
 import { computeStats, nextCategory, reviewForecast, activityCalendar } from '../stats.js';
 import { status, STATUS_LABEL } from '../srs.js';
@@ -20,7 +21,7 @@ function skillsCard(ctx) {
     h('ul', { class: 'skill-list' }, rows.map((r) => h('li', { class: r.id === weakest ? 'weakest' : null },
       h('span', { class: 'skill-icon', 'aria-hidden': 'true' }, r.emoji),
       h('span', { class: 'skill-name' }, h('b', null, tx(r.name)), h('small', null, tx(r.hint))),
-      h('span', { class: 'skill-pct' }, `${r.pct}%`, h('span', { class: 'sr-only' }, ` ${tx('right, of the last {0} answers', r.total)}`)),
+      h('span', { class: 'skill-pct' }, percent(r.pct), h('span', { class: 'sr-only' }, ` ${tx('right, of the last {0} answers', r.total)}`)),
       meter(r.right, r.total)))),
     weak && (weak.mode || weak.href)
       ? h('p', { class: 'skill-next' }, tx('{0} is the one to work on.', tx(weak.name)), ' ',

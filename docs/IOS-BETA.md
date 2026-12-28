@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.0.0 is live, so the next build needs a higher one). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.1.0 since the five courses; 1.0.0 is live, and Apple takes only higher ones). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. The next free number is 8, and it needs a version above 1.0.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 

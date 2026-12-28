@@ -3,7 +3,7 @@ import { tx } from './moreLabels.js';
 //
 // Progress is packed into a "sync code" (or a file containing the same code)
 // that the learner moves between their own devices themselves - clipboard,
-// AirDrop / Nearby Share, a note to self, their own cloud drive. Verbuzo never
+// AirDrop / Quick Share, a note to self, their own cloud drive. Verbuzo never
 // uploads anything. With a passphrase (at least 8 characters), the code is
 // end-to-end encrypted (PBKDF2-SHA-256 → AES-GCM-256), so whatever carries it
 // only sees ciphertext.

@@ -383,8 +383,9 @@ const dictionary = new Map([
   ["trip", 'tɹɪp'],
 ].map(([spelling, sounds]) => [spelling.replaceAll('.', ''), { spelling, sounds }]));
 
+// aɪ is "ahy", as in many dictionaries. "eye" is only clear when it stands alone: it made "feyev" of five.
 const respelling = {
-  aɪ: 'eye', aʊ: 'ow', eɪ: 'ay', oʊ: 'oh', ɔɪ: 'oy', dʒ: 'j', tʃ: 'ch',
+  aɪ: 'ahy', aʊ: 'ow', eɪ: 'ay', oʊ: 'oh', ɔɪ: 'oy', dʒ: 'j', tʃ: 'ch',
   i: 'ee', ɪ: 'i', ɛ: 'eh', æ: 'a', ɑ: 'ah', ʌ: 'uh', ə: 'uh', ɔ: 'aw',
   ɝ: 'ur', ɚ: 'er', ʊ: 'u', u: 'oo', ɹ: 'r', ɡ: 'g', j: 'y',
   ʃ: 'sh', ʒ: 'zh', ŋ: 'ng', θ: 'th', ð: 'dh',

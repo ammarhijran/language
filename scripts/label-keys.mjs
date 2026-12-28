@@ -130,7 +130,8 @@ export async function keysInData() {
   add('another way to say it', 'completes "... is ___." under a typed answer');
   const { moveHint } = await load('js/views/sync.js');
   add(moveHint('ios'), 'Sync, the second step, in the iPhone app');
-  add(moveHint('android'), 'Sync, the second step');
+  add(moveHint('android'), 'Sync, the second step, in the Android app');
+  add(moveHint('web'), 'Sync, the second step, on the website');
   return found;
 }
 

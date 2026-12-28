@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { meta } from '../js/languages/meta.js';
 import {
   ACCENTS, BACKGROUNDS, MODES, PRESETS, presetOf, THEME_VARS, THEME_KEY, DARK_QUERY, CTA_TINT, CUSTOM_ACCENT, DEFAULT_ACCENT, DEFAULT_BACKGROUND,
   resolveMode, darkMedia, accentKey, backgroundKey, backgroundName, hueOf, accentFromHue, palette, themeVars, applyTheme,
@@ -241,8 +242,9 @@ function firstPaint(p) {
 }
 
 test('first paint preloads exactly the selected course and its static dependencies', () => {
-  for (const lang of ['tr', 'uk', 'ja', 'ar', undefined, ['ar'], '../ja', 'constructor']) {
-    const code = ['tr', 'uk', 'ja', 'ar'].includes(lang) ? lang : 'tr';
+  const courses = Object.keys(meta);
+  for (const lang of [...courses, undefined, ['ar'], '../ja', 'constructor']) {
+    const code = courses.includes(lang) ? lang : 'tr';
     const base = 'js/languages/' + code + '/';
     const required = new Set([base + 'index.js']);
     for (const file of required) {

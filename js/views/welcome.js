@@ -172,7 +172,7 @@ export default function welcome(ctx, stepArg) {
   const rtl = from === 'ar';
   // Western digits for every reader, Arabic too: every other screen draws them that way.
   const number = n => n;
-  const forward = () => icon(rtl ? 'back' : 'arrow', 18);
+  const forward = () => icon('arrow', 18); // on a screen from right to left the stylesheet turns it
   const target = { lang: lang.code, dir: lang.dir || 'auto' };
   let goal = ctx.settings.dailyGoal;
 
@@ -187,7 +187,7 @@ export default function welcome(ctx, stepArg) {
     STEPS.map((_, i) => h('li', { class: i < step ? 'done' : i === step ? 'now' : null, 'aria-hidden': 'true' })));
   const top = h('div', { class: 'welcome-top' },
     step > 0
-      ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': text.back, onclick: () => goTo(step - 1) }, icon(rtl ? 'arrow' : 'back', 22))
+      ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': text.back, onclick: () => goTo(step - 1) }, icon('back', 22))
       : h('span', { class: 'spacer' }),
     dots,
     step > 0 && step < STEPS.length - 1

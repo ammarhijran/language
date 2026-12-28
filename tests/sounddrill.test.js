@@ -2,10 +2,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { languages } from './all-languages.js';
-import { hasSound, soundWords, drillableTips } from '../js/sounddrill.js';
+import { loadCourse } from '../js/languages/index.js';
+import { exampleMeaning, hasSound, soundWords, drillableTips } from '../js/sounddrill.js';
 
 const { tr, uk, ja, ar } = languages;
 const w = (lang, tr_, extra = {}) => ({ tr: tr_, en: 'x', ...extra });
+
+test('the example words of the sound tips are explained in the learner’s own language where the course has them', async () => {
+  // An Arabic reader of English saw "month: part of a year", though the course says شَهْر.
+  const least = { en: 12, tr: 24, uk: 24, ja: 5, ar: 18 };
+  const script = { ar: /[\u0600-\u06ff]/, uk: /[\u0400-\u04ff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/ };
+  for (const course of Object.keys(least)) {
+    for (const from of ['ar', 'uk', 'ja', 'tr'].filter((f) => f !== course)) {
+      const lang = await loadCourse(course, from);
+      const own = lang.soundTips.flatMap((t) => t.examples).map(([word]) => exampleMeaning(lang, word)).filter(Boolean);
+      assert.ok(own.length >= least[course], `${course} read in ${from}: ${own.length}`);
+      if (script[from]) for (const text of own) assert.match(text, script[from], `${course} read in ${from}: ${text}`);
+    }
+    if (course !== 'en') assert.equal(exampleMeaning(await loadCourse(course, 'en'), 'x'), null, 'an English reader keeps the tip’s own words');
+  }
+});
 
 test('every drillable tip is a real sound tip and finds enough single words', () => {
   for (const lang of Object.values(languages)) {

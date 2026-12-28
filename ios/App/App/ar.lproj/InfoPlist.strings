@@ -1,0 +1,3 @@
+/* What iOS shows when Verbuzo asks for the microphone and for speech recognition. */
+"NSMicrophoneUsageDescription" = "يستمع Verbuzo إليك عندما تتدرّب على نطق الكلمات، ليقيّم نطقك ويتيح لك سماع تسجيلك.";
+"NSSpeechRecognitionUsageDescription" = "يقارن Verbuzo ما تقوله بالكلمة التي تتدرّب عليها. قد يرسل جهازك الصوت إلى Apple للتعرّف على الكلام.";
