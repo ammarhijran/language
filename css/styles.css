@@ -132,8 +132,10 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
-/* A long press on a button is a slow tap: it must not mark the button's words, as a phone does with text. */
-.btn, .pill, .chip, .link-btn, .option, .tile, .seg a, .tabbar a, .topbar a { -webkit-user-select: none; user-select: none; }
+/* A long press on a control is a slow tap: it must not mark its words or its picture, as a phone does with text. The words and
+   sentences of the course that open something stay text: somebody may want to copy them. */
+button, summary, a[class], .seg a, .tabbar a, .topbar a, .news-list a { -webkit-user-select: none; user-select: none; }
+a.pr-main, a.wotd-word, a.ex-link, button.gloss, button.read-gloss-item { -webkit-user-select: text; user-select: text; }
 /* Settings → Text size: everything is sized in rem, so the whole app scales. */
 html[data-text-size="l"] { font-size: 112.5%; }
 html[data-text-size="xl"] { font-size: 125%; }

@@ -24,6 +24,13 @@ import {
   scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, withMarks, extraGlossary, newWords, NEW_WORDS_MAX,
 } from '../reader.js';
 
+/**
+ * Why a text is silent. Without a voice for the course, or with an online voice and no connection, in the words of every
+ * other page; only a voice that is there and fails gets the general ones.
+ */
+export const silentBecause = (lang, voices = speech) => (voices.canSpeak(lang.speechLang) === false ? voices.noVoiceMessage(lang)
+  : tr('Audio isn’t available - check that a voice is installed for this language.'));
+
 // The Learn screen's entry card lives in reader.js, so Learn doesn't load this view.
 export { readLink } from '../reader.js';
 
@@ -650,7 +657,7 @@ function readerView(ctx, texts, text) {
       clearTimeout(onward);
       onward = setTimeout(() => { autoPlayId = nextUp.id; location.hash = href(nextUp.id); }, 1800);
     },
-    onFail: () => ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')),
+    onFail: () => ctx.toast(silentBecause(lang)),
   });
   ctx.onCleanup(() => { clearTimeout(onward); player.stop(); keepScreenOn(false); });
   // Arrived here from the end of the text before: start playing.
@@ -1189,7 +1196,7 @@ function shadowMode(ctx, text) {
     },
     onState: (playing) => { paint(playing); keepScreenOn(playing); },
     onEnd: () => roundDone(),
-    onFail: () => ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')),
+    onFail: () => ctx.toast(silentBecause(lang)),
   });
   ctx.onCleanup(() => { player.stop(); keepScreenOn(false); });
   ctx.onCleanup(bindKeys({ ' ': () => { if (playBtn.isConnected) playBtn.click(); } }));
