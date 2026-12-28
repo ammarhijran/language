@@ -24,12 +24,9 @@ import {
   scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, withMarks, extraGlossary, newWords, NEW_WORDS_MAX,
 } from '../reader.js';
 
-/**
- * Why a text is silent. Without a voice for the course, or with an online voice and no connection, in the words of every
- * other page; only a voice that is there and fails gets the general ones.
- */
-export const silentBecause = (lang, voices = speech) => (voices.canSpeak(lang.speechLang) === false ? voices.noVoiceMessage(lang)
-  : tr('Audio isn’t available - check that a voice is installed for this language.'));
+/** Why a text is silent, in the words of every other page; only a voice that is there and fails gets the general ones. */
+export const silentBecause = (lang, voices = speech) => voices.whySilent(lang)
+  || tr('Audio isn’t available - check that a voice is installed for this language.');
 
 // The Learn screen's entry card lives in reader.js, so Learn doesn't load this view.
 export { readLink } from '../reader.js';
@@ -1395,8 +1392,8 @@ function rolePlay(ctx, texts, text, who) {
       li.classList.add('current');
       if (!silent && await ctx.say(sayable(ctx, text, line)) === false && my === gen) {
         silent = true;
-        // Where the course has no voice at all, ctx.say has just said which one is missing and where to add it.
-        if (speech.canSpeak(lang.speechLang) !== false) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
+        // Where the course has no voice, or only online ones, ctx.say has just said what is missing.
+        if (!speech.whySilent(lang)) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
       }
       if (silent && my === gen) await sleep(readingTime(line));
       li.classList.remove('current');

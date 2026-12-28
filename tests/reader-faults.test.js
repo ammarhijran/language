@@ -28,9 +28,8 @@ test('what was heard is one text, so every language closes its own quotation mar
 test('a silent text says what is missing: the connection, a voice, or only that it failed', async () => {
   const { silentBecause } = await import('../js/views/read.js');
   const lang = { speechLang: 'tr-TR' };
-  const voices = (canSpeak) => ({ canSpeak: () => canSpeak, noVoiceMessage: () => 'Reconnect or install an offline Turkish voice to hear this.' });
-  assert.match(silentBecause(lang, voices(false)), /^Reconnect/);
-  for (const unsure of [true, null]) assert.match(silentBecause(lang, voices(unsure)), /^Audio isn’t available/);
+  assert.match(silentBecause(lang, { whySilent: () => 'Reconnect or install an offline Turkish voice to hear this.' }), /^Reconnect/);
+  assert.match(silentBecause(lang, { whySilent: () => null }), /^Audio isn’t available/);
 });
 
 test('the grammar list does not say that 0 lessons are done', () => {

@@ -15,7 +15,7 @@ Version 1.1.1.
 - iPhone and iPad: the phone's own list no longer opens again by itself right after a choice in it (the daily goal on Journey, the topic on Speak and on Already learned), nor after "Use" at a voice (1.0.0 too).
 - After the daily goal is chosen on Journey, a word is marked on its page, or the kind of practice is chosen, the page stays where it was. It jumped to its top (1.0.0 too).
 - A long press on a topic, a card or a tab no longer marks its picture or its words, as on a web page. Words and sentences of the course can still be marked and copied (1.0.0 too).
-- A text whose voice needs the internet says that the connection is missing, as Home does. It asked for a voice to be installed (1.0.0 too).
+- A voice that needs the internet says so when it is touched without a connection. On Android nothing was heard and nothing was said, and a text asked for a voice to be installed (1.0.0 too).
 
 ## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
 
