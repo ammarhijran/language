@@ -11,7 +11,7 @@ import { languageLabels } from './language.js';
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, recognitionHint, englishForNow } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -343,8 +343,8 @@ function editor(ctx, rec) {
     store.flush?.();
     ctx.replace(`/read/${id}`);
   };
-  const remove = () => {
-    if (!confirm(tr('Delete this text? This can’t be undone.'))) return;
+  const remove = async () => {
+    if (!await askFirst(ctx, tr('Delete this text? This can’t be undone.'), tr('Delete'), { danger: true })) return;
     store.deleteOwnText(lang.code, rec.id);
     ctx.replace('/read');
   };
@@ -874,11 +874,13 @@ function readerView(ctx, texts, text) {
 
 // ---------- Practice: shared ----------
 
-function practiceHead(ctx, text, title) {
+/** The top of a practice page. `translated`: the page shows the English translation of its lines, so it says that they are in English for now. */
+function practiceHead(ctx, text, title, { translated = false } = {}) {
   return [
     backLink(ctx, href(text.id), tr('Back to the text')),
     h('p', { class: 'kicker' }, h('span', { 'aria-hidden': 'true' }, `${(KINDS[text.kind] || KINDS.story).emoji} `), tr('Practise'), ' · ', h('span', text.own ? textAttrs(ctx.lang) : IN_ENGLISH, text.title)),
     h('h1', null, title),
+    translated && !text.own ? englishForNow(ctx.lang) : null,
   ];
 }
 
@@ -1336,8 +1338,12 @@ function rolePlay(ctx, texts, text, who) {
   let running = false;
   let hideMine = false;
   let turnScope = null;
+  // Many phones have no voice for the course (Ukrainian on Android). The dialogue goes on without one: the other
+  // lines stay long enough to be read. Start and Resume try the voice again.
+  let silent = false;
+  const readingTime = (line) => Math.min(8000, 1200 + 60 * [...line.tr].length);
   const transcript = h('ol', { class: 'read-lines read-transcript tr-show', 'aria-live': 'polite', 'aria-relevant': 'additions' });
-  const startBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => (running ? pause() : run()) });
+  const startBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => { if (running) pause(); else { silent = false; run(); } } });
   const status = h('p', { class: 'muted small read-rp-status' }, tr('You are {0}: {1}.', me, lineCount(mine)));
   const controls = h('div', { class: 'read-bar read-rp-bar' },
     h('div', { class: 'read-transport' }, startBtn,
@@ -1377,10 +1383,14 @@ function rolePlay(ctx, texts, text, who) {
       const li = transcript.querySelector(`[data-k="${k}"]`) || addRow(line);
       li.dataset.k = String(k);
       li.classList.add('current');
-      const ok = await ctx.say(sayable(ctx, text, line));
+      if (!silent && await ctx.say(sayable(ctx, text, line)) === false && my === gen) {
+        silent = true;
+        // Where the course has no voice at all, ctx.say has just said which one is missing and where to add it.
+        if (speech.canSpeak(lang.speechLang) !== false) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
+      }
+      if (silent && my === gen) await sleep(readingTime(line));
       li.classList.remove('current');
       if (my !== gen) return;
-      if (ok === false) { ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')); pause(); return; }
       await sleep(350);
       if (my !== gen) return;
       k++;
@@ -1547,7 +1557,7 @@ function practiceView(ctx, texts, text, mode) {
   const m = modesOf(text).find((x) => x.id === mode) || MODES[0];
   queueMicrotask(() => { document.title = `${tr(m.title)} · ${text.title} · Verbuzo`; });
   const body = m.id === 'shadow' ? shadowMode(ctx, text) : m.id === 'record' ? recordMode(ctx, text) : repeatMode(ctx, text);
-  return [...practiceHead(ctx, text, tr(m.title)), modeTabs(text, m.id), voiceBanner(ctx), body];
+  return [...practiceHead(ctx, text, tr(m.title), { translated: m.id === 'repeat' }), modeTabs(text, m.id), voiceBanner(ctx), body];
 }
 
 function routeView(ctx, texts, id, mode, arg) {
@@ -1567,11 +1577,11 @@ function routeView(ctx, texts, id, mode, arg) {
   if (mode === 'practice') return practiceView(ctx, texts, text, arg);
   if (mode === 'gaps') {
     queueMicrotask(() => { document.title = `${tr('Fill the gaps')} · ${text.title} · Verbuzo`; });
-    return [...practiceHead(ctx, text, tr('Fill the gaps')), gapMode(ctx, text)];
+    return [...practiceHead(ctx, text, tr('Fill the gaps'), { translated: true }), gapMode(ctx, text)];
   }
   if (mode === 'roleplay') {
     queueMicrotask(() => { document.title = `${tr('Role-play')} · ${text.title} · Verbuzo`; });
-    return [...practiceHead(ctx, text, tr('Role-play')), voiceBanner(ctx), rolePlay(ctx, texts, text, arg)];
+    return [...practiceHead(ctx, text, tr('Role-play'), { translated: true }), voiceBanner(ctx), rolePlay(ctx, texts, text, arg)];
   }
   return readerView(ctx, texts, text);
 }

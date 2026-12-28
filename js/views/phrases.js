@@ -3,7 +3,7 @@ import { languageLabels } from './language.js';
 // Phrasebook: every ready-made phrase and everyday expression, by situation,
 // with search, ★ saved entries first, the polite ⇄ everyday (Arabic: Standard
 // ⇄ Egyptian) form of each, and Show mode (big letters, to show someone).
-import { h, icon, set, debounce, searchEvents } from '../ui.js';
+import { h, icon, set, debounce, searchEvents, centreInRow } from '../ui.js';
 import { phraseRow, showMode, devicePref, setDevicePref, pairToggleLabel, glyph } from '../components.js';
 import { rankEntries } from './search.js';
 import { tripKit } from '../kit.js';
@@ -153,7 +153,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
 
   paint();
   // The chosen situation in view in the scrolling row.
-  setTimeout(() => chipButtons.get(chip)?.scrollIntoView?.({ block: 'nearest', inline: 'center' }), 0);
+  setTimeout(() => centreInRow(chipButtons.get(chip)), 0);
 
   return h('div', { class: 'view phrasebook', lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' },
     h('div', { class: 'title-row' },

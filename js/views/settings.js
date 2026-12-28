@@ -2,7 +2,7 @@ import { tx, txn, courseName, T } from '../moreLabels.js';
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
-import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
+import { askFirst, voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS, welcomeLabels } from './welcome.js';
 import { shelfLabels } from '../shelfLabels.js';
 import { loadCourse, meta } from '../languages/index.js';
@@ -227,7 +227,8 @@ export default function settings(ctx, section = '') {
           ? `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`
           : `${tx(DAMAGED_KIND[kind])}: ${n}`)).join(', ');
         const warning = damaged && `\n\n${tx('Damaged in this file: {0}. Anything that can’t be read is left out.', damaged)}`;
-        if (!confirm(tx('Replace all progress and settings on this device?\n\nCourse: {0}\nLearn through: {1}\n{2}{3}\n\nThis cannot be undone. Export your current progress first if you want to keep it.', courseName(meta[preview.lang]), courseName(meta[preview.from]), counts, warning))) return;
+        const question = tx('Replace all progress and settings on this device?\n\nCourse: {0}\nLearn through: {1}\n{2}{3}\n\nThis cannot be undone. Export your current progress first if you want to keep it.', courseName(meta[preview.lang]), courseName(meta[preview.from]), counts, warning);
+        if (!await askFirst(ctx, question, t('Import progress'), { danger: true }) || !current()) return;
         preview.restore();
         if (switching) {
           // The active lesson, speech callbacks and reminder planner close over
@@ -267,8 +268,8 @@ export default function settings(ctx, section = '') {
       .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
 
-  function reset() {
-    if (!confirm(t('Delete all your {name} progress on this device? This can’t be undone.', { name }))) return;
+  async function reset() {
+    if (!await askFirst(ctx, t('Delete all your {name} progress on this device? This can’t be undone.', { name }), t('Reset progress'), { danger: true })) return;
     store.resetProgress(lang.code);
     ctx.toast(tx('Progress reset.'));
     ctx.go('/');
@@ -276,7 +277,7 @@ export default function settings(ctx, section = '') {
 
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
-    if (!confirm(t('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.'))) return;
+    if (!await askFirst(ctx, t('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.'), t('Erase all data'), { danger: true })) return;
     await finishErasing(store);
   }
 
@@ -508,8 +509,8 @@ export default function settings(ctx, section = '') {
           h(w.id ? 'a' : 'span', w.id ? { href: `#/word/${encodeURIComponent(w.id)}` } : null, h('b', { lang: lang.code }, w.tr), ' → ', h('span', { lang: lang.code }, text))))),
         h('button', {
           type: 'button', class: 'btn small', id: 'voice-fixes-clear',
-          onclick: () => {
-            if (!confirm(txn(ownSays.length, 'Go back to the course’s spelling for this word?', 'Go back to the course’s spelling for all {0} words?'))) return;
+          onclick: async () => {
+            if (!await askFirst(ctx, txn(ownSays.length, 'Go back to the course’s spelling for this word?', 'Go back to the course’s spelling for all {0} words?'), tx('Use the course’s spelling for all'))) return;
             for (const [, , id] of ownSays) store.setSay(lang.code, id, '');
             lang.setOwnSay(store.getSay(lang.code));
             ctx.toast(tx('The voice reads the course’s spellings again.'));

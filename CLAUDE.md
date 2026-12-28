@@ -17,6 +17,8 @@ Egyptian, and a first, short English one) under `js/languages/<code>/`, built wi
 - **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
   "Browser checks": the same 31 parts on thirteen machines at once. Its last job, "Result", prints one line for each. The run is
   never red, so read the result, not the colour. Delete the branch afterwards.
+  With `chrome` in that branch's name the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
+  Playwright's own Chromium is 148, months older than what people's phones have. Run it again when GitHub's machines get 159.
 - Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
   later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
@@ -54,7 +56,7 @@ What no browser check showed and one evening on an iPhone simulator and an Andro
   until the phone is turned: 9.5 percent for a sync code, 1.5 in My words (1.0.0, 402 points wide). A list does not do
   it. `keepPageSize()` in `js/boot.js` stops it. Text is about an eighth larger on that phone than in Chromium, so
   measure on the phone and not from the styles.
-- The question boxes (`confirm`) have the phone's own buttons in the phone's language, whatever the reader chose.
+- The question boxes (`confirm`) said OK and Cancel in English to every reader. `askFirst()` has replaced them.
 - On Android "Save as file" opens the share sheet: whether a file can be kept depends on the apps in it.
 - Arrows, swipes and the order of buttons for an Arabic reader: wrong in three places that every check had passed,
   because the checks opened the screen and not the view on top of it. `npm run direction` opens them now, and it
@@ -221,9 +223,47 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - Look-ups on plain objects keyed by user data need `Object.hasOwn` (`constructor`, `toString`).
 - A bottom sheet stops key events in the capture phase, so key handlers on inputs inside it never
   fire; use a `<form>` and its submit instead.
+- **`justify-content: center` in a box that scrolls cuts off its top.** What is too tall begins above the edge, and nobody
+  can scroll there. Centre with `margin-top: auto` on the first child and `margin-bottom: auto` on the last. In big letters on
+  a turned phone 1,046 of 1,185 Arabic entries had lost their first line that way (1.0.0).
 - `flex-shrink: 0` on a button in the reader's player bar overflows at 320 px with large text
   unless the row can wrap.
 - Two-glyph options (きゃ キャ) do not fit two columns on a narrow phone; use one column.
+- **The phones' question box speaks English only.** Capacitor writes OK and Cancel into `confirm()` on both phones, under a
+  question in any language. A question before something is lost goes through `askFirst()` in `js/components.js`; its second
+  button names the deed ("Delete", "Erase all data"). A test refuses `confirm(` and `prompt(` in `js/`.
+- **What comes up under a finger must not take the second tap.** `noStrayTouch()` in `js/boot.js` gives a quick touch on the
+  same spot only to the control that took the first: for 400 ms, for 300 ms (Android's double tap) where the new button
+  has the same words, so that "Next word" three times a second still counts three, and always for 200 ms after the finger
+  was lifted, because a slow press uses up the rest. It takes the times from `pointerdown` and `pointerup`: a busy phone
+  handles the second click late. It cannot help with a button that stays
+  in the page and changes its meaning: draw a new one. A question before something is lost waits longer: the first version
+  of `askFirst()` put "yes" where "Erase all data" had just been tapped, and a double tap erased everything (28 December
+  2026, before the merge). Its "yes" is off until the card has come to rest and nobody has touched the screen for half a
+  second. `scripts/smoke.cjs` taps twice on both.
+- **What says "today" is drawn again when another day begins.** A phone keeps the app in memory overnight: in 1.0.0 Home
+  still said "Daily goal met" the next morning. `watchDay()` in `js/boot.js` tells of a new day at midnight and when the app
+  comes back to the front, `drawToday()` in `js/app.js` draws the open screen again where it stands. A screen that shows
+  anything of today belongs in its list `SAYS_TODAY`. It waits for a round, an open window, somebody who types or chooses,
+  and somebody far down in the word list. Each answer counts for the day on which it is given, also in a round over midnight.
+  `checkNewDay()` in `scripts/smoke.cjs` moves the clock.
+- **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
+  (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
+  page as well, and took it back to the top.
+- **Safari breaks lines in other places than Chrome,** so no browser check here sees it. On 28 December 2026 every single word
+  and short label was looked at on an iPhone (13,524 on 62 pages each, for readers of Japanese, Turkish, Ukrainian, Arabic and
+  English). Two stood in two lines there and not in Chrome: the label over the next topic on Learn (始める, *Devam et*) and the
+  second form of a word on its page (*Nasılsınız?* with large text). A floating label needs `white-space: nowrap`; Japanese
+  breaks between any two characters.
+- **What stands under an iPhone's clock cannot be touched.** The app's screens keep clear of it (`env(safe-area-inset-top)`),
+  `support.html` and `privacy.html` did not until 834c85d: their only way back lay there, in 1.0.0 too, and an iPhone has no
+  Back button. A page outside the app's own screens needs `viewport-fit=cover`, the inset and a way back that stays in view.
+- **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
+  `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
+  193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until
+  `xcrun simctl spawn <device> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false`.
+- **A new language of the interface** needs an `InfoPlist.strings` under `ios/App/App/<code>.lproj` and its lines in the Xcode
+  project (`tests/iphone-languages.test.js`), or the App Store does not list it and iOS asks for the microphone in English.
 - `overflow-wrap: anywhere` hides a squeeze: a tile too narrow for its longest word cuts it
   ("Phraseboo/k" on the 10-inch tablet, 5 December, after Inter made labels wider). Give the
   word room instead (fewer columns, the icon above, buttons under), and check with `npm run

@@ -2,7 +2,7 @@ import { tx, courseName, dateLocale, T } from '../moreLabels.js';
 import { teachingLanguage, IN_ENGLISH } from '../labels.js';
 import { label as uiText } from '../labels.js';
 import { h, icon, set } from '../ui.js';
-import { audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow } from '../components.js';
+import { askFirst, audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge, sayLater, backLink, favButton, englishForNow } from '../components.js';
 import { status, STATUS_LABEL, markKnown } from '../srs.js';
 import { rich } from './grammar.js';
 import { loadTexts, textsWithWord } from '../reader.js';
@@ -97,8 +97,8 @@ export default function word(ctx, id) {
       // A word that never stuck can be taken back to the start: it becomes new, and its lesson teaches it again.
       card && st !== 'new' && st !== 'known' ? h('button', {
         type: 'button', class: 'link-btn', id: 'word-restart',
-        onclick: () => {
-          if (!confirm(tx('Learn “{0}” again from the start? Its review history is cleared.', w.tr))) return;
+        onclick: async () => {
+          if (!await askFirst(ctx, tx('Learn “{0}” again from the start? Its review history is cleared.', w.tr), uiText('Learn it again from the start'))) return;
           store.deleteCard(lang.code, w.id);
           ctx.toast(tx('Back among the new words'));
           ctx.rerender();

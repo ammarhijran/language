@@ -705,6 +705,60 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
   return close;
 }
 
+/** The card of a question stands still this long before its "yes" can be pressed. */
+export const ASK_STILL_MS = 500;
+
+/**
+ * A question before something that cannot be taken back, in the app's own words and look. The question box
+ * of the two apps (window.confirm) always has the English buttons OK and Cancel, whatever language the app and
+ * the phone are in. Resolves to true only for the button `yes`. Escape, Android's Back, a touch beside the
+ * card and leaving the screen mean no.
+ *
+ * `yes` can stand exactly where the button was that opened the question, so the second tap of a double tap would
+ * press it. It is off until the card has come to rest and nobody has touched the screen for half a second. The same
+ * goes for the touch beside the card, or a double tap would close the question before it is read. Cancel works at once.
+ */
+export function askFirst(ctx, question, yes, { danger = false } = {}) {
+  return new Promise((resolve) => {
+    const opener = document.activeElement;
+    let still;
+    const waitForCalm = () => {
+      clearTimeout(still);
+      still = setTimeout(() => { go.disabled = false; }, ASK_STILL_MS);
+    };
+    const answer = (said) => {
+      if (!box.isConnected) return;
+      clearTimeout(still);
+      document.removeEventListener('keydown', onKey, true);
+      box.remove();
+      if (opener?.isConnected) opener.focus?.({ preventScroll: true });
+      resolve(said);
+    };
+    const stay = h('button', { type: 'button', class: 'btn wide', id: 'ask-no', onclick: () => answer(false) }, tx('Cancel'));
+    const go = h('button', { type: 'button', class: `btn ${danger ? 'danger' : 'primary'} wide`, id: 'ask-yes', disabled: true, onclick: () => { if (!go.disabled) answer(true); } }, yes);
+    const card = h('div', { class: 'session-confirm-card' },
+      h('p', { id: 'ask-question', class: 'session-confirm-q' }, question),
+      h('div', { class: 'actions split' }, stay, go));
+    const box = h('div', {
+      class: 'session-confirm ask-first', ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ask-question',
+      onclick: (e) => { if (e.target === box && !go.disabled) answer(false); },
+      onpointerdown: () => { if (go.disabled) waitForCalm(); },
+    }, card);
+    const onKey = (e) => {
+      if (!dialogKey(e, box)) return;
+      e.stopPropagation(); // the screen's own shortcuts stay off while the question is open
+      if (e.key === 'Escape') { e.preventDefault(); answer(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === stay ? go : stay).focus(); }
+    };
+    document.body.append(box);
+    document.addEventListener('keydown', onKey, true);
+    ctx.onCleanup?.(() => answer(false));
+    stay.focus({ preventScroll: true });
+    // The card slides up, except for someone who wants less motion.
+    Promise.allSettled((card.getAnimations?.() ?? []).map((a) => a.finished)).then(() => { if (box.isConnected) waitForCalm(); });
+  });
+}
+
 // ---------- Topic tiles ----------
 
 /**
@@ -897,6 +951,9 @@ const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Ma
  * to show the phone to someone (a waiter, a taxi driver). Arrow keys, swipes
  * and the arrow buttons step through `words`; ⇄ shows the other-register
  * form; Escape, the close button or Android back closes it.
+ *
+ * A turned phone is low. The letters shrink there until the whole phrase is in view, to two fifths at the most: what is
+ * still too tall scrolls.
  */
 export function showMode(ctx, words, start = 0) {
   const { lang } = ctx;
@@ -906,10 +963,19 @@ export function showMode(ctx, words, start = 0) {
   let flipped = false;
   const box = h('div', { class: 'show-mode', ...speakerAttrs(lang.from), role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
 
+  const fit = () => {
+    const body = box.querySelector('.show-body');
+    for (let size = 1; ; size -= 0.05) {
+      body.style.setProperty('--fit', size.toFixed(2));
+      if (size < 0.42 || body.scrollHeight <= body.clientHeight + 1) return;
+    }
+  };
+
   function close() {
     if (!box.isConnected) return;
     box.remove();
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', fit);
     document.body.classList.remove('showing');
     ctx.speech?.cancelSpeech?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
@@ -959,6 +1025,7 @@ export function showMode(ctx, words, start = 0) {
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;
       again.focus({ preventScroll: true });
     }
+    if (box.isConnected) fit();
   }
 
   // Keys go to the dialog wherever focus is (the page underneath gets none):
@@ -997,6 +1064,8 @@ export function showMode(ctx, words, start = 0) {
 
   paint();
   document.body.append(box);
+  fit();
+  window.addEventListener('resize', fit); // the phone is turned with a phrase on it
   document.addEventListener('keydown', onKey, true);
   document.body.classList.add('showing');
   box.querySelector('.show-play')?.focus({ preventScroll: true });

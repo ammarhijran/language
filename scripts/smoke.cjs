@@ -50,6 +50,16 @@ function stubs([lang, textSize, from = 'en']) {
   });
 }
 
+// Playwright presses faster than any hand, often on a spot that it has only just scrolled to, and noStrayTouch()
+// (js/boot.js) takes that for a second touch. Here each touch gets a second of its own. checkSecondTouch() touches quickly.
+function patientHand() {
+  const own = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
+  let at = 0;
+  Object.defineProperty(PointerEvent.prototype, 'timeStamp', {
+    configurable: true, get() { return /^pointer(down|up)$/.test(this.type) ? (at += 1000) : own.call(this); },
+  });
+}
+
 async function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve, reject) => {
@@ -76,12 +86,9 @@ async function checkCourseRestore(browser) {
     const input = page.locator('input[type=file][accept*="json"]');
     const select = () => input.setInputFiles({ name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     for (const accepted of [false, true]) {
-      const confirmation = page.waitForEvent('dialog', { timeout: 5000 });
-      const chosen = select();
-      const dialog = await confirmation;
-      const message = dialog.message();
-      await (accepted ? dialog.accept() : dialog.dismiss());
-      await chosen;
+      await select();
+      const message = await page.locator('#ask-question').innerText({ timeout: 5000 });
+      await page.locator(accepted ? '#ask-yes' : '#ask-no').click();
       if (!message.includes('Course: Japanese')) throw new Error('Restore omitted the course.');
       if (!message.includes('Review cards: 1 ') || !message.includes('Damaged in this file: 1 review card. ')) throw new Error('Restore hid a damaged card: ' + message);
       if (!accepted && await page.locator('.lang-pill [lang="tr"]').count() !== 1) throw new Error('Cancelled restore changed course.');
@@ -93,6 +100,226 @@ async function checkCourseRestore(browser) {
     await page.locator('#voice-test').click();
     if (await page.evaluate(() => window.lastSpeech?.[0]) !== 'ja-JP') throw new Error('Restore retained the previous voice.');
   } finally { await page.close(); }
+}
+
+// The button that asks first can stand right where its question puts "yes". A second tap on the same spot must not
+// answer it: with "Erase all data" everything a learner has is gone, without a way back.
+async function checkDoubleTap(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/settings/delete');
+    const opener = page.locator('button.btn.danger').filter({ hasText: 'Erase all data' });
+    const yes = page.locator('#ask-yes');
+    await opener.tap();
+    await yes.click({ trial: true }); // until it can be pressed
+    await page.waitForTimeout(600);
+    const at = await yes.boundingBox();
+    await page.locator('#ask-no').tap();
+    // Scroll the panel until the button stands at the height of its "yes". They share a strip about 20 pixels wide.
+    const spot = await opener.evaluate((el, at) => {
+      let panel = el.parentElement;
+      while (panel && !(panel.scrollHeight > panel.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(panel).overflowY))) panel = panel.parentElement;
+      const y = at.y + at.height / 2;
+      let now = el.getBoundingClientRect();
+      (panel || document.scrollingElement).scrollTop += now.top + now.height / 2 - y;
+      now = el.getBoundingClientRect();
+      const x = (Math.max(now.left, at.x) + Math.min(now.right, at.x + at.width)) / 2;
+      return x > at.x && x < at.x + at.width && el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    }, at);
+    if (!spot) throw new Error('“Erase all data” does not reach the place of its “yes” any more: this check needs another button.');
+    for (const gap of [120, 250, 400]) {
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.waitForTimeout(gap);
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.waitForTimeout(1300);
+      if (!page.url().endsWith('#/settings/delete')) throw new Error(`A double tap (${gap} ms) on “Erase all data” erased everything.`);
+      if (!await yes.count()) throw new Error(`A double tap (${gap} ms) closed the question before it could be read.`);
+      await page.locator('#ask-no').tap();
+    }
+    await page.touchscreen.tap(spot.x, spot.y);
+    await yes.tap(); // waits until it can be pressed
+    await page.waitForURL('**/#/welcome', { timeout: 10000 });
+  } finally { await ctx.close(); }
+}
+
+// People touch twice. The second touch must not reach a button that has only just come up under the finger
+// (noStrayTouch() in js/boot.js), and someone who leafs quickly through words they know must not be held up.
+async function checkSecondTouch(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    const page = await ctx.newPage();
+    const count = async () => Number.parseInt(await page.locator('.session-count').innerText(), 10);
+    const taps = async (button, gaps) => {
+      const at = await button.boundingBox();
+      const spot = [at.x + at.width / 2, at.y + at.height / 2];
+      await page.touchscreen.tap(...spot);
+      for (const gap of gaps) { await page.waitForTimeout(gap); await page.touchscreen.tap(...spot); }
+      await page.waitForTimeout(700);
+    };
+    await page.goto(BASE + '#/learn/essentials');
+    const next = page.locator('.exercise .continue');
+    await next.waitFor();
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    await taps(next, [120]);
+    if (await count() !== 2) throw new Error(`“Next word” touched twice went from word 1 to word ${await count()}.`);
+    await taps(next, [350, 350]);
+    if (await count() !== 5) throw new Error(`Three calm touches on “Next word” went from word 2 to word ${await count()}, not to 5.`);
+    await page.goto(BASE + '#/practice/flashcard/all');
+    const show = page.getByRole('button', { name: 'Show answer' });
+    await show.waitFor();
+    await taps(show, [120]);
+    const read = async () => await count() === 1 && await page.getByRole('button', { name: /^Good/ }).count() > 0;
+    if (!await read()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    // A slow, heavy press, and down again at once.
+    await page.goto(BASE + '#/');
+    await page.goto(BASE + '#/practice/flashcard/all');
+    await show.waitFor();
+    const at = await show.boundingBox();
+    if (at.y < 700) throw new Error(`“Show answer” stands at ${Math.round(at.y)} when a round opens, and jumps to the bottom later.`);
+    await page.waitForTimeout(450);
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await page.waitForTimeout(90);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    if (!await read()) throw new Error('A second touch after a slow press on “Show answer” rated the card before its answer could be read.');
+    await page.goto(BASE + '#/');
+    const gear = page.locator('.topbar a[href="#/settings"]');
+    await gear.waitFor();
+    await taps(gear, [120]);
+    if (!await page.locator('.panel').count()) throw new Error('Settings, touched twice, opened and closed again.');
+  } finally { await ctx.close(); }
+}
+
+// A phone keeps the app in memory overnight. What says "today" has to be new in the morning (in 1.0.0 Home still said
+// "Daily goal met"), and at midnight on the open screen, without taking anything from the learner. A round goes on.
+async function checkNewDay(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', timezoneId: 'Europe/Istanbul' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    await ctx.addInitScript(patientHand);
+    await ctx.addInitScript(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => !!window.away }));
+    const page = await ctx.newPage();
+    const go = async (path) => { await page.evaluate((to) => { location.hash = to; }, path); await page.clock.runFor(600); };
+    const practise = (n) => page.evaluate(async (reviews) => (await import('/js/store.js')).logActivity('tr', { reviews, correct: reviews }), n);
+    const time = (day, clock) => new Date(`2026-11-${day}T${clock}+03:00`);
+    const sleepUntil = async (day, clock) => page.clock.fastForward(time(day, clock) - await page.evaluate(() => Date.now()));
+    const done = (day) => page.evaluate(async (noon) => { const s = await import('/js/store.js'); return s.dayTotal(s.getDay('tr', new Date(noon))); }, +time(day, '12:00:00'));
+    const ring = async (now, when) => {
+      const text = (await page.locator('#view .goal-ring').innerText()).replace(/\s+/g, ' ');
+      if (!text.startsWith(now)) throw new Error(`${when}, the daily goal says “${text}”, not “${now}”.`);
+    };
+    await page.clock.install({ time: time(18, '23:40:00') });
+    await page.goto(BASE + '#/');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    await page.evaluate(async () => (await import('/js/store.js')).updateSettings({ dailyGoal: 10 }));
+    await practise(10);
+    await go('#/me');
+    await go('#/');
+    const met = (await page.locator('#view .goal-ring').innerText()).replace(/\s+/g, ' ');
+    if (/^\d/.test(met)) throw new Error(`Ten of ten done, and the daily goal says “${met}”.`);
+
+    // Asleep until the morning.
+    const away = (is) => page.evaluate((now) => { window.away = now; document.dispatchEvent(new Event('visibilitychange')); }, is);
+    const stands = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => window.scrollTo(0, 150));
+    const before = await stands();
+    await away(true);
+    await sleepUntil(19, '07:30:00');
+    await ring(met, 'Behind the scenes');
+    await away(false);
+    await ring('0', 'The next morning');
+    if (!before || await stands() !== before) throw new Error(`The new day moved Home from ${before} to ${await stands()}.`);
+
+    // Just before midnight, a word looked up in Progress: that stays until the learner is done with it.
+    await practise(10);
+    await go('#/progress');
+    await sleepUntil(19, '23:59:30');
+    const today = page.locator('.chart-note').first();
+    const search = page.locator('#view input[type=search]');
+    await search.fill('su');
+    await page.clock.runFor(60000);
+    if (await search.inputValue() !== 'su') throw new Error('Midnight took away what was typed into the search.');
+    await search.fill('');
+    await search.blur();
+    await page.clock.runFor(2000);
+    if (!/Nothing yet today/.test(await today.innerText())) throw new Error(`After midnight Progress still says “${await today.innerText()}”.`);
+
+    // Midnight on the open Home.
+    await practise(10);
+    await go('#/');
+    await ring(met, 'Before midnight');
+    await sleepUntil(20, '23:59:30');
+    await page.clock.runFor(60000);
+    await ring('0', 'After midnight on the open Home');
+
+    // The same under the window that praises the learner for it: that is closed by the learner.
+    const games = (gameOn) => page.evaluate(async (on) => (await import('/js/store.js')).updateSettings({ gameOn: on }), gameOn);
+    await games(true);
+    await practise(10);
+    await page.clock.runFor(1000);
+    const praise = page.locator('.celebrate:not(.leaving)');
+    if (!await praise.count()) throw new Error('No window came up for the daily goal: this check needs another one.');
+    await sleepUntil(21, '23:59:30');
+    await page.clock.runFor(60000);
+    if (!await praise.count()) throw new Error('Midnight closed the window about the daily goal.');
+    while (await praise.count()) { await praise.locator('.btn.primary').click(); await page.clock.runFor(1000); }
+    await page.clock.runFor(2000);
+    await ring('0', 'After midnight under a window');
+    await games(false);
+
+    // Midnight in the middle of a round.
+    await go('#/practice/flashcard/all');
+    await sleepUntil(22, '23:59:30');
+    const rate = async () => {
+      await page.getByRole('button', { name: 'Show answer' }).click();
+      await page.clock.runFor(600);
+      await page.getByRole('button', { name: /^Good/ }).click();
+      await page.clock.runFor(600);
+    };
+    await rate();
+    await page.locator('.exercise').evaluate((el) => { el.dataset.before = 'midnight'; });
+    await page.clock.runFor(60000);
+    if (!await page.locator('.exercise[data-before]').count()) throw new Error('Midnight took a question away in the middle of a round.');
+    await rate();
+    const days = [await done(22), await done(23)];
+    if (days.join() !== '1,1') throw new Error(`One answer before midnight and one after: ${days.join(' and ')} are counted.`);
+    await go('#/');
+    await ring('1', 'After a round over midnight');
+  } finally { await ctx.close(); }
+}
+
+// A phone is turned to show a phrase in big letters. Every entry of the course has to be whole there: above the edge of a
+// box that scrolls nobody can get to it, and most Arabic phrases had their first line there in 1.0.0.
+async function checkBigLetters(browser, lang, from) {
+  const ctx = await browser.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(stubs, [lang, 'm', from]);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/phrases');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    const cut = await page.evaluate(async ([code, reader]) => {
+      const { loadCourse } = await import('/js/languages/index.js');
+      const { showMode } = await import('/js/components.js');
+      await document.fonts.ready;
+      const { words } = await loadCourse(code, reader), wrong = [];
+      showMode({ lang: await loadCourse(code, reader), say() {}, onCleanup() {} }, words);
+      for (const w of words) {
+        const body = document.querySelector('.show-body');
+        const above = body.getBoundingClientRect().top - body.firstElementChild.getBoundingClientRect().top;
+        if (above > 1 || body.scrollHeight > body.clientHeight + 1) wrong.push(w.tr);
+        document.querySelector('.show-step:last-child').click();
+      }
+      return wrong;
+    }, [lang, from]);
+    if (cut.length) throw new Error(`${lang}: ${cut.length} entries in big letters do not fit a turned phone, for example “${cut[0]}”.`);
+  } finally { await ctx.close(); }
 }
 
 // The website in two tabs: after one erases everything, the other loads again
@@ -121,9 +348,16 @@ async function checkTwoTabs(browser) {
     });
     await ctx.addInitScript(() => { window.reopened = true; });
     const again = old.waitForFunction(() => window.reopened, null, { timeout: 10000 });
+    // The word is among the screens this tab has been on: that list must not outlive the erase either.
+    await eraser.evaluate(() => { location.hash = '#/word/merhaba'; });
+    await eraser.waitForFunction(() => sessionStorage.getItem('lisan:navstack')?.includes('merhaba'));
+    await eraser.evaluate(() => { location.hash = '#/'; });
+    await eraser.locator('#view .hero-card, #view section').first().waitFor();
     await eraser.evaluate(async () => (await import('/js/store.js')).deleteAllData());
     await again;
     await eraser.waitForTimeout(500);
+    await eraser.reload();
+    if (await eraser.evaluate(() => Object.values(sessionStorage).some((v) => v.includes('merhaba')))) throw new Error('The erased word is still in the list of screens.');
     if (await eraser.evaluate(() => Object.values(localStorage).some((v) => v.includes('merhaba')))) throw new Error('An old tab brought erased lessons back.');
   } finally {
     await ctx.close();
@@ -167,11 +401,12 @@ async function walk(browser, lang, pack, texts) {
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
   await ctx.addInitScript(stubs, [lang, TEXT, pack.from]);
+  await ctx.addInitScript(patientHand);
   const page = await ctx.newPage();
   const where = () => decodeURIComponent(page.url().split('#')[1] || '/');
   page.on('pageerror', (e) => problems.push(`${lang} ${where()}: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`${lang} ${where()}: ${m.text()}`); });
-  page.on('dialog', (d) => d.accept());
+  page.on('dialog', (d) => { problems.push(`${lang} ${where()}: the phone's own question box, with English buttons: ${d.message()}`); d.accept(); });
 
   let pages = 0;
   const open = async (route, { wait = 160, selector = null } = {}) => {
@@ -196,6 +431,26 @@ async function walk(browser, lang, pack, texts) {
   }
   for (const r of ['', 'learn', 'learn/g/phrases', 'learn/g/talk', 'learn/g/grammar', 'learn/g/read', 'review', 'practice', 'phrases', 'phrases/kit', 'phrases/mine', 'me', 'help',
     'progress', 'journey', 'settings', 'sync', 'search', 'known', 'speak', 'speak/drill', 'speak/ear', 'speak/alphabet', 'speak/sounds', 'grammar', 'read']) await open(r, { wait: 220 });
+
+  // Back opens a long list where it was left, with the topic the learner went to in view and in focus.
+  await open('learn/g/words', { selector: '#view a[href^="#/topic/"]' });
+  const away = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('#view a[href^="#/topic/"]')];
+    const link = links[Math.floor(links.length * .8)];
+    link.scrollIntoView({ block: 'center' });
+    return { href: link.getAttribute('href'), y: Math.round(scrollY) };
+  });
+  const topicLink = page.locator(`#view a[href="${away.href}"]`).first();
+  await topicLink.click();
+  await page.waitForSelector('#view .back-link', { timeout: 8000 });
+  await page.locator('#view .back-link').click();
+  await topicLink.waitFor({ timeout: 8000 });
+  const back = await topicLink.evaluate((link) => {
+    const r = link.getBoundingClientRect();
+    return { y: Math.round(scrollY), seen: r.top > 0 && r.bottom < innerHeight, focus: document.activeElement === link };
+  });
+  if (!away.y || !back.seen || Math.abs(back.y - away.y) > 2) problems.push(`${lang}: Back opened Learn at ${back.y}px, it was left at ${away.y}px`);
+  if (!back.focus) problems.push(`${lang}: Back did not return to the topic's link`);
 
   // The letter quiz, where the script is new (a language without one shows its own message).
   await open('speak/alphabet/quiz', { selector: '.letter-quiz' });
@@ -263,6 +518,7 @@ async function walk(browser, lang, pack, texts) {
   // The button that deletes the word: found by its place, since its label is in the reader's language. (The first
   // icon button of the row plays the word.)
   await page.click('.own-words .pr-tools button.icon-btn');
+  await page.click('#ask-yes');
   if (await page.locator('.own-words li').count()) problems.push(`${lang} my words: the word was not deleted`);
 
   // Read & Listen: a glossary word that is not in the course can be added to My words.
@@ -326,6 +582,7 @@ async function walk(browser, lang, pack, texts) {
   await open(`${own.slice(1)}/practice/repeat`, { wait: 300 });
   await open(`${own.slice(1)}/edit`, { selector: '#own-body' });
   await page.click('.btn.danger');
+  await page.click('#ask-yes');
   await page.waitForTimeout(300);
   if (await page.$$eval('.read-own .read-card', (e) => e.length)) problems.push(`${lang}: my text was not deleted`);
 
@@ -408,7 +665,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkNewDay, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -419,8 +676,9 @@ if (require.main === module) runBrowser(async browser => {
     if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
     const started = Date.now();
     if (code === 'ja') await checkReaderFocus(browser);
-    if (code === 'tr') { await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
+    await checkBigLetters(browser, code, from);
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
     const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));

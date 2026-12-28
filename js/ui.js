@@ -31,6 +31,17 @@ export function set(el, ...children) {
   return el;
 }
 
+/**
+ * Slides a row that scrolls sideways until `el` stands in its middle. The page itself stays where it is:
+ * scrollIntoView() also moves the page, which took it back to the top after Back.
+ */
+export function centreInRow(el) {
+  const row = el?.parentElement;
+  if (!row || row.scrollWidth <= row.clientWidth) return;
+  const a = el.getBoundingClientRect(), b = row.getBoundingClientRect();
+  row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
+}
+
 function append(el, children) {
   for (const c of children.flat(Infinity)) {
     if (c == null || c === false) continue;

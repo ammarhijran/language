@@ -4,6 +4,7 @@ const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync, readdirSync, statSync } = require('node:fs');
 const path = require('node:path');
+const { patientHand } = require('./smoke.cjs');
 const site = 'https://verbuzo.invalid';
 const engine = process.env.MOBILE_BROWSER ?? 'chromium';
 const output = process.env.PARITY_SHOTS;
@@ -175,6 +176,7 @@ async function openPhone(browser, os, lockedStore) {
     return route.fulfill({ path: path.join(root, bundles[os], 'public', url.pathname === '/' ? 'index.html' : url.pathname) });
   });
   await p.addInitScript(bridge, { os, locales, lockedStore });
+  await p.addInitScript(patientHand);
   return { p, ctx, width, height, problems };
 }
 
@@ -603,8 +605,8 @@ async function check(browser, os) {
       mock.locked = true;
       for (const id of [4100, 4127, 91]) mock.pending[id] = { id };
     });
-    p.once('dialog', dialog => dialog.accept());
     await button('Erase all data').click();
+    await p.locator('#ask-yes').click();
     await button('Retry erasing data').waitFor();
     assert.deepEqual(await p.evaluate(() => Object.keys(mock.pending)), ['91']);
     assert.deepEqual(await p.evaluate(() => JSON.parse(sessionStorage.getItem('tray'))), [91]);

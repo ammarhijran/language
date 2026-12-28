@@ -8,8 +8,8 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, keepPageSize, retryStorage } from './boot.js';
+import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, onAppResume, hasPlugin, plugin } from './native.js';
+import { bootDone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -38,6 +38,8 @@ import topic from './views/topic.js';
 import phrases from './views/phrases.js';
 import search from './views/search.js';
 import me from './views/me.js';
+
+noStrayTouch();
 
 // Fixed stages let the simulator distinguish a slow start from a stuck intro.
 // Keep profile content and identifiers out of the loading screen.
@@ -77,12 +79,14 @@ function applyDisplaySettings() {
   // A pack's own voice switch (Ukrainian stress marks, Japanese kana): see its voiceOption.
   lang.voiceOption?.set(s[lang.voiceOption.setting] === true);
   document.documentElement.dataset.textSize = ['l', 'xl'].includes(s.textSize) ? s.textSize : 'm';
+  document.documentElement.style.setProperty('--text-zoom', String(textZoom()));
   applyLooks(s);
   applyTheme(s);
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's
 }
 applyDisplaySettings();
 keepPageSize(document.querySelector('meta[name="viewport"]'));
+tabsAsideWhileTyping(document.body);
 
 const ROUTES = {
   '': home,
@@ -310,7 +314,9 @@ function parse() {
 // and a record { path, title, tab, lang, session }. The record of the entry
 // before the current one is the screen back links return to (history.back()
 // lands exactly there), and the tab detail screens inherit. Kept for the tab
-// (sessionStorage), so it survives a reload.
+// (sessionStorage), so it survives a reload. A screen that is left adds where
+// it was scrolled to and which control led away (y, on): Back opens a list at
+// the topic or the word the learner went to, not at its top.
 const STACK_KEY = 'lisan:navstack';
 let stack = {}; // history index → record (only the last few dozen are kept)
 try { stack = JSON.parse(sessionStorage.getItem(STACK_KEY) || '{}'); } catch { /* none */ }
@@ -341,6 +347,19 @@ function enter() {
   const old = stack[idx];
   return old && old.path === currentPath() && old.lang === lang.code ? old : null;
 }
+
+/** Where the screen of the current entry stands, before another one takes its place. */
+function keepPlace() {
+  if (stack[here]) Object.assign(stack[here], { y: Math.round(window.scrollY), on: controlKey(document.getElementById('view'), document.activeElement) });
+}
+// The browser would put its own guess first, made while the old screen is still drawn. After a reload the place is ours to find too.
+try { history.scrollRestoration = 'manual'; } catch { /* an older browser: its guess, then ours */ }
+window.addEventListener('pagehide', () => {
+  // Everything was erased: the screens that were open go too, their titles can be the learner's own words.
+  if (store.erasurePending()) { try { sessionStorage.removeItem(STACK_KEY); } catch { /* none */ } return; }
+  if (!panelOpen()) keepPlace();
+  saveStack();
+});
 
 function track(name, params, title, tab) {
   stack[here] = { path: currentPath(), title, tab, lang: lang.code, session: isSession(name, params) };
@@ -376,6 +395,7 @@ function leaveSettings() {
   else location.replace('#/');
 }
 function openSettings(params) {
+  if (!panelOpen()) keepPlace(); // of the screen underneath
   enter();
   const tab = document.querySelector('.tabbar a.active')?.dataset.tab ?? null;
   const title = uiText('Settings');
@@ -383,6 +403,16 @@ function openSettings(params) {
   showPanel({ title, build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
   const settingsBtn = document.querySelector('.top-settings');
   if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
+}
+
+/** The number of words that are due, on the Practice tab. */
+function paintDue() {
+  const due = dueWords(ctx).length;
+  const badge = document.querySelector('.tab-badge');
+  if (!badge) return;
+  badge.hidden = due === 0;
+  badge.textContent = due > 99 ? '99+' : String(due);
+  badge.title = tx('{0} to review', due);
 }
 
 function render() {
@@ -404,14 +434,18 @@ function render() {
   // Leaving the panel for the screen it covered: draw that screen again (a
   // setting may have changed it) where it was scrolled, and give focus back.
   let keepScroll = null;
-  if (panelOpen()) {
+  const panelWasOpen = panelOpen();
+  if (panelWasOpen) {
     if (name === lastView) keepScroll = window.scrollY;
     returnFocus = hidePanel();
     document.querySelector('.top-settings')?.removeAttribute('aria-expanded');
   }
   // The screen this one was opened from, and this entry's record if it was shown before.
   const from = stack[here]?.lang === lang.code ? stack[here] : null;
+  if (lastView !== null && !panelWasOpen) keepPlace();
+  const left = here;
   const before = enter();
+  const returning = before && !before.session && here !== left ? before : null;
   // The same screen again (rerender(), a sub-tab, a menu that changes the
   // address): remember the focused control to put focus back on it.
   const restoreKey = name === lastView ? controlKey(main, document.activeElement) : null;
@@ -446,22 +480,54 @@ function render() {
   if (searchBtn) { if (name === 'search') searchBtn.setAttribute('aria-current', 'page'); else searchBtn.removeAttribute('aria-current'); }
   const dot = document.querySelector('.tab-dot');
   if (dot) dot.hidden = !ctx.settings.gameOn || game.unseenCount() === 0;
-  const due = dueWords(ctx).length;
-  const badge = document.querySelector('.tab-badge');
-  if (badge) {
-    badge.hidden = due === 0;
-    badge.textContent = due > 99 ? '99+' : String(due);
-    badge.title = tx('{0} to review', due);
-  }
+  paintDue();
   const title = titleOf(name, params);
   track(name, params, title || 'Verbuzo', tab);
   document.title = title ? `${title} · Verbuzo ${courseName(lang)}` : `Verbuzo · ${courseName(lang)}`;
-  window.scrollTo(0, keepScroll ?? 0);
+  window.scrollTo(0, keepScroll ?? returning?.y ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
-  if (lastView !== null) focusView(main, { restoreKey, title: title || 'Verbuzo' });
+  if (lastView !== null) focusView(main, { restoreKey: returning?.on ?? restoreKey, title: title || 'Verbuzo' });
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   lastView = name;
+  clearTimeout(dayWaits); // what is drawn now shows the day it is
+  drawnWith = handiwork();
+}
+
+// ---------- A new day ----------
+// A phone keeps the app in memory overnight. In the morning Home still said "Daily goal met - nice work!", and somebody
+// who believed it lost the streak (1.0.0). The screens that say "today" are drawn again where they stand. The others need
+// nothing: every screen that is opened, or uncovered when Settings closes, is drawn from what is saved. A lesson goes on,
+// and each answer counts for the day on which it is given.
+const SAYS_TODAY = new Set(['', 'me', 'progress', 'journey', 'practice', 'review']);
+/** What somebody has typed or chosen on this screen. Drawing it again would take that away. */
+const handiwork = () => [...document.querySelectorAll('#view :is(input, textarea, select, .pill.selected)')].map((el) => el.value || el.textContent).join('\n');
+let drawnWith = '';
+let dayWaits;
+
+function newDay() {
+  if (store.erasurePending()) return;
+  planReminders();
+  paintDue();
+  drawToday();
+}
+
+function drawToday() {
+  clearTimeout(dayWaits);
+  const { name, params } = parse();
+  // Not when another screen is about to be drawn, and not in a round: Practice with a way of practising in its address,
+  // Review with questions or their result on the screen.
+  if (name !== lastView || !SAYS_TODAY.has(name) || (params[0] && name !== 'progress') || document.querySelector('#view .session')) return;
+  // Not under an open window either, under somebody's fingers, or far down in the word list, which would be short again.
+  // Once that is over, or with the next screen.
+  if (topDialog() || document.activeElement?.matches('input, textarea') || handiwork() !== drawnWith
+    || document.querySelector('#view .word-list')?.getBoundingClientRect().top < 0) {
+    dayWaits = setTimeout(drawToday, 1500);
+    return;
+  }
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
 
 // While the app is paused (a system sheet can cover a still-visible WebView),
@@ -565,4 +631,5 @@ render();
 startupPhase('handoff');
 bootDone(ctx);
 planReminders();
+watchDay(newDay, { resumed: onAppResume });
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());

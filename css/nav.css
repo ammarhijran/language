@@ -4,8 +4,12 @@
 
 .topbar .top-search { margin-inline-end: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
 .topbar .top-search[aria-current="page"] { color: var(--action); background: var(--action-soft); }
-.tabbar a { min-width: 0; padding: 0 2px; }
+/* Five names share the width. With large text they stop growing where the longest of a language (Phrasebook,
+   İfade kitabı, Розмовник) would be cut. --text-zoom: how much the phone itself enlarges the letters (js/app.js). */
+.tabbar a { min-width: 0; padding: 0 2px; font-size: clamp(5px, calc(var(--fs-2xs) * .92), calc(3.1vw / var(--text-zoom, 1))); }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The phone's keyboard is open: see tabsAsideWhileTyping() in js/boot.js. A side menu (below) stands beside the form and stays. */
+@media (max-width: 999px), (max-height: 519px) { body.typing .tabbar { display: none; } }
 /* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
 .tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
 .tab-dot {
@@ -22,7 +26,7 @@
 }
 /* Narrow phones: "Phrasebook" may use a little of its neighbours' room rather than be cut. */
 @media (max-width: 359px) {
-  .tabbar a { font-size: calc(var(--fs-2xs) * .88); }
+  .tabbar a { font-size: clamp(5px, calc(var(--fs-2xs) * .88), calc(3.2vw / var(--text-zoom, 1))); }
   .tabbar a > span:not(.icon) { overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
 }
 /* Keep the same landmarks, links and focus as a tablet rotates or a window
@@ -130,7 +134,8 @@ body.showing { overflow: hidden; }
 /* One row that scrolls sideways on phones (the chosen one is scrolled into view). */
 .seg {
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain;
-  margin-left: -16px; margin-right: -16px; padding: .1rem 16px .3rem;
+  /* The end is as wide as the fade: the last section, once chosen, stands clear of it. */
+  margin-inline: -16px; padding-block: .1rem .3rem; padding-inline: 16px 28px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
@@ -322,7 +327,8 @@ body.showing { overflow: hidden; }
 
 .show-mode {
   position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
-  padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  /* The sides too: a phone is turned to show big letters, and an iPhone's camera then lay over the first one. */
+  padding: calc(env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 18px) max(16px, env(safe-area-inset-left));
   background: var(--bg); color: var(--text); outline: none; touch-action: pan-y;
   animation: rise var(--time-move-fast) var(--ease-calm);
 }
@@ -334,17 +340,24 @@ body.showing { overflow: hidden; }
 .show-count { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .show-close { width: 48px; height: 48px; color: var(--text); }
 .show-body {
-  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
   gap: var(--sp-3); text-align: center; max-width: 900px; width: 100%; margin: 0 auto;
 }
 .show-body p { margin: 0; }
+/* In the middle by these margins and not by justify-content: a phrase too tall for a turned phone then starts at the top
+   and scrolls. Centred, it began above the edge, and İki kişilik had lost its dots. */
+.show-body > :first-child { margin-top: auto; }
+.show-body > :last-child { margin-bottom: auto; }
 .show-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .show-tr { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
-.show-tr.size-xl { font-size: clamp(2.8rem, 15vw, 7rem); }
-.show-tr.size-l { font-size: clamp(2.3rem, 11vw, 5rem); }
-.show-tr.size-m { font-size: clamp(2rem, 9.5vw, 4rem); }
-.show-tr.size-s { font-size: clamp(1.75rem, 8vw, 3.2rem); }
-.show-tr.size-xs { font-size: clamp(1.5rem, 6.5vw, 2.6rem); }
+/* As big as the screen allows: --fit takes the height into account (showMode() in js/components.js), and the phone's own
+   enlargement of letters is taken out again (--text-zoom). */
+.show-tr { --as-big: calc(var(--fit, 1) / var(--text-zoom, 1)); }
+.show-tr.size-xl { font-size: calc(clamp(2.8rem, 15vw, 7rem) * var(--as-big)); }
+.show-tr.size-l { font-size: calc(clamp(2.3rem, 11vw, 5rem) * var(--as-big)); }
+.show-tr.size-m { font-size: calc(clamp(2rem, 9.5vw, 4rem) * var(--as-big)); }
+.show-tr.size-s { font-size: calc(clamp(1.75rem, 8vw, 3.2rem) * var(--as-big)); }
+.show-tr.size-xs { font-size: calc(clamp(1.5rem, 6.5vw, 2.6rem) * var(--as-big)); }
 .show-tr[lang="ar"] { font-weight: 700; line-height: 1.65; text-align: center; }
 .show-tr[lang="ja"] { font-weight: 700; }
 .show-reading { margin: 0; color: var(--muted); font-size: clamp(1.05rem, 4.5vw, 1.6rem); overflow-wrap: anywhere; }
@@ -355,6 +368,19 @@ body.showing { overflow: hidden; }
 .show-play { min-width: 112px; min-height: 52px; font-size: var(--fs-md); }
 .show-slow { min-height: 52px; }
 .show-flip { margin-top: .5rem; }
+/* A turned phone is low: what stands round the phrase gives way, so that the phrase itself stays big. */
+@media (max-height: 480px) {
+  .show-mode { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  .show-top { margin-bottom: -28px; position: relative; z-index: 1; pointer-events: none; }
+  .show-close { pointer-events: auto; }
+  .show-body { gap: var(--sp-1); }
+  .show-tr { line-height: 1.15; }
+  .show-tr[lang="ar"] { line-height: 1.5; }
+  .show-reading, .show-en { font-size: var(--fs-md); line-height: 1.35; }
+  .show-reading.parts { flex-flow: row wrap; justify-content: center; gap: 0 var(--sp-3); }
+  .show-flip { margin-top: 0; }
+  .show-actions { padding-top: .25rem; }
+}
 
 /* ---------- Search ---------- */
 

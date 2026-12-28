@@ -18,6 +18,127 @@ export function keepPageSize(meta, system = platform()) {
   if (system === 'ios' && meta && !/maximum-scale/.test(meta.content)) meta.content += ', maximum-scale=1';
 }
 
+/**
+ * How much the phone itself enlarges the letters of the page. Android does it by its own text size and tells the
+ * page nothing: a length of 10rem stays as it is, the letters grow (measured: 1.5 at its largest). An iPhone
+ * leaves the page alone. For the tab names, which share the width of the screen (css/nav.css).
+ */
+export function textZoom(doc = document, style = getComputedStyle) {
+  const probe = doc.createElement('i');
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:10rem';
+  doc.body.append(probe);
+  const rem = probe.getBoundingClientRect().width / 10;
+  probe.remove();
+  const zoom = parseFloat(style(doc.documentElement).fontSize) / rem;
+  return zoom > 0 && Number.isFinite(zoom) ? Math.round(zoom * 1000) / 1000 : 1;
+}
+
+/**
+ * While the phone's keyboard is open the five tabs would stand above it and take a quarter of what is left
+ * to see, over the form that is being filled in. They step aside (body.typing, css/nav.css) while a text field
+ * has the focus and the visible height is well under the tallest one seen at this width. Closing the keyboard
+ * brings them back, also on Android, where the field keeps the focus then.
+ */
+export function tabsAsideWhileTyping(body, view = window.visualViewport, active = () => document.activeElement) {
+  if (!view?.addEventListener) return;
+  let width = 0, tallest = 0;
+  const look = () => {
+    if (Math.abs(view.width - width) > 1) { width = view.width; tallest = 0; } // turned, or enlarged with two fingers
+    tallest = Math.max(tallest, view.height);
+    const field = !!active()?.matches?.('input, textarea');
+    body.classList.toggle('typing', field && tallest - view.height > 120);
+  };
+  view.addEventListener('resize', look);
+  look();
+}
+
+// ---------- A new day ----------
+
+/**
+ * Calls `change` when another day has begun: at midnight while the app is on the screen, and when it comes back to the
+ * front, because a phone keeps it asleep overnight, and its timers with it. Midnight is taken from the calendar, so a
+ * day of 23 or 25 hours ends there too. Nothing is said while the page is hidden. `resumed` passes on the apps' own
+ * event, for a return of which the page is told nothing.
+ */
+export function watchDay(change, { page = window, doc = document, resumed = () => {} } = {}) {
+  let day = new Date().toDateString(), midnight;
+  const look = () => {
+    clearTimeout(midnight);
+    if (doc.hidden) return;
+    const now = new Date();
+    midnight = setTimeout(look, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 50);
+    if (now.toDateString() === day) return;
+    day = now.toDateString();
+    change();
+  };
+  page.addEventListener('focus', look);
+  page.addEventListener('pageshow', look);
+  doc.addEventListener('visibilitychange', look);
+  resumed(look);
+  look();
+}
+
+// ---------- A second touch ----------
+
+/** A touch this soon after another on the same spot belongs to it, in ms. An iPhone calls it a double tap up to 350. */
+export const SO_SOON = 400;
+/** Android's own limit for a double tap. Touches that follow each other faster go on being one, however many there are. */
+export const DOUBLE_TAP = 300;
+/** So long after a finger was lifted nobody has seen what came up, let alone read it. A slow, heavy press uses up the other two by itself. */
+export const LIFTED = 200;
+/** How far apart two touches on one spot can lie, in points. */
+export const SAME_SPOT = 24;
+
+/** What a touch works on. The words of a switch are its label, and the browser touches the switch for them. */
+const controlOf = (target) => {
+  const it = target.closest?.('button, a, input, select, textarea, summary, label') || target;
+  return (it.tagName === 'LABEL' && it.control) || it;
+};
+const wordsOn = (el) => el.getAttribute?.('aria-label') || el.textContent;
+const placeOf = (el) => { const box = el.getBoundingClientRect(); return [box.left, box.top]; };
+/** The controls at a touch and right beside it, each with its place. */
+function around(x, y, look) {
+  const seen = new Map();
+  for (const by of [0, SAME_SPOT / 2, -SAME_SPOT / 2, SAME_SPOT, -SAME_SPOT]) {
+    for (const el of [look(x + by, y), look(x, y + by)]) if (el) seen.set(controlOf(el), placeOf(controlOf(el)));
+  }
+  return seen;
+}
+
+/**
+ * A quick second touch does not reach what only came up under the finger with the first. People touch twice: out of
+ * habit, with an unsteady hand, or because nothing seemed to happen. The second touch on "Show answer" rated the card
+ * before its answer had been read, and on "Next word" it skipped a word (1.0.0; found on 28 December 2026). So a quick
+ * touch on the same spot is only taken by the control that took the first: a switch goes back to where it was, an
+ * arrow goes two steps. A neighbour that stood there before the first touch and has not moved is meant: two small keys
+ * typed quickly are two letters.
+ *
+ * A lesson has to stay quick. Someone who leafs through words they know touches "Next word" three times a second: a new
+ * button with the same words is held back only for as long as a double tap lasts.
+ *
+ * What counts is when the finger came down and when it was lifted, not when the app got round to it: on a busy phone
+ * the second touch waits until the first has been dealt with, and would look like a late one.
+ */
+export function noStrayTouch(page = window, look = (x, y) => document.elementFromPoint(x, y)) {
+  let first = null, down = null, up = null;
+  page.addEventListener('pointerdown', (e) => { down = e.timeStamp; up = null; }, true);
+  page.addEventListener('pointerup', (e) => { up = e.timeStamp; }, true);
+  page.addEventListener('pointercancel', () => { down = up = null; }, true); // it became a scroll: no click will come
+  page.addEventListener('click', (e) => {
+    if (!e.detail) return; // a key that presses a button, and a script, have no place
+    const next = { on: controlOf(e.target), x: e.clientX, y: e.clientY, at: down ?? e.timeStamp, up: up ?? e.timeStamp };
+    down = up = null; // a click that comes without a finger has its own time
+    const again = first && wordsOn(first.on) === wordsOn(next.on);
+    const stray = first && first.on !== next.on && Math.hypot(next.x - first.x, next.y - first.y) < SAME_SPOT
+      && (next.at - first.at < (again ? DOUBLE_TAP : SO_SOON) || next.at - first.up < LIFTED)
+      && !first.near.get(next.on)?.every((at, i) => Math.abs(at - placeOf(next.on)[i]) < 4);
+    if (!stray) { first = next; first.near = around(next.x, next.y, look); return; }
+    if (!again) { first.at = Math.max(first.at, next.at - (SO_SOON - DOUBLE_TAP)); first.up = next.up; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true); // before anything in the page hears of it
+}
+
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the
 // icon's V on violet, then the name. Once the first screen is on

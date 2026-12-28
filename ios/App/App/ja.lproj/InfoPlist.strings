@@ -1,0 +1,3 @@
+/* What iOS shows when Verbuzo asks for the microphone and for speech recognition. */
+"NSMicrophoneUsageDescription" = "単語の発音練習中の声を聞き取って発音を採点し、自分の録音を聞き返せるようにするために使用します。";
+"NSSpeechRecognitionUsageDescription" = "話した内容を練習中の単語と比べます。音声認識のために、端末が音声をAppleに送信することがあります。";

@@ -1,0 +1,3 @@
+/* What iOS shows when Verbuzo asks for the microphone and for speech recognition. The same sentences stand in Info.plist. */
+"NSMicrophoneUsageDescription" = "Verbuzo listens when you practise saying words, so it can score your pronunciation and let you hear your own recording.";
+"NSSpeechRecognitionUsageDescription" = "Verbuzo compares what you say with the practice word. Your device may send audio to Apple for speech recognition.";
