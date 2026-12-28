@@ -19,6 +19,21 @@ export function keepPageSize(meta, system = platform()) {
 }
 
 /**
+ * How much the phone itself enlarges the letters of the page. Android does it by its own text size and tells the
+ * page nothing: a length of 10rem stays as it is, the letters grow (measured: 1.5 at its largest). An iPhone
+ * leaves the page alone. For the tab names, which share the width of the screen (css/nav.css).
+ */
+export function textZoom(doc = document, style = getComputedStyle) {
+  const probe = doc.createElement('i');
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:10rem';
+  doc.body.append(probe);
+  const rem = probe.getBoundingClientRect().width / 10;
+  probe.remove();
+  const zoom = parseFloat(style(doc.documentElement).fontSize) / rem;
+  return zoom > 0 && Number.isFinite(zoom) ? Math.round(zoom * 1000) / 1000 : 1;
+}
+
+/**
  * While the phone's keyboard is open the five tabs would stand above it and take a quarter of what is left
  * to see, over the form that is being filled in. They step aside (body.typing, css/nav.css) while a text field
  * has the focus and the visible height is well under the tallest one seen at this width. Closing the keyboard

@@ -9,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, keepPageSize, retryStorage, tabsAsideWhileTyping } from './boot.js';
+import { bootDone, keepPageSize, retryStorage, tabsAsideWhileTyping, textZoom } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -77,6 +77,7 @@ function applyDisplaySettings() {
   // A pack's own voice switch (Ukrainian stress marks, Japanese kana): see its voiceOption.
   lang.voiceOption?.set(s[lang.voiceOption.setting] === true);
   document.documentElement.dataset.textSize = ['l', 'xl'].includes(s.textSize) ? s.textSize : 'm';
+  document.documentElement.style.setProperty('--text-zoom', String(textZoom()));
   applyLooks(s);
   applyTheme(s);
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's

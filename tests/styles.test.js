@@ -462,7 +462,7 @@ test('the top bar never pushes Search off a narrow screen: a long language name 
   assert.equal(prop('.lang-pill > span:last-child', 'overflow'), 'hidden');
   assert.match(prop('.topbar .top-search', 'flex') || '', /^none$/);
   // Before that the app's own name makes room and leaves its mark (Українська was cut on an iPhone with large text).
-  assert.equal(prop('.topbar .brand', 'flex'), '0 1000 auto');
+  assert.equal(prop('.topbar .brand', 'flex'), '0 100000 auto');
   assert.equal(prop('.topbar .brand', 'min-width'), '28px');
   assert.equal(prop('.topbar .brand', 'flex-wrap'), 'wrap');
   assert.equal(prop('.topbar .brand', 'overflow'), 'hidden');

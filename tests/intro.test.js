@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { introWait, isDeepLink, keepPageSize, tabsAsideWhileTyping, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
+import { introWait, isDeepLink, keepPageSize, tabsAsideWhileTyping, textZoom, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -36,6 +36,24 @@ test('an iPhone does not enlarge the page when a field is tapped; on Android two
   }
   keepPageSize(null, 'ios');
   assert.match(read('js/app.js'), /keepPageSize\(document\.querySelector\('meta\[name="viewport"\]'\)\)/);
+});
+
+test('how much a phone enlarges the letters is read from the page', () => {
+  // Measured on an Android emulator: with large text in the app the root's letters are 18 px, 27 at the phone's largest
+  // text, and 10rem stay 180 px in both cases.
+  const at = (letters, tenRem) => {
+    let there = 0;
+    const probe = { style: {}, getBoundingClientRect: () => ({ width: tenRem }), remove: () => { there--; } };
+    const zoom = textZoom({ documentElement: {}, body: { append: () => { there++; } }, createElement: () => probe }, () => ({ fontSize: `${letters}px` }));
+    assert.equal(there, 0, 'the measure leaves nothing behind');
+    return zoom;
+  };
+  assert.equal(at(18, 180), 1);
+  assert.equal(at(27, 180), 1.5);
+  assert.equal(at(20, 200), 1, 'a browser with larger letters of its own enlarges lengths as well');
+  assert.equal(at(16, 0), 1, 'a page that is not drawn yet');
+  assert.match(read('js/app.js'), /setProperty\('--text-zoom', String\(textZoom\(\)\)\)/);
+  assert.match(read('css/nav.css'), /var\(--text-zoom, 1\)/);
 });
 
 test('the tabs step aside while the phone’s keyboard is open, and only then', () => {

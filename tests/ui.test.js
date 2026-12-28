@@ -57,6 +57,9 @@ class FakeEl extends FakeNode {
     }
     return null;
   }
+  findAll(pred) {
+    return this.children.flatMap((c) => (c instanceof FakeEl ? [...(pred(c) ? [c] : []), ...c.findAll(pred)] : []));
+  }
 }
 
 const log = [];
@@ -623,6 +626,40 @@ test('Egyptian reader lines retry an unsupported locale once and keep listening 
   await wait();
   assert.equal(recognitions.at(-1), fallback);
   assert.equal(mic.getAttribute('aria-label'), 'Say the line');
+});
+
+for (const [name, there] of [['fails', voices], ['is missing', []]]) test(`a role-play goes on when the voice ${name}, and says so once`, async t => {
+  // On an Android phone without a voice for the course it stopped at the first line of the other part, at every Resume.
+  const before = voices;
+  voices = there;
+  t.after(() => { voices = before; });
+  const { ctx, view } = await readerScreen(t, tr, 'meeting-the-neighbour', 'roleplay', '1');
+  const toasts = [];
+  let asked = 0;
+  ctx.toast = (text) => toasts.push(text);
+  ctx.say = async () => { asked++; return false; };
+  const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+  const turns = () => view.findAll((e) => e.className.includes('read-turn-title')).length;
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  byText(view, 'Start').click();
+  await settle();
+  assert.equal(turns(), 0, 'the other line is still there to be read');
+  assert.ok(byText(view, 'Pause'), 'and the dialogue has not stopped');
+  t.mock.timers.tick(8000);
+  await settle();
+  t.mock.timers.tick(350);
+  await settle();
+  assert.equal(turns(), 1, 'then it is the learner’s turn');
+  byText(view, 'Continue').click();
+  await settle();
+  t.mock.timers.tick(8000);
+  await settle();
+  t.mock.timers.tick(350);
+  await settle();
+  assert.equal(turns(), 1, 'and again after the next line (the first turn has become a line of the transcript)');
+  // Without any voice ctx.say itself names the one that is missing and the way to Settings.
+  assert.deepEqual(toasts.map((x) => /check that a voice is installed/.test(x)), there.length ? [true] : []);
+  assert.equal(asked, 1, 'a voice that is not there is not asked for at every line');
 });
 
 async function recordAttempt(view, label = 'Record myself') {

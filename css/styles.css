@@ -235,9 +235,10 @@ button, a[href], summary, label, input, select, textarea { touch-action: manipul
 .lang-pill:hover { box-shadow: inset 0 0 0 1px var(--action); }
 /* Search and Settings keep their size. When the bar is too tight for the course's name (Українська with large
    text), the app's own name goes first and leaves its mark: it moves into a second line that is not shown. Only
-   then is the course's name cut, with an ellipsis, instead of pushing Search off the screen. */
+   then is the course's name cut, with an ellipsis, instead of pushing Search off the screen. (The number is that
+   large because a hundredth of a pixel taken from the course's name is enough for the ellipsis.) */
 .topbar .top-search, .topbar .top-settings { flex: none; }
-.topbar .brand { flex: 0 1000 auto; min-width: 28px; height: var(--tap); flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
+.topbar .brand { flex: 0 100000 auto; min-width: 28px; height: var(--tap); flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
 .topbar .brand img { margin-block: calc((var(--tap) - 28px) / 2); }
 /* On a narrow phone the brand keeps its mark and drops its name, to leave room for Search and Settings. */
 @media (max-width: 400px) { .topbar .brand-name { display: none; } }

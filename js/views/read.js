@@ -1338,8 +1338,12 @@ function rolePlay(ctx, texts, text, who) {
   let running = false;
   let hideMine = false;
   let turnScope = null;
+  // Many phones have no voice for the course (Ukrainian on Android). The dialogue goes on without one: the other
+  // lines stay long enough to be read. Start and Resume try the voice again.
+  let silent = false;
+  const readingTime = (line) => Math.min(8000, 1200 + 60 * [...line.tr].length);
   const transcript = h('ol', { class: 'read-lines read-transcript tr-show', 'aria-live': 'polite', 'aria-relevant': 'additions' });
-  const startBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => (running ? pause() : run()) });
+  const startBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => { if (running) pause(); else { silent = false; run(); } } });
   const status = h('p', { class: 'muted small read-rp-status' }, tr('You are {0}: {1}.', me, lineCount(mine)));
   const controls = h('div', { class: 'read-bar read-rp-bar' },
     h('div', { class: 'read-transport' }, startBtn,
@@ -1379,10 +1383,14 @@ function rolePlay(ctx, texts, text, who) {
       const li = transcript.querySelector(`[data-k="${k}"]`) || addRow(line);
       li.dataset.k = String(k);
       li.classList.add('current');
-      const ok = await ctx.say(sayable(ctx, text, line));
+      if (!silent && await ctx.say(sayable(ctx, text, line)) === false && my === gen) {
+        silent = true;
+        // Where the course has no voice at all, ctx.say has just said which one is missing and where to add it.
+        if (speech.canSpeak(lang.speechLang) !== false) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
+      }
+      if (silent && my === gen) await sleep(readingTime(line));
       li.classList.remove('current');
       if (my !== gen) return;
-      if (ok === false) { ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')); pause(); return; }
       await sleep(350);
       if (my !== gen) return;
       k++;
