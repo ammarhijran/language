@@ -6,6 +6,9 @@ Version 1.1.1.
 
 - When another of the five languages is chosen in the phone's own settings, the app asks at its next start, once, whether to follow. (iOS has such a setting for Verbuzo alone: Settings > Apps > Verbuzo > Language.)
 - Arabic: the marks over tall letters and the hamza are whole in every list. On an iPhone they were gone from the topic names on the path of Learn (النّاس والعائلة), on a computer with the font Noto Naskh Arabic from two rows on Home, and in the list of texts of the Arabic course their tops were cut (1.0.0 too).
+- Quick recall on Home: a quick second touch on "Reveal meaning" no longer takes the meaning away before it can be read (1.0.0 too).
+- The lists of texts, on Learn, in Read & Listen and on a word's page, say that their titles are in English for now. Each text did already.
+- With the largest text of an Android phone "goal met" stays inside the ring on Home.
 
 ## 1.1.0, sent to the App Store and Google Play - 2026-12-28
 

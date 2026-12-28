@@ -852,7 +852,7 @@ export default {
   'You can keep {0} words of your own per language. Delete some first.': 'Ліміт власних слів на мову: {0}. Спершу видали кілька.',
   'Saved.': 'Збережено.',
   'Added “{0}”.': 'Додано «{0}».',
-  'Delete “{0}”? What you have learned about it is forgotten too.': 'Видалити «{0}»? Прогрес цього слова теж буде видалено.',
+  'Delete “{0}”? What you have learned about it is forgotten too.': 'Видалити «{0}»? Твій прогрес із цим словом теж буде видалено.',
   'Deleted “{0}”.': 'Видалено «{0}».',
   '{0} of {1} · {2} learned': '{0} з {1} · вивчено: {2}',
   'Nothing here yet. Add the first word above.': 'Тут поки порожньо. Додай перше слово вище.',

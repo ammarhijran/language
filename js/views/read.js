@@ -11,7 +11,7 @@ import { languageLabels } from './language.js';
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow, titlesInEnglish } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -312,6 +312,7 @@ function listView(ctx, texts, own = []) {
     h('div', { class: 'read-filters' },
       h('div', { class: 'pill-row', role: 'group', 'aria-label': tr('Level') }, levelBtns),
       h('div', { class: 'pill-row', role: 'group', 'aria-label': tr('Kind of text') }, kindBtns)),
+    titlesInEnglish(lang),
     status,
     listEl,
   ];

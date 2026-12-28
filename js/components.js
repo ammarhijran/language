@@ -487,6 +487,9 @@ export function englishForNow(lang, small = false) {
     : null;
 }
 
+/** Over a list of texts, whose titles are in English. In the English course they are what the learner came for. */
+export const titlesInEnglish = (lang, small = false) => (lang.code === 'en' ? null : englishForNow(lang, small));
+
 /** What a screen reader says for a topic on the path: its name, how much of it is learned, and whether it is next. */
 const pathLabel = (name, done, learned, total, here) => {
   const said = done ? tx('{0}: all learned', name) : tx('{0}: {1} of {2} learned', name, learned, total);

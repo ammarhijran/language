@@ -1,7 +1,7 @@
 import { label as uiText, IN_ENGLISH } from '../labels.js';
 import { studyMode, typeInMode } from '../stats.js';
 import { h, icon, shuffle, set, centreInRow } from '../ui.js';
-import { GROUPS, topicTile, topicPath, devicePref, setDevicePref, englishForNow } from '../components.js';
+import { GROUPS, topicTile, topicPath, devicePref, setDevicePref, englishForNow, titlesInEnglish } from '../components.js';
 import { runSession } from '../session.js';
 import { newCard, review, markKnown, GOOD, HARD, AGAIN } from '../srs.js';
 import { observeRecognition } from '../speech.js';
@@ -370,6 +370,7 @@ function readSection(ctx) {
   }
   return h('section', { class: 'learn-section' },
     readLink(ctx),
+    titlesInEnglish(lang),
     list);
 }
 

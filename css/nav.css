@@ -227,6 +227,7 @@ body.showing { overflow: hidden; }
 .ll-text small [lang="ar"] { text-align: left; }
 .link-list .badge { flex-shrink: 0; }
 .ll-loading { padding: 1rem; }
+.learn-section > a + .english-for-now { margin-top: var(--sp-3); }
 
 /* ---------- Topic page ---------- */
 
