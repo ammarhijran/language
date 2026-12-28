@@ -157,7 +157,7 @@ english,turkish,ukrainian,japanese,arabic,learn,vocabulary,pronunciation,phrases
 ```
 
 ### Full description (App Store & Google Play)
-_3594 / 4000 characters_
+_3584 / 4000 characters_
 
 ```
 Learn English, Turkish, Ukrainian, Japanese or Arabic: the words people really use, and how to say them properly.
@@ -166,8 +166,8 @@ Verbuzo teaches everyday language one small step at a time, and helps you pronou
 
 IN THE LANGUAGE YOU READ
 • Use Verbuzo in English, Turkish, Ukrainian, Japanese or Arabic, and learn any of the other four
-• Every button, hint, word meaning and example sentence is in your language
-• Grammar lessons, texts and notes on usage are in English for now, and say so
+• Every button, word meaning and example sentence is in your language
+• Grammar lessons, texts, and notes on sounds and usage are in English for now
 
 WORDS AND PHRASES THAT STICK
 • Turkish, Ukrainian, Japanese and Arabic: 1,180 to 1,480 everyday words and phrases each in 77 to 87 topics, chosen by how often people use them
@@ -180,14 +180,14 @@ HOW PEOPLE REALLY TALK
 • Polite and everyday forms side by side: what the textbook says, and what people actually say
 • Slang and casual speech, clearly labelled
 • Arabic: Modern Standard Arabic next to everyday Egyptian
-• A phrasebook for 31 to 35 situations (eight in English) with favourites and a big-text mode to show your phone to someone
+• A phrasebook for 33 to 37 situations (nine in English) with favourites and a big-text mode to show your phone to someone
 • Trip essentials: about 40 phrases (35 in English) to learn first, as a crash course before you travel
 
 READ, LISTEN AND SPEAK
 • 27 graded dialogues, stories and speeches per language (nine in English) with line-by-line audio, translations and tap-a-word meanings
 • Proverbs people really use, and classic tongue twisters to train your pronunciation
 • Practise speeches by repeating, shadowing and recording yourself; role-play dialogues
-• Fill-the-gaps exercises for every text
+• Fill-the-gaps exercises for almost every text
 • Paste your own text or speech and rehearse it with the same tools
 • Hands-free listening rounds for walking, cooking or commuting
 • Dictation and numbers by ear
@@ -195,11 +195,11 @@ READ, LISTEN AND SPEAK
 
 PRONUNCIATION YOU CAN SEE
 • Every word split into syllables or beats, with IPA and an easy "say it like" guide
-• Word stress highlighted in Turkish, Ukrainian and Arabic
+• Word stress highlighted in English, Turkish, Ukrainian and Arabic
 • Kana and rōmaji for Japanese; full vowel marks and transliteration for Arabic, and you can hide them when you are ready to read the script
 • Say a word and get an instant score that shows which letters to work on
 • Alphabet and kana charts, sound guides and ear training
-• A sound drill for each language: tricky letters (Turkish), word stress (Ukrainian, Arabic), beats (Japanese)
+• Sound drills: tricky letters (Turkish), word stress (Ukrainian, Arabic), beats (Japanese)
 • Compare your phone's voices and pick the most natural one
 
 MADE TO FIT YOU
@@ -219,10 +219,10 @@ The words, phrases, grammar lessons, texts and their translations were written a
 ```
 
 ### What's New in This Version (App Store) and release notes (Google Play)
-_434 / 500 characters_
+_440 / 500 characters_
 
 ```
-Learn English, Turkish, Ukrainian, Japanese or Arabic from any of the other four. The whole app, every word's meaning and the example sentences are now in the language you read. Grammar lessons, texts and notes on usage are in English for now, and say so.
+Learn English, Turkish, Ukrainian, Japanese or Arabic from any of the other four. Buttons and screens, every word's meaning and the example sentences are now in the language you read. Grammar lessons, texts, and notes on sounds and usage are in English for now.
 
 English is new: a first, short course of 344 words and phrases, 16 grammar lessons and nine readings.
 

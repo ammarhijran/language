@@ -38,7 +38,12 @@ test('the draft of the store texts fits each field and names five courses', asyn
   const english = await loadLanguage('en');
   const full = field('Full description').text;
   assert.ok(full.includes(`English: a first, short course of ${english.words.length} words and phrases in ${english.categories.length} topics`));
-  assert.ok(full.includes('are in English for now, and say so'), 'what is not translated yet is said');
+  assert.ok(full.includes('notes on sounds and usage are in English for now'), 'what is not translated yet is said');
+  // The number of situations that the phrasebook itself shows at its top (js/views/phrases.js counts both groups).
+  const situations = (pack) => pack.categories.filter((c) => ['phrases', 'talk'].includes(c.group)).length;
+  const others = await Promise.all(['tr', 'uk', 'ja', 'ar'].map(async (code) => situations(await loadLanguage(code))));
+  assert.equal(situations(english), 9);
+  assert.ok(full.includes(`A phrasebook for ${Math.min(...others)} to ${Math.max(...others)} situations (nine in English)`));
 });
 
 test('the release notes say the same as the draft', () => {
