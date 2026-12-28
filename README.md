@@ -208,7 +208,7 @@ The `android/` and `ios/` folders are native projects that wrap the web app. The
 
 Most people want the store versions (links at the top). The builds below are for testing.
 
-- **Android:** branch builds keep an APK in Actions. Pushes to `main` and manual Android runs publish an installable APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress. They do not install over the Google Play version, which has another key: move your progress with a sync code or a backup, then uninstall one.
+- **Android:** branch builds keep an APK in Actions. Only a push or manual run on `main` can publish the current commit's APK on the **[Android test build](https://github.com/ammarhijran/language/releases/tag/android-test-build)** release. Open that page on your phone, download the `.apk` and open it. You may need to allow installs from your browser or file manager. Test builds share one signing key, so each new one installs over the last and keeps your progress. They do not install over the Google Play version, which has another key: move your progress with a sync code or a backup, then uninstall one.
 - **iOS:** GitHub's compile check has been off since 25 December 2026, so iPhone changes are built on a Mac before they are merged. To install on a real iPhone, use Xcode (below) or TestFlight (see [STORE.md](STORE.md)).
 
 ### Running on your phone yourself
