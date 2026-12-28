@@ -410,20 +410,38 @@ test('a message is as wide as its words, and no letter of it lies outside a roun
   assert.equal(prop('body.in-session #toast', 'border-radius'), null, 'the same shape in a lesson');
 });
 
-test('a box that folds long text away leaves room for the marks over Arabic letters', () => {
-  const folds = ({ body }) => /(?:^|[;\s])-webkit-line-clamp:\s*\d/.test(body) || /text-overflow:\s*ellipsis/.test(body);
-  const folding = new Set(ALL_RULES.filter(folds).flatMap((r) => r.sels));
-  assert.ok(folding.has('.path-label b') && folding.has('.tabbar a > span:not(.icon)') && folding.size >= 10, `found ${folding.size} of them`);
-  const list = ALL_RULES.map((r) => r.sels.map((s) => s.match(/^:root :is\((\.up-next-name.*)\):lang\(ar\)$/)?.[1]).find(Boolean)).find(Boolean);
-  const rule = ALL_RULES.find((r) => r.sels.includes(`:root :is(${list}):lang(ar)`));
+test('a box that folds long text away takes nothing from Arabic letters', () => {
+  const folding = (how) => [...new Set(ALL_RULES.filter(({ body }) => how.test(body)).flatMap((r) => r.sels))];
+  const arabic = (first) => {
+    const [rule, list] = ALL_RULES.flatMap((r) => r.sels.map((s) => [r, s.match(/^:root :is\((.*)\):lang\(ar\)$/)?.[1]])).find(([, all]) => all?.startsWith(first));
+    return [rule, new Set(list.split(',').map((s) => s.trim()))];
+  };
+  // Several lines: not folded. Room for the letters would show the tops of the next line, which is hidden (seen on Android, 28 December 2026).
+  const severalLines = folding(/(?:^|[;\s])-webkit-line-clamp:\s*\d/), [open, whole] = arabic('.up-next-name');
+  assert.ok(severalLines.includes('.path-label b') && severalLines.length >= 7, `found ${severalLines.length} of them`);
+  assert.match(open.body, /-webkit-line-clamp: none;.*overflow: visible;/);
+  assert.deepEqual(severalLines.filter((s) => !whole.has(s)), [], 'these would cut the tops of Arabic letters');
+  assert.match(ALL_RULES.find((r) => r.sels.includes(':root .ll-text small:not([lang]):has(:lang(ar))')).body, /-webkit-line-clamp: none;.*overflow: visible;/, 'the Arabic titles of the texts');
+  const mixed = ALL_RULES.find((r) => r.sels.includes(':root .ll-text small[lang]:has(:lang(ar))')).body;
+  assert.match(mixed, /padding-top: calc\(\.45em/);
+  assert.doesNotMatch(mixed, /padding-block|padding-bottom/, 'two lines show, and the third must not look out');
+  // One line that ends in "…": room that moves nothing.
+  const oneLine = folding(/text-overflow:\s*ellipsis/), [rule, list] = arabic('.cat-native');
+  assert.ok(oneLine.includes('.tabbar a > span:not(.icon)') && oneLine.length >= 4, `found ${oneLine.length} of them`);
   const zoomed = (em) => `calc(${em} * var(--text-zoom, 1))`; // Android's own text size enlarges the letters, and no length
   const [, over, under] = rule.body.match(/padding-block:\s*calc\((\.\d+em) [^)]*\)\) calc\((\.\d+em) /);
   assert.ok(rule.body.includes(`padding-block: ${zoomed(over)} ${zoomed(under)}; margin-block: ${zoomed(`-${over}`)} ${zoomed(`-${under}`)};`), 'the room moves nothing');
   assert.ok(parseFloat(over) >= 0.4 && parseFloat(under) >= 0.3, 'over the shadda, and under the dots of a last ya');
   assert.ok(rule.body.includes(`padding-left: ${zoomed('.15em')}; margin-left: ${zoomed('-.15em')};`), 'the last letter reaches a little over the edge');
-  const roomy = new Set(list.split(',').map((s) => s.trim()).concat('.tabbar a > span:not(.icon)')); // the tabs have a rule of their own
+  const roomy = new Set([...list, '.tabbar a > span:not(.icon)']); // the tabs have a rule of their own
   assert.ok(ALL_RULES.find((r) => r.sels.includes('.tabbar a > span:lang(ar)')).body.includes(`padding-block: ${zoomed('.35em')}; margin-block: ${zoomed('-.35em')};`));
-  assert.deepEqual([...folding].filter((s) => !roomy.has(s)), [], 'these would cut the tops of Arabic letters');
+  assert.deepEqual(oneLine.filter((s) => !roomy.has(s)), [], 'these would cut the tops of Arabic letters');
+});
+
+test('no line height is a fixed number of pixels: the text size of an Android phone enlarges it, and the box around it not', () => {
+  const fixed = ALL_RULES.filter(({ body }) => /(?:line-height:\s*|font:[^;]*\/)[\d.]+px/.test(body)).flatMap((r) => r.sels);
+  assert.deepEqual(fixed, []);
+  assert.match(ALL_RULES.find((r) => r.sels.includes('.tab-badge')).body, /line-height: calc\(18px \/ var\(--text-zoom, 1\)\)/);
 });
 
 test('Safari paints the marks over an Arabic title, which stand higher than its box', () => {

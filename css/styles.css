@@ -300,8 +300,10 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
   position: absolute; top: 6px; inset-inline-start: calc(50% + 6px);
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-sm);
   background: var(--accent); color: var(--accent-ink);
-  font: 700 var(--fs-2xs)/18px var(--font); font-style: normal; text-align: center;
-  font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); /* the badge keeps its size: with Android's largest text its number was cut */
+  font: 700 var(--fs-2xs)/1 var(--font); font-style: normal; text-align: center;
+  /* The badge keeps its size. Android's own text size enlarges the letters, and a line height in pixels with them: with its
+     largest text the number was cut, and then stood too low. */
+  font-size: clamp(5px, var(--fs-2xs), calc(13px / var(--text-zoom, 1))); line-height: calc(18px / var(--text-zoom, 1));
 }
 
 #toast {
@@ -1492,17 +1494,25 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 :root .option-label > :lang(ar) { font-size: calc(var(--fs-md) * 1.2); font-weight: 600; line-height: 1.8; }
 /* A box that folds a long name away also hides what stands over its first line and under its last. In Arabic that is a part
    of the letters: the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands
-   high in its line), the two dots under في (gone in the grid on Android, whose font stands low). Room for them that moves
-   nothing, and grows with Android's own text size (--text-zoom, js/app.js), which enlarges the letters and no length. The tab
-   names have the same in nav.css. A test compares the list with every such box. The room on the left is for the last letter of
-   a word, which reaches a little over the edge (the tip of ط). */
-:root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted, .cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
+   high in its line), the two dots under في (gone in the grid on Android, whose font stands low). So a name of several lines is
+   not folded in Arabic. They are short: only very large text needs a line more. (Room under the last line, as below, would
+   show the tops of the next one, which is hidden.) */
+:root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted):lang(ar) {
+  -webkit-line-clamp: none; line-clamp: none; overflow: visible;
+}
+/* A name of one line ends in "…", and its box has to hide the rest. Room for the letters that moves nothing, and grows with
+   Android's own text size (--text-zoom, js/app.js), which enlarges the letters and no length. On the left for the last letter,
+   which reaches a little over the edge (the tip of ط). The tab names have the same in nav.css. A test compares both lists with
+   every box that folds. */
+:root :is(.cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
   padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
   padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
 }
-/* The list of texts: an Arabic title inside a line in the reader's language. */
-:root .ll-text small:has(:lang(ar)) {
-  padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
+/* The list of texts of the Arabic course: the Arabic title in a line of the reader's language, as short. */
+:root .ll-text small:not([lang]):has(:lang(ar)) { -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+/* What a lesson of that course is about, in English with Arabic words: two lines show, and room is over the first one only. */
+:root .ll-text small[lang]:has(:lang(ar)) {
+  padding-top: calc(.45em * var(--text-zoom, 1)); margin-top: calc(-.45em * var(--text-zoom, 1));
   padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
 }
 /* The title of a page stands close under the top bar, and the mark over تعلّم had one pixel to spare. */
