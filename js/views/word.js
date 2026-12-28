@@ -34,7 +34,7 @@ export default function word(ctx, id) {
     const found = textsWithWord(lang, texts, w.id).slice(0, 4);
     if (!found.length) return;
     seen.hidden = false;
-    seen.append(
+    set(seen, // not append(): that writes the word "null" where a part is left out
       h('h2', { class: 'card-title' }, tx('🎧 In Read & Listen')),
       titlesInEnglish(lang, true),
       h('ul', { class: 'seen-list' }, found.map((f) => h('li', null,

@@ -27,6 +27,7 @@ test('each part that is still English says so to a reader of another language', 
   for (const [file, what] of [['js/views/read.js', 'Read & Listen'], ['js/views/learn.js', 'the texts on Learn'], ['js/views/word.js', 'the texts that use a word']]) {
     assert.equal(read(file).split('titlesInEnglish(').length - 1, 1, what);
   }
+  assert.match(read('js/views/word.js'), /set\(seen,[\s\S]{0,160}titlesInEnglish\(lang, true\)/, 'the browser\'s own append() would write "null" in the English course');
   const reader = read('js/views/read.js');
   assert.ok(reader.includes('text.own ? null : englishForNow(lang)'));
   assert.ok(reader.includes('translated && !text.own ? englishForNow(ctx.lang) : null'));
