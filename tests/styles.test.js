@@ -404,16 +404,24 @@ test('Arabic is set larger, with room for vowel marks, and lines up with its tra
   assert.match(prop(':root .letter-notes b:lang(ar)', 'min-width'), /^(3[4-9]|[4-9]\d)px$/, 'a readable letter chip');
 });
 
+test('a message is as wide as its words, and no letter of it lies outside a round corner', () => {
+  assert.equal(prop('#toast', 'width'), 'max-content', 'left: 50% leaves it half the screen otherwise');
+  assert.equal(prop('#toast', 'border-radius'), 'var(--r-lg)', 'a pill cuts the corners of a message of several lines');
+  assert.equal(prop('body.in-session #toast', 'border-radius'), null, 'the same shape in a lesson');
+});
+
 test('a box that folds long text away leaves room for the marks over Arabic letters', () => {
   const folds = ({ body }) => /(?:^|[;\s])-webkit-line-clamp:\s*\d/.test(body) || /text-overflow:\s*ellipsis/.test(body);
   const folding = new Set(ALL_RULES.filter(folds).flatMap((r) => r.sels));
   assert.ok(folding.has('.path-label b') && folding.has('.tabbar a > span:not(.icon)') && folding.size >= 10, `found ${folding.size} of them`);
   const list = ALL_RULES.map((r) => r.sels.map((s) => s.match(/^:root :is\((\.up-next-name.*)\):lang\(ar\)$/)?.[1]).find(Boolean)).find(Boolean);
   const rule = ALL_RULES.find((r) => r.sels.includes(`:root :is(${list}):lang(ar)`));
-  const [, room] = rule.body.match(/padding-top:\s*(\.\d+em)/), [, back] = rule.body.match(/margin-top:\s*-(\.\d+em)/);
-  assert.equal(room, back, 'the room moves nothing');
+  const zoomed = (em) => `calc(${em} * var(--text-zoom, 1))`; // Android's own text size enlarges the letters, and no length
+  const [, over, under] = rule.body.match(/padding-block:\s*calc\((\.\d+em) [^)]*\)\) calc\((\.\d+em) /);
+  assert.ok(rule.body.includes(`padding-block: ${zoomed(over)} ${zoomed(under)}; margin-block: ${zoomed(`-${over}`)} ${zoomed(`-${under}`)};`), 'the room moves nothing');
+  assert.ok(parseFloat(over) >= 0.4 && parseFloat(under) >= 0.3, 'over the shadda, and under the dots of a last ya');
   const roomy = new Set(list.split(',').map((s) => s.trim()).concat('.tabbar a > span:not(.icon)')); // the tabs have a rule of their own
-  assert.match(ALL_RULES.find((r) => r.sels.includes('.tabbar a > span:lang(ar)')).body, /padding-block:\s*\.35em; margin-block:\s*-\.35em/);
+  assert.ok(ALL_RULES.find((r) => r.sels.includes('.tabbar a > span:lang(ar)')).body.includes(`padding-block: ${zoomed('.35em')}; margin-block: ${zoomed('-.35em')};`));
   assert.deepEqual([...folding].filter((s) => !roomy.has(s)), [], 'these would cut the tops of Arabic letters');
 });
 

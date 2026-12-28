@@ -17,7 +17,6 @@ body.in-session main { padding-top: 0; }
 /* Toasts (no voice for the language…) come down from the top, clear of the sheet. */
 body.in-session #toast {
   top: calc(env(safe-area-inset-top) + 64px); bottom: auto; transform: translate(-50%, -12px);
-  width: max-content; border-radius: var(--r-lg); text-align: center;
 }
 body.in-session #toast.show { transform: translate(-50%, 0); }
 

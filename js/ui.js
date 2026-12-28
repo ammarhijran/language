@@ -256,6 +256,9 @@ export function bindKeys(map) {
   return () => document.removeEventListener('keydown', fn);
 }
 
+/** How long a message stays, in ms: as long as it takes to read. Japanese says more with fewer signs. */
+export const readingTime = (text) => Math.min(8000, Math.max(2600, 1000 + String(text).length * (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 120 : 55)));
+
 let toastTimer;
 export function toast(msg) {
   const el = document.getElementById('toast');
@@ -263,7 +266,7 @@ export function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), readingTime(msg));
 }
 
 export function meter(value, max, cls = '', label = tx('Progress')) {

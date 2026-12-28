@@ -11,7 +11,7 @@
 /* The phone's keyboard is open: see tabsAsideWhileTyping() in js/boot.js. A side menu (below) stands beside the form and stays. */
 @media (max-width: 999px), (max-height: 519px) { body.typing .tabbar { display: none; } }
 /* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
-.tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
+.tabbar a > span:lang(ar) { padding-block: calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.35em * var(--text-zoom, 1)); }
 .tab-dot {
   position: absolute; top: 9px; inset-inline-start: calc(50% + 7px);
   width: 10px; height: 10px; border-radius: 50%;

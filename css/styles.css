@@ -306,8 +306,11 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
 #toast {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
-  background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-pill);
-  font-size: var(--fs-sm); transition: opacity var(--time-fade) var(--ease-fade), transform var(--time-move-fast) var(--move-ease-fast); max-width: calc(100% - 32px);
+  background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: var(--r-lg); text-align: center;
+  font-size: var(--fs-sm); transition: opacity var(--time-fade) var(--ease-fade), transform var(--time-move-fast) var(--move-ease-fast);
+  /* As wide as its words. Without this a box that starts at 50% gets half the screen, and a long message stood in five lines
+     whose first and last letters lay outside the round corners. */
+  width: max-content; max-width: min(calc(100% - 32px), 480px);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -1486,14 +1489,18 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 :root .tt-native:lang(ar) { font-size: calc(var(--fs-2xs) * 1.2); line-height: 1.45; }
 :root .tt-native:lang(ja) { font-size: var(--fs-xs); }
 :root .option-label > :lang(ar) { font-size: calc(var(--fs-md) * 1.2); font-weight: 600; line-height: 1.8; }
-/* A box that folds a long name away also hides what stands over its first line. In Arabic that is a part of the letters:
-   the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands high in its
-   line). Room for them that moves nothing. The tab names have the same in nav.css. A test compares the list with every such box. */
+/* A box that folds a long name away also hides what stands over its first line and under its last. In Arabic that is a part
+   of the letters: the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands
+   high in its line), the two dots under في (gone in the grid on Android, whose font stands low). Room for them that moves
+   nothing, and grows with Android's own text size (--text-zoom, js/app.js), which enlarges the letters and no length. The tab
+   names have the same in nav.css. A test compares the list with every such box. */
 :root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted, .cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
-  padding-top: .45em; margin-top: -.45em;
+  padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
 }
 /* The list of texts: an Arabic title inside a line in the reader's language. */
-:root .ll-text small:has(:lang(ar)) { padding-top: .45em; margin-top: -.45em; }
+:root .ll-text small:has(:lang(ar)) {
+  padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
+}
 /* The title of a page stands close under the top bar, and the mark over تعلّم had one pixel to spare. */
 :root h1:lang(ar) { padding-top: .1em; }
 :root .wotd .reading, :root .word-hero .reading { margin-top: 0; }
