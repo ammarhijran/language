@@ -494,6 +494,11 @@ test('a long press on a button does not mark its words', () => {
   for (const text of ['body', '.gloss', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
 });
 
+test('the date and the time field stay inside their card on an iPhone', () => {
+  // Measured on 28 December 2026: 331.75 px in a card with room for 303, and 365 for 336; without the phone's look 302.75 and 336.
+  for (const type of ['date', 'time']) assert.equal(prop(`input[type="${type}"]`, 'appearance'), 'none', type);
+});
+
 test('the big letters keep clear of the camera when the phone is turned', () => {
   const padding = prop('.show-mode', 'padding') || '';
   assert.match(padding, /max\(16px, env\(safe-area-inset-right\)\)/);

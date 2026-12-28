@@ -421,6 +421,9 @@ body.bare .update-prompt { bottom: calc(env(safe-area-inset-bottom) + 64px); }
   min-height: var(--tap); padding: .5rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface); width: 100%;
 }
+/* An iPhone gives a date or a time field with its own look a box of its own: as wide as the card, plus the padding.
+   It ran 29 px over the card's edge. Without that look the field keeps its width and still opens the phone's wheel. */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; }
 /* The browser's default placeholder grey is only ~3.7:1 on the dark surfaces
    (and ~4:1 on the sync code box in light mode); --muted keeps AA in both themes. */
 ::placeholder { color: var(--muted); opacity: 1; }
