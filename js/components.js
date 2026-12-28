@@ -2,7 +2,7 @@ import { tx, fill, courseName } from './moreLabels.js';
 import { readingLabel as tr } from './readingLabels.js';
 import { label as uiText, speakerAttrs, IN_ENGLISH, countOf, percent } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
-import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
+import { h, icon, platform, set, ipaText, dialogKey, focusAgain } from './ui.js';
 import * as speech from './speech.js';
 import { scoreWord } from './compare.js';
 import { autoGlossary, markGlossary, playClip } from './reader.js';
@@ -683,7 +683,7 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
     if (!wrap.isConnected) return;
     document.removeEventListener('keydown', onKey, true);
     wrap.remove();
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (opener?.isConnected) focusAgain(opener);
   };
   const sheet = h('div', { class: `sheet ${className}`, ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
     h('button', { type: 'button', class: 'icon-btn sheet-close', 'aria-label': tx('Close'), onclick: close }, icon('x')),
@@ -734,7 +734,7 @@ export function askFirst(ctx, question, yes, { danger = false } = {}) {
       clearTimeout(still);
       document.removeEventListener('keydown', onKey, true);
       box.remove();
-      if (opener?.isConnected) opener.focus?.({ preventScroll: true });
+      if (opener?.isConnected) focusAgain(opener);
       resolve(said);
     };
     const stay = h('button', { type: 'button', class: 'btn wide', id: 'ask-no', onclick: () => answer(false) }, tx('Cancel'));
@@ -981,7 +981,7 @@ export function showMode(ctx, words, start = 0) {
     window.removeEventListener('resize', fit);
     document.body.classList.remove('showing');
     ctx.speech?.cancelSpeech?.();
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    if (opener?.isConnected) focusAgain(opener);
   }
   const ahead = speakerAttrs(lang.from).dir === 'rtl' ? -1 : 1; // the next one lies to the left for who reads Arabic
   const step = (d) => {

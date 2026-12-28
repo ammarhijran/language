@@ -84,14 +84,14 @@ export default function word(ctx, id) {
       st === 'new'
         ? h('button', {
           type: 'button', class: 'btn small',
-          onclick: () => { store.setCard(lang.code, w.id, markKnown()); ctx.toast(tx('Marked as already learned')); ctx.rerender(); },
+          onclick: () => { store.setCard(lang.code, w.id, markKnown()); ctx.toast(tx('Marked as already learned')); ctx.redraw(); },
         }, icon('check', 16), uiText('Already learned'))
         : null,
       st === 'known'
         ? h('p', { class: 'hint' }, uiText('You marked this as already learned. '),
           h('button', {
             type: 'button', class: 'link-btn',
-            onclick: () => { store.deleteCard(lang.code, w.id); ctx.toast(tx('Moved back to new words')); ctx.rerender(); },
+            onclick: () => { store.deleteCard(lang.code, w.id); ctx.toast(tx('Moved back to new words')); ctx.redraw(); },
           }, uiText('Undo - I want to learn it')))
         : null,
       cardHistory(card) ? h('p', { class: 'hint card-history' }, cardHistory(card)) : null,
@@ -102,7 +102,7 @@ export default function word(ctx, id) {
           if (!await askFirst(ctx, tx('Learn “{0}” again from the start? Its review history is cleared.', w.tr), uiText('Learn it again from the start'))) return;
           store.deleteCard(lang.code, w.id);
           ctx.toast(tx('Back among the new words'));
-          ctx.rerender();
+          ctx.redraw();
         },
       }, uiText('Learn it again from the start')) : null,
       card ? h('p', { class: 'hint' }, card.due <= Date.now()

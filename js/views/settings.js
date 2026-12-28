@@ -1,6 +1,6 @@
 import { tx, txn, courseName, T } from '../moreLabels.js';
 import { STUDY_MODES, studyMode } from '../stats.js';
-import { h, icon, set, storageBanner } from '../ui.js';
+import { h, icon, set, storageBanner, focusAgain } from '../ui.js';
 import * as speech from '../speech.js';
 import { askFirst, voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
 import { GOALS, welcomeLabels } from './welcome.js';
@@ -157,7 +157,7 @@ export default function settings(ctx, section = '') {
               automatic?.voiceURI === v.voiceURI ? t('suggested') : null].filter(Boolean).join(' · '))),
           active ? h('span', { class: 'voice-on' }, icon('check', 16), t('In use'))
             : h('button', { type: 'button', class: 'btn small', 'aria-label': t('Use {name}', { name }),
-              onclick: () => { use(v.voiceURI); select.focus(); } }, t('Use')));
+              onclick: () => { use(v.voiceURI); focusAgain(select); } }, t('Use'))); // the button is gone now
       }));
     }
     fill();

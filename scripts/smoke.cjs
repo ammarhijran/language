@@ -472,6 +472,16 @@ async function walk(browser, lang, pack, texts) {
   if (!away.y || !back.seen || Math.abs(back.y - away.y) > 2) problems.push(`${lang}: Back opened Learn at ${back.y}px, it was left at ${away.y}px`);
   if (!back.focus) problems.push(`${lang}: Back did not return to the topic's link`);
 
+  // A choice that draws its page again leaves the page where it stands.
+  await open('journey', { selector: '#view .daily-card select' });
+  const goalList = page.locator('#view .daily-card select');
+  const goalStood = await goalList.evaluate((list) => { list.scrollIntoView({ block: 'center' }); scrollBy(0, 40); return { y: Math.round(scrollY), goal: list.value }; });
+  const other = goalStood.goal === '60' ? '20' : '60';
+  await goalList.selectOption(other);
+  const goalStands = await goalList.evaluate((list) => ({ y: Math.round(scrollY), goal: list.value }));
+  if (!goalStood.y || goalStands.goal !== other || Math.abs(goalStands.y - goalStood.y) > 2) problems.push(`${lang}: Journey stood at ${goalStood.y}px, after the daily goal was chosen (${goalStands.goal}) at ${goalStands.y}px`);
+  await goalList.selectOption(goalStood.goal);
+
   // The letter quiz, where the script is new (a language without one shows its own message).
   await open('speak/alphabet/quiz', { selector: '.letter-quiz' });
   await open('speak/alphabet/sun', { selector: '.letter-quiz' });

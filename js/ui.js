@@ -284,6 +284,20 @@ export function platform() {
   return 'other';
 }
 
+/**
+ * The focus back on a control, after its page was drawn again or a window over it was closed. On an iPhone a list (a
+ * select) opens when it gets the focus, whoever gives it: right after a choice the phone's list stood there once more.
+ * There the field around the list gets the focus, so that VoiceOver and a keyboard go on from the same place.
+ */
+export function focusAgain(el, system = platform()) {
+  let to = el;
+  if (system === 'ios' && el?.matches?.('select')) {
+    to = el.closest('.field') || el.parentElement;
+    if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+  }
+  to?.focus?.({ preventScroll: true });
+}
+
 // ---------- Looks beyond the theme ----------
 
 /** Animations, corners and headings (Settings → Appearance) as attributes on <html> that css/styles.css reads. */
