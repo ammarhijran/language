@@ -279,6 +279,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   languages (`ios/App/App/*.lproj`). iOS ends the app when someone changes it, and the page finds another
   `navigator.language` at the next start. Nothing else happens by itself: `askForPhoneLanguage()` in `js/views/language.js`
   asks once for each change. What the phone said last is kept on this device only (`lisan:nav`, `phoneLanguage`).
+- **A box that folds long text away cuts Arabic letters.** `-webkit-line-clamp` and `text-overflow` need `overflow: hidden`, and that hides
+  the hamza and the shadda over the first line too. Every phone has another Arabic font at another height: on an iPhone the path of Learn
+  had lost its marks, which no browser here shows, and GitHub's machine cut two rows on Home, which are whole on both phones. A new box
+  of that kind goes into the list in `css/styles.css` ("A box that folds"); a test compares the two.
 - **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
   (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
   page as well, and took it back to the top.
@@ -450,7 +454,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses, with the stores for approval since 28 December; until then they show 1.0.0). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.1 since the question about the phone's language; 1.1.0 is with the stores for approval since 28 December, until then they show 1.0.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).

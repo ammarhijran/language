@@ -1484,6 +1484,16 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
 :root .tt-native:lang(ar) { font-size: calc(var(--fs-2xs) * 1.2); line-height: 1.45; }
 :root .tt-native:lang(ja) { font-size: var(--fs-xs); }
 :root .option-label > :lang(ar) { font-size: calc(var(--fs-md) * 1.2); font-weight: 600; line-height: 1.8; }
+/* A box that folds a long name away also hides what stands over its first line. In Arabic that is a part of the letters:
+   the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands high in its
+   line). Room for them that moves nothing. The tab names have the same in nav.css. A test compares the list with every such box. */
+:root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted, .cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
+  padding-top: .45em; margin-top: -.45em;
+}
+/* The list of texts: an Arabic title inside a line in the reader's language. */
+:root .ll-text small:has(:lang(ar)) { padding-top: .45em; margin-top: -.45em; }
+/* The title of a page stands close under the top bar, and the mark over تعلّم had one pixel to spare. */
+:root h1:lang(ar) { padding-top: .1em; }
 :root .wotd .reading, :root .word-hero .reading { margin-top: 0; }
 /* A right-to-left line inside a left-aligned block starts where the
    transliteration and the meaning under it start (it still reads right to left). */

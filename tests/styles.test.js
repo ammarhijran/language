@@ -404,6 +404,19 @@ test('Arabic is set larger, with room for vowel marks, and lines up with its tra
   assert.match(prop(':root .letter-notes b:lang(ar)', 'min-width'), /^(3[4-9]|[4-9]\d)px$/, 'a readable letter chip');
 });
 
+test('a box that folds long text away leaves room for the marks over Arabic letters', () => {
+  const folds = ({ body }) => /(?:^|[;\s])-webkit-line-clamp:\s*\d/.test(body) || /text-overflow:\s*ellipsis/.test(body);
+  const folding = new Set(ALL_RULES.filter(folds).flatMap((r) => r.sels));
+  assert.ok(folding.has('.path-label b') && folding.has('.tabbar a > span:not(.icon)') && folding.size >= 10, `found ${folding.size} of them`);
+  const list = ALL_RULES.map((r) => r.sels.map((s) => s.match(/^:root :is\((\.up-next-name.*)\):lang\(ar\)$/)?.[1]).find(Boolean)).find(Boolean);
+  const rule = ALL_RULES.find((r) => r.sels.includes(`:root :is(${list}):lang(ar)`));
+  const [, room] = rule.body.match(/padding-top:\s*(\.\d+em)/), [, back] = rule.body.match(/margin-top:\s*-(\.\d+em)/);
+  assert.equal(room, back, 'the room moves nothing');
+  const roomy = new Set(list.split(',').map((s) => s.trim()).concat('.tabbar a > span:not(.icon)')); // the tabs have a rule of their own
+  assert.match(ALL_RULES.find((r) => r.sels.includes('.tabbar a > span:lang(ar)')).body, /padding-block:\s*\.35em; margin-block:\s*-\.35em/);
+  assert.deepEqual([...folding].filter((s) => !roomy.has(s)), [], 'these would cut the tops of Arabic letters');
+});
+
 test('a reading in parts never leaves a "·" at the end of a line', () => {
   assert.equal(prop('.rd-split', 'flex-wrap'), 'wrap');
   assert.equal(prop('.rd-split', 'overflow'), 'hidden');
