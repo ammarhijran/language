@@ -2,14 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy Policy · Verbuzo</title>
   <meta name="description" content="Privacy policy for the Verbuzo language-learning app.">
   <style>
     :root { color-scheme: light dark; --bg: #faf7f2; --text: #1f1b16; --muted: #6c645a; --accent: #4c1d95; --card: #fff; --border: #e7e0d5; }
     @media (prefers-color-scheme: dark) { :root { --bg: #14120f; --text: #f3eee6; --muted: #a89f93; --accent: #ff4d63; --card: #1e1b17; --border: #38322b; } }
     body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+    /* The way back stays in view, clear of the phone's clock: on an iPhone the page reaches under it, where a touch is the phone's own. */
+    nav { position: sticky; top: 0; background: var(--bg); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    nav a { box-sizing: border-box; display: flex; align-items: center; max-width: 720px; min-height: 48px; margin: 0 auto; padding: 0 16px; }
+    main { max-width: 720px; margin: 0 auto; padding: 4px 16px calc(64px + env(safe-area-inset-bottom)); }
     h1 { font-size: 2rem; margin: 0 0 .25rem; }
     h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
     .muted { color: var(--muted); }
@@ -19,8 +22,8 @@
   </style>
 </head>
 <body>
+<nav><a href="index.html#/settings">← Back to Verbuzo</a></nav>
 <main>
-  <p><a href="index.html#/settings">← Back to Verbuzo</a></p>
   <h1>Privacy Policy</h1>
   <p class="muted">Verbuzo: vocabulary &amp; pronunciation · Last updated 12 December 2026</p>
 

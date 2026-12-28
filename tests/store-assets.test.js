@@ -64,6 +64,18 @@ test('support and privacy stay in the offline app with the same contact', () => 
   }
 });
 
+test('from support and privacy there is a way back that a finger can reach', () => {
+  // On an iPhone the link stood under the clock, where iOS keeps every touch for itself, and an iPhone has no Back
+  // button: whoever opened Support in Settings had to close the app (1.0.0 too; found on the walk in December 2026).
+  for (const path of ['support.html', 'privacy.html']) {
+    const page = read(path);
+    assert.match(page, /<meta name="viewport" content="[^"]*viewport-fit=cover">/, path);
+    assert.match(page, /<body>\s*<nav><a href="index\.html#\/settings">[^<]*Back to Verbuzo<\/a><\/nav>\s*<main>/, path);
+    assert.match(page, /nav \{ position: sticky; top: 0; background: var\(--bg\); padding: env\(safe-area-inset-top\) /, path);
+    assert.match(page, /nav a \{[^}]*min-height: 48px;/, path);
+  }
+});
+
 test('iOS leaves window creation to the Verbuzo scene and keeps its launch art', () => {
   const info = read('ios/App/App/Info.plist');
   const project = read('ios/App/App.xcodeproj/project.pbxproj');
