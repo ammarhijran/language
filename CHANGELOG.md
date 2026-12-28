@@ -25,6 +25,7 @@
 - The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
 - With large text the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
 - A long press on a button no longer marks its words.
+- Phrasebook, big letters: on a turned iPhone the phrase keeps clear of the camera.
 - On a word's page the two forms of a word (polite and everyday) stand one above the other where the longer one would lose its last letters to a second line.
 - The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them.
 - Learn > Grammar, and repeating, filling the gaps and role-play in Read & Listen, say too that they are in English for now.

@@ -494,6 +494,12 @@ test('a long press on a button does not mark its words', () => {
   for (const text of ['body', '.gloss', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
 });
 
+test('the big letters keep clear of the camera when the phone is turned', () => {
+  const padding = prop('.show-mode', 'padding') || '';
+  assert.match(padding, /max\(16px, env\(safe-area-inset-right\)\)/);
+  assert.match(padding, /max\(16px, env\(safe-area-inset-left\)\)/);
+});
+
 test('the two forms of a word stand side by side only where their longest words fit', () => {
   assert.equal(prop('.register', 'flex-wrap'), 'wrap');
   assert.equal(prop('.reg-side', 'min-width'), null, 'a side is as wide as its longest word, or the row wraps');

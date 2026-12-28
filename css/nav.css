@@ -327,7 +327,8 @@ body.showing { overflow: hidden; }
 
 .show-mode {
   position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
-  padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  /* The sides too: a phone is turned to show big letters, and an iPhone's camera then lay over the first one. */
+  padding: calc(env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 18px) max(16px, env(safe-area-inset-left));
   background: var(--bg); color: var(--text); outline: none; touch-action: pan-y;
   animation: rise var(--time-move-fast) var(--ease-calm);
 }
