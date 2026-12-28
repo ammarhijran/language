@@ -61,8 +61,8 @@ this repository says something else about asking him, this one counts.
 - New course content changes numbers quoted in the README and the store text: `tests/claims.test.js`
   compares them with the data (the README said 781-913 words for a month while Turkish had 1,033). A
   changed number in `store/listing.md` needs the owner's yes before App enters it in the stores.
-- User-visible changes get a line in `CHANGELOG.md` under Unreleased (since 27 December everything above
-  it is what the stores have; rename the heading when a version goes public); features worth finding get an entry in
+- User-visible changes get a line in `CHANGELOG.md` under Unreleased (what a version
+  has sent to the stores stands under its own heading below it); features worth finding get an entry in
   `js/views/help.js` (Tips) and, sparingly, in `js/news.js` (bump its `id`).
 
 ## How changes are verified
@@ -446,7 +446,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses; 1.0.0 is what the stores have). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses, with the stores for approval since 28 December; until then they show 1.0.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
@@ -483,11 +483,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
+  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review.
   Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
-  needs a higher version as well as build 8. `scripts/ios-beta.sh` reads it from `package.json` (since
+  needs a higher version as well as build 9. `scripts/ios-beta.sh` reads it from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
   changes `package.json`, so it also makes a Play bundle. The app now has public users: every
-  change to saved data must open what 1.0.0 (63fb31c) wrote.
+  change to saved data must open what 1.0.0 (63fb31c) and 1.1.0 (574ec36) wrote.
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -784,7 +785,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators, and there is no record of anyone trying an iPhone build on a real iPhone.
-   The App Store version (build 7) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   Build 8 in TestFlight (1.1.0) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
@@ -808,21 +809,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
     settled it personally. Also theirs: mainland China. Settled on
     27 December: "I am not a trader" (EU law), saved at Apple for the whole account. Ask again before any
     app earns money (price, purchases, ads).
-12. [PR 22](https://github.com/ammarhijran/language/pull/22) is the current candidate for a fifth
-    course (English) and all 20 teaching directions (`settings.from`). It supersedes [PR 7](https://github.com/ammarhijran/language/pull/7).
-    Review and test the current PR 22 commit on the Mac before asking the owner about a merge.
-    Leave PR 7 and its branch intact. Close it only after PR 22 merges and the owner agrees.
-
-    Earlier review of PR 7 (`feature/verbuzo-courses`) on 25 December, first at 8f897a6 and then at
-    e976dd4. Good at e976dd4: all 23 of its checks, old
-    saves, backups and sync codes, the first screen in the phone's language, going back from Sync
-    during setup, release notes, and our CLAUDE.md rules kept. Sent back through App: (a) words cut in
-    two for Ukrainian speakers (Practice at 375 px, Read at 320 px xl); (b) in Arabic some arrows
-    point the wrong way (Read, the back link, the level card); (c) English prompts in the speaking
-    exercise and a few buttons; (d) the level card on Me; (e) the Sync screen, opened from setup.
-    Allowed to wait: Progress, Journey, Help, Speak, Search, My words, grammar explanations and
-    reading texts. Its translations (about 3,500 per language) and English course were AI-written
-    and only sampled here. Check the listing against the final set of courses before release.
+12. The fifth course (English), all 20 teaching directions (`settings.from`) and the interface in five languages are in
+    since 28 December, on the owner's yes: [PR 22](https://github.com/ammarhijran/language/pull/22), which holds the commits of
+    PR 7, and the repairs from the walk on both phones, [PR 25](https://github.com/ammarhijran/language/pull/25). What is left:
+    grammar lessons, texts and usage notes are in English for now, and no native speaker has read the English course or the
+    translations. AI wrote them, and a second and a third AI reader corrected about 1,360 places.
 
 ## Checks already covered in PR 22
 
