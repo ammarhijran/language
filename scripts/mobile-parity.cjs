@@ -214,6 +214,58 @@ async function checkLessonHeader(browser, os) {
   } finally { await ctx.close(); }
 }
 
+// iOS lets a learner choose Verbuzo's language in its own Settings; the app finds another navigator.language at its next start.
+async function checkPhoneLanguage(browser, os) {
+  const { p, ctx, problems } = await openPhone(browser, os);
+  try {
+    await p.addInitScript(() => {
+      const chosen = sessionStorage.getItem('phone-language') || 'en-US';
+      Object.defineProperty(navigator, 'language', { configurable: true, get: () => chosen });
+      Object.defineProperty(navigator, 'languages', { configurable: true, get: () => [chosen] });
+    });
+    const started = async () => {
+      await p.locator('#boot').waitFor({ state: 'detached' });
+      await p.locator('#view > *').first().waitFor();
+      await p.waitForTimeout(250); // the question comes when the start screen has gone
+    };
+    const start = async (language) => {
+      await p.evaluate((chosen) => sessionStorage.setItem('phone-language', chosen), language);
+      await p.reload();
+      await started();
+    };
+    const question = p.locator('#ask-question');
+    const from = () => p.evaluate(async () => (await import('/js/store.js')).getSettings().from);
+    await p.goto(site);
+    await started();
+    await p.evaluate(async () => {
+      const store = await import('/js/store.js');
+      store.updateSettings({ onboarded: true, lang: 'tr', from: 'en' });
+      store.flush();
+      location.hash = '#/';
+    });
+    await start('en-GB');
+    assert.equal(await question.count(), 0, os + ' asks nothing while the phone speaks as before');
+    await start('ar-SA');
+    assert.match(await question.innerText(), /^Arabic is now chosen/, os);
+    await p.locator('#ask-no').click();
+    await start('ar-SA');
+    assert.equal(await question.count(), 0, os + ' asks once for each change');
+    assert.equal(await from(), 'en');
+    await start('tr-TR'); // the language that is being learned cannot explain itself
+    assert.equal(await question.count(), 0);
+    assert.match(await p.locator('#toast').innerText(), /^Turkish is the language you are learning/, os);
+    await start('de-DE');
+    assert.equal(await question.count(), 0, os + ' does not speak German');
+    await start('uk-UA');
+    await p.locator('#ask-yes').click();
+    await p.waitForFunction(() => document.querySelector('.tabbar')?.innerText.includes('Головна'));
+    await started();
+    assert.equal(await from(), 'uk');
+    assert.equal(await question.count(), 0);
+    assert.deepEqual(problems, []);
+  } finally { await ctx.close(); }
+}
+
 async function checkInterruptedErase(browser, os) {
   for (const storage of ['Preferences', 'WebView']) {
     const { p, ctx, problems } = await openPhone(browser, os, storage);
@@ -301,6 +353,7 @@ async function check(browser, os) {
   verifyBundle(os);
   await checkInterruptedErase(browser, os);
   await checkLessonHeader(browser, os);
+  await checkPhoneLanguage(browser, os);
   const { p, ctx, width, height, problems } = await openPhone(browser, os);
   const screens = {};
   const paired = new Map();

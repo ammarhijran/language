@@ -1095,6 +1095,8 @@ export default {
   'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.': 'リマインダーを更新できませんでした。以前のリマインダーがまだ有効な場合があります。通知の許可を確認して、もう一度お試しください。',
   '{0} reminders scheduled at {1}. Today is skipped if your goal is met.': '{0}件のリマインダーを{1}に設定しました。目標を達成した場合、今日の分は届きません。',
   'Reminders off.': 'リマインダーはオフです。',
+  '{0} is now chosen in your phone’s settings. Show Verbuzo in that language too?': 'スマホの設定で{0}が選ばれています。Verbuzoもこの言語で表示しますか？',
+  '{0} is the language you are learning, so Verbuzo keeps explaining it in yours.': '{0}は学習中の言語です。説明はこれまでどおり、普段使う言語で表示されます。',
   'Allow notifications for Verbuzo in phone settings, then switch this on again.': 'スマホの設定でVerbuzoの通知を許可してから、もう一度オンにしてください。',
   'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.': 'リマインダーはこのスマホの中で設定され、どこにも送信されません。毎日の目標を達成すると、その日の分は届きません。2週間アプリを開かないと、自動で止まります。',
   'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.': '毎日のリマインダーは、AndroidとiOSのVerbuzoアプリで使えます。ウェブサイトは、閉じている間に確実に通知を送ることができません。',

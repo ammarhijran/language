@@ -135,6 +135,12 @@ function leaveIntro(el) {
   setTimeout(gone, 600);
 }
 
+/** When the start screen has gone. */
+export const introGone = () => new Promise((resolve) => {
+  const look = () => (document.getElementById('boot') ? setTimeout(look, 100) : resolve());
+  look();
+});
+
 /** Keep onboarding from overwriting a profile while the native store is unavailable. */
 export async function retryStorage() {
   bootEl.className = 'boot failed';

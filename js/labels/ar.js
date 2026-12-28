@@ -1095,6 +1095,8 @@ export default {
   'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.': 'تعذّر تحديث التذكيرات. قد تبقى التذكيرات السابقة مفعّلة. تحقّق من إذن الإشعارات وحاول مجددًا.',
   '{0} reminders scheduled at {1}. Today is skipped if your goal is met.': 'عدد التذكيرات المجدولة: {0}، الساعة {1}. لن يصلك تذكير اليوم إذا حقّقت هدفك.',
   'Reminders off.': 'التذكيرات متوقفة.',
+  '{0} is now chosen in your phone’s settings. Show Verbuzo in that language too?': '{0} هي اللغة المختارة الآن في إعدادات هاتفك. هل تريد عرض Verbuzo بهذه اللغة أيضًا؟',
+  '{0} is the language you are learning, so Verbuzo keeps explaining it in yours.': '{0} هي اللغة التي تتعلّمها الآن، لذلك يواصل Verbuzo شرحها باللغة التي تتحدّثها.',
   'Allow notifications for Verbuzo in phone settings, then switch this on again.': 'اسمح بإشعارات Verbuzo في إعدادات الهاتف، ثم فعّل هذا الخيار مجددًا.',
   'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.': 'تُجدول التذكيرات على هذا الهاتف ولا يُرسل أي شيء إلى أي مكان. لن يصلك تذكير اليوم بعد أن تحقّق هدفك اليومي، وتتوقف التذكيرات من تلقاء نفسها إذا لم تفتح التطبيق لمدة أسبوعين.',
   'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.': 'التذكيرات اليومية متاحة في تطبيق Verbuzo على Android و iOS. لا يستطيع موقع الويب إرسال إشعارات موثوقة وهو مغلق.',

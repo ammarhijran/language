@@ -236,6 +236,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   of `askFirst()` put "yes" where "Erase all data" had just been tapped, and a double tap erased everything (28 December
   2026, before the merge). Its "yes" is off until the card has come to rest and nobody has touched the screen for half a
   second. `scripts/smoke.cjs` taps twice on both.
+- **The iPhone has a row "Language" for Verbuzo in its own Settings** (Apps > Verbuzo), because the app declares its five
+  languages (`ios/App/App/*.lproj`). iOS ends the app when someone changes it, and the page finds another
+  `navigator.language` at the next start. Nothing else happens by itself: `askForPhoneLanguage()` in `js/views/language.js`
+  asks once for each change. What the phone said last is kept on this device only (`lisan:nav`, `phoneLanguage`).
 - **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
   (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
   page as well, and took it back to the top.

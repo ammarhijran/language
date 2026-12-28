@@ -1095,6 +1095,8 @@ export default {
   'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.': 'Не вдалося оновити нагадування. Попередні нагадування можуть і далі діяти. Перевір доступ до сповіщень і спробуй ще раз.',
   '{0} reminders scheduled at {1}. Today is skipped if your goal is met.': 'Заплановано нагадувань: {0}, час: {1}. Якщо щоденної цілі досягнуто, сьогоднішнє нагадування пропускається.',
   'Reminders off.': 'Нагадування вимкнено.',
+  '{0} is now chosen in your phone’s settings. Show Verbuzo in that language too?': '{0} тепер вибрана в налаштуваннях телефона. Показувати Verbuzo теж цією мовою?',
+  '{0} is the language you are learning, so Verbuzo keeps explaining it in yours.': '{0} - мова, яку ти зараз вивчаєш, тому Verbuzo й далі пояснює її твоєю мовою.',
   'Allow notifications for Verbuzo in phone settings, then switch this on again.': 'Дозволь сповіщення для Verbuzo в налаштуваннях телефона, а потім увімкни це знову.',
   'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.': 'Нагадування плануються на цьому телефоні, нічого нікуди не надсилається. Сьогоднішнє пропускається, щойно ти досягаєш щоденної цілі. Якщо не відкривати застосунок два тижні, нагадування припиняться самі.',
   'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.': 'Щоденні нагадування доступні в застосунку Verbuzo для Android та iOS. Закритий вебсайт не може надійно надсилати сповіщення.',
