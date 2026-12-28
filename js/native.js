@@ -346,6 +346,12 @@ export function onAppPause(fn) {
   App.addListener('pause', () => fn()).catch(() => {});
 }
 
+/** Run fn when the app comes back to the front. Does nothing in a browser: there, use visibilitychange and focus. */
+export function onAppResume(fn) {
+  if (!hasPlugin('App')) return;
+  App.addListener('resume', () => fn()).catch(() => {});
+}
+
 /**
  * Leave the app from its home screen. Like Android 12+ does by itself, this
  * moves the app to the background instead of closing it, so it reopens

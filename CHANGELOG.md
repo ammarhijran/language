@@ -24,6 +24,7 @@
 - Back opens a list where you left it, at the topic or word you had opened. Until now a long list began again at its top.
 - The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
 - With large text, chosen in the app or in Android's own settings, the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
+- The app notices a new day. Left open in the evening, Home still said "Daily goal met" the next morning, until another screen was opened (1.0.0 too). What says "today" is drawn again at midnight and when the app comes back to the front. A round that is running goes on, and each answer counts for the day on which it is given.
 - A quick second touch no longer presses what has just come up under the finger. On flashcards a double tap on "Show answer" rated the word before its answer could be read, in a lesson a double tap on "Next word" skipped a word, and Settings opened and closed again (1.0.0 too).
 - Several rewards at once on a turned phone, or on a small one with extra-large text: the window scrolls, and with one reward its buttons are in view. They lay below the screen, and an iPhone had to be turned back to get on (1.0.0 too).
 - When a round opens, its button stands at the bottom of the screen at once. For half a second it stood under the first card and then jumped (1.0.0 too).

@@ -241,6 +241,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   of `askFirst()` put "yes" where "Erase all data" had just been tapped, and a double tap erased everything (28 December
   2026, before the merge). Its "yes" is off until the card has come to rest and nobody has touched the screen for half a
   second. `scripts/smoke.cjs` taps twice on both.
+- **What says "today" is drawn again when another day begins.** A phone keeps the app in memory overnight: in 1.0.0 Home
+  still said "Daily goal met" the next morning. `watchDay()` in `js/boot.js` tells of a new day at midnight and when the app
+  comes back to the front, `drawToday()` in `js/app.js` draws the open screen again where it stands. A screen that shows
+  anything of today belongs in its list `SAYS_TODAY`. It waits for a round, an open window, somebody who types or chooses,
+  and somebody far down in the word list. Each answer counts for the day on which it is given, also in a round over midnight.
+  `checkNewDay()` in `scripts/smoke.cjs` moves the clock.
 - **The iPhone has a row "Language" for Verbuzo in its own Settings** (Apps > Verbuzo), because the app declares its five
   languages (`ios/App/App/*.lproj`). iOS ends the app when someone changes it, and the page finds another
   `navigator.language` at the next start. Nothing else happens by itself: `askForPhoneLanguage()` in `js/views/language.js`

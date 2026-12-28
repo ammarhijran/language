@@ -197,6 +197,104 @@ async function checkSecondTouch(browser) {
   } finally { await ctx.close(); }
 }
 
+// A phone keeps the app in memory overnight. What says "today" has to be new in the morning (in 1.0.0 Home still said
+// "Daily goal met"), and at midnight on the open screen, without taking anything from the learner. A round goes on.
+async function checkNewDay(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', timezoneId: 'Europe/Istanbul' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    await ctx.addInitScript(patientHand);
+    await ctx.addInitScript(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => !!window.away }));
+    const page = await ctx.newPage();
+    const go = async (path) => { await page.evaluate((to) => { location.hash = to; }, path); await page.clock.runFor(600); };
+    const practise = (n) => page.evaluate(async (reviews) => (await import('/js/store.js')).logActivity('tr', { reviews, correct: reviews }), n);
+    const time = (day, clock) => new Date(`2026-11-${day}T${clock}+03:00`);
+    const sleepUntil = async (day, clock) => page.clock.fastForward(time(day, clock) - await page.evaluate(() => Date.now()));
+    const done = (day) => page.evaluate(async (noon) => { const s = await import('/js/store.js'); return s.dayTotal(s.getDay('tr', new Date(noon))); }, +time(day, '12:00:00'));
+    const ring = async (now, when) => {
+      const text = (await page.locator('#view .goal-ring').innerText()).replace(/\s+/g, ' ');
+      if (!text.startsWith(now)) throw new Error(`${when}, the daily goal says “${text}”, not “${now}”.`);
+    };
+    await page.clock.install({ time: time(18, '23:40:00') });
+    await page.goto(BASE + '#/');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    await page.evaluate(async () => (await import('/js/store.js')).updateSettings({ dailyGoal: 10 }));
+    await practise(10);
+    await go('#/me');
+    await go('#/');
+    const met = (await page.locator('#view .goal-ring').innerText()).replace(/\s+/g, ' ');
+    if (/^\d/.test(met)) throw new Error(`Ten of ten done, and the daily goal says “${met}”.`);
+
+    // Asleep until the morning.
+    const away = (is) => page.evaluate((now) => { window.away = now; document.dispatchEvent(new Event('visibilitychange')); }, is);
+    const stands = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => window.scrollTo(0, 150));
+    const before = await stands();
+    await away(true);
+    await sleepUntil(19, '07:30:00');
+    await ring(met, 'Behind the scenes');
+    await away(false);
+    await ring('0', 'The next morning');
+    if (!before || await stands() !== before) throw new Error(`The new day moved Home from ${before} to ${await stands()}.`);
+
+    // Just before midnight, a word looked up in Progress: that stays until the learner is done with it.
+    await practise(10);
+    await go('#/progress');
+    await sleepUntil(19, '23:59:30');
+    const today = page.locator('.chart-note').first();
+    const search = page.locator('#view input[type=search]');
+    await search.fill('su');
+    await page.clock.runFor(60000);
+    if (await search.inputValue() !== 'su') throw new Error('Midnight took away what was typed into the search.');
+    await search.fill('');
+    await search.blur();
+    await page.clock.runFor(2000);
+    if (!/Nothing yet today/.test(await today.innerText())) throw new Error(`After midnight Progress still says “${await today.innerText()}”.`);
+
+    // Midnight on the open Home.
+    await practise(10);
+    await go('#/');
+    await ring(met, 'Before midnight');
+    await sleepUntil(20, '23:59:30');
+    await page.clock.runFor(60000);
+    await ring('0', 'After midnight on the open Home');
+
+    // The same under the window that praises the learner for it: that is closed by the learner.
+    const games = (gameOn) => page.evaluate(async (on) => (await import('/js/store.js')).updateSettings({ gameOn: on }), gameOn);
+    await games(true);
+    await practise(10);
+    await page.clock.runFor(1000);
+    const praise = page.locator('.celebrate:not(.leaving)');
+    if (!await praise.count()) throw new Error('No window came up for the daily goal: this check needs another one.');
+    await sleepUntil(21, '23:59:30');
+    await page.clock.runFor(60000);
+    if (!await praise.count()) throw new Error('Midnight closed the window about the daily goal.');
+    while (await praise.count()) { await praise.locator('.btn.primary').click(); await page.clock.runFor(1000); }
+    await page.clock.runFor(2000);
+    await ring('0', 'After midnight under a window');
+    await games(false);
+
+    // Midnight in the middle of a round.
+    await go('#/practice/flashcard/all');
+    await sleepUntil(22, '23:59:30');
+    const rate = async () => {
+      await page.getByRole('button', { name: 'Show answer' }).click();
+      await page.clock.runFor(600);
+      await page.getByRole('button', { name: /^Good/ }).click();
+      await page.clock.runFor(600);
+    };
+    await rate();
+    await page.locator('.exercise').evaluate((el) => { el.dataset.before = 'midnight'; });
+    await page.clock.runFor(60000);
+    if (!await page.locator('.exercise[data-before]').count()) throw new Error('Midnight took a question away in the middle of a round.');
+    await rate();
+    const days = [await done(22), await done(23)];
+    if (days.join() !== '1,1') throw new Error(`One answer before midnight and one after: ${days.join(' and ')} are counted.`);
+    await go('#/');
+    await ring('1', 'After a round over midnight');
+  } finally { await ctx.close(); }
+}
+
 // A phone is turned to show a phrase in big letters. Every entry of the course has to be whole there: above the edge of a
 // box that scrolls nobody can get to it, and most Arabic phrases had their first line there in 1.0.0.
 async function checkBigLetters(browser, lang, from) {
@@ -567,7 +665,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkNewDay, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -578,7 +676,7 @@ if (require.main === module) runBrowser(async browser => {
     if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
     const started = Date.now();
     if (code === 'ja') await checkReaderFocus(browser);
-    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     await checkBigLetters(browser, code, from);
     const pack = await loadCourse(code, from);

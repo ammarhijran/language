@@ -52,6 +52,32 @@ export function tabsAsideWhileTyping(body, view = window.visualViewport, active 
   look();
 }
 
+// ---------- A new day ----------
+
+/**
+ * Calls `change` when another day has begun: at midnight while the app is on the screen, and when it comes back to the
+ * front, because a phone keeps it asleep overnight, and its timers with it. Midnight is taken from the calendar, so a
+ * day of 23 or 25 hours ends there too. Nothing is said while the page is hidden. `resumed` passes on the apps' own
+ * event, for a return of which the page is told nothing.
+ */
+export function watchDay(change, { page = window, doc = document, resumed = () => {} } = {}) {
+  let day = new Date().toDateString(), midnight;
+  const look = () => {
+    clearTimeout(midnight);
+    if (doc.hidden) return;
+    const now = new Date();
+    midnight = setTimeout(look, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 50);
+    if (now.toDateString() === day) return;
+    day = now.toDateString();
+    change();
+  };
+  page.addEventListener('focus', look);
+  page.addEventListener('pageshow', look);
+  doc.addEventListener('visibilitychange', look);
+  resumed(look);
+  look();
+}
+
 // ---------- A second touch ----------
 
 /** A touch this soon after another on the same spot belongs to it, in ms. An iPhone calls it a double tap up to 350. */

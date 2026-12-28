@@ -8,8 +8,8 @@ import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
-import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, isNative, plugin } from './native.js';
-import { bootDone, introGone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom } from './boot.js';
+import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, onAppResume, hasPlugin, isNative, plugin } from './native.js';
+import { bootDone, introGone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -405,6 +405,16 @@ function openSettings(params) {
   if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
 }
 
+/** The number of words that are due, on the Practice tab. */
+function paintDue() {
+  const due = dueWords(ctx).length;
+  const badge = document.querySelector('.tab-badge');
+  if (!badge) return;
+  badge.hidden = due === 0;
+  badge.textContent = due > 99 ? '99+' : String(due);
+  badge.title = tx('{0} to review', due);
+}
+
 function render() {
   if (store.erasurePending()) return;
   const main = document.getElementById('view');
@@ -470,13 +480,7 @@ function render() {
   if (searchBtn) { if (name === 'search') searchBtn.setAttribute('aria-current', 'page'); else searchBtn.removeAttribute('aria-current'); }
   const dot = document.querySelector('.tab-dot');
   if (dot) dot.hidden = !ctx.settings.gameOn || game.unseenCount() === 0;
-  const due = dueWords(ctx).length;
-  const badge = document.querySelector('.tab-badge');
-  if (badge) {
-    badge.hidden = due === 0;
-    badge.textContent = due > 99 ? '99+' : String(due);
-    badge.title = tx('{0} to review', due);
-  }
+  paintDue();
   const title = titleOf(name, params);
   track(name, params, title || 'Verbuzo', tab);
   document.title = title ? `${title} · Verbuzo ${courseName(lang)}` : `Verbuzo · ${courseName(lang)}`;
@@ -486,6 +490,44 @@ function render() {
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
   returnFocus = null;
   lastView = name;
+  clearTimeout(dayWaits); // what is drawn now shows the day it is
+  drawnWith = handiwork();
+}
+
+// ---------- A new day ----------
+// A phone keeps the app in memory overnight. In the morning Home still said "Daily goal met - nice work!", and somebody
+// who believed it lost the streak (1.0.0). The screens that say "today" are drawn again where they stand. The others need
+// nothing: every screen that is opened, or uncovered when Settings closes, is drawn from what is saved. A lesson goes on,
+// and each answer counts for the day on which it is given.
+const SAYS_TODAY = new Set(['', 'me', 'progress', 'journey', 'practice', 'review']);
+/** What somebody has typed or chosen on this screen. Drawing it again would take that away. */
+const handiwork = () => [...document.querySelectorAll('#view :is(input, textarea, select, .pill.selected)')].map((el) => el.value || el.textContent).join('\n');
+let drawnWith = '';
+let dayWaits;
+
+function newDay() {
+  if (store.erasurePending()) return;
+  planReminders();
+  paintDue();
+  drawToday();
+}
+
+function drawToday() {
+  clearTimeout(dayWaits);
+  const { name, params } = parse();
+  // Not when another screen is about to be drawn, and not in a round: Practice with a way of practising in its address,
+  // Review with questions or their result on the screen.
+  if (name !== lastView || !SAYS_TODAY.has(name) || (params[0] && name !== 'progress') || document.querySelector('#view .session')) return;
+  // Not under an open window either, under somebody's fingers, or far down in the word list, which would be short again.
+  // Once that is over, or with the next screen.
+  if (topDialog() || document.activeElement?.matches('input, textarea') || handiwork() !== drawnWith
+    || document.querySelector('#view .word-list')?.getBoundingClientRect().top < 0) {
+    dayWaits = setTimeout(drawToday, 1500);
+    return;
+  }
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
 }
 
 // While the app is paused (a system sheet can cover a still-visible WebView),
@@ -589,5 +631,6 @@ render();
 startupPhase('handoff');
 bootDone(ctx);
 planReminders();
+watchDay(newDay, { resumed: onAppResume });
 if (isNative()) void introGone().then(() => askForPhoneLanguage(ctx));
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 2000)))(() => summariseLanguages());
