@@ -10,6 +10,12 @@ Version 1.1.1.
 - The lists of texts, on Learn, in Read & Listen and on a word's page, say that their titles are in English for now. Each text did already.
 - With the largest text of an Android phone the words stay inside the ring on Home, and the number on the Practice tab is whole (1.0.0 too).
 - A long message at the bottom of the screen uses the width of the screen, and stays as long as it takes to read. It stood in five short lines in half the width, its corners cut, and was gone after 2.6 seconds (1.0.0 too).
+- In Read & Listen a full stop or a question mark stays with the word before it. In 12 of 54 Turkish and Ukrainian texts one stood alone on a new line, on a phone of ordinary width (1.0.0 too).
+- When a weekly challenge is done together with something bigger, the window says which challenge it was. Two at once stood there as "Weekly challenge complete!" twice. Of two levels reached at once the higher one stands on top (1.0.0 too).
+- iPhone and iPad: the phone's own list no longer opens again by itself right after a choice in it (the daily goal on Journey, the topic on Speak and on Already learned), nor after "Use" at a voice (1.0.0 too).
+- After the daily goal is chosen on Journey, a word is marked on its page, or the kind of practice is chosen, the page stays where it was. It jumped to its top (1.0.0 too).
+- A long press on a topic, a card or a tab no longer marks its picture or its words, as on a web page. Words and sentences of the course can still be marked and copied (1.0.0 too).
+- A voice that needs the internet says so when it is touched without a connection. On Android nothing was heard and nothing was said, and a text asked for a voice to be installed (1.0.0 too).
 
 ## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
 

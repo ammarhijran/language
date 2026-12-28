@@ -464,6 +464,24 @@ test('sayFor: no voice for the language → silence and a platform hint, never a
   assert.equal(await speech.speak('привіт', { lang: 'uk-UA' }), false);
 });
 
+test('sayFor: an online voice that fails says that the connection is missing, though the page believes it is online', async (t) => {
+  const now = Date.now();
+  t.mock.method(Date, 'now', () => now + 60000); // the last such message is long ago
+  const hints = [];
+  const say = () => speech.sayFor(uk, uk.words[0], { onNoVoice: (m) => hints.push(m) });
+  useVoices([voice('Lesya Online', 'uk-UA', { localService: false, fails: true })]);
+  assert.equal(speech.canSpeak('uk-UA'), true, 'as in the Android app, whose page is never told');
+  assert.equal(await say(), false);
+  await tick();
+  assert.deepEqual(hints, ['Reconnect or install an offline Ukrainian voice to hear this.']);
+  assert.equal(speech.whySilent(uk), hints[0]);
+  // A voice of the device beside it: it is used, and where it fails, nobody is sent to look for a connection.
+  useVoices([voice('Lesya Online', 'uk-UA', { localService: false, fails: true }), voice('Lesya', 'uk-UA')]);
+  assert.equal(await say(), true);
+  assert.equal(speech.whySilent(uk), null);
+  assert.equal(hints.length, 1);
+});
+
 test('sayFor: the best voice reads the pack\'s text; slow uses pauses for phrases and a floor for words', async () => {
   useVoices(EDGE_UK);
   const w = uk.words.find((x) => x.tr.trim().split(/\s+/).length === 3);

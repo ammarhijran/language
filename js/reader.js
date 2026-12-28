@@ -247,6 +247,24 @@ export function markAll(lang, text, glossary = [], extra = []) {
     : markGlossary(lang, seg.text, extra).map((x) => (x.gloss == null ? x : { text: x.text, gloss: glossary.length + x.gloss }))));
 }
 
+const OPENING = /[\p{Ps}\p{Pi}]+$/u, CLOSING = /^[^\s\p{L}\p{N}\p{Ps}\p{Pi}]+/u;
+/**
+ * The parts of a marked line in their order, { text } or { before, word, after }: the marks right beside a word that can be
+ * touched belong to it. Such a word is a button, a box of its own, and a browser may break the line on either side of it: in
+ * 12 of 54 texts a full stop stood alone on a new line (1.0.0 too).
+ */
+export function withMarks(segs) {
+  const texts = segs.map((s) => s.text);
+  const take = (i, marks) => {
+    if (!segs[i] || segs[i].gloss != null) return '';
+    const [found] = texts[i].match(marks) || [''];
+    texts[i] = marks === OPENING ? texts[i].slice(0, texts[i].length - found.length) : texts[i].slice(found.length);
+    return found;
+  };
+  const words = segs.map((word, i) => (word.gloss == null ? null : { before: take(i - 1, OPENING), word, after: take(i + 1, CLOSING) }));
+  return segs.flatMap((s, i) => words[i] || (texts[i] ? { text: texts[i] } : []));
+}
+
 /** The course's words in a text that its own glossary does not already explain (see autoGlossary). */
 export function extraGlossary(lang, text) {
   if (text.own) return [];

@@ -1,6 +1,6 @@
 import { tx } from '../moreLabels.js';
 // Progress belongs to the language being studied, independently of the help language.
-import { h, icon, set } from '../ui.js';
+import { h, icon, set, focusAgain } from '../ui.js';
 import { defaultLanguage, loadCourse, meta } from '../languages/index.js';
 import { LANGUAGE_NAMES } from '../labels.js';
 import { askFirst, devicePref, setDevicePref } from '../components.js';
@@ -145,7 +145,7 @@ export function languageCards(ctx, { path = '/', onDraft } = {}) {
     if (!saved) {
       picker.disabled = false;
       select.value = pair.from;
-      if (key === 'from') select.focus();
+      if (key === 'from') focusAgain(select);
     }
   }
 

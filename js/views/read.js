@@ -21,8 +21,12 @@ import { textSentences, MIN_SENTENCES } from '../sentences.js';
 import {
   KINDS, LEVELS, REGISTERS, canPractise, practiceModes, gapItems, MIN_GAPS, loadTexts, cachedTexts, sortTexts, filterTexts, estimateMinutes, speakerIndex,
   canRolePlay, nextText, findWord, fadeLine, SHADOW_ROUNDS, createPlayer, listenTimeout,
-  scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, extraGlossary, newWords, NEW_WORDS_MAX,
+  scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, withMarks, extraGlossary, newWords, NEW_WORDS_MAX,
 } from '../reader.js';
+
+/** Why a text is silent, in the words of every other page; only a voice that is there and fails gets the general ones. */
+export const silentBecause = (lang, voices = speech) => voices.whySilent(lang)
+  || tr('Audio isn’t available - check that a voice is installed for this language.');
 
 // The Learn screen's entry card lives in reader.js, so Learn doesn't load this view.
 export { readLink } from '../reader.js';
@@ -173,11 +177,13 @@ function bringIntoView(row, bar) {
 function lineBody(ctx, text, line, { glossary = null, extra = [], onGloss } = {}) {
   const { lang } = ctx;
   const reading = lang.reading(line);
+  const word = (seg) => h('button', {
+    type: 'button', class: `gloss${seg.gloss >= glossary.length ? ' gloss-course' : ''}`, 'aria-haspopup': 'dialog', title: (glossary[seg.gloss] || extra[seg.gloss - glossary.length]).en,
+    onclick: (e) => { e.stopPropagation(); onGloss(seg.gloss, e.currentTarget); },
+  }, seg.text);
   const parts = glossary
-    ? markAll(lang, line.tr, glossary, extra).map((seg) => (seg.gloss == null ? seg.text : h('button', {
-      type: 'button', class: `gloss${seg.gloss >= glossary.length ? ' gloss-course' : ''}`, 'aria-haspopup': 'dialog', title: (glossary[seg.gloss] || extra[seg.gloss - glossary.length]).en,
-      onclick: (e) => { e.stopPropagation(); onGloss(seg.gloss, e.currentTarget); },
-    }, seg.text)))
+    ? withMarks(markAll(lang, line.tr, glossary, extra)).map((p) => (!p.word ? p.text
+      : p.before || p.after ? h('span', { class: 'gloss-marks' }, p.before, word(p.word), p.after) : word(p.word)))
     : line.tr;
   return [
     h('p', { class: 'read-tr', ...textAttrs(lang) }, parts),
@@ -648,7 +654,7 @@ function readerView(ctx, texts, text) {
       clearTimeout(onward);
       onward = setTimeout(() => { autoPlayId = nextUp.id; location.hash = href(nextUp.id); }, 1800);
     },
-    onFail: () => ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')),
+    onFail: () => ctx.toast(silentBecause(lang)),
   });
   ctx.onCleanup(() => { clearTimeout(onward); player.stop(); keepScreenOn(false); });
   // Arrived here from the end of the text before: start playing.
@@ -1187,7 +1193,7 @@ function shadowMode(ctx, text) {
     },
     onState: (playing) => { paint(playing); keepScreenOn(playing); },
     onEnd: () => roundDone(),
-    onFail: () => ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.')),
+    onFail: () => ctx.toast(silentBecause(lang)),
   });
   ctx.onCleanup(() => { player.stop(); keepScreenOn(false); });
   ctx.onCleanup(bindKeys({ ' ': () => { if (playBtn.isConnected) playBtn.click(); } }));
@@ -1386,8 +1392,8 @@ function rolePlay(ctx, texts, text, who) {
       li.classList.add('current');
       if (!silent && await ctx.say(sayable(ctx, text, line)) === false && my === gen) {
         silent = true;
-        // Where the course has no voice at all, ctx.say has just said which one is missing and where to add it.
-        if (speech.canSpeak(lang.speechLang) !== false) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
+        // Where the course has no voice, or only online ones, ctx.say has just said what is missing.
+        if (!speech.whySilent(lang)) ctx.toast(tr('Audio isn’t available - check that a voice is installed for this language.'));
       }
       if (silent && my === gen) await sleep(readingTime(line));
       li.classList.remove('current');

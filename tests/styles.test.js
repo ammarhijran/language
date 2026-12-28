@@ -533,13 +533,17 @@ test('a row on Home with a long heading wraps instead of pushing its arrow off t
   assert.match(prop('.up-next-name', 'flex') || '', /^1 1 \d+rem$/);
 });
 
-test('a long press on a button does not mark its words', () => {
-  for (const control of ['.btn', '.pill', '.chip', '.link-btn', '.option', '.tile', '.seg a', '.tabbar a', '.topbar a']) {
+test('a long press on a control does not mark its words, unless they are words of the course', () => {
+  for (const control of ['button', 'summary', 'a[class]', '.seg a', '.tabbar a', '.topbar a', '.news-list a']) {
     assert.equal(prop(control, 'user-select'), 'none', control);
     assert.equal(prop(control, '-webkit-user-select'), 'none', control);
   }
   // The words of a text and of a page stay text: they can be marked and copied.
-  for (const text of ['body', '.gloss', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
+  for (const words of ['a.pr-main', 'a.wotd-word', 'a.ex-link', 'button.gloss', 'button.read-gloss-item']) {
+    assert.equal(prop(words, 'user-select'), 'text', words);
+    assert.equal(prop(words, '-webkit-user-select'), 'text', words);
+  }
+  for (const text of ['body', '.read-big', '.word-page']) assert.equal(prop(text, 'user-select'), null, text);
 });
 
 test('the date and the time field stay inside their card on an iPhone', () => {

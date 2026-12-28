@@ -474,9 +474,19 @@ let lastNoVoiceToast = 0;
  * Settings and Pronunciation hold the platform's how-to, pack.voiceHelp).
  */
 export const needsConnection = (lang) => !isOnline() && voicesFor(lang).length > 0 && !canSpeak(lang);
-export const noVoiceMessage = (pack) => needsConnection(pack.speechLang)
+/** Every voice of this device for the language needs the internet. */
+const onlyOnline = (lang) => { const all = voicesFor(lang); return all.length > 0 && all.every(isOnlineVoice); };
+export const noVoiceMessage = (pack) => onlyOnline(pack.speechLang)
   ? tx('Reconnect or install an offline {0} voice to hear this.', courseName(pack))
   : tx('No {0} voice on this device - see Settings to add one.', courseName(pack));
+
+/**
+ * Why a try was silent: the voices cannot be checked, there is none for the language, or all of them need the internet.
+ * null: a voice of this device was there and failed. The page of the Android app is never told that the connection is
+ * gone (navigator.onLine stays true there), so only the failed try shows it.
+ */
+export const whySilent = (pack, lang = pack.speechLang) => (nativeLookupFailed ? tx('Couldn’t check voices. Tap to try again.')
+  : canSpeak(lang) === false || onlyOnline(lang) ? noVoiceMessage(pack) : null);
 
 /**
  * Speak an entry ({ tr, … }), a string or a resolved { text, lang } through
@@ -509,10 +519,11 @@ export function sayFor(pack, target, { slow = false, rate = 0.9, voices = {}, on
   if (onNoVoice) {
     const gen = speechGen;
     said.then((ok) => {
-      if (ok || gen !== speechGen || (!nativeLookupFailed && canSpeak(sp.lang) !== false)
-        || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      if (ok || gen !== speechGen || Date.now() - lastNoVoiceToast < NO_VOICE_TOAST_MS) return;
+      const why = whySilent(pack, sp.lang);
+      if (!why) return;
       lastNoVoiceToast = Date.now();
-      onNoVoice(nativeLookupFailed ? tx('Couldn’t check voices. Tap to try again.') : noVoiceMessage(pack));
+      onNoVoice(why);
     });
   }
   return said;

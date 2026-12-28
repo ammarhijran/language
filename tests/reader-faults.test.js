@@ -25,6 +25,13 @@ test('what was heard is one text, so every language closes its own quotation mar
   assert.ok(!src.includes("tr('Heard: “')"), 'the closing mark is no longer typed after the translated opening');
 });
 
+test('a silent text says what is missing: the connection, a voice, or only that it failed', async () => {
+  const { silentBecause } = await import('../js/views/read.js');
+  const lang = { speechLang: 'tr-TR' };
+  assert.match(silentBecause(lang, { whySilent: () => 'Reconnect or install an offline Turkish voice to hear this.' }), /^Reconnect/);
+  assert.match(silentBecause(lang, { whySilent: () => null }), /^Audio isn’t available/);
+});
+
 test('the grammar list does not say that 0 lessons are done', () => {
   const src = read('js/views/learn.js');
   assert.ok(src.includes("${done ? `${done}課完了。` : ''}"), 'Japanese');

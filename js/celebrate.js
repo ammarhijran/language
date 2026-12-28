@@ -10,6 +10,10 @@ import { sfx } from './sfx.js';
 
 const BIG = new Set(['level', 'achievement', 'challenge', 'goal', 'repair', 'personal-goal', 'flawless']);
 
+const RANK = { level: 0, 'personal-goal': 1, challenge: 2, achievement: 3, repair: 4, goal: 5, flawless: 6 };
+/** The most important reward first; of two levels reached at once, the higher one. */
+export const biggestFirst = (a, b) => RANK[a.kind] - RANK[b.kind] || (b.level || 0) - (a.level || 0);
+
 export function initCelebrations(ctx) {
   const queue = [];
   let showing = false;
@@ -51,11 +55,10 @@ export function initCelebrations(ctx) {
 
   // Everything that arrived together is shown on one card: the most important
   // reward on top, the rest listed underneath.
-  const RANK = { level: 0, 'personal-goal': 1, challenge: 2, achievement: 3, repair: 4, goal: 5, flawless: 6 };
   function flush() {
     if (showing || ctx.inSession || !queue.length) return;
     showing = true;
-    const batch = queue.splice(0).sort((a, b) => RANK[a.kind] - RANK[b.kind]);
+    const batch = queue.splice(0).sort(biggestFirst);
     show(batch, () => { showing = false; flush(); });
   }
   ctx.flushRewards = schedule;
@@ -81,6 +84,12 @@ function content(r) {
     case 'flawless': return { emoji: '✨', title: tx('Flawless!'), text: tx('{0} answers, every one right first time.', r.answered), xp: 25 };
     default: return { emoji: '🎉', title: tx('Nice!'), text: '' };
   }
+}
+
+/** One line of "Also earned". One answer can complete two challenges: each says which one it was. */
+export function alsoEarned(r) {
+  const { emoji, title, kicker, text } = content(r);
+  return { emoji, title, line: kicker || (r.kind === 'challenge' ? text : '') };
 }
 
 function show(batch, done) {
@@ -129,8 +138,8 @@ function show(batch, done) {
       c.xp || extraXp ? h('p', { class: 'celebrate-xp' }, icon('flame', 16), xpGain((c.xp || 0) + extraXp)) : null,
       more.length
         ? h('ul', { class: 'celebrate-more', 'aria-label': tx('Also earned') }, more.map((x) => {
-          const m = content(x);
-          return h('li', null, h('span', { 'aria-hidden': 'true' }, m.emoji), h('span', null, h('b', null, m.title), m.kicker ? h('small', null, m.kicker) : null));
+          const m = alsoEarned(x);
+          return h('li', null, h('span', { 'aria-hidden': 'true' }, m.emoji), h('span', null, h('b', null, m.title), m.line ? h('small', null, m.line) : null));
         }))
         : null,
       h('div', { class: 'actions stack' },

@@ -3,7 +3,7 @@ import { label as uiText, speakerAttrs, useLabels } from './labels.js';
 import { loadCourse, loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
-import { h, icon, toast, set, applyLooks, topDialog, isComposingKey } from './ui.js';
+import { h, icon, toast, set, applyLooks, topDialog, isComposingKey, focusAgain } from './ui.js';
 import { showPanel, hidePanel, panelOpen } from './panel.js';
 import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
@@ -192,6 +192,7 @@ const ctx = {
   onCleanup(fn) { cleanups.push(fn); },
   toast,
   rerender: () => render(),
+  redraw,
   game,
   inSession: false,
 };
@@ -273,7 +274,7 @@ function findControl(main, key) {
  */
 function focusView(main, { restoreKey, title }) {
   const same = findControl(main, restoreKey);
-  if (same) { same.focus({ preventScroll: true }); return; }
+  if (same) { focusAgain(same); return; }
   const target = main.querySelector('h1') || main.querySelector('h2, .kicker') || main;
   focusQuietly(target);
   announce(target.tagName === 'H1' ? '' : title);
@@ -487,7 +488,7 @@ function render() {
   window.scrollTo(0, keepScroll ?? returning?.y ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
   if (lastView !== null) focusView(main, { restoreKey: returning?.on ?? restoreKey, title: title || 'Verbuzo' });
-  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+  if (returnFocus?.isConnected) focusAgain(returnFocus);
   returnFocus = null;
   lastView = name;
   clearTimeout(dayWaits); // what is drawn now shows the day it is
@@ -504,6 +505,13 @@ const SAYS_TODAY = new Set(['', 'me', 'progress', 'journey', 'practice', 'review
 const handiwork = () => [...document.querySelectorAll('#view :is(input, textarea, select, .pill.selected)')].map((el) => el.value || el.textContent).join('\n');
 let drawnWith = '';
 let dayWaits;
+
+/** The same screen once more where it stands, after a choice on it. rerender() begins at the top: another round, the next words. */
+function redraw() {
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
 
 function newDay() {
   if (store.erasurePending()) return;
@@ -525,9 +533,7 @@ function drawToday() {
     dayWaits = setTimeout(drawToday, 1500);
     return;
   }
-  const y = window.scrollY;
-  render();
-  window.scrollTo(0, y);
+  redraw();
 }
 
 // While the app is paused (a system sheet can cover a still-visible WebView),

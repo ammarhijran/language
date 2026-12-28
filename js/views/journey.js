@@ -108,7 +108,7 @@ function dailyGoalCard(ctx) {
         : tx(left === 1 ? '{0} more exercise to reach your daily goal.' : '{0} more exercises to reach your daily goal.', left))),
     h('select', {
       class: 'select', 'aria-label': tx('Daily goal'),
-      onchange: (e) => { ctx.store.updateSettings({ dailyGoal: Number(e.target.value) }); ctx.rerender(); },
+      onchange: (e) => { ctx.store.updateSettings({ dailyGoal: Number(e.target.value) }); ctx.redraw(); },
     }, GOALS.map((g) => h('option', { value: String(g.value), selected: g.value === goal }, tx('{0} · {1}/day', goalName(g), g.value)))));
 }
 

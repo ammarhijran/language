@@ -290,6 +290,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   `text-shadow` upwards makes the layer higher and moves nothing.
 - **Android's own text size enlarges letters, and a line height in pixels with them, but no box.** What has to stay inside a box of a fixed size
   divides by `--text-zoom` (`js/app.js` measures it): `.goal-ring`, `.tab-badge`. A test refuses a line height in pixels.
+- **An iPhone opens a list (a `select`) that gets the focus, whoever gives it.** So the focus goes back to a control only through `focusAgain()`
+  in `js/ui.js`: there the field around a list gets it. Until 28 December 2026 the phone's list stood open again after a choice that drew the
+  page once more. A step that sets a list through the page does not show it: choose by hand, on the glass. A test refuses a direct `focus()`.
+- **After a choice on a page call `ctx.redraw()`: the page stays where it stands. `ctx.rerender()` begins at the top,** for another round or the
+  next words. The browser check does this with the daily goal on Journey.
 - **To add a part that may be left out, use `set()` from `js/ui.js`.** The browser's own `append(null)` writes the word "null" on the page.
 - **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
   (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
