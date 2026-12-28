@@ -121,6 +121,8 @@ async function checkTwoTabs(browser) {
     // The word is among the screens this tab has been on: that list must not outlive the erase either.
     await eraser.evaluate(() => { location.hash = '#/word/merhaba'; });
     await eraser.waitForFunction(() => sessionStorage.getItem('lisan:navstack')?.includes('merhaba'));
+    await eraser.evaluate(() => { location.hash = '#/'; });
+    await eraser.locator('#view .hero-card, #view section').first().waitFor();
     await eraser.evaluate(async () => (await import('/js/store.js')).deleteAllData());
     await again;
     await eraser.waitForTimeout(500);
