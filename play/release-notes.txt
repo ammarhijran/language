@@ -1,5 +1,5 @@
 <en-US>
 When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
 
-Arabic: the small marks over tall letters are whole in every list.
+Arabic: the dots and small marks of the letters are whole in every list and title.
 </en-US>

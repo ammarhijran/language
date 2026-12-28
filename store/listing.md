@@ -247,10 +247,10 @@ Speech recognition may require a network connection and may send audio to Apple 
 > **A draft.** 1.1.1 follows 1.1.0 and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
 
 ### What's New in This Version (App Store) and release notes (Google Play)
-_202 / 500 characters_
+_218 / 500 characters_
 
 ```
 When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
 
-Arabic: the small marks over tall letters are whole in every list.
+Arabic: the dots and small marks of the letters are whole in every list and title.
 ```
