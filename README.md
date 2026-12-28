@@ -6,7 +6,7 @@ Build vocabulary and practise pronunciation in **English 🇺🇸, Turkish 🇹�
 
 It runs as a website (works offline, installable as a PWA) and as native **Android** and **iOS** apps built from the same code with [Capacitor](https://capacitorjs.com). No account is needed, and your progress is saved on your device and never sent to us.
 
-**Get it:** [App Store](https://apps.apple.com/us/app/id6846550567) (iPhone and iPad) · [Google Play](https://play.google.com/store/apps/details?id=com.ammarmahdi.lisan) (Android). Version 1.0.0 has been public since 27 December 2026; it teaches four languages from English. The five languages in every direction described here come with version 1.1.0, which both stores have for approval since 28 December.
+**Get it:** [App Store](https://apps.apple.com/us/app/id6846550567) (iPhone and iPad) · [Google Play](https://play.google.com/store/apps/details?id=com.ammarmahdi.lisan) (Android). Version 1.0.0 has been public since 27 December 2026; it teaches four languages from English. The five languages in every direction described here come with version 1.1.0: on Google Play since 28 December, and with Apple for approval since the same day.
 
 ## Choose your languages
 
@@ -227,7 +227,7 @@ Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.
 
 ### Publishing to the stores
 
-See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.0.0 is live in both stores, 1.1.0 waits for their approval. Verify the public URLs, privacy answers and signed build before each new submission.
+See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.1.0 is live on Google Play and waits for Apple's approval; the App Store has 1.0.0. Verify the public URLs, privacy answers and signed build before each new submission.
 
 ## Browser support
 

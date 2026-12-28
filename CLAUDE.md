@@ -422,6 +422,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   and Verbuzo). Build 515 (main b711acd, PR 9, run 51841759617, artifact 17870571485) went to
   production review at 06:17 UTC and is live since the same morning, full rollout, 178 countries. 523 (63fb31c,
   run 51852324475, artifact 17874323973) differs only in two iPhone sentences and can be skipped.
+  Since 28 December production is build 694 (574ec36, version 1.1.0): sent at 11:29, seen live by App at 14:14 (UTC+3).
   The owner said yes twice on 27 December (here and to App) to the corrected full description
   (store/listing.md at 37f09b2, 3129 characters, SHA-256 7cea8973...c1599e2; Play had 3071,
   039afa73...): App entered it after 515 went live, and saw it on the public page at 11:49 (UTC+3). The same day the owner had
@@ -456,7 +457,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.1 since the question about the phone's language; 1.1.0 is with the stores for approval since 28 December, until then they show 1.0.0). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.1 since the question about the phone's language; Google Play has 1.1.0 since 28 December, the App Store shows 1.0.0 until Apple has approved 1.1.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
@@ -493,7 +494,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
-  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review.
+  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review; 694 is live.
   Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
   needs a higher version as well as build 9. `scripts/ios-beta.sh` reads it from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it

@@ -126,9 +126,9 @@ Speech recognition may require a network connection and may send audio to Apple 
 
 ## Version 1.1.0 (sent to both stores on 28 December 2026)
 
-> **Waiting for approval.** These texts went to Apple and Google with version 1.1.0 (iPhone build 8, Android build 694), on
-> the owner's yes of 28 December 2026. Until the stores have approved it, the fields above are what they show. After that these
-> take their place: move them up. Built from the live description on 27 December; only the lines that differ were written anew.
+> **Waiting for Apple's approval.** These texts went to Apple and Google with version 1.1.0 (iPhone build 8, Android build 694), on
+> the owner's yes of 28 December 2026. Google Play shows them since the same day. Until Apple has approved 1.1.0, the fields above
+> are what the App Store shows. After that these take their place in both: move them up. Built from the live description on 27 December; only the lines that differ were written anew.
 >
 > The name "English" as a short course is said in the description and in What's New; the subtitle and the app name stay as they
 > are. The second picture of each set shows the app read in Arabic (the owner's choice, 28 December 2026).

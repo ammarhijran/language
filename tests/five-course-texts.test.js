@@ -1,6 +1,6 @@
 // What 1.1.0 tells people about itself: What's new on Home, the hint on the Sync screen, the release notes
-// and its store texts. Until the stores have approved it, the fields above them in store/listing.md are what
-// the stores show (tests/claims.test.js reads those).
+// and its store texts. Google Play shows them; until Apple has approved 1.1.0, the fields above them in
+// store/listing.md are what the App Store shows (tests/claims.test.js reads those).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ test('someone who already learns is told about the five languages, the short Eng
 });
 
 test('the draft of the store texts fits each field and names five courses', async () => {
-  assert.ok(sent.includes('**Waiting for approval.**'), 'whoever reads it knows that the stores do not show it yet');
+  assert.ok(sent.includes("**Waiting for Apple's approval.**"), 'whoever reads it knows that the App Store does not show it yet');
   for (const title of ['Short description', 'Promotional text', 'Keywords', 'Full description', 'What.s New in This Version', 'App Review notes']) {
     const { said, limit, text } = field(title);
     assert.equal(said, text.length, `${title}: the count beside it`);

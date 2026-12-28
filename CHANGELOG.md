@@ -11,9 +11,9 @@ Version 1.1.1.
 - With the largest text of an Android phone the words stay inside the ring on Home, and the number on the Practice tab is whole (1.0.0 too).
 - A long message at the bottom of the screen uses the width of the screen, and stays as long as it takes to read. It stood in five short lines in half the width, its corners cut, and was gone after 2.6 seconds (1.0.0 too).
 
-## 1.1.0, sent to the App Store and Google Play - 2026-12-28
+## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
 
-iPhone and iPad build 8 and Android build 694, both from 574ec361. Waiting for the stores' approval.
+iPhone and iPad build 8 and Android build 694, both from 574ec361. Live on Google Play, waiting for Apple's approval.
 
 - Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
