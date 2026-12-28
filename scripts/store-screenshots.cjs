@@ -42,17 +42,18 @@ const INTER = (fs.readFileSync(path.join(CSS, 'styles.css'), 'utf8').match(/@fon
 const FONT = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 
 // The store set, in order. Most people see only the first three, so they carry
-// the pitch: the promise, the main feature in use, what makes the app different.
+// the pitch: the promise, what makes the app different (all of it in the learner's
+// own language, shown in Arabic), the main feature in use.
 // Headlines stay at six words or fewer (readable as a thumbnail); store text
 // never has em or en dashes (tests/store-assets.test.js checks both). At most one dark shot.
 const SHOTS = [
   { id: '01-home', lang: 'tr', title: 'Five languages, lessons offline', sub: 'English, Turkish, Ukrainian, Japanese and Arabic. No account needed', go: '#/' },
-  { id: '02-lesson', lang: 'ja', title: 'Hear it, read it, learn it', sub: 'Every word with its sound, reading and an example', go: 'lesson' },
-  { id: '03-speak', lang: 'tr', title: 'See which sounds to fix', sub: 'Say a word and the letters to work on light up', go: 'speak' },
-  { id: '04-path', lang: 'tr', title: 'Follow your path, win the day', sub: 'Daily quests, combos, stars and a reward chest', go: '#/learn' },
-  { id: '05-phrasebook', lang: 'ar', title: 'Phrases for real situations', sub: 'Standard and Egyptian Arabic, polite and everyday', go: '#/phrases' },
-  { id: '06-read', lang: 'uk', title: 'Read and listen, line by line', sub: 'Dialogues and stories with tap a word help', go: '#/read/uk-the-mitten-tale' },
-  { id: '07-themes', lang: 'tr', title: 'Your colours, light or dark', sub: 'Eight ready-made themes, or make your own', go: '#/settings/display', settings: { theme: 'dark' }, dark: true },
+  { id: '02-your-language', lang: 'tr', title: 'Learn from your own language', sub: 'Buttons, meanings and examples in the language you speak', go: '#/', settings: { from: 'ar' } },
+  { id: '03-lesson', lang: 'ja', title: 'Hear it, read it, learn it', sub: 'Every word with its sound, reading and an example', go: 'lesson' },
+  { id: '04-speak', lang: 'tr', title: 'See which sounds to fix', sub: 'Say a word and the letters to work on light up', go: 'speak' },
+  { id: '05-path', lang: 'tr', title: 'Follow your path, win the day', sub: 'Daily quests, combos, stars and a reward chest', go: '#/learn' },
+  { id: '06-phrasebook', lang: 'ar', title: 'Phrases for real situations', sub: 'Standard and Egyptian Arabic, polite and everyday', go: '#/phrases' },
+  { id: '07-read', lang: 'uk', title: 'Read and listen, line by line', sub: 'Dialogues and stories with tap a word help', go: '#/read/uk-the-mitten-tale' },
   { id: '08-progress', lang: 'tr', title: 'Reviews come before you forget', sub: 'Spaced repetition, streaks and a daily goal', go: '#/progress' },
 ];
 
@@ -154,6 +155,9 @@ async function capture(browser, t, shot, state) {
     }, focus);
     await page.waitForTimeout(300);
   }
+  // The machine of the workflow has Noto Naskh Arabic by its name, which no phone does, and it stands higher in the line:
+  // the hamza of أساسيات lost its top there. On both phones these rows are whole (28 December 2026).
+  await page.addStyleTag({ content: '.up-next-name:lang(ar) { padding-block: .35em; margin-block: -.35em; }' });
   const buf = await page.screenshot();
   await ctx.close();
   return buf;

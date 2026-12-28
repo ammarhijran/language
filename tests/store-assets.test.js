@@ -51,6 +51,9 @@ test('store pictures name every course of the app, and only those', () => {
     assert.ok(SHOTS[0].sub.includes(name), `the first picture leaves out ${name}`);
     assert.ok(mocks.toString().includes(`'${code}-`), `no pretend voice for ${name}: its screens would say that none is installed`);
   }
+  // The owner's choice, 28 December 2026: the news of this version, second in every set.
+  const { from } = SHOTS[1].settings;
+  assert.ok(from !== 'en' && Object.hasOwn(meta, from), 'the second picture shows the app read in another language than English');
 });
 
 test('store pictures: a set or picture nobody knows stops the run', () => {
