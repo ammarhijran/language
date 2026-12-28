@@ -21,7 +21,7 @@ import { textSentences, MIN_SENTENCES } from '../sentences.js';
 import {
   KINDS, LEVELS, REGISTERS, canPractise, practiceModes, gapItems, MIN_GAPS, loadTexts, cachedTexts, sortTexts, filterTexts, estimateMinutes, speakerIndex,
   canRolePlay, nextText, findWord, fadeLine, SHADOW_ROUNDS, createPlayer, listenTimeout,
-  scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, extraGlossary, newWords, NEW_WORDS_MAX,
+  scoreLine, verdict, recordClip, playClip, clock, recordLimit, isLongRead, ownTextFor, splitIntoLines, OWN_LINES_MAX, markAll, withMarks, extraGlossary, newWords, NEW_WORDS_MAX,
 } from '../reader.js';
 
 // The Learn screen's entry card lives in reader.js, so Learn doesn't load this view.
@@ -173,11 +173,13 @@ function bringIntoView(row, bar) {
 function lineBody(ctx, text, line, { glossary = null, extra = [], onGloss } = {}) {
   const { lang } = ctx;
   const reading = lang.reading(line);
+  const word = (seg) => h('button', {
+    type: 'button', class: `gloss${seg.gloss >= glossary.length ? ' gloss-course' : ''}`, 'aria-haspopup': 'dialog', title: (glossary[seg.gloss] || extra[seg.gloss - glossary.length]).en,
+    onclick: (e) => { e.stopPropagation(); onGloss(seg.gloss, e.currentTarget); },
+  }, seg.text);
   const parts = glossary
-    ? markAll(lang, line.tr, glossary, extra).map((seg) => (seg.gloss == null ? seg.text : h('button', {
-      type: 'button', class: `gloss${seg.gloss >= glossary.length ? ' gloss-course' : ''}`, 'aria-haspopup': 'dialog', title: (glossary[seg.gloss] || extra[seg.gloss - glossary.length]).en,
-      onclick: (e) => { e.stopPropagation(); onGloss(seg.gloss, e.currentTarget); },
-    }, seg.text)))
+    ? withMarks(markAll(lang, line.tr, glossary, extra)).map((p) => (!p.word ? p.text
+      : p.before || p.after ? h('span', { class: 'gloss-marks' }, p.before, word(p.word), p.after) : word(p.word)))
     : line.tr;
   return [
     h('p', { class: 'read-tr', ...textAttrs(lang) }, parts),

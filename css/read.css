@@ -159,6 +159,10 @@ button.gloss {
   text-decoration-thickness: 2px; text-underline-offset: .22em; cursor: pointer;
 }
 button.gloss:hover { background: var(--action-soft); }
+/* The full stop behind such a word stays on its line, and the quote before it (withMarks() in js/reader.js). A phrase as wide
+   as the page still breaks inside itself and leaves room for the mark. */
+.gloss-marks { white-space: nowrap; }
+.gloss-marks .gloss { max-width: calc(100% - 1em); }
 /* A word of the course outside the text's own glossary: a quieter underline. */
 button.gloss-course { text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); text-decoration-thickness: 1px; }
 

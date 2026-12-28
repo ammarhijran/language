@@ -472,6 +472,28 @@ test('own texts: words of the course in them become a glossary - whole words onl
   assert.ok(autoGlossary(languages.tr, [{ tr: languages.tr.words.filter((w) => !/\s/.test(w.tr)).slice(0, 200).map((w) => w.tr).join(' ') }]).length <= 60, 'capped');
 });
 
+test('the marks beside a word that can be touched stay with it, in every text', async () => {
+  const { withMarks, markAll, extraGlossary } = await import('../js/reader.js');
+  assert.deepEqual(withMarks([{ text: 'Він сказав: «', gloss: null }, { text: 'їхати', gloss: 0 }, { text: '». ', gloss: null }, { text: 'Так', gloss: 1 }]),
+    [{ text: 'Він сказав: ' }, { before: '«', word: { text: 'їхати', gloss: 0 }, after: '».' }, { text: ' ' }, { before: '', word: { text: 'Так', gloss: 1 }, after: '' }]);
+  assert.deepEqual(withMarks([{ text: '駅', gloss: 0 }, { text: 'は「', gloss: null }, { text: 'ここ', gloss: 1 }, { text: '」です。', gloss: null }]),
+    [{ before: '', word: { text: '駅', gloss: 0 }, after: '' }, { text: 'は' }, { before: '「', word: { text: 'ここ', gloss: 1 }, after: '」' }, { text: 'です。' }]);
+  for (const [code, texts] of Object.entries(ALL)) {
+    let kept = 0;
+    for (const t of texts) {
+      const extra = extraGlossary(languages[code], t);
+      for (const l of t.lines) {
+        const segs = markAll(languages[code], l.tr, t.glossary, extra), parts = withMarks(segs);
+        assert.equal(parts.map((p) => (p.word ? p.before + p.word.text + p.after : p.text)).join(''), segs.map((s) => s.text).join(''), `${code}/${t.id}: nothing is lost`);
+        // What follows a word begins with a space, a letter or an opening mark, never with a full stop.
+        parts.forEach((p, i) => { if (p.word && parts[i + 1]?.text) assert.match(parts[i + 1].text, /^[\s\p{L}\p{N}\p{Ps}\p{Pi}]/u, `${code}/${t.id}: ${l.tr}`); });
+        kept += parts.filter((p) => p.after || p.before).length;
+      }
+    }
+    assert.ok(kept > texts.length * 3, `${code}: ${kept} words keep a mark`);
+  }
+});
+
 test('built-in texts: the course’s other words can be tapped too, without touching the text’s own glossary', async () => {
   const { markAll, extraGlossary } = await import('../js/reader.js');
   for (const [code, texts] of Object.entries(ALL)) {

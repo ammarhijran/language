@@ -10,6 +10,7 @@ Version 1.1.1.
 - The lists of texts, on Learn, in Read & Listen and on a word's page, say that their titles are in English for now. Each text did already.
 - With the largest text of an Android phone the words stay inside the ring on Home, and the number on the Practice tab is whole (1.0.0 too).
 - A long message at the bottom of the screen uses the width of the screen, and stays as long as it takes to read. It stood in five short lines in half the width, its corners cut, and was gone after 2.6 seconds (1.0.0 too).
+- In Read & Listen a full stop or a question mark stays with the word before it. In 12 of 54 Turkish and Ukrainian texts one stood alone on a new line, on a phone of ordinary width (1.0.0 too).
 
 ## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
 
