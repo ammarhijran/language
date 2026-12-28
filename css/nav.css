@@ -8,8 +8,8 @@
    İfade kitabı, Розмовник) would be cut. --text-zoom: how much the phone itself enlarges the letters (js/app.js). */
 .tabbar a { min-width: 0; padding: 0 2px; font-size: clamp(5px, calc(var(--fs-2xs) * .92), calc(3.1vw / var(--text-zoom, 1))); }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The phone's keyboard is open: see tabsAsideWhileTyping() in js/boot.js. */
-body.typing .tabbar { display: none; }
+/* The phone's keyboard is open: see tabsAsideWhileTyping() in js/boot.js. A side menu (below) stands beside the form and stays. */
+@media (max-width: 999px), (max-height: 519px) { body.typing .tabbar { display: none; } }
 /* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
 .tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
 .tab-dot {

@@ -133,7 +133,7 @@
 
 html { -webkit-text-size-adjust: 100%; }
 /* A long press on a button is a slow tap: it must not mark the button's words, as a phone does with text. */
-.btn, .pill, .chip, .link-btn, .tabbar a, .topbar a { -webkit-user-select: none; user-select: none; }
+.btn, .pill, .chip, .link-btn, .option, .tile, .seg a, .tabbar a, .topbar a { -webkit-user-select: none; user-select: none; }
 /* Settings → Text size: everything is sized in rem, so the whole app scales. */
 html[data-text-size="l"] { font-size: 112.5%; }
 html[data-text-size="xl"] { font-size: 125%; }

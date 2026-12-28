@@ -118,9 +118,14 @@ async function checkTwoTabs(browser) {
     });
     await ctx.addInitScript(() => { window.reopened = true; });
     const again = old.waitForFunction(() => window.reopened, null, { timeout: 10000 });
+    // The word is among the screens this tab has been on: that list must not outlive the erase either.
+    await eraser.evaluate(() => { location.hash = '#/word/merhaba'; });
+    await eraser.waitForFunction(() => sessionStorage.getItem('lisan:navstack')?.includes('merhaba'));
     await eraser.evaluate(async () => (await import('/js/store.js')).deleteAllData());
     await again;
     await eraser.waitForTimeout(500);
+    await eraser.reload();
+    if (await eraser.evaluate(() => Object.values(sessionStorage).some((v) => v.includes('merhaba')))) throw new Error('The erased word is still in the list of screens.');
     if (await eraser.evaluate(() => Object.values(localStorage).some((v) => v.includes('merhaba')))) throw new Error('An old tab brought erased lessons back.');
   } finally {
     await ctx.close();

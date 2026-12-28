@@ -486,7 +486,7 @@ test('a row on Home with a long heading wraps instead of pushing its arrow off t
 });
 
 test('a long press on a button does not mark its words', () => {
-  for (const control of ['.btn', '.pill', '.chip', '.link-btn', '.tabbar a', '.topbar a']) {
+  for (const control of ['.btn', '.pill', '.chip', '.link-btn', '.option', '.tile', '.seg a', '.tabbar a', '.topbar a']) {
     assert.equal(prop(control, 'user-select'), 'none', control);
     assert.equal(prop(control, '-webkit-user-select'), 'none', control);
   }

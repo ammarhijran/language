@@ -351,7 +351,12 @@ function keepPlace() {
 }
 // The browser would put its own guess first, made while the old screen is still drawn. After a reload the place is ours to find too.
 try { history.scrollRestoration = 'manual'; } catch { /* an older browser: its guess, then ours */ }
-window.addEventListener('pagehide', () => { if (!panelOpen()) keepPlace(); saveStack(); });
+window.addEventListener('pagehide', () => {
+  // Everything was erased: the screens that were open go too, their titles can be the learner's own words.
+  if (store.erasurePending()) { try { sessionStorage.removeItem(STACK_KEY); } catch { /* none */ } return; }
+  if (!panelOpen()) keepPlace();
+  saveStack();
+});
 
 function track(name, params, title, tab) {
   stack[here] = { path: currentPath(), title, tab, lang: lang.code, session: isSession(name, params) };
