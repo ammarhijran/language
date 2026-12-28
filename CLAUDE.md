@@ -56,7 +56,7 @@ What no browser check showed and one evening on an iPhone simulator and an Andro
   until the phone is turned: 9.5 percent for a sync code, 1.5 in My words (1.0.0, 402 points wide). A list does not do
   it. `keepPageSize()` in `js/boot.js` stops it. Text is about an eighth larger on that phone than in Chromium, so
   measure on the phone and not from the styles.
-- The question boxes (`confirm`) have the phone's own buttons in the phone's language, whatever the reader chose.
+- The question boxes (`confirm`) said OK and Cancel in English to every reader. `askFirst()` has replaced them.
 - On Android "Save as file" opens the share sheet: whether a file can be kept depends on the apps in it.
 - Arrows, swipes and the order of buttons for an Arabic reader: wrong in three places that every check had passed,
   because the checks opened the screen and not the view on top of it. `npm run direction` opens them now, and it
@@ -229,6 +229,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - **The phones' question box speaks English only.** Capacitor writes OK and Cancel into `confirm()` on both phones, under a
   question in any language. A question before something is lost goes through `askFirst()` in `js/components.js`; its second
   button names the deed ("Delete", "Erase all data"). A test refuses `confirm(` and `prompt(` in `js/`.
+- **What opens under a finger must not take the second tap.** The first version of `askFirst()` put "yes" where "Erase all
+  data" had just been tapped, and a double tap erased everything (found before the merge, 28 December 2026). Its "yes" is
+  off until the card has come to rest and nobody has touched the screen for half a second. `scripts/smoke.cjs` taps twice.
 - **Back returns to a place, not to a top.** Each history entry keeps its scroll position and the control that led away
   (`keepPlace()` in `js/app.js`). To show the chosen entry of a sideways row use `centreInRow()`: `scrollIntoView()` moves the
   page as well, and took it back to the top.

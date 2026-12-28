@@ -194,6 +194,8 @@ body.in-session .session-head {
 .ask-first .session-confirm-card { display: flex; flex-direction: column; max-height: 100%; }
 .ask-first .session-confirm-q { white-space: pre-line; overflow-y: auto; }
 .ask-first .actions { flex: none; }
+/* Off for the first moment: a touch on it goes to the card, which then waits a little longer. */
+#ask-yes:disabled { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .session .exercise, .answer-sheet, .session-confirm-card, .option, .tile, .answer-input, .build-line, .session-xp, .session-combo, .combo-burst, .round-star {

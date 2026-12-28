@@ -133,7 +133,7 @@ function press(key, target = document.activeElement, flags = {}) {
 
 const { languages } = await import('./all-languages.js');
 const { runSession, FOCUS_CLASS } = await import('../js/session.js');
-const { askFirst, bottomSheet } = await import('../js/components.js');
+const { askFirst, ASK_STILL_MS, bottomSheet } = await import('../js/components.js');
 const { useLabels } = await import('../js/labels.js');
 const { loadMoreLabels } = await import('../js/moreLabels.js');
 const { EXERCISES, buzzWrong } = await import('../js/exercises.js');
@@ -266,7 +266,10 @@ test('the ✕ leaves at once, unless the session asks first and answers would be
   ctx.leave();
 });
 
-test('a question before something is deleted has both its buttons in the reader’s language', async () => {
+/** What is waiting for a promise runs, without any time going by. */
+const promises = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
+
+test('a question before something is deleted has both its buttons in the reader’s language', async (t) => {
   // The question box of the two apps (window.confirm) says OK and Cancel in English under a Turkish or an Arabic question.
   for (const folder of ['../js/', '../js/views/']) {
     for (const file of readdirSync(new URL(folder, import.meta.url)).filter((f) => f.endsWith('.js'))) {
@@ -278,6 +281,8 @@ test('a question before something is deleted has both its buttons in the reader�
   const button = (id) => box().find((e) => e.getAttribute('id') === id);
   const opener = new FakeEl('button');
   body.append(opener);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calm = async () => { await promises(); t.mock.timers.tick(ASK_STILL_MS); };
   try {
     for (const [from, cancel] of [['tr', 'Vazgeç'], ['uk', 'Скасувати'], ['ja', 'キャンセル'], ['ar', 'إلغاء'], ['en', 'Cancel']]) {
       useLabels(from);
@@ -288,6 +293,7 @@ test('a question before something is deleted has both its buttons in the reader�
       assert.equal(button('ask-no').textContent, cancel, from);
       assert.equal(box().getAttribute('dir'), from === 'ar' ? 'rtl' : 'ltr');
       assert.equal(document.activeElement, button('ask-no'), 'Enter by habit deletes nothing');
+      await calm();
       press('Tab');
       assert.equal(document.activeElement, button('ask-yes'));
       button('ask-yes').click();
@@ -296,6 +302,7 @@ test('a question before something is deleted has both its buttons in the reader�
       assert.equal(document.activeElement, opener, 'the focus goes back');
       for (const no of [() => button('ask-no').click(), () => press('Escape'), () => box().click(), () => ctx.leave()]) {
         said = ask();
+        await calm();
         no();
         assert.equal(await said, false);
         assert.equal(box(), null);
@@ -306,6 +313,56 @@ test('a question before something is deleted has both its buttons in the reader�
     useLabels('en');
     await loadMoreLabels('en');
   }
+});
+
+test('the second tap of a double tap does not answer the question that the first one opened', async (t) => {
+  // "Erase all data" can stand right where its question puts the button that says yes, and there is no way back.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const ctx = fakeCtx(tr);
+  const box = () => body.find((e) => e.getAttribute('role') === 'dialog');
+  const button = (id) => box().find((e) => e.getAttribute('id') === id);
+  let said;
+  const ask = async () => { said = 'nothing yet'; askFirst(ctx, 'question', 'yes', { danger: true }).then((x) => { said = x; }); await promises(); };
+  await ask();
+  button('ask-yes').click();
+  box().click(); // beside the card
+  await promises();
+  assert.equal(said, 'nothing yet');
+  assert.ok(button('ask-yes').disabled, 'and the button looks like it');
+  t.mock.timers.tick(ASK_STILL_MS - 1);
+  box().dispatch('pointerdown'); // someone who taps on and on
+  t.mock.timers.tick(ASK_STILL_MS - 1);
+  assert.ok(button('ask-yes').disabled);
+  t.mock.timers.tick(1);
+  assert.ok(!button('ask-yes').disabled);
+  box().dispatch('pointerdown'); // the touch that says yes
+  button('ask-yes').click();
+  await promises();
+  assert.equal(said, true);
+  for (const no of [() => button('ask-no').click(), () => press('Escape')]) {
+    await ask();
+    no();
+    await promises();
+    assert.equal(said, false, 'the way out is open from the start');
+  }
+  // The wait begins when the card has come to rest.
+  let rest;
+  FakeEl.prototype.getAnimations = () => [{ finished: new Promise((resolve) => { rest = resolve; }) }];
+  try {
+    await ask();
+    t.mock.timers.tick(10 * ASK_STILL_MS);
+    assert.ok(button('ask-yes').disabled, 'the card is still sliding up');
+    rest();
+    await promises();
+    t.mock.timers.tick(ASK_STILL_MS);
+    assert.ok(!button('ask-yes').disabled);
+  } finally {
+    delete FakeEl.prototype.getAnimations;
+    ctx.leave();
+  }
+  await promises();
+  assert.equal(said, false);
+  assert.equal(box(), null);
 });
 
 test('one Escape dismisses only the upper sheet and a held key cannot close the lower one', () => {

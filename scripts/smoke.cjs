@@ -92,6 +92,48 @@ async function checkCourseRestore(browser) {
   } finally { await page.close(); }
 }
 
+// The button that asks first can stand right where its question puts "yes". A second tap on the same spot must not
+// answer it: with "Erase all data" everything a learner has is gone, without a way back.
+async function checkDoubleTap(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/settings/delete');
+    const opener = page.locator('button.btn.danger').filter({ hasText: 'Erase all data' });
+    const yes = page.locator('#ask-yes');
+    await opener.tap();
+    await yes.click({ trial: true }); // until it can be pressed
+    await page.waitForTimeout(600);
+    const at = await yes.boundingBox();
+    await page.locator('#ask-no').tap();
+    // Scroll the panel until the button stands at the height of its "yes". They share a strip about 20 pixels wide.
+    const spot = await opener.evaluate((el, at) => {
+      let panel = el.parentElement;
+      while (panel && !(panel.scrollHeight > panel.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(panel).overflowY))) panel = panel.parentElement;
+      const y = at.y + at.height / 2;
+      let now = el.getBoundingClientRect();
+      (panel || document.scrollingElement).scrollTop += now.top + now.height / 2 - y;
+      now = el.getBoundingClientRect();
+      const x = (Math.max(now.left, at.x) + Math.min(now.right, at.x + at.width)) / 2;
+      return x > at.x && x < at.x + at.width && el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    }, at);
+    if (!spot) throw new Error('“Erase all data” does not reach the place of its “yes” any more: this check needs another button.');
+    for (const gap of [120, 250, 400]) {
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.waitForTimeout(gap);
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.waitForTimeout(1300);
+      if (!page.url().endsWith('#/settings/delete')) throw new Error(`A double tap (${gap} ms) on “Erase all data” erased everything.`);
+      if (!await yes.count()) throw new Error(`A double tap (${gap} ms) closed the question before it could be read.`);
+      await page.locator('#ask-no').tap();
+    }
+    await page.touchscreen.tap(spot.x, spot.y);
+    await yes.tap(); // waits until it can be pressed
+    await page.waitForURL('**/#/welcome', { timeout: 10000 });
+  } finally { await ctx.close(); }
+}
+
 // The website in two tabs: after one erases everything, the other loads again
 // as new instead of writing the old lessons back.
 async function checkTwoTabs(browser) {
@@ -434,7 +476,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs };
+module.exports = { BASE, runBrowser, stubs, checkDoubleTap };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -445,7 +487,7 @@ if (require.main === module) runBrowser(async browser => {
     if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
     const started = Date.now();
     if (code === 'ja') await checkReaderFocus(browser);
-    if (code === 'tr') { await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    if (code === 'tr') { await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);

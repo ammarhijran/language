@@ -23,12 +23,13 @@
 - iPhone: "Back to Verbuzo" on the support and the privacy page can be tapped. It stood under the clock, where iOS keeps every touch for itself, so the only way back was to close the app (1.0.0 too). On both pages it now stays in view while you read.
 - Back opens a list where you left it, at the topic or word you had opened. Until now a long list began again at its top.
 - The five tabs step aside while the phone's keyboard is open, so that more of the form stays in view.
-- With large text the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
+- With large text, chosen in the app or in Android's own settings, the names of the five tabs stop growing before they are cut, and a long course name (Українська) is shown whole: the app's own name makes room for it first.
+- Role-play goes on where the phone has no voice for the course, and says so once: the other lines stay long enough to be read. Until now it stopped at the first of them.
 - A long press on a button no longer marks its words.
 - Phrasebook, big letters: on a turned iPhone the phrase keeps clear of the camera.
 - iPhone: the time of the daily reminder and the date of a personal goal stay inside their cards.
 - On a word's page the two forms of a word (polite and everyday) stand one above the other where the longer one would lose its last letters to a second line.
-- The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them.
+- The questions before something is deleted, replaced or reset are the app's own now, with both buttons in the language you speak. The two apps showed OK and Cancel in English under every one of them. The button that says yes can be pressed once the question has stood still for half a second, so a double tap cannot press it.
 - Learn > Grammar, and repeating, filling the gaps and role-play in Read & Listen, say too that they are in English for now.
 - iPhone and iPad: the app tells iOS that it speaks five languages, so the App Store can list them, and the questions for the microphone and for speech recognition are asked in them.
 - Smaller repairs on the screens: "Skip this letter" stands under its sentence, the three ways to practise a speech have room between picture and word, a button that is off no longer lets the list shine through, the label over the next topic on Learn stays in one line on the iPhone, and the message after "Copy the list" gives the button that takes the list its right name.
