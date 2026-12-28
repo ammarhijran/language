@@ -52,6 +52,51 @@ export function tabsAsideWhileTyping(body, view = window.visualViewport, active 
   look();
 }
 
+// ---------- A second touch ----------
+
+/** A touch this soon after another on the same spot belongs to it, in ms. An iPhone calls it a double tap up to 350. */
+export const SO_SOON = 400;
+/** Android's own limit for a double tap. Touches that follow each other faster go on being one, however many there are. */
+export const DOUBLE_TAP = 300;
+/** How far apart two touches on one spot can lie, in points. */
+export const SAME_SPOT = 24;
+
+/** What a touch works on. The words of a switch are its label, and the browser touches the switch for them. */
+const controlOf = (target) => {
+  const it = target.closest?.('button, a, input, select, textarea, summary, label') || target;
+  return (it.tagName === 'LABEL' && it.control) || it;
+};
+const wordsOn = (el) => el.getAttribute?.('aria-label') || el.textContent;
+
+/**
+ * A quick second touch does not reach what only came up under the finger with the first. People touch twice: out of
+ * habit, with an unsteady hand, or because nothing seemed to happen. The second touch on "Show answer" rated the card
+ * before its answer had been read, and on "Next word" it skipped a word (1.0.0; found on 28 December 2026). So a quick
+ * touch on the same spot is only taken by the control that took the first: a switch goes back to where it was, an
+ * arrow goes two steps.
+ *
+ * A lesson has to stay quick. Someone who leafs through words they know touches "Next word" three times a second: a new
+ * button with the same words is held back only for as long as a double tap lasts.
+ *
+ * What counts is when the finger came down, not when the app got round to it: on a busy phone the second touch waits
+ * until the first has been dealt with, and would look like a late one.
+ */
+export function noStrayTouch(page = window) {
+  let first = null, down = null;
+  page.addEventListener('pointerdown', (e) => { down = e.timeStamp; }, true);
+  page.addEventListener('click', (e) => {
+    if (!e.detail) return; // a key that presses a button, and a script, have no place
+    const next = { on: controlOf(e.target), x: e.clientX, y: e.clientY, at: down ?? e.timeStamp };
+    const again = first && wordsOn(first.on) === wordsOn(next.on);
+    const stray = first && first.on !== next.on && next.at - first.at < (again ? DOUBLE_TAP : SO_SOON)
+      && Math.hypot(next.x - first.x, next.y - first.y) < SAME_SPOT;
+    if (!stray) { first = next; return; }
+    if (!again) first.at = Math.max(first.at, next.at - (SO_SOON - DOUBLE_TAP));
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true); // before anything in the page hears of it
+}
+
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the
 // icon's V on violet, then the name. Once the first screen is on

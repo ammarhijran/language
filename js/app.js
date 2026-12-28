@@ -9,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, keepPageSize, retryStorage, tabsAsideWhileTyping, textZoom } from './boot.js';
+import { bootDone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -38,6 +38,8 @@ import topic from './views/topic.js';
 import phrases from './views/phrases.js';
 import search from './views/search.js';
 import me from './views/me.js';
+
+noStrayTouch();
 
 // Fixed stages let the simulator distinguish a slow start from a stuck intro.
 // Keep profile content and identifiers out of the loading screen.

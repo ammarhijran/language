@@ -134,6 +134,42 @@ async function checkDoubleTap(browser) {
   } finally { await ctx.close(); }
 }
 
+// People touch twice. The second touch must not reach a button that has only just come up under the finger
+// (noStrayTouch() in js/boot.js), and someone who leafs quickly through words they know must not be held up.
+async function checkSecondTouch(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    const page = await ctx.newPage();
+    const count = async () => Number.parseInt(await page.locator('.session-count').innerText(), 10);
+    const taps = async (button, gaps) => {
+      const at = await button.boundingBox();
+      const spot = [at.x + at.width / 2, at.y + at.height / 2];
+      await page.touchscreen.tap(...spot);
+      for (const gap of gaps) { await page.waitForTimeout(gap); await page.touchscreen.tap(...spot); }
+      await page.waitForTimeout(700);
+    };
+    await page.goto(BASE + '#/learn/essentials');
+    const next = page.locator('.exercise .continue');
+    await next.waitFor();
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    await taps(next, [120]);
+    if (await count() !== 2) throw new Error(`“Next word” touched twice went from word 1 to word ${await count()}.`);
+    await taps(next, [350, 350]);
+    if (await count() !== 5) throw new Error(`Three calm touches on “Next word” went from word 2 to word ${await count()}, not to 5.`);
+    await page.goto(BASE + '#/practice/flashcard/all');
+    const show = page.getByRole('button', { name: 'Show answer' });
+    await show.waitFor();
+    await taps(show, [120]);
+    if (await count() !== 1 || !await page.getByRole('button', { name: /^Good/ }).count()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    await page.goto(BASE + '#/');
+    const gear = page.locator('.topbar a[href="#/settings"]');
+    await gear.waitFor();
+    await taps(gear, [120]);
+    if (!await page.locator('.panel').count()) throw new Error('Settings, touched twice, opened and closed again.');
+  } finally { await ctx.close(); }
+}
+
 // The website in two tabs: after one erases everything, the other loads again
 // as new instead of writing the old lessons back.
 async function checkTwoTabs(browser) {
@@ -476,7 +512,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, checkDoubleTap };
+module.exports = { BASE, runBrowser, stubs, checkDoubleTap, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -487,7 +523,7 @@ if (require.main === module) runBrowser(async browser => {
     if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
     const started = Date.now();
     if (code === 'ja') await checkReaderFocus(browser);
-    if (code === 'tr') { await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);

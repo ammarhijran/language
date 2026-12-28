@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { introWait, isDeepLink, keepPageSize, tabsAsideWhileTyping, textZoom, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
+import { introWait, isDeepLink, keepPageSize, noStrayTouch, tabsAsideWhileTyping, textZoom, INTRO_MS, INTRO_BEAT_MS } from '../js/boot.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -54,6 +54,45 @@ test('how much a phone enlarges the letters is read from the page', () => {
   assert.equal(at(16, 0), 1, 'a page that is not drawn yet');
   assert.match(read('js/app.js'), /setProperty\('--text-zoom', String\(textZoom\(\)\)\)/);
   assert.match(read('css/nav.css'), /var\(--text-zoom, 1\)/);
+});
+
+test('a quick second touch reaches only the control that took the first', () => {
+  const heard = {};
+  let time = 1000;
+  noStrayTouch({ addEventListener: (type, fn, capture) => { assert.equal(capture, true, 'before anything in the page'); heard[type] = fn; } });
+  const control = (textContent, more = {}) => { const el = { tagName: 'BUTTON', textContent, ...more }; el.closest = () => el; return el; };
+  /** A touch on `on`, this many ms after the one before. True when the app gets to hear of it. `late`: a busy phone deals with it later. */
+  const touch = (on, after, { x = 200, y = 700, detail = 1, late = 0 } = {}) => {
+    time += after;
+    let stopped = false;
+    if (detail) heard.pointerdown({ timeStamp: time });
+    heard.click({ target: on, clientX: x, clientY: y, detail, timeStamp: time + 60 + late, preventDefault() {}, stopImmediatePropagation() { stopped = true; } });
+    return !stopped;
+  };
+  const show = control('Show answer'), good = control('Good'), next = control('Next word');
+  assert.ok(touch(show, 0));
+  assert.ok(!touch(good, 120), 'the rating has only just come up where Show answer was');
+  assert.ok(!touch(good, 250), 'and someone who taps on and on is still tapping that once');
+  assert.ok(!touch(good, 250));
+  assert.ok(touch(good, 420), 'a calm touch counts');
+  assert.ok(touch(show, 2000));
+  assert.ok(!touch(good, 200, { late: 900 }), 'a second touch that had to wait for the first is still the second');
+  assert.ok(touch(good, 420));
+  assert.ok(touch(good, 120), 'the same control takes both: an arrow goes two steps');
+  assert.ok(touch(next, 100, { x: 60 }), 'another place is another touch: a fast answer is not held up');
+  assert.ok(touch(show, 100, { x: 60, detail: 0 }), 'a key or a script presses what it means');
+  // Leafing through words one knows. Each card has a button of its own.
+  assert.ok(touch(control('Next word'), 1000));
+  assert.ok(!touch(control('Next word'), 120), 'two quick touches take one word');
+  assert.ok(touch(control('Next word'), 600));
+  assert.ok(touch(control('Next word'), 330), 'three times a second is quick, and meant');
+  assert.ok(touch(control('Next word'), 330));
+  assert.ok(!touch(control('Delete: b', { getAttribute: () => 'Delete: b' }), 330), 'the row that moved up is another one');
+  const box = control('', { tagName: 'INPUT' }), words = control('Sounds', { tagName: 'LABEL', control: box });
+  assert.ok(touch(words, 900));
+  assert.ok(touch(box, 1), 'a touch on the words of a switch comes a second time, on the switch itself');
+  const code = read('js/app.js');
+  assert.ok(code.indexOf('noStrayTouch()') > 0 && code.indexOf('noStrayTouch()') < code.indexOf('await loadCourse('), 'from the start screen on');
 });
 
 test('the tabs step aside while the phone’s keyboard is open, and only then', () => {
