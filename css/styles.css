@@ -1494,16 +1494,22 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    of the letters: the hamza of أساسيات, the shadda of النّاس (gone on the path of Learn on an iPhone, whose Arabic font stands
    high in its line), the two dots under في (gone in the grid on Android, whose font stands low). Room for them that moves
    nothing, and grows with Android's own text size (--text-zoom, js/app.js), which enlarges the letters and no length. The tab
-   names have the same in nav.css. A test compares the list with every such box. */
+   names have the same in nav.css. A test compares the list with every such box. The room on the left is for the last letter of
+   a word, which reaches a little over the edge (the tip of ط). */
 :root :is(.up-next-name, .path-label b, .tt-name, .tt-native, .ll-text small, .word-row span, .known-text .muted, .cat-native, .g-nav button > span:last-child, .lang-pill > span:last-child):lang(ar) {
   padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
+  padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
 }
 /* The list of texts: an Arabic title inside a line in the reader's language. */
 :root .ll-text small:has(:lang(ar)) {
   padding-block: calc(.45em * var(--text-zoom, 1)) calc(.35em * var(--text-zoom, 1)); margin-block: calc(-.45em * var(--text-zoom, 1)) calc(-.35em * var(--text-zoom, 1));
+  padding-left: calc(.15em * var(--text-zoom, 1)); margin-left: calc(-.15em * var(--text-zoom, 1));
 }
 /* The title of a page stands close under the top bar, and the mark over تعلّم had one pixel to spare. */
 :root h1:lang(ar) { padding-top: .1em; }
+/* What comes in with a movement is painted by Safari in a layer as big as its box, and a mark that stands over the box stays
+   away: the shadda of the title تعلّم, of تم تعلّمها on a topic. A shadow nobody sees makes that layer higher and moves nothing. */
+:root :is(h1, h2, h3, .topic-progress p):lang(ar) { text-shadow: 0 calc(-.45em * var(--text-zoom, 1)) transparent; }
 :root .wotd .reading, :root .word-hero .reading { margin-top: 0; }
 /* A right-to-left line inside a left-aligned block starts where the
    transliteration and the meaning under it start (it still reads right to left). */

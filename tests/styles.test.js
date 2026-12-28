@@ -420,9 +420,17 @@ test('a box that folds long text away leaves room for the marks over Arabic lett
   const [, over, under] = rule.body.match(/padding-block:\s*calc\((\.\d+em) [^)]*\)\) calc\((\.\d+em) /);
   assert.ok(rule.body.includes(`padding-block: ${zoomed(over)} ${zoomed(under)}; margin-block: ${zoomed(`-${over}`)} ${zoomed(`-${under}`)};`), 'the room moves nothing');
   assert.ok(parseFloat(over) >= 0.4 && parseFloat(under) >= 0.3, 'over the shadda, and under the dots of a last ya');
+  assert.ok(rule.body.includes(`padding-left: ${zoomed('.15em')}; margin-left: ${zoomed('-.15em')};`), 'the last letter reaches a little over the edge');
   const roomy = new Set(list.split(',').map((s) => s.trim()).concat('.tabbar a > span:not(.icon)')); // the tabs have a rule of their own
   assert.ok(ALL_RULES.find((r) => r.sels.includes('.tabbar a > span:lang(ar)')).body.includes(`padding-block: ${zoomed('.35em')}; margin-block: ${zoomed('-.35em')};`));
   assert.deepEqual([...folding].filter((s) => !roomy.has(s)), [], 'these would cut the tops of Arabic letters');
+});
+
+test('Safari paints the marks over an Arabic title, which stand higher than its box', () => {
+  const rule = ALL_RULES.find((r) => r.sels.some((s) => /^:root :is\(h1, h2, h3, .*\):lang\(ar\)$/.test(s)));
+  const up = rule?.body.match(/text-shadow:\s*0 calc\(-(\.\d+)em \* var\(--text-zoom, 1\)\) transparent;/)?.[1];
+  assert.ok(Number(up) >= 0.4, 'a shadow nobody sees, upwards: the layer of something that moves in is as high as what it holds');
+  assert.ok(rule.sels.some((s) => s.includes('.topic-progress p')), 'the shadda of "learned" stands on the first line of a topic');
 });
 
 test('a reading in parts never leaves a "·" at the end of a line', () => {
