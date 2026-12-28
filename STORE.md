@@ -20,7 +20,7 @@ Verbuzo is live in the App Store and on Google Play (where things stand is below
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
-To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
+To make the pictures again after changing the app, start the workflow **Store pictures** in the Actions tab. It makes every set on Linux, so that fonts and emoji stay as they are, and puts them into an artifact, with a contact sheet of the old and the new pictures for each set. Nothing is committed by itself: look at the sheets, then commit the pictures that are wanted. For a quick look on your own computer run `npm start`, then `node scripts/store-screenshots.cjs`: `feature` makes only the feature graphic, `graphics` the icons too, `STORE_ONLY=android-phone` one set, and `STORE_SHOTS=01-home` one picture in it. A Mac draws Apple's emoji, so do not commit Google Play pictures made on one. Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
 **Where things stand (27 December 2026):**
 
@@ -29,7 +29,7 @@ To regenerate the screenshots after changing the app: run `npm start`, then `nod
 
 **How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
 
-The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The four-course screenshots stay until the owner decides on new ones: the seven that name the languages are redrawn in pull request 24, a draft.
+The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The pictures for it are in `store/` since 28 December 2026: the first of each set and the feature graphic name English, the second shows the app read in Arabic (the owner's choice, in place of the themes picture), and the others are those of 1.0.0, from the lesson to the reader one place further back. The stores show the four-course ones until this version goes in.
 
 ---
 
@@ -248,4 +248,4 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
    - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
-3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
+3. If you changed anything visible, make the pictures again: the workflow **Store pictures** (described at the top).
