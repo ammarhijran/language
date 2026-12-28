@@ -20,16 +20,16 @@ Verbuzo is live in the App Store and on Google Play (where things stand is below
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
 
-To regenerate the screenshots after changing the app: run `npm start`, then `node scripts/store-screenshots.cjs` (add `graphics` for only the icon and feature graphic; `STORE_ONLY=android-phone` renders one set). Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
+To make the pictures again after changing the app, start the workflow **Store pictures** in the Actions tab. It makes every set on Linux, so that fonts and emoji stay as they are, and puts them into an artifact, with a contact sheet of the old and the new pictures for each set. Nothing is committed by itself: look at the sheets, then commit the pictures that are wanted. For a quick look on your own computer run `npm start`, then `node scripts/store-screenshots.cjs`: `feature` makes only the feature graphic, `graphics` the icons too, `STORE_ONLY=android-phone` one set, and `STORE_SHOTS=01-home` one picture in it. A Mac draws Apple's emoji, so do not commit Google Play pictures made on one. Each set is eight shots in the same order; the first three carry the pitch, headlines stay at six words or fewer and have no dashes (`tests/store-assets.test.js`, which also checks that every picture has its store's exact size). The app icons themselves come from `design/icons/` through `node scripts/icons.cjs`.
 
-**Where things stand (27 December 2026):**
+**Where things stand (28 December 2026):**
 
-- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console.
-- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Internal TestFlight has builds 1 to 7.
+- **Google Play:** Google granted production access, and on 27 December the owner told App to release Verbuzo to production. App sent build 515 (1.0.0, `main` b711acd) from the closed test (track Alpha) for production review, and it is live since the same morning: a full rollout in the 178 countries of the closed test. App then entered the corrected full description from `store/listing.md`, with the owner's yes; it is on the public page. The new content rating (2.3) is through as well: Germany's page shows USK 6+. App saw both at 11:49 (UTC+3) the same day, with nothing left in review. App found no EU trader question in the console. Version 1.1.0 (build 694, `main` 574ec361) was sent on 28 December, 11:29 (UTC+3), on the owner's yes of the same morning: straight into production, full rollout, the same 178 countries, no device lost. The short and the full description, the feature graphic and the three picture sets went with it. The graphic is labelled as made with AI, like the one before it; the pictures are not. Build 515 stays live until Google approves the new one.
+- **App Store:** version 1.0.0 (build 7) is live since 27 December, 04:25 (UTC+3), first in 147 countries and since the same day in 174: the EU was added once the owner had answered the trader question (3.3). App saw it in the US and Canadian stores. Version 1.1.0 (build 8, `main` 574ec361) was sent on 28 December, 11:23 (UTC+3), and waits for review; once approved it goes live by itself (3.3). Internal TestFlight has builds 1 to 8.
 
-**How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. The Android workflow builds that bundle only when a push changes the app (not for docs, tests or store art), and puts `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and a `build.txt` inside the artifact next to the `.aab`.
+**How new builds reach Play:** the owner's uploader takes Play bundles from `main`. Since 25 December 2026 the owner is asked before each upload. With the upload key configured, the Android workflow builds a bundle on `main` for app changes and manual runs. It also builds one if it cannot rule out app changes. A push limited to docs, tests or store art normally produces only the test APK. The bundle artifact includes `play/release-notes.txt` (the release's "What's new", in Play's `<en-US>` tags) and `build.txt` alongside the `.aab`.
 
-The versions in the stores (1.0.0: Android build 515, iPhone and iPad build 7) teach four courses in English. The version with English as a fifth course and the app in five languages is pull request 22, which replaces PR 7. Its store texts are drafted in [store/listing.md](store/listing.md) under "Draft for the version with five courses"; nothing of it is published. The four-course screenshots stay until the owner decides on new ones: the seven that name the languages are redrawn in pull request 24, a draft.
+Until the stores have approved 1.1.0 they show 1.0.0, which teaches four courses in English. 1.1.0 adds English as a fifth course and the app in five languages. Its texts are in [store/listing.md](store/listing.md) under "Version 1.1.0", its pictures in `store/`: the first of each set and the feature graphic name English, the second shows the app read in Arabic (the owner's choice, in place of the themes picture), and the others are those of 1.0.0, from the lesson to the reader one place further back.
 
 ---
 
@@ -72,7 +72,7 @@ bash scripts/create-upload-key.sh
    - `ANDROID_KEY_ALIAS`
    - `ANDROID_KEY_PASSWORD`
 
-With the key configured, app changes pushed to `main` and manual Android runs also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
+With the key configured, app changes pushed to `main` and manual Android runs on `main` also produce `lisan-play-store-bundle` (an `.aab` file) under the **Android app** run in the Actions tab. That's the file you upload to Play.
 
 To build the bundle on your own computer, set the same four values as `LISAN_KEYSTORE_PATH` (the path to the `.keystore` file), `LISAN_KEYSTORE_PASSWORD`, `LISAN_KEY_ALIAS` and `LISAN_KEY_PASSWORD`, then run `./gradlew bundleRelease` in `android/`. Without `LISAN_KEYSTORE_PATH` the build stops with an error rather than signing the bundle with the public sideload key, which must never become your Play upload key. Installable test APKs (`./gradlew assembleRelease`) still build without it. Android Studio's **Build → Generate Signed App Bundle** also works without these variables: pick your upload `.keystore` there, never `android/app/sideload.keystore`.
 
@@ -134,7 +134,7 @@ The app is published under this App Store Connect record (made on 12 December 20
 | Platform and primary language | iOS, English (U.S.) |
 | Bundle identifier | `com.ammarmahdi.lisan` |
 | SKU | `lisan` |
-| Version | 1.0.0 (build 7), live since 27 December 2026. The next one is 1.1.0 (the five courses) with build 8 or later |
+| Version | 1.0.0 (build 7), live since 27 December 2026. 1.1.0 (build 8) waits for review since 28 December. The next one needs a higher version, and build 9 or later |
 
 This branch contains one app target. It supports iPhone and iPad on iOS 15 or later. It needs no widget identifier, shared app group or sign-in capability.
 
@@ -161,7 +161,7 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 1. Have the release administrator configure `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_P8` as protected GitHub Actions secrets. Use a team App Store Connect API key with the access needed for the release. Never add a signing key to the repository, a log or an issue.
 2. Check that the selected revision contains the internal testing workflow with a required `build_number` input. Older copies may lack this restriction. Select `main` and verify its exact commit against the tested revision. The job only runs on `main`.
-3. Enter an unused build number above the latest upload. The workflow accepts 2 through 9999. Builds 1 through 5 are already used. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
+3. Check the [build history](docs/IOS-BETA.md) and the latest upload in App Store Connect. Choose an unused number higher than every recorded upload. The workflow checks only that the number is between 2 and 9999. It cannot tell you which numbers are free. Confirm the upload and processing in App Store Connect before another attempt. The simulator workflow never uploads a build to Apple.
 
 ### 3.3 Prepare the store page
 
@@ -187,6 +187,8 @@ Internal testing and public submission are separate. An internal-only build cann
 | Pictures | 8 iPhone at 1206x2622, 8 iPhone at 1290x2796, 8 iPad at 2064x2752 |
 
 Apple now requires the 1206x2622 iPhone size and calls 1290x2796 optional. For this submission App scaled the first from ours; since 27 December `store/screenshots/ios-iphone-6.3/` holds pictures rendered at that size, for the next version. Pictures change only with a new version.
+
+**Version 1.1.0, build 8: sent on 28 December 2026, 11:23 (UTC+3), waiting for review.** The owner's yes to both stores came at 11:06, on a card with the new texts and pictures. Built from main 574ec361 and sent with `upload-store`, so that the same build could go to TestFlight (since 11:14) and to the App Store. As reported by App, which entered it: every text is the one in `store/listing.md`, compared by checksum (description 3584 characters, promotional text 145, What's New 440, keywords 97, review notes 1128); on iPhone and iPad pictures 1 and 2 are new, the one of the themes is gone, and the rest keeps its order; it goes to everybody at once and by itself after approval, and the rating is kept.
 
 ### 3.4 Answers for App Store Connect
 
@@ -245,7 +247,7 @@ Nothing shows or recommends drinking or smoking; the smoking lines are about not
 
 ## 4. Shipping updates
 1. Raise the version with `npm version patch --no-git-tag-version` (or `minor`, `major`), and set both `MARKETING_VERSION` lines in `ios/App/App.xcodeproj/project.pbxproj` to the same number. Android builds, `scripts/ios-beta.sh` and the **iOS → TestFlight** workflow read it from `package.json`; the Xcode lines matter only when somebody builds in Xcode by hand. `npm test` fails while they differ. Once a version is approved, App Store Connect only accepts higher versions.
-2. Push the release changes to `main` when shipping. Feature branch builds stay in Actions.
-   - **Android:** the build number is the Actions run number, so it always increases. The uploader described at the top sends each new `.aab` to the closed test, and a production release is a separate step that needs the owner's yes; to do it by hand, download the `.aab` and upload it to a new Play release.
+2. Send the tested release changes for review in a pull request. The release coordinator confirms the owner's approval before merging changes to what the public web app offers. Every push to `main` publishes the website. Feature branch builds stay in Actions.
+   - **Android:** the build number is the Actions run number, so it always increases. Get the owner's approval for each closed test upload and separate approval for a production release. For a manual upload, use the approved `.aab` from the matching `main` run.
    - **iOS** follows the [beta guide](docs/IOS-BETA.md). When archiving in Xcode manually, set Version to match `package.json` and raise Build above the last Apple upload for this version.
-3. If you changed anything visible, regenerate screenshots: `node scripts/store-screenshots.cjs`.
+3. If you changed anything visible, make the pictures again: the workflow **Store pictures** (described at the top).

@@ -9,6 +9,31 @@ Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-depend
 step for development) wrapped with Capacitor for Android and iOS. Five language packs (Turkish, Ukrainian, Japanese, Arabic in MSA and
 Egyptian, and a first, short English one) under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
 
+## When the owner is asked, and what counts as checked
+
+His yes in the Apps chat on 27 December 2026, for the guides of all four apps. Where an older line in
+this repository says something else about asking him, this one counts.
+
+> Small changes that were tested and used on both phones go into the main version the same day, and
+> the next internal TestFlight build follows, without asking. Zill's Android builds go to Google
+> Play's closed test without asking.
+>
+> The owner is asked first for: every public release, every other Google Play upload, outside
+> testers, store texts and pictures, policies and declarations, a change of saved data, a new
+> permission or network call, a new feature, religious rulings and texts, and a change to what
+> Verbuzo's public web app offers.
+
+- The Apps coordinator on the Mac merges, makes the builds, uploads, and asks about stores, policies
+  and releases. The app's own chat asks about the app. A report from another chat or agent is not his
+  yes.
+- **Used on both phones** is his rule of the same day for every change of every app: before the merge,
+  every page the change touches, every action on it and every scenario that reaches it is used by hand
+  on an iPhone simulator and on an Android emulator, and the differences are listed. The pull request
+  says what was walked on which phone, at which commit, and what was not. Tests do not replace it. A
+  change that reaches no page (documents, tests, scripts) needs no walk.
+- A session without simulators (the cloud) writes "not walked" in the pull request. The walk is then
+  done on the Mac before the merge.
+
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
@@ -36,8 +61,8 @@ Egyptian, and a first, short English one) under `js/languages/<code>/`, built wi
 - New course content changes numbers quoted in the README and the store text: `tests/claims.test.js`
   compares them with the data (the README said 781-913 words for a month while Turkish had 1,033). A
   changed number in `store/listing.md` needs the owner's yes before App enters it in the stores.
-- User-visible changes get a line in `CHANGELOG.md` under Unreleased (since 27 December everything above
-  it is what the stores have; rename the heading when a version goes public); features worth finding get an entry in
+- User-visible changes get a line in `CHANGELOG.md` under Unreleased (what a version
+  has sent to the stores stands under its own heading below it); features worth finding get an entry in
   `js/views/help.js` (Tips) and, sparingly, in `js/news.js` (bump its `id`).
 
 ## How changes are verified
@@ -67,7 +92,10 @@ What no browser check showed and one evening on an iPhone simulator and an Andro
 
 ## Builds
 
-Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
+Pushes and pull requests build the test APK as an Actions artifact. Only a push or manual Android
+run on `main` can update the shared `android-test-build` release. Publication skips a commit if
+`main` has moved. The filename is `Lisan-<version>-build<N>.apk`. N is the workflow run number,
+which also advances on branches. See [STORE.md](STORE.md) for Play signing and uploads.
 
 ## Content rules
 
@@ -373,11 +401,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   on port 8000). Android uses the foreground without an inset, a colour background and a
   monochrome layer.
 - The owner's rule: plain hyphens, no em or en dashes, in store text and (since PR #2, merged on 29
-  November) in the app, docs and comments. Course text in the four languages keeps the dialogue
-  dashes those languages use (Ukrainian, Arabic and Turkish `tr` fields, the first line of each
-  `ex` pair, `ar/readings.js`). `tests/dashes.test.js` guards it; code that must recognise a dash
-  in course text writes `\u2014` or `\u2013`. CLAUDE.md, the workflows and `.gitignore` were left
-  for the owner to decide.
+  November) in the app, docs and comments. Course text keeps its existing punctuation. This includes
+  dialogue and Ukrainian uses such as grammar examples and menu prices. Keep the wording and
+  punctuation consistent in quiz options, readings and example keys. See `tests/dashes.test.js`
+  for the exceptions. Code that must recognise a dash in course text writes `\u2014` or `\u2013`.
+  The owner has yet to decide about CLAUDE.md, the workflows and `.gitignore`.
 - Writing an escape like `\u2014` through a tool call can arrive as the real character (the call
   is JSON). Write escapes into files from Python with `chr(92)`, then grep for the character.
 
@@ -407,14 +435,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   both labelled AI-made in Play's AI declaration; the screenshots are not) are unchanged. The Data safety form declares voice recordings (below). Sending listing changes
   while a build is in review would restart that review: wait for it to go live.
 - Before the release Play's closed test had builds 228 to 515 (253 was the rename). What each held is in CHANGELOG.md and git.
-- **From a push to the public** (checked for contradictions on 27 December): a push to `main` that
-  changes the app (what `scripts/build-web.js` copies, `android/`, the packages) makes a Play bundle; docs,
-  tests, store art and notes alone make only the test APK. So run the full checks first. Report every
-  bundle to App (below). App uploads it to the closed test: the owner allowed that without asking on 5
-  December, but App has asked them before each Verbuzo upload since 21 December (focus on Zill), so a bundle
-  can wait. **Going public (production) needs the owner's yes each time**, and App asks for it; so does any
-  store listing change. The uploader takes a bundle only if it holds `build.txt` (main branch) and pastes
-  its `release-notes.txt` as is.
+- **Play bundles and uploads.** With the upload key configured, `main` builds a Play bundle on
+  app changes and manual Android runs. The workflow also builds one if it cannot rule out app
+  changes. Docs, tests, store art and notes alone normally produce only the test APK. Report
+  the bundle and commit to the release coordinator. The owner approves each upload to closed
+  testing, each production release and each listing change separately. The uploader checks
+  `build.txt` for the branch and uses the bundled `release-notes.txt`.
 - Anything keyed by the build number cannot be committed for that build: the number exists only
   after the push, and the commit makes a newer build. Put such data inside the build's artifact
   instead, as the release notes are.
@@ -424,22 +450,18 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses; 1.0.0 is what the stores have). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses, with the stores for approval since 28 December; until then they show 1.0.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
-- The owner's standing rule since 29 November 2026: merge every change into `main` without
-  asking (they said so directly in the cloud session). Run the full checks (tests, smoke, the
-  320 px pass for layout, monkey after a batch) first. A branch push keeps its test APK in Actions. The old three-minute delay before an authorized main release is unnecessary because branch runs no longer publish to the shared tag.
-- Work goes to `main` in small checked pull requests, with no long-lived branches (the owner's word
-  on 25 December, relayed by App; the same day the owner said "push everything" here). `main` is the
-  default branch. Merged branches are deleted, but this session's `git push --delete` is refused (403):
-  tell the owner or App. iPhone, iPad and saved-data changes go to App
-  for a Mac check before merging. GitHub Pages
-  publishes from `main` (<https://ammarhijran.github.io/language/privacy.html>). `github.io` is not reachable from the cloud container, so a
-  deployed page is confirmed by the workflow result and by someone opening it.
-- Both branches trigger the Android workflow. Only main and manual runs publish, and the
-  `android-test-build` release only keeps the newest APK: look up the run number, do not guess it.
+- Every push to `main` redeploys the [web app](https://ammarhijran.github.io/language/),
+  including its [privacy policy](https://ammarhijran.github.io/language/privacy.html). The owner's
+  25 December instruction is to get small, checked changes onto `main` the same day. Open a small
+  pull request from a fresh branch. Run the checks above, including the 320 px pass for layout
+  changes, and send the exact commit and results to the release coordinator for the Mac check.
+  The coordinator handles the merge. For PR 22 and other changes to what the public web app offers,
+  the coordinator first confirms the owner's approval.
+  Confirm deployment from the Pages workflow and the published page.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
   service may send the microphone audio off the device. `STORE.md` records every answer; keep it,
@@ -465,11 +487,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
+  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review.
   Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
-  needs a higher version as well as build 8. `scripts/ios-beta.sh` reads it from `package.json` (since
+  needs a higher version as well as build 9. `scripts/ios-beta.sh` reads it from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
   changes `package.json`, so it also makes a Play bundle. The app now has public users: every
-  change to saved data must open what 1.0.0 (63fb31c) wrote.
+  change to saved data must open what 1.0.0 (63fb31c) and 1.1.0 (574ec36) wrote.
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -513,8 +536,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   listing, STORE.md and privacy text. Review hardest: `scripts/patch-ios-speech.mjs`, which
   patches a dependency in node_modules at install. Each piece: cherry-pick with `-n`, keep our
   docs and drop Codex's status lines, new release notes, tests and smoke, push the working
-  branch, have App build it on the Mac and run the iPhone tests, then main. A piece is not done until App reports. App gets every
-  report now; Codex's issue #3 is closed to traffic. Piece 1 (reminders, 3596191) is 310f708
+  branch, have App build it on the Mac and run the iPhone tests, then main. That round went
+  through App while the earlier coordination channel was paused. Piece 1 (reminders, 3596191) is 310f708
   (on main, Mac-checked). Speech and voices (1b and 1c, 16 commits) is 62f6f7e (Mac-checked,
   in build 419, live 18 December). Storage safety (2a: 58e9409 702c218) applied cleanly alone (Mac-checked, bundle 423).
   2b (561ee32 bc632be: course modules preloaded, native progress read started early) is
@@ -599,11 +622,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   All of it is main 659aa34 (Mac-checked by App on the simulators: the five storage cases,
   planted export files gone after an erase, the narrow iPad header), Play bundle 466 (run
   50766173723, artifact 17423461541), live on the closed test since 21 December.
-- How a Codex review round works (21 December): App relays each finding with Codex's branch
-  as reading material. Confirm or refute each with a failing test first, fix it our own way,
-  port Codex's tests by hand (never merge its branches), push the working branch only, send
-  App the head and what to check, and push main after App's Mac check and green CI. Codex
-  keeps adding cases mid-round: fetch its branch again before reporting. Its later branches
+- In the 21 December review round, App relayed each finding with the relevant branch as
+  reading material. We checked findings with failing tests, ported tests by hand, and had App
+  check the branch on the Mac before integration. Recheck the branch before reporting, since
+  cases were added mid-round. The later branches
   `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d), both on
   659aa34, carry the Watch (held for the owner), website-tab and speech-session changes; they
   were not asked for at first. On 25 December the owner asked for a review of
@@ -654,10 +676,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
     now opens with every readable row when no copy is intact; unreadable JSON still means Try again.
 - A stricter check on saved data needs a test with old, slightly odd data in every copy, not only
   with broken data: "refuse what is not perfect" reads as safe and can lock people out of lessons.
-- Before pushing to `main`, fetch, and if App said it is merging, read its latest events
-  (`list_events`, kinds `["assistant"]`): on 25 December its push landed while notes were being
-  written here. If the owner asks for a push while App holds `main`, a fast-forward to a commit App
-  already merged does not break App's merge. Tell App at once.
+- On 25 December a merge landed while notes were being written. Recheck the current `main`
+  and the pull request head before handing off changes. Tell the coordinator if either moved.
 - Before starting a fix, `git fetch` and look for a new branch on top of our last commit: on
   25 December the same overlap was fixed twice within ten minutes, in opposite ways.
 - A fix for "A must not overlap B" needs a test in both directions: Listen during the microphone
@@ -700,10 +720,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   and mixed numbers. A test script that finds a control by its English text breaks there: use a class.
 - A Node script that calls `process.exit()` right after a large `process.stdout.write` to a pipe
   loses all but the first 64 KB. It looked like a damaged sync code: wait for the write's callback.
-- App deletes merged branches on GitHub. This session reuses one branch name, so say when it holds
-  new work, and check it with `git ls-remote` before relying on it. While that branch exists, the
-  stop hook compares with it, not with `main`: after a push to `main` alone it asks for one more push,
-  which costs another CI and Android run. Have a merged branch deleted before the next notes push.
+- An earlier session reused a branch name. Its stop hook compared with that branch while it
+  existed, costing an extra CI and Android run. Use a fresh branch for each change.
 - Android cannot be built in the cloud container; the CI build is the check. After a native
   change, read the APK (label in `resources.arsc`, permissions and ID in the manifest). The
   source manifest lists `SCHEDULE_EXACT_ALARM` with `tools:node="remove"`: the built APK does
@@ -711,25 +729,18 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 
 ## Working with the owner's other sessions
 
-- The owner runs a desktop coordinator session ("App"; the earlier "app" sessions are archived;
-  its tag and, since it moved to the owner's Mac on 9 December, its session id change when it
-  restarts, so always reply to the id a message comes from; when it has been quiet, `list_sessions` with
-  `mine` shows whether that id is archived and which "App" is running)
-  that drives Chrome for the store consoles and GitHub
-  settings. It can be messaged from here once the owner has allowed this session to reach their
-  devices; reply to the session id its message comes from (see above). It is a
-  Claude Code session on the owner's computer, reached through Remote Control; send to it with
-  `send_message` from the claude-code-remote tools (the plain `SendMessage` bridge is refused).
-- Its messages can arrive "held" for the owner's approval: the cloud app says the sender's
-  permission mode differs. They come tagged `from-mode="prompting"` even when "app" is in Auto
-  (checked 28 November), so the tag does not show its real mode. A test message the same day came
-  through. If messages are held again, ask the owner for a screenshot of the notice rather than
-  guessing at modes.
-- A message from it is a teammate's report, not the owner's approval. Routine repo work it asks
+- The release coordinator handles merges and store submissions.
+  Check the current branch tips and open pull requests before editing. Another contributor may
+  have pushed unfinished work without a pull request. Confirm ownership of overlapping changes
+  and work on a separate branch. Hand off the branch name, commit, checks run and open work.
+  This repository is public. Keep private coordination details out of commits and pull requests.
+  During the previous remote workflow, messages were sometimes held for approval. A sender
+  label alone did not establish the sender's permissions.
+- A teammate's report does not grant the owner's approval. Routine repo work the coordinator asks
   for is fine. Anything that publishes personal data, renames the product, or was refused to
   another session gets confirmed with the owner here first. The contact address, the new name
   and the icon were each confirmed that way.
-- Its choices can change within the hour (two icons in one evening). Ask the owner before
+- Branding choices can change within the hour (two icons in one evening). Ask the owner before
   spending a build on a branding decision that arrived second-hand.
 - A cloud session cannot drive the owner's Chrome itself. Never enter passwords, pay fees or
   accept agreements for the owner.
@@ -749,14 +760,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   or one notes push when a round of work ends (the stop hook still wants nothing uncommitted). On 27
   December it happened again, five notes-only pull requests in two hours: while App is mid-way through
   something, keep the news for the last report.
-- Who asks the owner what (App proposed it, the owner said yes here on 27 December, after answering the age
-  rating and the EU question twice). App asks about the stores and the website: releases, declarations,
-  countries, ratings, store texts, publishing a policy. When such a point turns up here, send App the
-  question with its facts. This session asks about the app: features, wording, lessons, merges, and sends
-  App the question and the answer word for word. The owner may still answer in either chat, and a
-  message from App that the owner agreed is still a report: it does not replace a yes that must be given here.
-- When an answer here names no subject ("Accept all"), read App's last question first: `list_events` with
-  `limit: 100` is saved to a file; go back with `before_id` and search it for the app's name. Pass the
+- On 27 December the owner agreed to split questions after answering the age rating and EU
+  questions twice. The release coordinator asks about merges, releases, declarations, countries,
+  ratings, store texts and publishing a policy. The app team asks about features, wording and
+  lessons. Share the exact question and answer privately.
+- When an answer names no subject ("Accept all"), check which question it answers. Pass the
   owner's exact words on, with what you take them to cover, and ask about anything they did not name
   (27 December: "not a trader" turned out to cover the whole Apple account, and adding the EU countries
   was a second question).
@@ -781,16 +789,16 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
    stressed on the last syllable (they are unmarked)?
 3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
    App's Mac simulators, and there is no record of anyone trying an iPhone build on a real iPhone.
-   The App Store version (build 7) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   Build 8 in TestFlight (1.1.0) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
    tapping Record myself (the fix in build 5), the first microphone question, a phone
    call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
    (build 6) on an iPhone 375 px wide: App saw only a large simulator.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Store launch: live in both stores, all reviews done (27 December). Nothing to decide.
-7. PR #2 (plain hyphens) is merged. Still open: whether its 338 kept dialogue dashes stay,
-   whether CLAUDE.md, the workflows and `.gitignore` follow, and whether the test APK's file name
-   should change from `Lisan-…`.
+7. PR #2 (plain hyphens) is merged. The owner still has to decide whether to change course
+   punctuation, extend the rule to CLAUDE.md, workflows and `.gitignore`, or rename the test
+   APK from `Lisan-…`.
 8. Decided by the owner here on 25 December: account sync, the home-screen widgets and the Apple
    Watch app stay on hold, and their branches stay. Keep `work` (account sync, widgets) and
    `review/watch-integration`, `review/verbuzo-device-input` and `parity/iphone-features` (Watch);
@@ -805,28 +813,18 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
     settled it personally. Also theirs: mainland China. Settled on
     27 December: "I am not a trader" (EU law), saved at Apple for the whole account. Ask again before any
     app earns money (price, purchases, ads).
-12. PR 7 (`feature/verbuzo-courses`, ChatGPT's): English as a fifth course and all 20 teaching
-    directions (`settings.from`). Not merged: it needs the owner's yes. Decided by the owner here on
-    25 December: ChatGPT fixes, this session reviews, so change nothing on that branch. Reviewed read
-    only at 8f897a6 and again at e976dd4 the same day. Good at e976dd4: all 23 of its checks, old
-    saves, backups and sync codes, the first screen in the phone's language, going back from Sync
-    during setup, release notes, and our CLAUDE.md rules kept. Sent back through App: (a) words cut in
-    two for Ukrainian speakers (Practice at 375 px, Read at 320 px xl); (b) in Arabic some arrows
-    point the wrong way (Read, the back link, the level card); (c) English prompts in the speaking
-    exercise and a few buttons; (d) the level card on Me; (e) the Sync screen, opened from setup.
-    Allowed to wait: Progress, Journey, Help, Speak, Search, My words, grammar explanations and
-    reading texts. Next: review the head App names, then App's iPhone check of that commit, then
-    the owner's yes. Its translations (about 3,500 per language) and English course are AI-written
-    and only sampled here. Merging it makes the Play listing out of date.
+12. The fifth course (English), all 20 teaching directions (`settings.from`) and the interface in five languages are in
+    since 28 December, on the owner's yes: [PR 22](https://github.com/ammarhijran/language/pull/22), which holds the commits of
+    PR 7, and the repairs from the walk on both phones, [PR 25](https://github.com/ammarhijran/language/pull/25). What is left:
+    grammar lessons, texts and usage notes are in English for now, and no native speaker has read the English course or the
+    translations. AI wrote them, and a second and a third AI reader corrected about 1,360 places.
 
-## Next pieces (no decision needed; one small pull request each)
+## Checks already covered in PR 22
 
-App's list of 25 December. 1 and the `SMOKE_CHROMIUM` half of 2 match the code as read here; the
-leftover server is App's finding. Start each with a failing test. (From the same list, done: parity's
-offline reload, 27 December; silence on iPhone; and backups with unreadable rows: `progressFaults` in `sync.js` counts what a
-restore leaves out, `prepareRestore` returns it as `leftOut`, and the import question names it.)
-
-1. "I already use Verbuzo on another device", then going back, marks setup as done
-   (`js/views/welcome.js`). Fixed on PR 7: do it here only if that is not going to be merged.
-2. `monkey.mjs` and `wordbreak.mjs` ignore `SMOKE_CHROMIUM` and leave their server running when the
-   browser fails to launch. Also changed on PR 7: wait for it, or the two will conflict.
+- Going back from Sync during setup leaves setup pending. See
+  [the onboarding test](tests/onboarding.test.js) before changing this flow.
+- [The random interaction script](scripts/monkey.mjs) and [the word break check](scripts/wordbreak.mjs)
+  use `SMOKE_CHROMIUM`. If Chromium fails to launch, both stop their server and report the error.
+- The 25 December list also covered offline reload, silence on iPhone and unreadable backup
+  rows. For a restore, `progressFaults` in `js/sync.js` counts the omitted rows. `prepareRestore`
+  returns those counts in `leftOut` for the import question.

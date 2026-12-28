@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.0, sent to the App Store and Google Play - 2026-12-28
+
+iPhone and iPad build 8 and Android build 694, both from 574ec361. Waiting for the stores' approval.
+
 - Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
 - The whole app is in the language you speak: about 1,300 more texts in Turkish, Ukrainian, Japanese and Arabic, from the lesson flow to Settings and backup. Arabic screens use the digits 0 to 9. Ukrainian addresses you as ти.

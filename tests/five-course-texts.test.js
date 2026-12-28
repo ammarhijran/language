@@ -1,6 +1,6 @@
-// What the next version tells people about itself: What's new on Home, the hint on the Sync screen,
-// the release notes and the draft of the store texts. The store fields above the draft stay as they are
-// in the stores (tests/claims.test.js reads those).
+// What 1.1.0 tells people about itself: What's new on Home, the hint on the Sync screen, the release notes
+// and its store texts. Until the stores have approved it, the fields above them in store/listing.md are what
+// the stores show (tests/claims.test.js reads those).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { loadLanguage } from '../js/languages/index.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const listing = read('store/listing.md');
-const draft = listing.split('## Draft for the version with five courses (not in the stores)')[1] || '';
+const draft = listing.split('## Version 1.1.0 (sent to both stores on 28 December 2026)')[1] || '';
 const field = (title) => {
   const found = draft.match(new RegExp(`### ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
   assert.ok(found, `the draft has no field "${title}"`);
@@ -25,7 +25,7 @@ test('someone who already learns is told about the five languages, the short Eng
 });
 
 test('the draft of the store texts fits each field and names five courses', async () => {
-  assert.ok(draft.includes('**Not published.**'), 'the draft says that it is one');
+  assert.ok(draft.includes('**Waiting for approval.**'), 'whoever reads it knows that the stores do not show it yet');
   for (const title of ['Short description', 'Promotional text', 'Keywords', 'Full description', 'What.s New in This Version', 'App Review notes']) {
     const { said, limit, text } = field(title);
     assert.equal(said, text.length, `${title}: the count beside it`);
