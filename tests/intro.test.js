@@ -59,14 +59,16 @@ test('how much a phone enlarges the letters is read from the page', () => {
 test('a quick second touch reaches only the control that took the first', () => {
   const heard = {};
   let time = 1000;
-  noStrayTouch({ addEventListener: (type, fn, capture) => { assert.equal(capture, true, 'before anything in the page'); heard[type] = fn; } });
-  const control = (textContent, more = {}) => { const el = { tagName: 'BUTTON', textContent, ...more }; el.closest = () => el; return el; };
+  let standing = []; // what is on the screen, each 40 wide from its left edge on
+  const look = (x) => standing.find((el) => x >= el.left && x < el.left + 40) || null;
+  noStrayTouch({ addEventListener: (type, fn, capture) => { assert.equal(capture, true, 'before anything in the page'); heard[type] = fn; } }, look);
+  const control = (textContent, more = {}) => { const el = { tagName: 'BUTTON', textContent, left: 0, ...more }; el.closest = () => el; el.getBoundingClientRect = () => ({ left: el.left, top: 700 }); return el; };
   /** A touch on `on`, this many ms after the one before. True when the app gets to hear of it. `late`: a busy phone deals with it later. */
-  const touch = (on, after, { x = 200, y = 700, detail = 1, late = 0 } = {}) => {
+  const touch = (on, after, { x = 200, y = 700, detail = 1, press = 80, late = 0, finger = !!detail } = {}) => {
     time += after;
     let stopped = false;
-    if (detail) heard.pointerdown({ timeStamp: time });
-    heard.click({ target: on, clientX: x, clientY: y, detail, timeStamp: time + 60 + late, preventDefault() {}, stopImmediatePropagation() { stopped = true; } });
+    if (finger) { heard.pointerdown({ timeStamp: time }); heard.pointerup({ timeStamp: time + press }); }
+    heard.click({ target: on, clientX: x, clientY: y, detail, timeStamp: time + press + late, preventDefault() {}, stopImmediatePropagation() { stopped = true; } });
     return !stopped;
   };
   const show = control('Show answer'), good = control('Good'), next = control('Next word');
@@ -78,6 +80,11 @@ test('a quick second touch reaches only the control that took the first', () => 
   assert.ok(touch(show, 2000));
   assert.ok(!touch(good, 200, { late: 900 }), 'a second touch that had to wait for the first is still the second');
   assert.ok(touch(good, 420));
+  assert.ok(touch(show, 2000, { press: 350 }), 'a slow, heavy hand');
+  assert.ok(!touch(good, 470), 'down again 120 ms after it was lifted');
+  assert.ok(touch(good, 420));
+  assert.ok(touch(show, 2000));
+  assert.ok(touch(good, 900, { finger: false }), 'a click without a finger has its own time');
   assert.ok(touch(good, 120), 'the same control takes both: an arrow goes two steps');
   assert.ok(touch(next, 100, { x: 60 }), 'another place is another touch: a fast answer is not held up');
   assert.ok(touch(show, 100, { x: 60, detail: 0 }), 'a key or a script presses what it means');
@@ -86,8 +93,21 @@ test('a quick second touch reaches only the control that took the first', () => 
   assert.ok(!touch(control('Next word'), 120), 'two quick touches take one word');
   assert.ok(touch(control('Next word'), 600));
   assert.ok(touch(control('Next word'), 330), 'three times a second is quick, and meant');
-  assert.ok(touch(control('Next word'), 330));
+  assert.ok(touch(control('Next word'), 330, { press: 100 }));
   assert.ok(!touch(control('Delete: b', { getAttribute: () => 'Delete: b' }), 330), 'the row that moved up is another one');
+  assert.ok(touch(control('Next word'), 2000, { press: 250 }));
+  assert.ok(!touch(control('Next word'), 350), 'the same words, but 100 ms after a slow press was lifted');
+  // Two small keys side by side, typed quickly near the line between them.
+  const g = control('ğ', { left: 100 }), i = control('ı', { left: 140 }), more = control('Continue', { left: 140 });
+  standing = [g, i];
+  assert.ok(touch(g, 2000, { x: 132 }));
+  assert.ok(touch(i, 150, { x: 148 }), 'both letters count');
+  assert.ok(touch(g, 2000, { x: 132 }));
+  i.left = 120;
+  assert.ok(!touch(i, 150, { x: 132 }), 'a neighbour that has moved under the finger is not meant');
+  standing = [g];
+  assert.ok(touch(g, 2000, { x: 132 }));
+  assert.ok(!touch(more, 150, { x: 148 }), 'nor one that has only just come up beside it');
   const box = control('', { tagName: 'INPUT' }), words = control('Sounds', { tagName: 'LABEL', control: box });
   assert.ok(touch(words, 900));
   assert.ok(touch(box, 1), 'a touch on the words of a switch comes a second time, on the switch itself');

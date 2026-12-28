@@ -50,6 +50,16 @@ function stubs([lang, textSize, from = 'en']) {
   });
 }
 
+// Playwright presses faster than any hand, often on a spot that it has only just scrolled to, and noStrayTouch()
+// (js/boot.js) takes that for a second touch. Here each touch gets a second of its own. checkSecondTouch() touches quickly.
+function patientHand() {
+  const own = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get;
+  let at = 0;
+  Object.defineProperty(PointerEvent.prototype, 'timeStamp', {
+    configurable: true, get() { return /^pointer(down|up)$/.test(this.type) ? (at += 1000) : own.call(this); },
+  });
+}
+
 async function serve() {
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve, reject) => {
@@ -161,12 +171,56 @@ async function checkSecondTouch(browser) {
     const show = page.getByRole('button', { name: 'Show answer' });
     await show.waitFor();
     await taps(show, [120]);
-    if (await count() !== 1 || !await page.getByRole('button', { name: /^Good/ }).count()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    const read = async () => await count() === 1 && await page.getByRole('button', { name: /^Good/ }).count() > 0;
+    if (!await read()) throw new Error('A second touch on “Show answer” rated the card before its answer could be read.');
+    // A slow, heavy press, and down again at once.
+    await page.goto(BASE + '#/');
+    await page.goto(BASE + '#/practice/flashcard/all');
+    await show.waitFor();
+    const at = await show.boundingBox();
+    if (at.y < 700) throw new Error(`“Show answer” stands at ${Math.round(at.y)} when a round opens, and jumps to the bottom later.`);
+    await page.waitForTimeout(450);
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await page.waitForTimeout(90);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    if (!await read()) throw new Error('A second touch after a slow press on “Show answer” rated the card before its answer could be read.');
     await page.goto(BASE + '#/');
     const gear = page.locator('.topbar a[href="#/settings"]');
     await gear.waitFor();
     await taps(gear, [120]);
     if (!await page.locator('.panel').count()) throw new Error('Settings, touched twice, opened and closed again.');
+  } finally { await ctx.close(); }
+}
+
+// A phone is turned to show a phrase in big letters. Every entry of the course has to be whole there: above the edge of a
+// box that scrolls nobody can get to it, and most Arabic phrases had their first line there in 1.0.0.
+async function checkBigLetters(browser, lang, from) {
+  const ctx = await browser.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(stubs, [lang, 'm', from]);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/phrases');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    const cut = await page.evaluate(async ([code, reader]) => {
+      const { loadCourse } = await import('/js/languages/index.js');
+      const { showMode } = await import('/js/components.js');
+      await document.fonts.ready;
+      const { words } = await loadCourse(code, reader), wrong = [];
+      showMode({ lang: await loadCourse(code, reader), say() {}, onCleanup() {} }, words);
+      for (const w of words) {
+        const body = document.querySelector('.show-body');
+        const above = body.getBoundingClientRect().top - body.firstElementChild.getBoundingClientRect().top;
+        if (above > 1 || body.scrollHeight > body.clientHeight + 1) wrong.push(w.tr);
+        document.querySelector('.show-step:last-child').click();
+      }
+      return wrong;
+    }, [lang, from]);
+    if (cut.length) throw new Error(`${lang}: ${cut.length} entries in big letters do not fit a turned phone, for example “${cut[0]}”.`);
   } finally { await ctx.close(); }
 }
 
@@ -249,6 +303,7 @@ async function walk(browser, lang, pack, texts) {
   const problems = [];
   const ctx = await browser.newContext({ viewport: { width: WIDTH, height: 780 }, serviceWorkers: 'block' });
   await ctx.addInitScript(stubs, [lang, TEXT, pack.from]);
+  await ctx.addInitScript(patientHand);
   const page = await ctx.newPage();
   const where = () => decodeURIComponent(page.url().split('#')[1] || '/');
   page.on('pageerror', (e) => problems.push(`${lang} ${where()}: ${e.message}`));
@@ -512,7 +567,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, checkDoubleTap, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -525,6 +580,7 @@ if (require.main === module) runBrowser(async browser => {
     if (code === 'ja') await checkReaderFocus(browser);
     if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
+    await checkBigLetters(browser, code, from);
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
     const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));

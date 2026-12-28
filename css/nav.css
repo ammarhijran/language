@@ -340,17 +340,24 @@ body.showing { overflow: hidden; }
 .show-count { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .show-close { width: 48px; height: 48px; color: var(--text); }
 .show-body {
-  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
   gap: var(--sp-3); text-align: center; max-width: 900px; width: 100%; margin: 0 auto;
 }
 .show-body p { margin: 0; }
+/* In the middle by these margins and not by justify-content: a phrase too tall for a turned phone then starts at the top
+   and scrolls. Centred, it began above the edge, and İki kişilik had lost its dots. */
+.show-body > :first-child { margin-top: auto; }
+.show-body > :last-child { margin-bottom: auto; }
 .show-label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .show-tr { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%; }
-.show-tr.size-xl { font-size: clamp(2.8rem, 15vw, 7rem); }
-.show-tr.size-l { font-size: clamp(2.3rem, 11vw, 5rem); }
-.show-tr.size-m { font-size: clamp(2rem, 9.5vw, 4rem); }
-.show-tr.size-s { font-size: clamp(1.75rem, 8vw, 3.2rem); }
-.show-tr.size-xs { font-size: clamp(1.5rem, 6.5vw, 2.6rem); }
+/* As big as the screen allows: --fit takes the height into account (showMode() in js/components.js), and the phone's own
+   enlargement of letters is taken out again (--text-zoom). */
+.show-tr { --as-big: calc(var(--fit, 1) / var(--text-zoom, 1)); }
+.show-tr.size-xl { font-size: calc(clamp(2.8rem, 15vw, 7rem) * var(--as-big)); }
+.show-tr.size-l { font-size: calc(clamp(2.3rem, 11vw, 5rem) * var(--as-big)); }
+.show-tr.size-m { font-size: calc(clamp(2rem, 9.5vw, 4rem) * var(--as-big)); }
+.show-tr.size-s { font-size: calc(clamp(1.75rem, 8vw, 3.2rem) * var(--as-big)); }
+.show-tr.size-xs { font-size: calc(clamp(1.5rem, 6.5vw, 2.6rem) * var(--as-big)); }
 .show-tr[lang="ar"] { font-weight: 700; line-height: 1.65; text-align: center; }
 .show-tr[lang="ja"] { font-weight: 700; }
 .show-reading { margin: 0; color: var(--muted); font-size: clamp(1.05rem, 4.5vw, 1.6rem); overflow-wrap: anywhere; }
@@ -361,6 +368,19 @@ body.showing { overflow: hidden; }
 .show-play { min-width: 112px; min-height: 52px; font-size: var(--fs-md); }
 .show-slow { min-height: 52px; }
 .show-flip { margin-top: .5rem; }
+/* A turned phone is low: what stands round the phrase gives way, so that the phrase itself stays big. */
+@media (max-height: 480px) {
+  .show-mode { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  .show-top { margin-bottom: -28px; position: relative; z-index: 1; pointer-events: none; }
+  .show-close { pointer-events: auto; }
+  .show-body { gap: var(--sp-1); }
+  .show-tr { line-height: 1.15; }
+  .show-tr[lang="ar"] { line-height: 1.5; }
+  .show-reading, .show-en { font-size: var(--fs-md); line-height: 1.35; }
+  .show-reading.parts { flex-flow: row wrap; justify-content: center; gap: 0 var(--sp-3); }
+  .show-flip { margin-top: 0; }
+  .show-actions { padding-top: .25rem; }
+}
 
 /* ---------- Search ---------- */
 

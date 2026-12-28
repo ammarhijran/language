@@ -223,6 +223,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - Look-ups on plain objects keyed by user data need `Object.hasOwn` (`constructor`, `toString`).
 - A bottom sheet stops key events in the capture phase, so key handlers on inputs inside it never
   fire; use a `<form>` and its submit instead.
+- **`justify-content: center` in a box that scrolls cuts off its top.** What is too tall begins above the edge, and nobody
+  can scroll there. Centre with `margin-top: auto` on the first child and `margin-bottom: auto` on the last. In big letters on
+  a turned phone 1,046 of 1,185 Arabic entries had lost their first line that way (1.0.0).
 - `flex-shrink: 0` on a button in the reader's player bar overflows at 320 px with large text
   unless the row can wrap.
 - Two-glyph options (きゃ キャ) do not fit two columns on a narrow phone; use one column.
@@ -230,8 +233,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   question in any language. A question before something is lost goes through `askFirst()` in `js/components.js`; its second
   button names the deed ("Delete", "Erase all data"). A test refuses `confirm(` and `prompt(` in `js/`.
 - **What comes up under a finger must not take the second tap.** `noStrayTouch()` in `js/boot.js` gives a quick touch on the
-  same spot only to the control that took the first: for 400 ms, and for 300 ms (Android's double tap) where the new button
-  has the same words, so that "Next word" three times a second still counts three. It cannot help with a button that stays
+  same spot only to the control that took the first: for 400 ms, for 300 ms (Android's double tap) where the new button
+  has the same words, so that "Next word" three times a second still counts three, and always for 200 ms after the finger
+  was lifted, because a slow press uses up the rest. It takes the times from `pointerdown` and `pointerup`: a busy phone
+  handles the second click late. It cannot help with a button that stays
   in the page and changes its meaning: draw a new one. A question before something is lost waits longer: the first version
   of `askFirst()` put "yes" where "Erase all data" had just been tapped, and a double tap erased everything (28 December
   2026, before the merge). Its "yes" is off until the card has come to rest and nobody has touched the screen for half a

@@ -81,7 +81,7 @@ function prop(selector, name, theme = 'light', rules = ALL_RULES) {
   for (const { sels, body, media } of rules) {
     if (!sels.includes(selector)) continue;
     if (/prefers-color-scheme: dark/.test(media) && theme !== 'dark') continue;
-    if (/prefers-reduced-motion|max-width|min-width|hover/.test(media)) continue;
+    if (/prefers-reduced-motion|max-width|min-width|max-height|hover/.test(media)) continue;
     for (const m of body.matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)) {
       if (m[1] === name || (name === 'background-color' && m[1] === 'background')) val = m[2].trim();
     }
@@ -302,7 +302,8 @@ test('every font size in the stylesheets comes from the type scale', () => {
       // The root size is the base of the whole rem scale (Settings → Text size).
       if (sels.every((x) => /^html\[data-text-size="\w+"\]$/.test(x))) continue;
       for (const m of body.matchAll(/(?:^|;)\s*font-size\s*:\s*([^;]+)/g)) {
-        assert.ok(sizeOk(m[1].trim()), `${name}.css ${sels.join(', ')}: font-size ${m[1].trim()}`);
+        const size = m[1].trim().replace(/^calc\((clamp\(.+\)) \* var\(--as-big\)\)$/, '$1'); // big letters, fitted to the screen
+        assert.ok(sizeOk(size), `${name}.css ${sels.join(', ')}: font-size ${size}`);
       }
       for (const m of body.matchAll(/(?:^|;)\s*font\s*:\s*([^;]+)/g)) {
         const v = m[1].trim();
@@ -503,6 +504,22 @@ test('the big letters keep clear of the camera when the phone is turned', () => 
   const padding = prop('.show-mode', 'padding') || '';
   assert.match(padding, /max\(16px, env\(safe-area-inset-right\)\)/);
   assert.match(padding, /max\(16px, env\(safe-area-inset-left\)\)/);
+});
+
+test('nothing that is centred ends up above the edge of a low screen', () => {
+  // justify-content: center in a box that scrolls leaves the top out of reach. On a turned phone most Arabic phrases in
+  // big letters had lost their first line that way. scripts/smoke.cjs opens every entry of a course there.
+  assert.equal(prop('.show-body', 'justify-content'), null);
+  assert.equal(prop('.show-body > :first-child', 'margin-top'), 'auto');
+  assert.equal(prop('.show-body > :last-child', 'margin-bottom'), 'auto');
+  // A window with several rewards stays until its button is pressed: the button has to be within reach.
+  assert.equal(prop('.celebrate', 'overflow-y'), 'auto');
+});
+
+test('a round opens without a transform above the sheet that is docked to the screen', () => {
+  // It docked the sheet to the first card for half a second, and then the button jumped to the bottom.
+  assert.equal(prop('.view.enter > :not(.session)', 'animation'), 'enter-up var(--time-move) var(--move-ease) backwards');
+  assert.equal(prop('.view.enter:not(.session) > *', 'animation'), null);
 });
 
 test('the two forms of a word stand side by side only where their longest words fit', () => {
