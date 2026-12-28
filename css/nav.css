@@ -2,12 +2,14 @@
 
 /* ---------- Shell: top bar and the five tabs ---------- */
 
-.topbar .top-search { margin-right: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
+.topbar .top-search { margin-inline-end: -8px; color: var(--text); width: var(--tap); height: var(--tap); }
 .topbar .top-search[aria-current="page"] { color: var(--action); background: var(--action-soft); }
 .tabbar a { min-width: 0; padding: 0 2px; }
 .tabbar a > span:not(.icon) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The mark over a tall Arabic letter (تعلّم) reached above the label's box and was cut. */
+.tabbar a > span:lang(ar) { padding-block: .35em; margin-block: -.35em; }
 .tab-dot {
-  position: absolute; top: 9px; left: calc(50% + 7px);
+  position: absolute; top: 9px; inset-inline-start: calc(50% + 7px);
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--accent); border: 2px solid var(--surface);
 }
@@ -51,23 +53,25 @@
   }
   .tabbar a:hover, .tabbar a:focus-visible { color: var(--action); background: var(--bg); }
   .tabbar a.active { background: var(--action-soft); }
-  .tab-badge, .tab-dot { left: 26px; }
+  .tab-badge, .tab-dot { inset-inline-start: 26px; }
 }
 body.showing { overflow: hidden; }
 
 /* ---------- Home: today ---------- */
 
 .today .hello p .icon { vertical-align: -2px; color: var(--xp-ink); }
+/* The row wraps: its small heading is one word in English ("Next") and a sentence in Turkish
+   ("Yakında yolculuk mu var?"), which at 320 px with large text pushed the arrow off the screen. */
 .up-next {
-  display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; margin-top: .5rem !important;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 48px; margin-top: .5rem !important;
   padding: .65rem .9rem; border-radius: var(--r-lg);
   background: var(--surface); border: 1px solid var(--border);
   color: var(--text); text-decoration: none;
 }
 .up-next:hover { border-color: color-mix(in srgb, var(--text) 25%, var(--border)); }
-.up-next .kicker { margin: 0; flex-shrink: 0; }
+.up-next .kicker { margin: 0; flex: 0 1 auto; min-width: 0; }
 .up-next-name {
-  flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; overflow: hidden;
+  flex: 1 1 7rem; min-width: 0; font-weight: 600; line-height: 1.3; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
 }
 .up-next .icon { color: var(--muted); }
@@ -109,6 +113,8 @@ body.showing { overflow: hidden; }
 @media (max-width: 360px) { .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 500px) { html[data-text-size="l"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { html[data-text-size="xl"] .shortcuts.speak-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ...and at any text size where a name has a word of ten letters or more, as in Ukrainian (practice.js marks the row). */
+@media (max-width: 520px) { .shortcuts.speak-links.long-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .speak-links .shortcut { flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 72px; padding: .6rem .3rem; text-align: center; }
 .speak-links .shortcut b { font-size: var(--fs-xs); }
 .speak-links .shortcut small { display: none; }
@@ -130,6 +136,11 @@ body.showing { overflow: hidden; }
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
 }
 .seg::-webkit-scrollbar { display: none; }
+/* A row that scrolls sideways fades more where it goes on: on the left when it is read from the right. */
+[dir="rtl"] :is(.seg, .chip-scroll) {
+  -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(270deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+}
 .seg a {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: .4rem .9rem;
   border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface);
@@ -288,7 +299,7 @@ body.showing { overflow: hidden; }
 .chip-scroll {
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain;
   /* Keep a snapped chip out of the fading edges, including the first and last. */
-  margin-inline: -16px; padding: .1rem 28px .35rem 16px;
+  margin-inline: -16px; padding-block: .1rem .35rem; padding-inline: 16px 28px;
   scroll-padding-inline: 16px 28px; scroll-snap-type: x proximity; scrollbar-width: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);

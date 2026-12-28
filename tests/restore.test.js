@@ -130,3 +130,25 @@ test('a merge that cannot be stored must not replace or discard the last local e
   store.flush();
   assert.ok(JSON.parse(memory.get('lisan:v1')).progress.tr.fav.merhaba);
 });
+
+test('a course pair survives export, swap, restore and rejected choices', () => {
+  store.setLanguageChoice('pair', { lang: 'en', from: 'ja' });
+  const pair = () => [store.getSettings().lang, store.getSettings().from];
+  const snapshot = exportState();
+  const preview = inspect(snapshot);
+  assert.deepEqual([preview.lang, preview.from], ['en', 'ja']);
+  store.setLanguageChoice('from', 'en');
+  assert.deepEqual(pair(), ['ja', 'en']);
+  preview.restore();
+  assert.deepEqual(pair(), ['en', 'ja']);
+  for (const from of ['en', '__proto__', 'constructor', null, '']) {
+    assert.throws(() => store.setLanguageChoice('pair', { lang: 'en', from }));
+    assert.throws(() => inspect({ ...snapshot, settings: { ...snapshot.settings, from } }));
+    assert.deepEqual(pair(), ['en', 'ja']);
+  }
+  const old = exportState();
+  old.settings.lang = 'ar';
+  delete old.settings.from;
+  assert.equal(inspect(old).from, 'en');
+  assert.deepEqual(pair(), ['en', 'ja']);
+});

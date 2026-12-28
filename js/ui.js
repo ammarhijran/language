@@ -1,3 +1,4 @@
+import { tx } from './moreLabels.js';
 // Tiny DOM helpers.
 
 export function h(tag, props, ...children) {
@@ -81,13 +82,16 @@ export const ipaText = (ipa) => `/${String(ipa).replace(/[ˈˌ]/g, (m) => '\u206
 
 // Each icon is parsed once and then cloned (a long list has one per row).
 const iconCache = new Map();
+// Icons that point along the reading direction. The stylesheet mirrors them on a right-to-left
+// screen ("Script text" in css/styles.css), so a screen never chooses another icon for Arabic.
+const DIRECTIONAL = new Set(['arrow', 'back']);
 
 export function icon(name, size = 20) {
   const key = `${name} ${size}`;
   const cached = iconCache.get(key);
   if (cached) return cached.cloneNode(true);
   const span = document.createElement('span');
-  span.className = 'icon';
+  span.className = DIRECTIONAL.has(name) ? 'icon flips' : 'icon';
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
   if (typeof span.cloneNode !== 'function') return span; // minimal DOMs (tests)
@@ -101,7 +105,7 @@ export function icon(name, size = 20) {
  * "Show more" button at the end is pressed. Returns stop(), to call before
  * the list is filled again and when the screen goes away.
  */
-export function growList(list, items, row, { first = 60, step = 120, label = 'Show more' } = {}) {
+export function growList(list, items, row, { first = 60, step = 120, label = tx('Show more') } = {}) {
   let shown = 0;
   const button = h('button', { type: 'button', class: 'btn small', onclick: () => grow(step, true) });
   const more = h('li', { class: 'list-more' }, button);
@@ -114,7 +118,7 @@ export function growList(list, items, row, { first = 60, step = 120, label = 'Sh
     shown += rows.length;
     if (more.isConnected) more.before(...rows); else list.append(...rows);
     if (shown < items.length) {
-      button.textContent = `${label} (${items.length - shown} more)`;
+      button.textContent = tx('{0} ({1} more)', label, items.length - shown);
       if (!more.isConnected) list.append(more);
       // Observing again reports at once if the end is still near the screen.
       io?.unobserve(more);
@@ -197,12 +201,12 @@ export function storageBanner(ctx, { link = false } = {}) {
     el.hidden = !problem;
     if (!problem) return;
     set(el,
-      h('b', null, 'Your progress can’t be saved on this device. '),
+      h('b', null, tx('Your progress can’t be saved on this device.')), ' ',
       problem === 'full'
-        ? 'Its storage for Verbuzo is full. Free up some space. '
-        : 'This browser is blocking storage for Verbuzo (private browsing or a privacy setting). Allow site data for Verbuzo. ',
-      'Until then, what you learn is lost when Verbuzo closes - export a backup or make a sync code to keep it.',
-      link ? h('div', null, h('a', { class: 'btn small', href: '#/settings/data' }, 'Back up in Settings')) : null);
+        ? tx('Its storage for Verbuzo is full. Free up some space.')
+        : tx('This browser is blocking storage for Verbuzo (private browsing or a privacy setting). Allow site data for Verbuzo.'),
+      ' ', tx('Until then, what you learn is lost when Verbuzo closes - export a backup or make a sync code to keep it.'),
+      link ? h('div', null, h('a', { class: 'btn small', href: '#/settings/data' }, tx('Back up in Settings'))) : null);
   };
   update();
   window.addEventListener('lisan:storage', update);
@@ -251,7 +255,7 @@ export function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-export function meter(value, max, cls = '', label = 'Progress') {
+export function meter(value, max, cls = '', label = tx('Progress')) {
   const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
   return h('div', { class: `meter ${cls}`, role: 'progressbar', 'aria-label': label, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
     h('div', { class: 'meter-fill', style: { width: `${pct}%` } }));

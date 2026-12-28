@@ -1,0 +1,49 @@
+// What the next version tells people about itself: What's new on Home, the hint on the Sync screen,
+// the release notes and the draft of the store texts. The store fields above the draft stay as they are
+// in the stores (tests/claims.test.js reads those).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NEWS } from '../js/news.js';
+import { loadLanguage } from '../js/languages/index.js';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const listing = read('store/listing.md');
+const draft = listing.split('## Draft for the version with five courses (not in the stores)')[1] || '';
+const field = (title) => {
+  const found = draft.match(new RegExp(`### ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
+  assert.ok(found, `the draft has no field "${title}"`);
+  return { said: Number(found[1]), limit: Number(found[2]), text: found[3] };
+};
+
+test('someone who already learns is told about the five languages, the short English course and the update', () => {
+  const texts = NEWS.items.slice(0, 3).map((item) => item.text);
+  assert.deepEqual(texts, ['Verbuzo in Turkish, Ukrainian, Japanese and Arabic', 'English: a first, short course', 'Sync and backups need this version on both devices']);
+  assert.ok(NEWS.items.every((item) => item.href.startsWith('#/')));
+  // 1.0.0 cannot read a backup that holds the English course: Sync says what to do about it.
+  assert.ok(read('js/views/sync.js').includes("tx('Both devices need the same version of Verbuzo. Update the older one first.')"));
+});
+
+test('the draft of the store texts fits each field and names five courses', async () => {
+  assert.ok(draft.includes('**Not published.**'), 'the draft says that it is one');
+  for (const title of ['Short description', 'Promotional text', 'Keywords', 'Full description', 'What.s New in This Version', 'App Review notes']) {
+    const { said, limit, text } = field(title);
+    assert.equal(said, text.length, `${title}: the count beside it`);
+    assert.ok(text.length <= limit, `${title}: ${text.length} of ${limit}`);
+    assert.doesNotMatch(text, /[\u2013\u2014]/, `${title}: no em or en dashes in store text`);
+  }
+  for (const title of ['Short description', 'Full description', 'Keywords']) {
+    for (const name of ['English', 'Turkish', 'Ukrainian', 'Japanese', 'Arabic']) assert.match(field(title).text, new RegExp(name, 'i'), `${title} names ${name}`);
+  }
+  const english = await loadLanguage('en');
+  const full = field('Full description').text;
+  assert.ok(full.includes(`English: a first, short course of ${english.words.length} words and phrases in ${english.categories.length} topics`));
+  assert.ok(full.includes('are in English for now, and say so'), 'what is not translated yet is said');
+});
+
+test('the release notes say the same as the draft', () => {
+  const notes = read('play/release-notes.txt').split('<en-US>\n')[1].split('\n</en-US>')[0];
+  assert.equal(field('What.s New in This Version').text, notes);
+  assert.match(notes, /344 words and phrases/);
+  assert.match(notes, /Update Verbuzo on both first/);
+});

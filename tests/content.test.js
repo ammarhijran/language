@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // Script each pack's written words must use.
 // (phrases may also contain punctuation and digits)
 const SCRIPT = {
+  en: /^[A-Za-z\p{P}\p{N} ]+$/u,
   tr: /^[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû'\p{P}\p{N} ]+$/u,
   uk: /^[\p{Script=Cyrillic}’'\p{P}\p{N} ]+$/u,
   ja: /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々〜\p{P}\p{N}\p{Script=Latin} ]+$/u,

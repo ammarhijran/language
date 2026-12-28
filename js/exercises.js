@@ -1,3 +1,6 @@
+import { englishForNow } from './components.js';
+import { tx, fill, courseName } from './moreLabels.js';
+import { label as uiText, IN_ENGLISH, countOf, percent } from './labels.js';
 // Exercise types. Each takes (ctx, word, onDone, meta) and returns an element.
 // onDone receives { correct, rating } (rating uses the SRS scale) or { skipped: true }.
 // 'build' (the sentence builder) takes its sentence from meta.sentence, or builds one from the phrase.
@@ -7,7 +10,7 @@ import {
   playButton, audioControls, pronunciationPanel, speakPractice, exampleBlock, readingLine, registerBlock, regBadge,
   praiseLine, diffLine, sayLater, readingText, scriptLang,
 } from './components.js';
-import { checkTyped, overlaps } from './compare.js';
+import { checkTyped, overlaps, sameMeaning } from './compare.js';
 import { AGAIN, HARD, GOOD, EASY } from './srs.js';
 import { phraseSentence, checkOrder, tileKey, acceptedOrders } from './sentences.js';
 import { canSpeak, onComparisonInterrupt } from './speech.js';
@@ -46,7 +49,7 @@ function announce(ctx, region, ...parts) {
 }
 
 /** What the live region says about an entry: the word in its own language, then its meaning. */
-const spoken = (ctx, tr, en) => [h('span', { lang: ctx.lang.code }, tr), ` - ${en}`];
+const spoken = (ctx, tr, en, meaningLang = ctx.lang.from) => [h('span', { lang: ctx.lang.code }, tr), ' - ', h('span', { lang: meaningLang }, en)];
 
 /**
  * Pad the session by the sheet's height, and when `keep` is given (the options
@@ -101,6 +104,19 @@ const answerSheet = (ctx, tone, body, button, keep) => sheet(ctx, tone, answerPa
 /** ✓ / ✕ inside an answered option, so right and wrong aren't told by colour alone. */
 const mark = (right) => h('span', { class: `mark ${right ? 'yes' : 'no'}` }, icon(right ? 'check' : 'x', 16));
 
+// A translation may hide a distinction between two target words. Do not
+// ask for one exact spelling when the learner has no way to choose it.
+function promptKey(text) {
+  return text.trim().toLowerCase().normalize('NFC').replace(/[ً-ٰٟـ]/gu, '').replace(/[.?!…。！？؟]+$/u, '');
+}
+
+export function ambiguousPrompt(lang, word) {
+  if (!word.gloss) return false;
+  const key = promptKey(word.en);
+  return lang.words.some(w => w.id !== word.id && promptKey(w.en) === key &&
+    !sameMeaning(w.gloss || w.en, word.gloss));
+}
+
 /**
  * Pick 4 options including the target, preferring the same category. A word
  * whose meaning overlaps the target's (“sorry” next to “sorry; excuse me”) is
@@ -117,7 +133,9 @@ export function pickOptions(lang, word, label, n = 4) {
   for (const w of [...near, ...same, ...others]) {
     if (out.length >= n) break;
     const l = label(w);
-    if (seen.has(l) || overlaps(w.en, word.en)) continue;
+    if (seen.has(l) || lang.sameSound?.(w, word)) continue;
+    if (overlaps(w.gloss || w.en, word.gloss || word.en)) continue;
+    if (word.gloss && promptKey(w.en) === promptKey(word.en)) continue;
     seen.add(l);
     out.push(w);
   }
@@ -127,13 +145,13 @@ export function pickOptions(lang, word, label, n = 4) {
 /** The learner's own note on the word (a memory hook), when there is one. */
 function myNoteLine(ctx, word) {
   const note = ctx.store?.getNote?.(ctx.lang.code, word.id) || '';
-  return note ? h('p', { class: 'my-note-text' }, h('span', { 'aria-hidden': 'true' }, '📝 '), h('span', { class: 'sr-only' }, 'My note: '), note) : null;
+  return note ? h('p', { class: 'my-note-text' }, h('span', { 'aria-hidden': 'true' }, '📝 '), h('span', { class: 'sr-only' }, tx('My note:'), ' '), note) : null;
 }
 
 function reveal(ctx, word, correct, extra) {
   const a = ctx.lang.analyze(word);
   return h('div', { class: `reveal ${correct ? 'good' : 'bad'}` },
-    h('p', { class: 'verdict' }, icon(correct ? 'check' : 'x', 18), correct ? praiseLine(ctx.lang, pick(ctx.lang.praise)) : 'Not quite - here’s the answer:'),
+    h('p', { class: 'verdict' }, icon(correct ? 'check' : 'x', 18), correct ? (ctx.lang.from && ctx.lang.from !== 'en' ? uiText('Right!') : praiseLine(ctx.lang, pick(ctx.lang.praise))) : uiText('Not quite - here’s the answer:')),
     h('div', { class: 'reveal-word' },
       playButton(ctx, word),
       h('div', null,
@@ -152,11 +170,12 @@ function reveal(ctx, word, correct, extra) {
 const AUTO_NEXT_MAX = 4000;
 const AUTO_NEXT_PAUSE = 700;
 
-function continueButton(onClick, label = 'Continue') {
-  return h('button', { type: 'button', class: 'btn primary wide continue', onclick: onClick }, label, icon('arrow', 18));
+function continueButton(onClick, label = tx('Continue')) {
+  return h('button', { type: 'button', class: 'btn primary wide continue', onclick: onClick }, uiText(label), icon('arrow', 18));
 }
 
-function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, options = null, cls = '', wrong = AGAIN, extra = null }) {
+/** `asRead`: the answers say how a word is read (a transliteration, a respelling), so nobody translates them. */
+function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, options = null, cls = '', wrong = AGAIN, extra = null, asRead = false }) {
   const opts = options || pickOptions(ctx.lang, word, label);
   const live = liveRegion();
   let correct = false;
@@ -166,7 +185,7 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
   const buttons = opts.map((w, i) =>
     h('button', { type: 'button', class: 'option', lang: optionLang, onclick: () => answer(i) },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(i + 1)),
-      render ? render(w) : h('span', { class: 'option-label' }, label(w))));
+      render ? render(w) : h('span', { class: 'option-label', dir: 'auto', translate: asRead ? 'no' : null }, label(w))));
 
   const finish = once(() => { unbind(); onDone({ correct, rating: slipped ? HARD : correct ? GOOD : wrong, ...(slipped ? { slip: true } : {}) }); });
 
@@ -191,9 +210,9 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
     const slip = !correct && wrong === AGAIN ? h('button', {
       type: 'button', class: 'link-btn slip-btn',
       onclick: () => { slipped = true; correct = true; finish(); },
-    }, 'I mis-tapped - I knew this one') : null;
+    }, tx('I mis-tapped - I knew this one')) : null;
     el.append(answerSheet(ctx, correct ? 'good' : 'bad', reveal(ctx, word, correct, [extra, slip]), btn, [buttons[i], right]));
-    announce(ctx, live, correct ? 'Right! ' : 'Not quite. The answer: ', spoken(ctx, word.tr, word.en));
+    announce(ctx, live, `${correct ? uiText('Right!') : tx('Not quite. The answer:')} `, spoken(ctx, word.tr, word.en));
     const said = ctx.say(word, { auto: true });
     btn.focus({ preventScroll: true });
     // Settings → Lessons → "Go on by itself after a right answer": once the
@@ -214,9 +233,10 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
   ctx.onCleanup(unbind);
 
   const el = h('div', { class: 'exercise' },
-    h('p', { class: 'kicker' }, kicker),
+    h('p', { class: 'kicker' }, uiText(kicker)),
     prompt,
-    h('div', { class: `options ${cls}`.trim() }, buttons),
+    // The syllables of a word stand in the order they are said (Arabic ones in transliteration).
+    h('div', { class: `options ${cls}`.trim(), dir: cls === 'syllables' ? 'ltr' : null }, buttons),
     live,
   );
   return el;
@@ -226,10 +246,10 @@ export function listen(ctx, word, onDone) {
   // Without a voice for the language there is nothing to listen to: read it instead.
   if (canSpeak(ctx.lang.speech(word).lang) === false) return meaning(ctx, word, onDone);
   const prompt = h('div', { class: 'prompt listen-prompt' },
-    h('button', { type: 'button', class: 'big-play', 'aria-label': 'Play the word again', onclick: () => play() }, icon('volume', 40)),
-    h('button', { type: 'button', class: 'btn small', onclick: () => play({ slow: true }) }, icon('slow', 14), 'Slowly'),
+    h('button', { type: 'button', class: 'big-play', 'aria-label': tx('Play the word again'), onclick: () => play() }, icon('volume', 40)),
+    h('button', { type: 'button', class: 'btn small', onclick: () => play({ slow: true }) }, icon('slow', 14), uiText('Slowly')),
   );
-  const el = choice(ctx, word, onDone, { kicker: 'Listen - what does it mean?', prompt, label: (w) => w.en });
+  const el = choice(ctx, word, onDone, { kicker: tx('Listen - what does it mean?'), prompt, label: (w) => w.en, optionLang: ctx.lang.from });
   // The first voice lookup can still be pending when the card opens. If
   // playback fails, keep the same options, keyboard focus and scoring.
   let attempt = 0;
@@ -244,7 +264,7 @@ export function listen(ctx, word, onDone) {
     const current = ++attempt;
     const played = await ctx.say(word, options);
     if (played !== false || current !== attempt || el.classList.contains('answered') || prompt.querySelector('.prompt-word')) return;
-    el.querySelector('.kicker').textContent = 'What does this mean?';
+    el.querySelector('.kicker').textContent = tx('What does this mean?');
     prompt.prepend(h('div', { role: 'status' },
       h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr), readingLine(ctx, word)));
   }
@@ -256,7 +276,7 @@ export function meaning(ctx, word, onDone) {
   const prompt = h('div', { class: 'prompt' },
     h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr, ' ', playButton(ctx, word)),
     readingLine(ctx, word));
-  return choice(ctx, word, onDone, { kicker: 'What does this mean?', prompt, label: (w) => w.en });
+  return choice(ctx, word, onDone, { kicker: tx('What does this mean?'), prompt, label: (w) => w.en, optionLang: ctx.lang.from });
 }
 
 /**
@@ -300,7 +320,7 @@ export function script(ctx, word, onDone) {
   const options = readingLabel(lang, word) ? scriptOptions(lang, word) : [];
   if (options.length < 3) return meaning(ctx, word, onDone);
   const prompt = h('div', { class: 'prompt' }, h('p', { class: 'prompt-word script-word', lang: lang.code }, word.tr));
-  return choice(ctx, word, onDone, { kicker: 'How is this read?', prompt, label: (w) => readingLabel(lang, w), options });
+  return choice(ctx, word, onDone, { kicker: tx('How is this read?'), prompt, label: (w) => readingLabel(lang, w), options, asRead: true });
 }
 
 /**
@@ -330,15 +350,15 @@ export function stress(ctx, word, onDone) {
   if (!item) return meaning(ctx, word, onDone);
   const prompt = h('div', { class: 'prompt' },
     h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr),
-    h('p', { class: 'prompt-gloss' }, word.en));
+    h('p', { class: 'prompt-gloss', lang: ctx.lang.from, dir: 'auto' }, word.en));
   return choice(ctx, word, onDone, {
     // Arabic syllables are shown in transliteration, so they are not set in the Arabic font.
-    kicker: 'Which syllable is stressed?', prompt, cls: 'syllables', optionLang: scriptLang(item.syllables.join('')) || (ctx.lang.dir === 'rtl' ? null : ctx.lang.code),
+    kicker: tx('Which syllable is stressed?'), prompt, cls: 'syllables', asRead: true, optionLang: scriptLang(item.syllables.join('')) || (ctx.lang.dir === 'rtl' ? null : ctx.lang.code),
     // Knowing the word but not its stress is a slip, not a forgotten word: in a
     // review it comes back sooner (Hard) without starting again from the first step.
     wrong: HARD,
     // Where stress follows rules (Arabic), the answer says which one applied.
-    extra: ctx.lang.stressNote?.(word) ? h('p', { class: 'beats-line' }, ctx.lang.stressNote(word)) : null,
+    extra: ctx.lang.stressNote?.(word) ? [h('p', { class: 'beats-line', ...IN_ENGLISH }, ctx.lang.stressNote(word)), englishForNow(ctx.lang, true)] : null,
     // The stressed syllable stands for the entry itself: that is what choice() counts as right.
     options: item.syllables.map((text, i) => ({ id: i === item.stressed ? word.id : `${word.id}#${i}`, text })),
     label: (o) => o.text,
@@ -379,11 +399,11 @@ export function cloze(ctx, word, onDone) {
   if (!item) return produce(ctx, word, onDone);
   const { lang } = ctx;
   const prompt = h('div', { class: 'prompt' },
-    h('p', { class: 'prompt-word build-en cloze-sentence', lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null },
-      item.before, h('span', { class: 'gap-blank', role: 'img', 'aria-label': 'blank' }), item.after),
-    h('p', { class: 'prompt-gloss' }, item.en));
+    h('p', { class: 'prompt-word build-en cloze-sentence', lang: lang.code, dir: lang.dir },
+      item.before, h('span', { class: 'gap-blank', role: 'img', 'aria-label': tx('blank') }), item.after),
+    h('p', { class: 'prompt-gloss', lang: word.example?.meaningLang || ctx.lang.from, dir: 'auto' }, item.en));
   return choice(ctx, word, onDone, {
-    kicker: 'Which word is missing?', prompt, label: (w) => w.tr, optionLang: lang.code,
+    kicker: tx('Which word is missing?'), prompt, label: (w) => w.tr, optionLang: lang.code,
     extra: exampleBlock(ctx, word),
   });
 }
@@ -423,15 +443,15 @@ export function letters(ctx, word, onDone) {
   if (!item) return meaning(ctx, word, onDone);
   const prompt = h('div', { class: 'prompt' },
     h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr),
-    h('p', { class: 'prompt-gloss' }, word.en));
+    h('p', { class: 'prompt-gloss', lang: ctx.lang.from, dir: 'auto' }, word.en));
   const notes = ctx.lang.letterNotes?.(word) || [];
   return choice(ctx, word, onDone, {
-    kicker: 'How is this read?', prompt,
+    kicker: tx('How is this read?'), prompt, asRead: true,
     // The right reading stands for the entry itself: that is what choice() counts as right.
     options: shuffle([{ id: word.id, text: item.right }, ...shuffle(item.wrong).slice(0, 3).map((text, i) => ({ id: `${word.id}#${i}`, text }))]),
     label: (o) => o.text,
     wrong: HARD,
-    extra: notes.length ? h('p', { class: 'beats-line' }, notes.map((n, i) => [i ? ' · ' : null, h('b', { lang: ctx.lang.code }, n.letter), ` ${n.hint}`])) : null,
+    extra: notes.length ? h('p', { class: 'beats-line' }, notes.map((n, i) => [i ? ' · ' : null, h('b', { lang: ctx.lang.code }, n.letter), ' ', h('span', IN_ENGLISH, n.hint)])) : null,
   });
 }
 
@@ -473,23 +493,23 @@ export function beats(ctx, word, onDone) {
   const prompt = h('div', { class: 'prompt' },
     h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr),
     kana !== word.tr ? h('p', { class: 'reading', lang: ctx.lang.code }, kana) : null,
-    h('p', { class: 'prompt-gloss' }, word.en));
+    h('p', { class: 'prompt-gloss', lang: ctx.lang.from, dir: 'auto' }, word.en));
   return choice(ctx, word, onDone, {
-    kicker: 'How many beats?', prompt, cls: 'syllables',
+    kicker: tx('How many beats?'), prompt, cls: 'syllables',
     // The right number stands for the entry itself: that is what choice() counts as right.
     options: beatOptions(n).map((k) => ({ id: k === n ? word.id : `${word.id}#${k}`, text: String(k) })),
     label: (o) => o.text,
     wrong: HARD,
-    extra: h('p', { class: 'beats-line' }, h('b', { lang: ctx.lang.code }, item.beats.join(' · ')), ` - ${n} beats. っ, ん and the second half of a long vowel each take a beat; きゃ, しゅ, ちょ take one.`),
+    extra: h('p', { class: 'beats-line' }, h('b', { lang: ctx.lang.code }, item.beats.join(' · ')), ` - ${tx('{0} beats. っ, ん and the second half of a long vowel each take a beat; きゃ, しゅ, ちょ take one.', n)}`),
   });
 }
 
 export function produce(ctx, word, onDone) {
-  const prompt = h('div', { class: 'prompt' }, h('p', { class: 'prompt-word en' }, word.en));
+  const prompt = h('div', { class: 'prompt' }, h('p', { class: 'prompt-word en', lang: ctx.lang.from, dir: 'auto' }, word.en));
   return choice(ctx, word, onDone, {
-    kicker: `Choose the ${ctx.lang.name}`, prompt, label: (w) => w.tr,
+    kicker: ctx.lang.from && ctx.lang.from !== 'en' ? uiText('Choose the word') : `Choose the ${ctx.lang.name}`, prompt, label: (w) => w.tr,
     // Show the reading (kana / transliteration) under the script for beginners.
-    render: (w) => h('span', { class: 'option-label' },
+    render: (w) => h('span', { class: 'option-label', dir: 'auto' },
       h('span', { lang: ctx.lang.code }, w.tr),
       readingText(ctx.lang.reading(w), 'option-reading', 'small')),
   });
@@ -497,15 +517,16 @@ export function produce(ctx, word, onDone) {
 
 export function type(ctx, word, onDone) {
   const { lang } = ctx;
+  if (ambiguousPrompt(lang, word)) return produce(ctx, word, onDone);
   const input = h('input', {
     class: 'answer-input', type: 'text', lang: lang.code, autocomplete: 'off', autocapitalize: 'off',
-    autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': `Your answer in ${lang.name}`,
-    placeholder: lang.typingHint, dir: 'auto',
+    autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': tx('Your answer in {0}', courseName(lang)),
+    placeholder: lang.from && lang.from !== 'en' ? uiText('Your answer') : lang.typingHint, dir: 'auto',
   });
   const live = liveRegion();
   // Check stays under the field (a bar at the bottom would sit behind the
   // phone's keyboard); the verdict and Continue then come up in the sheet.
-  const submit = h('button', { type: 'submit', class: 'btn primary wide' }, 'Check');
+  const submit = h('button', { type: 'submit', class: 'btn primary wide' }, uiText('Check'));
   let result = null;
 
   function insert(c) {
@@ -516,7 +537,7 @@ export function type(ctx, word, onDone) {
     input.setSelectionRange(s + c.length, s + c.length);
   }
 
-  const chars = h('div', { class: 'char-row', 'aria-label': 'Special letters', hidden: !lang.specialChars.length },
+  const chars = h('div', { class: 'char-row', 'aria-label': tx('Special letters'), hidden: !lang.specialChars.length },
     lang.specialChars.map((c) => h('button', { type: 'button', class: 'char', lang: lang.code, onclick: () => insert(c) }, c)));
 
   const finish = once(() => { unbind(); onDone(result); });
@@ -541,7 +562,7 @@ export function type(ctx, word, onDone) {
     if (!right) buzzWrong();
     const btn = continueButton(finish);
     el.append(answerSheet(ctx, right ? 'good' : 'bad', reveal(ctx, word, right, typedNote(lang, word, verdict, v)), btn, input));
-    announce(ctx, live, right ? 'Right! ' : 'Not quite. The answer: ', spoken(ctx, word.tr, word.en));
+    announce(ctx, live, `${right ? uiText('Right!') : tx('Not quite. The answer:')} `, spoken(ctx, word.tr, word.en));
     ctx.say(word, { auto: true });
     // Moving focus off the field also closes the phone's keyboard.
     btn.focus({ preventScroll: true });
@@ -559,8 +580,8 @@ export function type(ctx, word, onDone) {
   ctx.onCleanup(() => clearTimeout(t));
 
   const el = h('div', { class: 'exercise' },
-    h('p', { class: 'kicker' }, `Write it in ${lang.name}`),
-    h('div', { class: 'prompt' }, h('p', { class: 'prompt-word en' }, word.en)),
+    h('p', { class: 'kicker' }, lang.from && lang.from !== 'en' ? uiText('Write the word') : `Write it in ${lang.name}`),
+    h('div', { class: 'prompt' }, h('p', { class: 'prompt-word en', lang: ctx.lang.from, dir: 'auto' }, word.en)),
     form,
     live,
   );
@@ -571,29 +592,30 @@ export function type(ctx, word, onDone) {
 function typedNote(lang, word, v, typed) {
   const q = (text, l = lang.code) => h('q', { lang: l }, text);
   const roman = (text) => (/^[\p{Script=Latin}\s'ʾʿ’-]+$/u.test(text) ? null : lang.code);
-  const pairName = (p) => (p.dialect ? `the ${p.dialect} form` : p.reg ? `the ${p.reg} form` : 'another way to say it');
+  // One of: the Egyptian form, the formal / polite / neutral / casual / slang form, another way to say it.
+  const pairName = (p) => tx(p.dialect ? `the ${p.dialect} form` : p.reg ? `the ${p.reg} form` : 'another way to say it');
   switch (v.kind) {
     case 'also':
-      return h('p', { class: 'hint' }, 'Also right! ',
-        v.other.id === word.id ? [q(v.form), ` is ${pairName(word.pair || {})}. `] : [q(v.other.tr), ` means “${v.other.en}” too. `],
-        'This card’s word is ', q(word.tr), '.');
+      return h('p', { class: 'hint' }, v.other.id === word.id
+        ? fill(tx('Also right! {0} is {1}. This card’s word is {2}.'), q(v.form), pairName(word.pair || {}), q(word.tr))
+        : fill(tx('Also right! {0} means “{1}” too. This card’s word is {2}.'), q(v.other.tr), v.other.en, q(word.tr)));
     case 'spelling':
-      return h('p', { class: 'hint' }, 'Right - the course spells it ', q(v.form, roman(v.form)), '.');
+      return h('p', { class: 'hint' }, fill(tx('Right - the course spells it {0}.'), q(v.form, roman(v.form))));
     case 'spaces':
-      return h('p', { class: 'hint' }, 'Almost! Check the spaces: ', q(v.form, roman(v.form)));
+      return h('p', { class: 'hint' }, fill(tx('Almost! Check the spaces: {0}'), q(v.form, roman(v.form))));
     case 'letters':
     case 'loose':
       // The accepted answer as written (its own script, spaces and marks), letters to fix marked.
       return h('div', null,
-        h('p', { class: 'hint' }, v.kind === 'loose' ? 'Almost! The usual spelling is:' : lang.almostHint),
+        h('p', { class: 'hint' }, v.kind === 'loose' ? tx('Almost! The usual spelling is:') : tx(lang.almostHint)),
         diffLine(lang.diffAsWritten(v.form, lang.normalize(typed)), { lang: roman(v.form) }));
     case 'other': {
       const other = v.pair ? { tr: v.form, en: v.other.pair.en || v.other.en } : v.other;
-      return h('p', { class: 'hint' }, 'That’s ', q(other.tr), ` - “${other.en}”, a different word. You wrote: `, q(typed, roman(typed)));
+      return h('p', { class: 'hint' }, fill(tx('That’s {0} - “{1}”, a different word. You wrote: {2}'), q(other.tr), other.en, q(typed, roman(typed))));
     }
     default:
       // What was typed, in its own script (Latin quotes stay Latin in Arabic).
-      return h('p', { class: 'hint' }, 'You wrote: ', q(typed, roman(typed)));
+      return h('p', { class: 'hint' }, fill(tx('You wrote: {0}'), q(typed, roman(typed))));
   }
 }
 
@@ -616,7 +638,7 @@ export function speak(ctx, word, onDone) {
   const bar = sheet(ctx, 'neutral', [
     verdict,
     h('div', { class: 'actions split' },
-      h('button', { type: 'button', class: 'btn ghost', onclick: () => finish({ skipped: true }) }, 'Can’t speak now'),
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => finish({ skipped: true }) }, tx('Can’t speak now')),
       cont),
   ]);
 
@@ -625,8 +647,9 @@ export function speak(ctx, word, onDone) {
       best = b;
       cont.disabled = false;
       const r = rate();
-      const [tone, text] = r === GOOD ? ['good', 'Well said!'] : r === HARD ? ['warn', 'Almost there'] : ['bad', 'Not yet - try again'];
-      const score = `${attempts > 1 ? 'best ' : ''}${Math.round(best * 100)}%`;
+      const [tone, text] = r === GOOD ? ['good', tx('Well said!')] : r === HARD ? ['warn', tx('Almost there')] : ['bad', tx('Not yet - try again')];
+      const reached = percent(Math.round(best * 100));
+      const score = attempts > 1 ? tx('best {0}', reached) : reached;
       bar.className = `answer-sheet ${tone}`;
       set(verdict, icon(r === AGAIN ? 'x' : 'check', 18), h('span', null, text, ' ', h('small', null, `· ${score}`)));
       verdict.hidden = false;
@@ -649,11 +672,11 @@ export function speak(ctx, word, onDone) {
   if (ctx.settings.autoplay) sayLater(ctx, word);
 
   const el = h('div', { class: 'exercise' },
-    h('p', { class: 'kicker' }, 'Say it out loud'),
+    h('p', { class: 'kicker' }, uiText('Say it out loud')),
     h('div', { class: 'prompt' },
       h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr, ' ', playButton(ctx, word), playButton(ctx, word, { slow: true })),
       readingLine(ctx, word),
-      h('p', { class: 'prompt-sub' }, word.en)),
+      h('p', { class: 'prompt-sub', lang: ctx.lang.from, dir: 'auto' }, word.en)),
     pronunciationPanel(ctx, word, { compact: true }),
     practice,
     live,
@@ -670,9 +693,9 @@ export function flashcard(ctx, word, onDone) {
   const finish = once((rating) => { unbind(); onDone({ correct: rating !== AGAIN, rating }); });
 
   const ratings = [
-    [AGAIN, 'Again', 'bad'], [HARD, 'Hard', 'warn'], [GOOD, 'Good', 'good'], [EASY, 'Easy', 'easy'],
+    [AGAIN, tx('Again'), 'bad'], [HARD, tx('Hard'), 'warn'], [GOOD, tx('Good'), 'good'], [EASY, tx('Easy'), 'easy'],
   ];
-  const bar = sheet(ctx, 'neutral', h('button', { type: 'button', class: 'btn primary wide', onclick: show }, 'Show answer'));
+  const bar = sheet(ctx, 'neutral', h('button', { type: 'button', class: 'btn primary wide', onclick: show }, uiText('Show answer')));
 
   function show() {
     if (shown) return;
@@ -680,7 +703,7 @@ export function flashcard(ctx, word, onDone) {
     back.hidden = false;
     set(back,
       wordFirst
-        ? h('p', { class: 'prompt-word en' }, word.en)
+        ? h('p', { class: 'prompt-word en', lang: ctx.lang.from, dir: 'auto' }, word.en)
         : h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr, ' ', playButton(ctx, word)),
       readingLine(ctx, word, 'reading', { full: true }),
       pronunciationPanel(ctx, word, { compact: true }),
@@ -688,11 +711,11 @@ export function flashcard(ctx, word, onDone) {
     );
     if (!wordFirst) ctx.say(word, { auto: true }); // (word first: it was said with the front)
     // The question labels the group, which takes the focus (the button that had it is gone).
-    const row = h('div', { class: 'rating-row', role: 'group', 'aria-label': 'How well did you remember it?', tabindex: '-1' },
+    const row = h('div', { class: 'rating-row', role: 'group', 'aria-label': tx('How well did you remember it?'), tabindex: '-1' },
       ratings.map(([r, label, cls], i) =>
         h('button', { type: 'button', class: `rate ${cls}`, onclick: () => finish(r) },
           h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(i + 1)), label)));
-    set(bar, h('p', { class: 'hint center sheet-question', 'aria-hidden': 'true' }, 'How well did you remember it?'), row);
+    set(bar, h('p', { class: 'hint center sheet-question', 'aria-hidden': 'true' }, tx('How well did you remember it?')), row);
     bar.classList.add('rating');
     row.focus({ preventScroll: true });
     bar.refit(back);
@@ -706,10 +729,10 @@ export function flashcard(ctx, word, onDone) {
 
   if (wordFirst && ctx.settings.autoplay) sayLater(ctx, word);
   return h('div', { class: 'exercise' },
-    h('p', { class: 'kicker' }, wordFirst ? 'Do you remember what it means?' : `Do you remember the ${ctx.lang.name}?`),
+    h('p', { class: 'kicker' }, wordFirst ? uiText('Do you remember what it means?') : ctx.lang.from && ctx.lang.from !== 'en' ? uiText('Remember the word?') : `Do you remember the ${ctx.lang.name}?`),
     h('div', { class: 'prompt' }, wordFirst
       ? h('p', { class: 'prompt-word', lang: ctx.lang.code }, word.tr, ' ', playButton(ctx, word))
-      : h('p', { class: 'prompt-word en' }, word.en)),
+      : h('p', { class: 'prompt-word en', lang: ctx.lang.from, dir: 'auto' }, word.en)),
     back,
     bar,
   );
@@ -723,28 +746,28 @@ export function intro(ctx, word, onDone, meta = {}) {
   ctx.onCleanup(unbind);
 
   return h('div', { class: 'exercise intro' },
-    h('p', { class: 'kicker' }, `New word ${meta.index + 1} of ${meta.total}`),
+    h('p', { class: 'kicker' }, ctx.lang.from && ctx.lang.from !== 'en' ? `${uiText('New word')} ${countOf(meta.index + 1, meta.total)}` : `New word ${meta.index + 1} of ${meta.total}`),
     h('div', { class: 'word-hero' },
       h('h2', { class: 'hero-tr', lang: ctx.lang.code }, word.tr),
       readingLine(ctx, word, 'reading', { full: true }),
-      h('p', { class: 'hero-en' }, word.en, ' ', regBadge(word)),
+      h('p', { class: 'hero-en', lang: ctx.lang.from, dir: 'auto' }, word.en, ' ', regBadge(word)),
     ),
     audioControls(ctx, word),
     pronunciationPanel(ctx, word),
     registerBlock(ctx, word),
     exampleBlock(ctx, word),
-    word.note ? h('p', { class: 'note' }, word.note) : null,
+    word.note ? [h('p', { class: 'note', ...IN_ENGLISH }, word.note), englishForNow(ctx.lang, true)] : null,
     myNoteLine(ctx, word),
     h('details', { class: 'try-speak' },
-      h('summary', null, icon('mic', 16), 'Try saying it'),
+      h('summary', null, icon('mic', 16), tx('Try saying it')),
       speakPractice(ctx, word)),
     // Next word stays in reach at the bottom of the screen however long the card is.
     sheet(ctx, 'neutral', h('div', { class: 'actions split intro-actions' },
       h('button', {
-        type: 'button', class: 'btn', title: 'Skip this word - it will only come back for a check in about a month',
+        type: 'button', class: 'btn', title: tx('Skip this word - it will only come back for a check in about a month'),
         onclick: () => { unbind(); onDone({ intro: true, known: true }); },
-      }, icon('check', 18), 'Already learned'),
-      continueButton(finish, meta.index + 1 === meta.total ? 'Start quick check' : 'Next word'))),
+      }, icon('check', 18), uiText('Already learned')),
+      continueButton(finish, meta.index + 1 === meta.total ? tx('Start quick check') : tx('Next word')))),
   );
 }
 
@@ -772,15 +795,15 @@ function sentenceReveal(ctx, s, correct, mine, usual = true) {
   const { lang } = ctx;
   return h('div', { class: `reveal ${correct ? 'good' : 'bad'}` },
     h('p', { class: 'verdict' }, icon(correct ? 'check' : 'x', 18),
-      correct ? praiseLine(lang, pick(lang.praise)) : 'Not quite - here’s the right order:'),
-    correct && !usual ? h('p', { class: 'hint build-also' }, 'Also right - the usual order is:') : null,
+      correct ? praiseLine(lang, pick(lang.praise)) : tx('Not quite - here’s the right order:')),
+    correct && !usual ? h('p', { class: 'hint build-also' }, tx('Also right - the usual order is:')) : null,
     h('div', { class: 'reveal-word' },
       playButton(ctx, s.audio ?? s.audioText),
       h('div', null,
         h('p', { class: 'tr', lang: lang.code }, s.display || s.text),
         s.reading ? h('p', { class: 'reading small' }, s.reading) : null,
-        h('p', { class: 'en' }, s.en))),
-    correct ? null : h('p', { class: 'hint build-mine' }, 'Your order: ', h('q', { lang: lang.code }, mine.join(' '))),
+        h('p', { class: 'en', lang: s.meaningLang || lang.from, dir: 'auto' }, s.en))),
+    correct ? null : h('p', { class: 'hint build-mine' }, fill(tx('Your order: {0}'), h('q', { lang: lang.code }, mine.join(' ')))),
   );
 }
 
@@ -801,19 +824,19 @@ export function build(ctx, word, onDone, meta = {}) {
   const finish = once((r) => { unbind(); onDone(r); });
   const live = liveRegion();
   const feedback = h('div', { class: 'feedback', 'aria-live': 'polite' });
-  const empty = h('span', { class: 'build-empty' }, 'Tap the words in order');
-  const line = h('div', { class: 'build-line', role: 'group', 'aria-label': 'Your sentence', dir: lang.dir }, empty);
+  const empty = h('span', { class: 'build-empty' }, tx('Tap the words in order'));
+  const line = h('div', { class: 'build-line', role: 'group', 'aria-label': tx('Your sentence'), dir: lang.dir }, empty);
   const slots = tiles.map((t, i) => h('button', { type: 'button', class: 'tile', lang: lang.code, onclick: () => place(i, true) },
     i < 9 ? h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(i + 1)) : null,
     t.text));
-  const bank = h('div', { class: 'build-bank', role: 'group', 'aria-label': 'Words to use', dir: lang.dir }, slots);
-  const checkBtn = h('button', { type: 'button', class: 'btn primary', onclick: check }, 'Check');
+  const bank = h('div', { class: 'build-bank', role: 'group', 'aria-label': tx('Words to use'), dir: lang.dir }, slots);
+  const checkBtn = h('button', { type: 'button', class: 'btn primary', onclick: check }, uiText('Check'));
   // Skip and Check on the bar at the bottom (a hint such as “2 left” right above
   // them); after checking it becomes the answer sheet.
   const bar = sheet(ctx, 'neutral', [
     feedback,
     h('div', { class: 'actions split' },
-      h('button', { type: 'button', class: 'btn ghost', onclick: () => finish({ skipped: true }) }, 'Skip'),
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => finish({ skipped: true }) }, uiText('Skip')),
       checkBtn),
   ]);
 
@@ -856,7 +879,7 @@ export function build(ctx, word, onDone, meta = {}) {
   function check() {
     if (result) return;
     const left = tiles.length - placed.length;
-    if (left) { hint(`Use all the words first - ${left} left.`); return; }
+    if (left) { hint(tx('Use all the words first - {0} left.', left)); return; }
     const mine = placed.map((i) => tiles[i].text);
     const { correct, marks, usual } = checkOrder(lang, s, mine);
     result = { correct, rating: correct ? GOOD : AGAIN };
@@ -868,7 +891,7 @@ export function build(ctx, word, onDone, meta = {}) {
     if (!correct) buzzWrong();
     const btn = continueButton(() => finish(result));
     bar.show(correct ? 'good' : 'bad', answerParts(sentenceReveal(ctx, s, correct, mine, usual), btn), line);
-    announce(ctx, live, correct ? 'Right! ' : 'Not quite. The right order: ', spoken(ctx, s.display || s.text, s.en));
+    announce(ctx, live, `${correct ? uiText('Right!') : tx('Not quite. The right order:')} `, spoken(ctx, s.display || s.text, s.en, s.meaningLang));
     ctx.say(s.audio ?? s.audioText, { auto: true });
     btn.focus({ preventScroll: true });
   }
@@ -884,20 +907,23 @@ export function build(ctx, word, onDone, meta = {}) {
   // By ear (dictation): the sentence is only heard - its meaning shows with the
   // answer. Without a voice for the language it falls back to the meaning.
   const byEar = !!meta.byEar && canSpeak(lang.speech(s.audio ?? s.audioText).lang) !== false;
-  const meaning = h('p', { class: 'prompt-word en build-en', hidden: byEar }, s.en, ' ', regBadge(s));
+  const meaning = h('p', { class: 'prompt-word en build-en', lang: s.meaningLang || ctx.lang.from, dir: 'auto', hidden: byEar }, s.en, ' ', regBadge(s));
+  const inEnglish = s.meaningLang === 'en' ? englishForNow(lang, true) : null; // from a lesson or a text: the meaning is not translated yet
+  if (inEnglish) inEnglish.hidden = byEar;
   if (byEar) {
-    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) meaning.hidden = false; }), 350);
+    const t = setTimeout(() => Promise.resolve(ctx.say(s.audio ?? s.audioText, { auto: true })).then((ok) => { if (ok === false) { meaning.hidden = false; if (inEnglish) inEnglish.hidden = false; } }), 350);
     ctx.onCleanup(() => clearTimeout(t));
   }
   const el = h('div', { class: `exercise build${byEar ? ' by-ear' : ''}` },
-    h('p', { class: 'kicker' }, byEar ? 'Build what you hear' : 'Put the words in order'),
+    h('p', { class: 'kicker' }, uiText(byEar ? 'Build what you hear' : 'Put the words in order')),
     h('div', { class: 'prompt build-prompt' },
       meaning,
-      byEar ? h('p', { class: 'hint build-ear-hint' }, 'Listen as often as you like - the meaning comes with the answer.') : null,
+      inEnglish,
+      byEar ? h('p', { class: 'hint build-ear-hint' }, tx('Listen as often as you like - the meaning comes with the answer.')) : null,
       // Labelled buttons, not playButton(): its label would read the answer out to screen readers.
       h('div', { class: 'build-audio' },
-        h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(s.audio ?? s.audioText) }, icon('volume', 14), 'Listen'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(s.audio ?? s.audioText, { slow: true }) }, icon('slow', 14), 'Slowly'))),
+        h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(s.audio ?? s.audioText) }, icon('volume', 14), uiText('Listen')),
+        h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(s.audio ?? s.audioText, { slow: true }) }, icon('slow', 14), uiText('Slowly')))),
     line,
     bank,
     live,

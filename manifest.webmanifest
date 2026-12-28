@@ -1,7 +1,7 @@
 {
   "name": "Verbuzo: vocabulary & pronunciation",
   "short_name": "Verbuzo",
-  "description": "Learn words in Turkish, Ukrainian, Japanese and Arabic - and how to say them.",
+  "description": "Learn words in English, Turkish, Ukrainian, Japanese and Arabic - and how to say them.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -14,6 +14,9 @@ const SKIP = new Set(['node_modules', 'www', 'dist', 'android', 'ios', '.git', '
 // Not yet: these wait for the owner's own word (CLAUDE.md, CI and git config).
 const LATER = new Set(['CLAUDE.md', '.github', '.gitignore']);
 const COURSE = /^js\/languages\/(tr|uk|ar)\/(more|texts|readings|grammar)\.js$/;
+// Example sentences for a pair of languages: each line is a course sentence, then its translation.
+// The sentence is the course's own text and keeps its dashes; the translation follows the rule.
+const EXAMPLES = /^js\/languages\/examples\/[a-z]{2}-[a-z]{2}\.js$/;
 
 function* files(dir = '') {
   for (const name of readdirSync(new URL(dir || '.', ROOT))) {
@@ -31,6 +34,7 @@ test('no em or en dashes outside the four languages’ own text', () => {
     const lines = readFileSync(new URL(f, ROOT), 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!DASH.test(line)) return;
+      if (EXAMPLES.test(f) && !DASH.test(line.replace(/^\s*"(?:[^"\\]|\\.)*":/, ''))) return;
       if (COURSE.test(f)) {
         const prev = (lines[i - 1] || '').trim();
         const target = /^\s*"tr"\s*:/.test(line) || f.endsWith('/readings.js') || /^"ex"\s*:\s*\[$/.test(prev)

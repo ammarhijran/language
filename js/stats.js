@@ -2,6 +2,7 @@
 import { isDue, status, startOfDay } from './srs.js';
 import { recognitionSupported } from './speech.js';
 import { phraseSentence } from './sentences.js';
+import { dateLocale } from './moreLabels.js';
 
 export function dueWords(ctx, now = Date.now()) {
   const { lang, store } = ctx;
@@ -232,7 +233,7 @@ export function reviewForecast(lang, cards, { days = 7, now = Date.now() } = {})
   return out;
 }
 
-/** Whether two strings are the same or one letter apart (one changed, added or left out). */
+/** Whether two strings or sound sequences are the same or one unit apart (one changed, added or left out). */
 export function oneApart(a, b) {
   const x = [...a];
   const y = [...b];
@@ -288,7 +289,14 @@ export function lookalikes(lang, word, max = 4) {
  * the same are left out: there is nothing to hear.
  */
 export function coursePairs(lang, cards = {}, max = 12) {
-  const forms = formsOf(lang);
+  // A course can supply pronunciation units for listening while lookalikes
+  // keep comparing spelling. Unknown pronunciations are never guessed.
+  const forms = lang.earUnits
+    ? lang.words.map(w => {
+      const k = lang.earUnits(w);
+      return { w, k, n: k.length };
+    }).filter(x => x.n >= 3)
+    : formsOf(lang);
   const out = [];
   const japanese = lang.code === 'ja';
   const plain = (c) => c.normalize('NFD').replace(/[\u3099\u309a]/g, ''); // か for が, は for ぱ
@@ -302,6 +310,7 @@ export function coursePairs(lang, cards = {}, max = 12) {
       const known = (cards[x.w.id] ? 1 : 0) + (cards[y.w.id] ? 1 : 0);
       if (y.n === x.n) {
         const at = xs.findIndex((c, k) => c !== ys[k]);
+        if (at < 0) continue; // Identical sequences can be different array objects.
         // Japanese: a voiced / unvoiced pair (か / が) is the one worth training; others come after.
         const telling = japanese && plain(xs[at]) === plain(ys[at]) ? 1 : 0;
         out.push({ a: x.w, b: y.w, contrast: `${xs[at]} / ${ys[at]}`, known, telling });
@@ -362,8 +371,8 @@ export function nextReviews(lang, cards, now = Date.now()) {
   }
   const days = Math.round((from - startOfDay(now)) / 86400000);
   const when = days <= 0 ? 'later today' : days === 1 ? 'tomorrow'
-    : days < 7 ? `on ${new Date(from).toLocaleDateString(undefined, { weekday: 'long' })}`
-      : `on ${new Date(from).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`;
+    : days < 7 ? `on ${new Date(from).toLocaleDateString(dateLocale('en'), { weekday: 'long' })}`
+      : `on ${new Date(from).toLocaleDateString(dateLocale('en'), { weekday: 'long', month: 'short', day: 'numeric' })}`;
   return { n, days, text: `${n} word${n === 1 ? '' : 's'} ${when}` };
 }
 

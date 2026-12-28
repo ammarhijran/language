@@ -6,16 +6,22 @@ file is about how to work on it without repeating mistakes already made.
 ## What it is
 
 Verbuzo (called Lisan, then Four Tongues, until 29 November 2026): a zero-dependency PWA (plain ES modules, no build
-step for development) wrapped with Capacitor for Android and iOS. Four language packs — Turkish, Ukrainian, Japanese, Arabic (MSA and
-Egyptian) — under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
+step for development) wrapped with Capacitor for Android and iOS. Five language packs (Turkish, Ukrainian, Japanese, Arabic in MSA and
+Egyptian, and a first, short English one) under `js/languages/<code>/`, built with `makePack()` in `js/languages/common.js`.
 
 ## Checks before every commit
 
 - `bash scripts/checks.sh` runs everything below side by side (about 5 minutes; start it in the
   background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
+  With names it runs only those: `bash scripts/checks.sh smoke-tr words`.
+- **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
+  "Browser checks": the same 31 parts on thirteen machines at once. Its last job, "Result", prints one line for each. The run is
+  never red, so read the result, not the colour. Delete the branch afterwards.
+- Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
+  later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
-- `npm run smoke` — every screen in all four languages (about a minute each). For layout changes
+- `npm run smoke`: every screen in all five courses (about a minute each). For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
 - `npm run words` — no word cut in two by the layout and no screen scrolling sideways, every
@@ -42,6 +48,21 @@ does not prove how a real phone voice sounds. Say so when reporting anything abo
 Emulating a touch phone (`isMobile`, `hasTouch`, 320 px, text size `xl`) has found layout bugs the
 desktop viewport missed. Use it for anything with wide content in narrow columns.
 
+What no browser check showed and one evening on an iPhone simulator and an Android emulator did (27 December 2026):
+
+- An iPhone enlarges the page when a field with letters under 16 px is tapped, until they have 16, and leaves it so
+  until the phone is turned: 9.5 percent for a sync code, 1.5 in My words (1.0.0, 402 points wide). A list does not do
+  it. `keepPageSize()` in `js/boot.js` stops it. Text is about an eighth larger on that phone than in Chromium, so
+  measure on the phone and not from the styles.
+- The question boxes (`confirm`) have the phone's own buttons in the phone's language, whatever the reader chose.
+- On Android "Save as file" opens the share sheet: whether a file can be kept depends on the apps in it.
+- Arrows, swipes and the order of buttons for an Arabic reader: wrong in three places that every check had passed,
+  because the checks opened the screen and not the view on top of it. `npm run direction` opens them now, and it
+  puts a sentence together to see the answer. `READING_AGAIN=10` opens the screens that pick at random many times.
+- A sentence round over the whole course asked a reader of Turkish to translate from English: the text was marked as
+  English, as it should be, so no check minded. `roundSentences()` in `js/sentences.js` leaves such sentences out.
+  Marking a text as English makes it right for a screen reader, not for a person: ask whether it belongs there.
+
 ## Builds
 
 Every push builds the test APK as an Actions artifact. Only pushes to `main` and manual Android runs publish the shared `android-test-build` release or qualify for Play signing. A release keeps the latest `Lisan-1.0.0-build<N>.apk`. N is the workflow run number, which also advances on branches.
@@ -59,6 +80,47 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   If one fails on new content, first decide whether the content or the allow-list is wrong.
 - Hand-picked word lists (for example `HARMONY_WORDS`) must stay on words that follow the rule;
   borrowed words such as *saat* are deliberately excluded.
+
+## Learner languages (the interface and the meanings in five languages)
+
+Since the five-course work a learner reads the app in English, Turkish, Ukrainian, Japanese or Arabic
+(`settings.from`, "I speak") and learns any of the other four (`settings.lang`). What that asks of a change:
+
+- **Every text on screen goes through a table.** New code writes `tx('English text {0}', value)` from
+  `js/moreLabels.js`; the English text is the key. A text in a table of data is marked `T('...')` and passed
+  through `tx()` where it is shown. A count uses `txn(n, 'one', 'many')`. An element inside a sentence goes
+  in with `fill(tx('... {0} ...'), element)`. Never glue a sentence from pieces or add an "s".
+- **Each text needs four translations** in `js/labels/{tr,uk,ja,ar}.js` (only the learner's file is
+  loaded). `tests/translations.test.js` fails until they are there; `node scripts/label-keys.mjs` lists what
+  is missing. The tables of the first draft (`labels.js`, `shelfLabels.js`, `readingLabels.js`, tables inside
+  views) still serve their screens; `tx()` looks there too, so a text has one translation everywhere.
+- **A text that names a button** puts the button's name in quotes: “Add several at once”. `tests/more-labels.test.js`
+  looks the name up and compares it in all five languages (until December 2026 a message sent people to “Paste a
+  list”, which no button was called). A word in quotes that is no button goes into the test's short list.
+- **One English word, two meanings:** say which after " ## " (`'moon ## the kind of Arabic letter'`).
+  English shows the part before it.
+- **Meanings of course words** are in `js/languages/meanings/<from>.js`, keyed by the English sense, so
+  every course word with that gloss shares one translation. Where that is wrong (a noun here, a cry there;
+  polite in one course, casual in another) `forWord` in the same file sets the meaning for one course word.
+- **Decided style:** digits 0 to 9 on Arabic screens (`dateLocale()`, never `'ar'` or `'ar-EG'` as the
+  locale of a number or a date); Ukrainian says ти; an arrow between two Arabic names is `←`; small letters
+  with `lower()`, not `toLowerCase()` (Turkish has two letters i).
+- **Still English, and saying so:** grammar lessons, the texts of Read & Listen, notes on sounds, letters
+  and usage, the reason for an Arabic word's stress, the note on a missing Egyptian voice, and the paths through the
+  phone's Settings to add a voice (`englishForNow()` draws the line). Only marked, without a line of its own because the
+  line would be longer: the hint for one letter on a word's page, in the letter quiz and in the "How is this read?"
+  exercise. On the alphabet screen the line stands at the top.
+- **Direction:** an Arabic reader has every screen from right to left (`speakerAttrs`), and the course's text keeps
+  its own direction there: give it `lang` (the styles do the rest) or `dir: lang.dir`, give a part that is still in
+  English `IN_ENGLISH`, write a count with `countOf()`, and use `start` / `end` in styles, not `left` / `right`.
+  `npm run direction` fails on one line that runs the wrong way, both ways round. Until 27 December 2026 nothing
+  looked: "Hoş geldiniz, kaç kişisiniz?" stood on an Arabic screen with its halves swapped, 219 lines in one course.
+  The same walk fails on Latin words that claim to be in the reader's language (Arabic, Ukrainian, Japanese):
+  `label-keys.mjs` only knows the texts that go through `tx()`, so a text shown without it was found by reading.
+  Give a name or a transliteration `translate: 'no'`. Turkish has Latin letters too: the walk cannot see it there.
+- **Checks:** `npm run words -- en:uk` reads a course as a speaker of another language and finds cut words;
+  `node scripts/language-pairs.cjs` walks the 20 directions. The translations are AI work read by a second
+  AI reader per language. No native speaker has reviewed them, and the store text says so.
 
 ## Where state lives
 
@@ -318,7 +380,7 @@ Every push builds the test APK as an Actions artifact. Only pushes to `main` and
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.0.0 now). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.0 since the five courses; 1.0.0 is what the stores have). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).

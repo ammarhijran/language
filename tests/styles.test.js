@@ -464,7 +464,38 @@ test('the top bar never pushes Search off a narrow screen: a long language name 
   assert.match(prop('.topbar .brand', 'flex') || '', /^none$/);
 });
 
-test('language cards widen with the text size, so a long name stays inside its card', () => {
+test('language cards follow the text size, so a long name stays inside its card', () => {
   // A fixed 160px let "Ukrainian" and "Українська" run past the card's edge at 362 to 437px.
-  assert.match(prop('.lang-grid', 'grid-template-columns') || '', /auto-fill, minmax\(min\([\d.]+rem, 100%\), 1fr\)/);
+  // The picker of the five courses is a size container: its two columns become one under a width
+  // counted in rem, which grows with the text size. The name has the card's whole width (the flag sits above it).
+  assert.equal(prop('.language-picker', 'container-type'), 'inline-size');
+  assert.match(src, /@container \(max-width: [\d.]+rem\) \{\s*\.lang-grid \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\}/);
+  assert.equal(prop('.lang-names', 'grid-column'), '1 / -1');
+});
+
+test('a row on Home with a long heading wraps instead of pushing its arrow off the screen', () => {
+  // "Travelling soon?" is "Yakında yolculuk mu var?" in Turkish: at 320px with extra large text the row was
+  // 25px wider than the screen (npm run words -- en found it once the interface was translated).
+  assert.equal(prop('.up-next', 'flex-wrap'), 'wrap');
+  assert.equal(prop('.up-next .kicker', 'flex'), '0 1 auto');
+  assert.match(prop('.up-next-name', 'flex') || '', /^1 1 \d+rem$/);
+});
+
+test('the label above the next topic stays in one line', () => {
+  // On the iPhone 始める (Start) stood in two lines, 始め and る: Safari gives a centred floating label only half
+  // the width of a topic with a short name. Turkish has two words there (Devam et), which broke apart as well.
+  assert.equal(prop('.path-bubble', 'white-space'), 'nowrap');
+});
+
+test('a long word of the learner’s language is not cut on Practice or in a link card', () => {
+  // "Тренування слуху" was cut in the row of four Speak tiles at 375 and 390px: practice.js marks a row
+  // whose names hold a word of ten letters or more, and that row goes two by two on a phone.
+  assert.ok(SHEETS.nav.includes('@media (max-width: 520px) { .shortcuts.speak-links.long-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'));
+  const practice = readFileSync(new URL('../js/views/practice.js', import.meta.url), 'utf8');
+  assert.ok(practice.includes('longestWord = Math.max(longestWord, ...name.split('), 'the row measures its names');
+  assert.ok(practice.includes("speak-links${longestWord > 9 ? ' long-words' : ''}"), 'and marks itself');
+  // Once a screen says which language it is in, automatic hyphens split words that fit on the next
+  // line ("влас-ним" in the own-text card at 320px, "ми-ття" in an ear training pair).
+  assert.equal(prop('.quick-link b', 'hyphens'), null);
+  assert.equal(prop('.pair-btn small', 'hyphens'), null);
 });

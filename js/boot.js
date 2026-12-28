@@ -1,10 +1,22 @@
+import { tx } from './moreLabels.js';
 // Start-up helpers: hand over from the loading screen in index.html, then
 // (website only) the service worker with its "Update ready" prompt, a request
 // for persistent storage, and a warning when progress can't be saved.
-import { h, icon } from './ui.js';
+import { h, icon, platform } from './ui.js';
 import { isNative } from './native.js';
 
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1500));
+
+/**
+ * An iPhone enlarges the page when a field with letters under 16 px is tapped, until they have 16, and
+ * leaves it so until the phone is turned: by 9.5 percent for a sync code, by 1.5 for a word of one's own
+ * (measured in 1.0.0 on 402 points). The right edge of every page was then off the screen. A largest scale
+ * of 1 stops that. On the website two fingers still enlarge the page: Safari does not keep them to the
+ * limit. Android does, and enlarges nothing by itself, so its page is left alone.
+ */
+export function keepPageSize(meta, system = platform()) {
+  if (system === 'ios' && meta && !/maximum-scale/.test(meta.content)) meta.content += ', maximum-scale=1';
+}
 
 // ---------- The start screen ----------
 // The loading screen in index.html is also the start screen ("intro"): the
@@ -47,7 +59,7 @@ function leaveIntro(el) {
 /** Keep onboarding from overwriting a profile while the native store is unavailable. */
 export async function retryStorage() {
   bootEl.className = 'boot failed';
-  document.getElementById('boot-text').textContent = 'Verbuzo couldn’t check your saved progress. Check storage access and try again.';
+  document.getElementById('boot-text').textContent = tx('Verbuzo couldn’t check your saved progress. Check storage access and try again.');
   document.getElementById('boot-actions').hidden = false;
   const retry = document.getElementById('boot-retry');
   const reload = retry.onclick;
@@ -84,7 +96,7 @@ function watchStorage(ctx) {
   const tell = () => {
     if (told || !ctx.store.storageProblem()) return;
     told = true;
-    ctx.toast('Progress can’t be saved on this device - see Settings.');
+    ctx.toast(tx('Progress can’t be saved on this device - see Settings.'));
   };
   window.addEventListener('lisan:storage', tell);
   // Blocked storage is known from the start; say so once the first screen is up.
@@ -136,8 +148,8 @@ function updatePrompt(reg) {
     else location.reload();
   };
   const bar = h('div', { class: 'update-prompt', role: 'status' },
-    h('span', null, 'Update ready'),
-    h('button', { type: 'button', class: 'btn small primary', onclick: reload }, 'Reload'),
-    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Later (updates at the next launch)', onclick: () => bar.remove() }, icon('x', 18)));
+    h('span', null, tx('Update ready')),
+    h('button', { type: 'button', class: 'btn small primary', onclick: reload }, tx('Reload')),
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': tx('Later (updates at the next launch)'), onclick: () => bar.remove() }, icon('x', 18)));
   document.body.append(bar);
 }

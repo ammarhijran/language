@@ -1,4 +1,6 @@
-import { loadLanguage } from './languages/index.js';
+import { tx, courseName, loadMoreLabels } from './moreLabels.js';
+import { label as uiText, speakerAttrs, useLabels } from './labels.js';
+import { loadCourse, loadLanguage } from './languages/index.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { h, icon, toast, set, applyLooks, topDialog, isComposingKey } from './ui.js';
@@ -7,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, hasPlugin, plugin } from './native.js';
-import { bootDone, retryStorage } from './boot.js';
+import { bootDone, keepPageSize, retryStorage } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -31,7 +33,7 @@ import { initCelebrations } from './celebrate.js';
 import known from './views/known.js';
 import myWords from './views/mywords.js';
 import helpView from './views/help.js';
-import language from './views/language.js';
+import language, { languageLabels } from './views/language.js';
 import topic from './views/topic.js';
 import phrases from './views/phrases.js';
 import search from './views/search.js';
@@ -55,7 +57,11 @@ void clearOldExports();
 
 // Only the language being learned is loaded (the others' names and counts are in languages/meta.js).
 startupPhase('course');
-const lang = await loadLanguage(store.getSettings().lang);
+const lang = await loadCourse(store.getSettings().lang, store.getSettings().from);
+useLabels(lang.from);
+await loadMoreLabels(lang.from);
+// The toast is part of index.html: it speaks the learner's language like every screen does.
+Object.assign(document.getElementById('toast') || {}, speakerAttrs(lang.from));
 startupPhase('render');
 // The learner's own words join the pack as one more topic ("My words").
 // The learner's own words, and their own spellings for the voice.
@@ -76,6 +82,7 @@ function applyDisplaySettings() {
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's
 }
 applyDisplaySettings();
+keepPageSize(document.querySelector('meta[name="viewport"]'));
 
 const ROUTES = {
   '': home,
@@ -170,6 +177,11 @@ const ctx = {
   /** The screen the learner came from, for back links: { href, title }, or null. */
   previous() {
     const p = stack[here - 1];
+    // Sync can be opened from setup, before there is a Me screen to return to.
+    if (p?.lang === lang.code && (p.path === 'welcome' || p.path === 'welcome/language')
+        && currentPath() === 'sync' && !store.getSettings().onboarded) {
+      return { href: `#/${p.path}`, title: languageLabels(lang.from).welcome };
+    }
     if (!p || p.lang !== lang.code || p.session || p.path === currentPath()) return null;
     return { href: `#/${p.path}`, title: p.title };
   },
@@ -181,25 +193,29 @@ const ctx = {
 };
 
 function shell() {
-  const tabbar = h('nav', { class: 'tabbar', 'aria-label': 'Main' },
+  // Both bars read the way the screen reads: Home is the first tab from the right in Arabic, and on a wide
+  // window the rail stands on the side where the screen leaves room for it.
+  const { dir } = speakerAttrs(lang.from);
+  const tabbar = h('nav', { class: 'tabbar', dir, 'aria-label': tx('Main') },
     TABS.map((t) => h('a', { href: `#/${t.id}`, dataset: { tab: t.id } },
-      glyph(t.icon, 22), h('span', null, t.label),
+      glyph(t.icon, 22), h('span', { lang: lang.from, dir: 'auto' }, uiText(t.label)),
       t.badge ? h('i', { class: 'tab-badge', hidden: true }) : null,
-      t.dot ? h('i', { class: 'tab-dot', hidden: true, title: 'New badges' }) : null)));
+      t.dot ? h('i', { class: 'tab-dot', hidden: true, title: tx('New badges') }) : null)));
 
   document.body.prepend(
     h('a', {
       href: '#/', class: 'skip-link',
       onclick: (e) => { e.preventDefault(); document.getElementById('view').focus(); },
-    }, 'Skip to content'),
-    h('header', { class: 'topbar' },
-      h('a', { href: '#/', class: 'brand', 'aria-label': 'Verbuzo home' },
+    }, tx('Skip to content')),
+    h('header', { class: 'topbar', dir },
+      h('a', { href: '#/', class: 'brand', 'aria-label': tx('Verbuzo home') },
         h('img', { src: 'icons/icon.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'brand-name' }, 'Verbuzo')),
-      h('a', { class: 'lang-pill', href: '#/language', title: `Learning ${lang.name} - change language` }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
-      h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': 'Search words, phrases and lessons' }, icon('search')),
-      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': 'Settings',
+      h('a', { class: 'lang-pill', href: '#/language', title: tx('Learning {0} - change language', courseName(lang)) }, h('span', { 'aria-hidden': 'true' }, lang.flag), ' ', h('span', { lang: lang.code }, lang.nativeName)),
+      h('a', { href: '#/search', class: 'icon-btn top-search', 'aria-label': tx('Search words, phrases and lessons') }, icon('search')),
+      h('a', { href: '#/settings', class: 'icon-btn top-settings', 'aria-label': uiText('Settings'),
         onclick: () => flushSearch?.() }, icon('settings'))),
-    h('main', { id: 'view', tabindex: '-1' }),
+    // Every screen is drawn in here, so every screen has the learner's language and direction.
+    h('main', { id: 'view', tabindex: '-1', ...speakerAttrs(lang.from) }),
     // Tells screen readers which screen they're on when no heading is read out.
     h('p', { id: 'announcer', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: VISUALLY_HIDDEN }),
     tabbar,
@@ -333,18 +349,18 @@ function track(name, params, title, tab) {
 
 function titleOf(name, params) {
   switch (name) {
-    case '': return 'Home';
+    case '': return tx('Home');
     case 'learn': {
       const cat = params[0] !== 'g' && lang.categories.find((c) => c.id === params[0]);
-      return cat ? `Lesson: ${cat.name}` : 'Learn';
+      return cat ? tx('Lesson: {0}', cat.name) : tx('Learn');
     }
-    case 'topic': return lang.categories.find((c) => c.id === params[0])?.name || 'Topic';
-    case 'word': return lang.byId(params[0])?.tr || 'Word';
-    case 'journey': return ctx.settings.gameOn ? 'Journey' : 'Goals';
-    case 'grammar': return params[0] ? (lang.grammar || []).find((l) => l.id === params[0])?.title || 'Grammar' : 'Grammar';
+    case 'topic': return lang.categories.find((c) => c.id === params[0])?.name || tx('Topic');
+    case 'word': return lang.byId(params[0])?.tr || tx('Word');
+    case 'journey': return ctx.settings.gameOn ? tx('Journey') : tx('Goals');
+    case 'grammar': return params[0] ? (lang.grammar || []).find((l) => l.id === params[0])?.title || tx('Grammar') : tx('Grammar');
     default: return {
-      review: 'Review', practice: 'Practice', speak: 'Speak', progress: 'Progress', settings: 'Settings', welcome: 'Welcome',
-      known: 'Already learned', mywords: 'My words', help: 'Tips', language: 'Languages', sync: 'Sync', read: 'Read & Listen', phrases: 'Phrasebook', search: 'Search', me: 'Me', numbers: 'Numbers', placement: 'Placement check',
+      review: tx('Review'), practice: tx('Practice'), speak: tx('Speak'), progress: tx('Progress'), settings: tx('Settings'), welcome: tx('Welcome'),
+      known: tx('Already learned'), mywords: tx('My words'), help: tx('Tips'), language: tx('Languages'), sync: tx('Sync'), read: tx('Read & Listen'), phrases: tx('Phrasebook'), search: tx('Search'), me: tx('Me'), numbers: tx('Numbers'), placement: tx('Placement check'),
     }[name];
   }
 }
@@ -362,8 +378,9 @@ function leaveSettings() {
 function openSettings(params) {
   enter();
   const tab = document.querySelector('.tabbar a.active')?.dataset.tab ?? null;
-  track('settings', params, 'Settings', tab);
-  showPanel({ title: 'Settings', build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
+  const title = uiText('Settings');
+  track('settings', params, title, tab);
+  showPanel({ title, build: () => settingsView(ctx, params[0] || ''), onClose: leaveSettings });
   const settingsBtn = document.querySelector('.top-settings');
   if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
 }
@@ -408,8 +425,8 @@ function render() {
   } catch (err) {
     console.error(err);
     el = h('div', { class: 'view' }, h('div', { class: 'summary' },
-      h('h2', null, 'Something went wrong'), h('p', { class: 'muted' }, String(err.message || err)),
-      h('a', { class: 'btn primary', href: '#/' }, 'Back home')));
+      h('h2', null, tx('Something went wrong')), h('p', { class: 'muted' }, String(err.message || err)),
+      h('a', { class: 'btn primary', href: '#/' }, tx('Back home'))));
   }
   // A screen that is new (not the same one drawn again) comes in with a short
   // animation (css/styles.css "Motion"); a rerender stays still.
@@ -434,11 +451,11 @@ function render() {
   if (badge) {
     badge.hidden = due === 0;
     badge.textContent = due > 99 ? '99+' : String(due);
-    badge.title = `${due} to review`;
+    badge.title = tx('{0} to review', due);
   }
   const title = titleOf(name, params);
   track(name, params, title || 'Verbuzo', tab);
-  document.title = title ? `${title} · Verbuzo ${lang.name}` : `Verbuzo · ${lang.name}`;
+  document.title = title ? `${title} · Verbuzo ${courseName(lang)}` : `Verbuzo · ${courseName(lang)}`;
   window.scrollTo(0, keepScroll ?? 0);
   // On first load the browser (or screen reader) starts at the top by itself.
   if (lastView !== null) focusView(main, { restoreKey, title: title || 'Verbuzo' });
@@ -479,6 +496,10 @@ function onBack({ canGoBack }) {
   // Welcome steps 2-4: back means the previous step, not leaving the app.
   const step = name === 'welcome' && !dialog ? WELCOME_STEPS.indexOf(params[0]) : -1;
   if (step > 0) { location.replace(`#/welcome${step > 1 ? `/${WELCOME_STEPS[step - 1]}` : ''}`); return; }
+  if (name === 'sync' && !dialog && !canGoBack && !store.getSettings().onboarded) {
+    location.replace('#/welcome');
+    return;
+  }
   const action = backAction({ dialogOpen: !!dialog, atRoot: name === '' || name === 'welcome', canGoBack });
   const leave = () => { if (action === 'back') history.back(); else location.hash = '#/'; };
   if (action === 'close-dialog') dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -504,7 +525,7 @@ function planReminders() {
   const cards = Object.values(store.getCards(lang.code));
   return syncReminders({
     settings: store.getSettings(),
-    langName: lang.name,
+    langName: courseName(lang),
     dueAt: (t) => cards.filter((c) => c.due <= t).length,
     streak: store.streak(lang.code),
     goalMetToday: store.getDay(lang.code).goalMet,

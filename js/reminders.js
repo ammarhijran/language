@@ -1,3 +1,4 @@
+import { tx, txn } from './moreLabels.js';
 // Daily study reminders (Android / iOS apps).
 //
 // Reminders are local notifications scheduled on the device by the
@@ -28,17 +29,17 @@ export function parseTime(text) {
 
 // Messages for days with nothing due: rotated by date, so they vary but stay predictable.
 const NUDGES = [
-  (name) => `A few minutes of ${name} today keeps it fresh.`,
-  (name) => `Ready for today's ${name}? One short lesson is enough.`,
-  (name) => `Your ${name} is waiting - learn five new words.`,
-  (name) => `Little and often wins. Time for some ${name}?`,
+  (name) => tx('A few minutes of {0} today keeps it fresh.', name),
+  (name) => tx('Ready for today\'s {0}? One short lesson is enough.', name),
+  (name) => tx('Your {0} is waiting - learn five new words.', name),
+  (name) => tx('Little and often wins. Time for some {0}?', name),
 ];
 
 /** The reminder text for one day. `due` = words due for review by then. */
 export function messageFor({ langName, due, streak, dayIndex }) {
-  const title = streak >= 2 && dayIndex === 0 ? `Keep your ${streak}-day streak going` : `Time for ${langName}`;
+  const title = streak >= 2 && dayIndex === 0 ? tx('Keep your {0}-day streak going', streak) : tx('Time for {0}', langName);
   if (due > 0) {
-    return { title, body: `${due} ${langName} word${due === 1 ? ' is' : 's are'} ready for review.` };
+    return { title, body: txn(due, '{0} {1} word is ready for review.', '{0} {1} words are ready for review.', langName) };
   }
   return { title, body: NUDGES[dayIndex % NUDGES.length](langName) };
 }

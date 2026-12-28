@@ -1,3 +1,6 @@
+import { tx, txn, lower, dateLocale } from '../moreLabels.js';
+import { label as uiText, percent } from '../labels.js';
+import { shelfLabels } from '../shelfLabels.js';
 import { h, icon, shuffle } from '../ui.js';
 import { runSession } from '../session.js';
 import { newCard, review as schedule, missedToday, AGAIN, startOfDay } from '../srs.js';
@@ -22,7 +25,7 @@ export default function review(ctx, mode) {
   const firstTry = new Map();
 
   return h('div', { class: 'view' }, runSession(ctx, {
-    label: `${ahead ? 'Review ahead' : 'Review'}${only === 'all' ? '' : ` · ${STUDY_MODES.find((m) => m.id === only).name.toLowerCase()}`}`,
+    label: `${ahead ? tx('Review ahead') : tx('Review')}${only === 'all' ? '' : ` · ${lower(tx(STUDY_MODES.find((m) => m.id === only).name))}`}`,
     items,
     onResult(item, r) {
       if (r.skipped) return { ...item, type: 'flashcard' };
@@ -49,19 +52,31 @@ export default function review(ctx, mode) {
       const comingUp = Object.values(store.getCards(lang.code)).filter((c) => c.due < tomorrow).length;
       return h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === n ? '🏆' : '💪'),
-        h('h2', null, 'Review complete'),
-        h('p', { class: 'big-number' }, `${n ? Math.round((right / n) * 100) : 0}%`),
-        h('p', { class: 'muted' }, `${right} of ${n} right on the first try. ${comingUp} word${comingUp === 1 ? '' : 's'} due by tomorrow.`),
+        h('h2', null, tx('Review complete')),
+        h('p', { class: 'big-number' }, percent(n ? Math.round((right / n) * 100) : 0)),
+        h('p', { class: 'muted' }, tx('{0} of {1} right on the first try.', right, n), ' ', txn(comingUp, '{0} word due by tomorrow.', '{0} words due by tomorrow.')),
         h('div', { class: 'actions stack' },
           dueWords(ctx).length
-            ? h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Keep reviewing', icon('arrow', 18))
-            : h('a', { class: 'btn primary wide', href: nextCategory(ctx) ? `#/learn/${nextCategory(ctx).id}` : '#/practice' }, 'Learn something new'),
-          h('a', { class: 'btn wide', href: '#/speak/drill' }, icon('mic', 18), 'Speaking drill'),
-          h('a', { class: 'btn ghost wide', href: '#/' }, 'Back home')),
+            ? h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Keep reviewing'), icon('arrow', 18))
+            : h('a', { class: 'btn primary wide', href: nextCategory(ctx) ? `#/learn/${nextCategory(ctx).id}` : '#/practice' }, tx('Learn something new')),
+          h('a', { class: 'btn wide', href: '#/speak/drill' }, icon('mic', 18), tx('Speaking drill')),
+          h('a', { class: 'btn ghost wide', href: '#/' }, uiText('Back home'))),
         missedChips(ctx, [...firstTry].filter(([, ok]) => !ok).map(([id]) => lang.byId(id))),
       );
     },
   }));
+}
+
+/** "Next: 3 words tomorrow." English has its sentence; the other languages name the count and the day, as Practice does. */
+function nextLine(ctx, next) {
+  const from = ctx.lang.from;
+  if (!from || from === 'en') return tx('Next: {0}.', next.text);
+  const t = shelfLabels(from);
+  const day = new Date(startOfDay(Date.now(), next.days));
+  const when = next.days === 0 ? t('later today')
+    : next.days === 1 ? new Intl.RelativeTimeFormat(dateLocale(from), { numeric: 'auto' }).format(1, 'day')
+      : day.toLocaleDateString(dateLocale(from), next.days < 7 ? { weekday: 'long' } : { weekday: 'long', month: 'short', day: 'numeric' });
+  return `${t('Next: {n} · {when}', { n: next.n, when })}.`;
 }
 
 function empty(ctx) {
@@ -72,16 +87,16 @@ function empty(ctx) {
   return h('div', { class: 'view' },
     h('div', { class: 'summary' },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, learned ? '✅' : '🌱'),
-      h('h2', null, learned ? 'Nothing to review right now' : 'No words to review yet'),
+      h('h2', null, learned ? tx('Nothing to review right now') : tx('No words to review yet')),
       h('p', { class: 'muted' }, learned
-        ? `Words come back just before you’re likely to forget them. ${upcoming ? `Next: ${upcoming.text}. ` : ''}Until then, keep going:`
-        : 'Learn a few words first and they’ll show up here for spaced-repetition review.'),
+        ? [tx('Words come back just before you’re likely to forget them.'), ' ', upcoming ? `${nextLine(ctx, upcoming)} ` : '', tx('Until then, keep going:')]
+        : tx('Learn a few words first and they’ll show up here for spaced-repetition review.')),
       h('div', { class: 'actions stack' },
-        next ? h('a', { class: 'btn primary wide', href: `#/learn/${next.id}` }, `Learn: ${next.emoji} ${next.name}`) : null,
+        next ? h('a', { class: 'btn primary wide', href: `#/learn/${next.id}` }, tx('Learn: {0} {1}', next.emoji, next.name)) : null,
         // A day without time coming up? Tomorrow's words can be done today.
-        soon ? h('a', { class: `btn wide${next ? '' : ' primary'}`, id: 'review-ahead', href: '#/review/ahead' }, `Review ahead: ${soon} word${soon === 1 ? '' : 's'} due by tomorrow`) : null,
-        learned ? h('a', { class: 'btn wide', href: '#/practice' }, 'Practise anyway') : null,
-        h('a', { class: 'btn ghost wide', href: '#/speak' }, icon('mic', 18), 'Speak')),
+        soon ? h('a', { class: `btn wide${next ? '' : ' primary'}`, id: 'review-ahead', href: '#/review/ahead' }, txn(soon, 'Review ahead: {0} word due by tomorrow', 'Review ahead: {0} words due by tomorrow')) : null,
+        learned ? h('a', { class: 'btn wide', href: '#/practice' }, tx('Practise anyway')) : null,
+        h('a', { class: 'btn ghost wide', href: '#/speak' }, icon('mic', 18), tx('Speak'))),
     ),
   );
 }

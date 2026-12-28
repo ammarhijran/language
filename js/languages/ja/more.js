@@ -815,7 +815,7 @@ export const vocab = [
     "cat": "daily",
     "kana": "はみがき",
     "ex": [
-      "寝る前に歯を磨きます。",
+      "寝る前に歯磨きをします。",
       "I brush my teeth before bed."
     ],
     "note": "歯磨きをする or 歯を磨く = to brush your teeth. 歯磨き粉 (はみがきこ) = toothpaste.",
@@ -3379,8 +3379,8 @@ export const vocab = [
     "cat": "everyday",
     "kana": "いい よ",
     "ex": [
-      "「手伝おうか？」「いいよ、大丈夫。」",
-      "“Shall I help?” “No, it's fine.”"
+      "「これ、借りてもいい？」「いいよ。」",
+      "“Can I borrow this?” “Sure.”"
     ],
     "note": "Careful: いいよ can mean 'Sure!' or 'No thanks, I'm good' - tone and context decide.",
     "reg": "casual",

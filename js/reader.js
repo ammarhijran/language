@@ -1,3 +1,5 @@
+import { tx, T } from './moreLabels.js';
+import { readingLabel as tr } from './readingLabels.js';
 // Read & Listen helpers: loading texts on demand, glossary matching, the
 // line-by-line player, shadowing fades, recording / scoring a line, and the
 // entry card on Learn. The screens live in js/views/read.js; everything here
@@ -11,7 +13,9 @@ export const LEVELS = ['A1', 'A2', 'B1'];
 export const KINDS = {
   dialogue: { emoji: '💬', label: 'Dialogues', one: 'Dialogue' },
   story: { emoji: '📖', label: 'Stories', one: 'Story' },
-  everyday: { emoji: '🧾', label: 'Everyday', one: 'Everyday text' },
+  // "Everyday" is also the badge of an everyday way to say something: the chip for this kind of text
+  // has a text of its own, so that a language can say "everyday texts" here and "everyday speech" there.
+  everyday: { emoji: '🧾', label: 'Everyday', chip: T('Everyday ## a kind of text in Read & Listen'), one: 'Everyday text' },
   speech: { emoji: '🎤', label: 'Speeches', one: 'Speech' },
   twister: { emoji: '👅', label: 'Tongue twisters', one: 'Tongue twisters' },
   saying: { emoji: '🪶', label: 'Proverbs', one: 'Proverbs' },
@@ -61,20 +65,20 @@ export function loadTexts(code) {
 /** The "Read & Listen" card on the Learn screen; the text count fills in once loaded. */
 export function readLink(ctx) {
   const { lang } = ctx;
-  const small = h('small', null, 'Dialogues, stories, speeches and proverbs');
+  const small = h('small', null, tr('Dialogues, stories, speeches and proverbs'));
   const fill = (texts) => {
     ctx.game.registerTexts?.(lang.code, texts.map((t) => t.id));
     const done = texts.filter((t) => ctx.game.textBest(lang.code, t.id) != null).length;
     small.textContent = texts.length
-      ? `${texts.length} texts · dialogues, stories, speeches, proverbs${done ? ` · ${done} done` : ''}`
-      : 'Coming soon: dialogues, stories and speeches';
+      ? tr('{0} texts · dialogues, stories, speeches, proverbs', texts.length) + (done ? ' · ' + tr('{0} done', done) : '')
+      : tr('Coming soon: dialogues, stories and speeches');
   };
   const cached = cachedTexts(lang.code);
   if (cached) fill(cached);
   else loadTexts(lang.code).then(fill, () => {});
   return h('a', { class: 'quick-link read-link', href: '#/read' },
     h('span', { class: 'read-link-icon', 'aria-hidden': 'true' }, '🎧'),
-    h('span', null, h('b', null, 'Read & Listen'), small),
+    h('span', null, h('b', null, tr('Read & Listen')), small),
     icon('arrow'));
 }
 
@@ -348,7 +352,7 @@ export function autoGlossary(lang, lines, max = 60) {
     const [word] = list;
     const meanings = [...new Set(list.map((w) => w.en))];
     items.set(k, {
-      tr: written, en: meanings.join(' · or: '), exact: true,
+      tr: written, en: meanings.join(` · ${tx('or:')} `), exact: true,
       ...(meanings.length === 1 ? { wordId: word.id } : {}),
       ...(list.length === 1 && word.kana ? { kana: word.kana } : {}),
       ...(list.length === 1 && word.tl ? { tl: word.tl } : {}),
@@ -587,7 +591,7 @@ export function ownText(rec) {
   return {
     id: rec.id, kind: 'speech', level: null, own: true,
     title: rec.title || (first.length > 40 ? `${[...first].slice(0, 40).join('')}…` : first) || 'My text',
-    titleNative: '', summary: 'Your own text.', lines, glossary: [], questions: [],
+    titleNative: '', summary: tx('Your own text.'), lines, glossary: [], questions: [],
   };
 }
 

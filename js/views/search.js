@@ -1,15 +1,31 @@
+import { tx, txn, courseName } from '../moreLabels.js';
 // Search everything: words and phrases (in the script, a reading or
-// romanisation, or English, including each entry's other-register form),
+// romanisation, or the teaching language, including each entry's other-register form),
 // topics, grammar lessons and Read & Listen texts. Opened from the search
 // button in the top bar; recent searches are kept on this device.
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, growList, debounce, searchEvents } from '../ui.js';
 import { phraseRow, topicTile, devicePref, setDevicePref, backLink } from '../components.js';
 import { topicCounts } from '../stats.js';
 import { status } from '../srs.js';
 import { searchTips } from './help.js';
+import { remindersSupported } from '../reminders.js';
 import { loadTexts, cachedTexts } from '../reader.js';
 
 // ---------- Ranking (no DOM: tested in tests/nav.test.js) ----------
+
+const SCRIPTS = { ja: /[\u3040-\u30ff\u3400-\u9fff]/, ar: /[\u0600-\u06ff]/, uk: /[\u0400-\u04ff]/, latin: /[a-z\u00c0-\u024f]/i };
+const scriptOf = (code) => (Object.hasOwn(SCRIPTS, code) ? code : 'latin');
+/**
+ * Is a word nobody found one of the course's language, to be filled in as such? Only its letters can tell: they are
+ * the course's and not those of the language the learner speaks. A Ukrainian who learns English types either; Latin
+ * letters are the English word then, and Cyrillic ones what it means.
+ */
+export function isCourseWord(q, lang) {
+  const course = scriptOf(lang.code);
+  if (course === scriptOf(lang.from)) return false;
+  return SCRIPTS[course].test(q) && !(course === 'latin' && SCRIPTS[scriptOf(lang.from)].test(q));
+}
 
 const formsCache = new WeakMap(); // lang → Map(word id → { main, mainStarts, pair, pairStarts, en, pairEn })
 
@@ -70,6 +86,16 @@ function keysOf(lang, entry, withAnswers) {
   return { keys: [...keys], starts: [...starts] };
 }
 
+// Keyboard layouts often omit Arabic vowel marks, Ukrainian stress and
+// Turkish diacritics. Never strip Japanese voicing marks from the source.
+function meaningKey(text, from) {
+  const s = String(text || '').normalize('NFC');
+  if (from === 'ar') return s.replace(/[ً-ٰٟـ]/gu, '');
+  if (from === 'tr') return s.toLocaleLowerCase('tr').replaceAll('ı', 'i').normalize('NFD').replace(/\p{M}/gu, '');
+  if (from === 'uk') return s.toLowerCase().replaceAll('́', '').replace(/[’ʼ]/gu, "'");
+  return s.toLowerCase();
+}
+
 function formsOf(lang, w) {
   let map = formsCache.get(lang);
   if (!map) formsCache.set(lang, (map = new Map()));
@@ -83,8 +109,10 @@ function formsOf(lang, w) {
       mainStarts: main.starts,
       pair: other.keys,
       pairStarts: other.starts,
-      en: String(w.en || '').toLowerCase(),
-      pairEn: pair && pair.en !== w.en ? String(pair.en).toLowerCase() : '',
+      en: meaningKey(w.en, lang.from),
+      gloss: w.gloss?.toLowerCase(),
+      pairGloss: pair?.gloss?.toLowerCase(),
+      pairEn: pair && pair.en !== w.en ? meaningKey(pair.en, lang.from) : '',
     };
     map.set(w.id, f);
   }
@@ -139,15 +167,17 @@ export function scoreEntry(lang, w, query) {
   const q = String(query || '').trim();
   if (!q) return null;
   const qs = [...new Set(keysFor(lang, q))];
-  const lq = q.toLowerCase();
+  const lq = meaningKey(q, lang.from);
   const f = formsOf(lang, w);
   const scores = [
     qs.length ? formScore(f.main, f.mainStarts, qs) : null,
     englishScore(f.en, lq),
     qs.length && f.pair.length ? formScore(f.pair, f.pairStarts, qs) : null,
     englishScore(f.pairEn, lq),
+    englishScore(f.gloss, q.toLowerCase()),
+    englishScore(f.pairGloss, q.toLowerCase()),
   ];
-  const pairOff = [0, 0, 0.5, 0.5];
+  const pairOff = [0, 0, 0.5, 0.5, 0.25, 0.75];
   let best = null;
   scores.forEach((s, i) => { if (s != null && (best == null || s + pairOff[i] < best)) best = s + pairOff[i]; });
   return best;
@@ -273,10 +303,10 @@ export default function search(ctx, initial = '') {
   const results = h('div', { class: 'search-results' });
   // Screen readers hear how many results there are, not every row read out again on each key.
   const statusLine = h('p', { class: 'search-status', role: 'status' });
-  const tell = (q) => set(statusLine, !q ? '' : found ? `${found} result${found === 1 ? '' : 's'} for “${q}”` : `Nothing found for “${q}”`);
+  const tell = (q) => set(statusLine, !q ? '' : found ? txn(found, '{0} result for “{1}”', '{0} results for “{1}”', q) : tx('Nothing found for “{0}”', q));
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
-    placeholder: `Search ${lang.name} or English…`, 'aria-label': `Search ${lang.name} words, phrases, grammar and texts`,
+    placeholder: tx('Search {0} or {1}…', courseName(lang), lang.sourceName), 'aria-label': tx('Search {0} words, phrases, grammar and texts', courseName(lang)),
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
@@ -300,16 +330,20 @@ export default function search(ctx, initial = '') {
       recent.length
         ? h('section', { class: 'search-recent' },
           h('div', { class: 'title-row' },
-            h('h2', { class: 'section-title' }, 'Recent'),
-            h('button', { type: 'button', class: 'link-btn', onclick: () => { forgetSearches(lang.code); update(); } }, 'Clear')),
+            h('h2', { class: 'section-title' }, tx('Recent')),
+            h('button', { type: 'button', class: 'link-btn', onclick: () => { forgetSearches(lang.code); update(); } }, tx('Clear'))),
           h('div', { class: 'chip-row' }, recent.map((q) => h('button', {
             type: 'button', class: 'chip', onclick: () => { input.value = q; query = q; update(); },
-          }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code }, q)))))
+          }, icon('search', 14), h('b', { lang: /[a-z]/i.test(q) ? null : lang.code, dir: 'auto' }, q)))))
         : null,
-      h('p', { class: 'hint' }, `Type a word in ${lang.name} - in its own script, ${lang.code === 'ja' ? 'kana or rōmaji' : lang.code === 'ar' ? 'with or without vowel marks, or in transliteration' : lang.code === 'uk' ? 'or in Latin letters' : 'with or without its special letters'} - or in English.`),
+      // One whole sentence for each course, so a translation can put the three parts in its own order.
+      h('p', { class: 'hint' }, tx(lang.code === 'ja' ? 'Type a word in {0} - in its own script, kana or rōmaji - or in {1}.'
+        : lang.code === 'ar' ? 'Type a word in {0} - in its own script, with or without vowel marks, or in transliteration - or in {1}.'
+          : lang.code === 'uk' ? 'Type a word in {0} - in its own script, or in Latin letters - or in {1}.'
+            : 'Type a word in {0} - in its own script, with or without its special letters - or in {1}.', courseName(lang), lang.sourceName)),
       h('div', { class: 'button-row' },
-        h('a', { class: 'btn small', href: '#/phrases' }, 'Browse the phrasebook'),
-        h('a', { class: 'btn small', href: '#/learn' }, 'All topics')),
+        h('a', { class: 'btn small', href: '#/phrases' }, tx('Browse the phrasebook')),
+        h('a', { class: 'btn small', href: '#/learn' }, tx('All topics'))),
     ];
   }
 
@@ -322,7 +356,7 @@ export default function search(ctx, initial = '') {
     const entries = rankEntries(lang, q);
     const topics = searchTopics(lang, q);
     const lessons = searchGrammar(lang, q);
-    const appTips = searchTips(lang, q, { scope: Object.keys(store.getCards(lang.code)).length >= 40 ? '' : '/all' });
+    const appTips = searchTips(lang, q, { reminders: remindersSupported(), scope: Object.keys(store.getCards(lang.code)).length >= 40 ? '' : '/all' });
     const noted = searchNotes(lang, store.getNotes(lang.code), q, new Set(entries.map((e) => e.word.id)));
     const textBox = h('section', { class: 'search-group', hidden: true });
     found = entries.length + topics.length + lessons.length + noted.length + appTips.length;
@@ -333,44 +367,43 @@ export default function search(ctx, initial = '') {
     set(results,
       topics.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `Topics (${topics.length})`),
+          h('h2', { class: 'section-title' }, tx('Topics ({0})', topics.length)),
           h('div', { class: 'topic-grid' }, topics.map((c) => topicTile(ctx, c, counts.get(c.id)))))
         : null,
       h('section', { class: 'search-group' },
-        h('h2', { class: 'section-title' }, entries.length ? `Words & phrases (${entries.length})` : 'Words & phrases'),
-        entries.length ? list : h('p', { class: 'muted' }, `Nothing found for “${q}”. `,
-          // A word met elsewhere: it can be added and learned like the course's own. Typed in the
-          // language's script, it is filled in; typed in Latin letters it may be English, so it is not.
-          h('a', { id: 'search-add', href: lang.code !== 'tr' && /[^\u0000-\u024F]/.test(q) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, 'Add it to My words'))),
+        h('h2', { class: 'section-title' }, entries.length ? tx('Words & phrases ({0})', entries.length) : tx('Words & phrases')),
+        entries.length ? list : h('p', { class: 'muted' }, tx('Nothing found for “{0}”.', q), ' ',
+          // A word met elsewhere: it can be added and learned like the course's own.
+          h('a', { id: 'search-add', href: isCourseWord(q, lang) ? `#/mywords/new/${encodeURIComponent(q)}` : '#/mywords' }, tx('Add it to My words')))),
       // Words found by what the learner wrote about them.
       noted.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `In your notes (${noted.length})`),
+          h('h2', { class: 'section-title' }, tx('In your notes ({0})', noted.length)),
           h('ul', { class: 'link-list' }, noted.map(({ word, note }) => h('li', null, h('a', { href: `#/word/${encodeURIComponent(word.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📝'),
             h('span', { class: 'll-text' },
               h('b', null, h('span', { lang: lang.code }, word.tr), ` - ${word.en}`),
-              h('small', null, note)))))))
+              h('small', { dir: 'auto' }, note)))))))
         : null,
       lessons.length
         ? h('section', { class: 'search-group' },
-          h('h2', { class: 'section-title' }, `Grammar (${lessons.length})`),
+          h('h2', { class: 'section-title' }, tx('Grammar ({0})', lessons.length)),
           h('ul', { class: 'link-list' }, lessons.map((l) => h('li', null, h('a', { href: `#/grammar/${encodeURIComponent(l.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '📖'),
-            h('span', { class: 'll-text' }, h('b', null, l.title), h('small', null, l.summary)),
+            h('span', { class: 'll-text' }, h('b', IN_ENGLISH, l.title), h('small', IN_ENGLISH, l.summary)),
             h('span', { class: `badge level-${l.level}` }, l.level))))))
         : null,
       textBox,
       // What the app itself can do (Me → Tips).
       appTips.length
         ? h('section', { class: 'search-group help' },
-          h('h2', { class: 'section-title' }, `In the app (${appTips.length})`),
+          h('h2', { class: 'section-title' }, tx('In the app ({0})', appTips.length)),
           h('ul', { class: 'link-list' }, appTips.map((it) => h('li', null, h('a', { href: it.href },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, it.emoji),
             h('span', { class: 'll-text' }, h('b', null, it.name), h('small', null, it.text)))))))
         : null);
     if (entries.length) {
-      stopList = growList(list, entries, ({ word }) => phraseRow(ctx, word, { status: status(cards[word.id]) }), { first: 40, step: 80, label: 'Show more' });
+      stopList = growList(list, entries, ({ word }) => phraseRow(ctx, word, { status: status(cards[word.id]) }), { first: 40, step: 80, label: tx('Show more') });
     }
     // Read & Listen texts load on demand.
     const fillTexts = (texts) => {
@@ -382,20 +415,20 @@ export default function search(ctx, initial = '') {
       textBox.hidden = !hits.length && !lines.length;
       set(textBox,
         hits.length ? [
-          h('h2', { class: 'section-title' }, `Read & Listen (${hits.length})`),
+          h('h2', { class: 'section-title' }, tx('Read & Listen ({0})', hits.length)),
           h('ul', { class: 'link-list' }, hits.map((t) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(t.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '🎧'),
-            h('span', { class: 'll-text' }, h('b', null, t.title), t.titleNative ? h('small', { lang: lang.code }, t.titleNative) : null),
+            h('span', { class: 'll-text' }, h('b', IN_ENGLISH, t.title), t.titleNative ? h('small', { lang: lang.code }, t.titleNative) : null),
             h('span', { class: `badge level-${t.level}` }, t.level))))),
         ] : null,
         // Sentences inside the texts (a proverb, a line of a dialogue).
         lines.length ? [
-          h('h2', { class: 'section-title' }, `In the texts (${lines.length}${lines.length >= 8 ? '+' : ''})`),
+          h('h2', { class: 'section-title' }, tx('In the texts ({0})', `${lines.length}${lines.length >= 8 ? '+' : ''}`)),
           h('ul', { class: 'link-list' }, lines.map(({ text, line }) => h('li', null, h('a', { href: `#/read/${encodeURIComponent(text.id)}` },
             h('span', { class: 'll-icon', 'aria-hidden': 'true' }, '💬'),
             h('span', { class: 'll-text' },
-              h('b', { lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null }, line.tr),
-              h('small', null, `${line.en} · ${text.title}`)))))),
+              h('b', { lang: lang.code, dir: lang.dir }, line.tr),
+              h('small', IN_ENGLISH, `${line.en} · ${text.title}`)))))),
         ] : null);
     };
     const cached = cachedTexts(lang.code);
@@ -408,8 +441,8 @@ export default function search(ctx, initial = '') {
   setTimeout(() => { if (input.isConnected && !query) input.focus({ preventScroll: true }); }, 0);
 
   return h('div', { class: 'view search-view' },
-    backLink(ctx, '#/', 'Home'),
-    h('h1', null, 'Search'),
+    backLink(ctx, '#/', tx('Home')),
+    h('h1', null, tx('Search')),
     h('div', { class: 'search-bar' }, icon('search'), input),
     statusLine,
     results);

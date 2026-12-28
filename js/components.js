@@ -1,3 +1,6 @@
+import { tx, fill, courseName } from './moreLabels.js';
+import { readingLabel as tr } from './readingLabels.js';
+import { label as uiText, speakerAttrs, IN_ENGLISH, countOf, percent } from './labels.js';
 // Reusable UI pieces: audio buttons, pronunciation breakdown, speaking practice.
 import { h, icon, platform, set, ipaText, dialogKey } from './ui.js';
 import * as speech from './speech.js';
@@ -12,12 +15,12 @@ import { autoGlossary, markGlossary, playClip } from './reader.js';
 /** The text as shown, for labels. */
 const shownText = (target) => (typeof target === 'string' ? target : target?.tr ?? target?.text ?? '');
 
-export function playButton(ctx, target, { label = 'Listen', slow = false, cls = '' } = {}) {
+export function playButton(ctx, target, { label = tx('Listen'), slow = false, cls = '' } = {}) {
   return h('button', {
     type: 'button',
     class: `icon-btn play ${cls}`,
     'aria-label': `${label}: ${shownText(target)}`,
-    title: slow ? 'Play slowly' : 'Play',
+    title: slow ? tx('Play slowly') : tx('Play'),
     onclick: (e) => { e.stopPropagation(); ctx.say(target, { slow }); },
   }, icon(slow ? 'slow' : 'volume'));
 }
@@ -26,8 +29,8 @@ export function playButton(ctx, target, { label = 'Listen', slow = false, cls = 
 export function audioControls(ctx, target) {
   return h('div', null,
     h('div', { class: 'audio-controls' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => ctx.say(target) }, icon('volume'), 'Listen'),
-      h('button', { type: 'button', class: 'btn', onclick: () => ctx.say(target, { slow: true }) }, icon('slow'), 'Slowly'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => ctx.say(target) }, icon('volume'), uiText('Listen')),
+      h('button', { type: 'button', class: 'btn', onclick: () => ctx.say(target, { slow: true }) }, icon('slow'), uiText('Slowly')),
     ),
     voiceBanner(ctx, { lang: ctx.lang.speech(target).lang, style: { marginBottom: '1rem' } }),
   );
@@ -47,7 +50,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
       w.syllables.map((s, i) => h('button', {
         type: 'button',
         class: `syl${i === w.stressIndex ? ' stressed' : ''}`,
-        title: i === w.stressIndex ? 'Stressed syllable' : (speakable ? 'Tap to hear this part' : 'Tap to hear the word slowly'),
+        title: i === w.stressIndex ? tx('Stressed syllable') : (speakable ? tx('Tap to hear this part') : tx('Tap to hear the word slowly')),
         // A chip says what it sounds like (`say`: わ for a particle は, きっぷ
         // for っ), or, when chips aren't in a script a voice reads (Arabic
         // transliteration), the word it belongs to.
@@ -60,14 +63,14 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
   return h('div', { class: `pron${compact ? ' compact' : ''}` },
     syllableRow,
     h('dl', { class: 'pron-facts' },
-      h('div', null, h('dt', null, 'Say it like'), h('dd', { class: 'respell' }, a.respell)),
+      h('div', null, h('dt', null, uiText('Say it like')), h('dd', { class: 'respell' }, a.respell)),
       h('div', { class: 'wide' }, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
     ),
-    !compact ? h('p', { class: 'hint' }, lang.pronHint(a)) : null,
+    !compact ? h('p', { class: 'hint', dir: 'auto' }, tx(lang.pronHint(a))) : null,
     !compact ? regionVoiceNote(ctx, word) : null,
     !compact && notes.length
       ? h('ul', { class: 'letter-notes' }, notes.map((n) =>
-        h('li', null, h('b', { lang: lang.code }, n.letter), h('span', { class: 'ipa' }, `/${n.ipa}/`), ' ', n.hint)))
+        h('li', IN_ENGLISH, h('b', { lang: lang.code }, n.letter), h('span', { class: 'ipa' }, `/${n.ipa}/`), ' ', n.hint)))
       : null,
   );
 }
@@ -111,7 +114,10 @@ export function scriptLang(text) {
 function regionVoiceNote(ctx, word) {
   const sp = ctx.lang.speech(word);
   if (!sp.alt || !ctx.lang.altVoiceHint) return null;
-  const el = h('p', { class: 'hint', hidden: true }, ctx.lang.altVoiceHint);
+  const hint = h('p', { class: 'hint', ...IN_ENGLISH }, ctx.lang.altVoiceHint);
+  const note = englishForNow(ctx.lang, true);
+  const el = note ? h('div', null, hint, note) : hint;
+  el.hidden = true;
   const update = () => { el.hidden = !speech.voicesReady() || speech.hasRegionVoice(sp.lang) || speech.canSpeak(sp.alt.lang) === false; };
   update();
   ctx.onCleanup(speech.onVoicesChanged(update));
@@ -137,11 +143,11 @@ export function exampleBlock(ctx, word, { links = false } = {}) {
   // Kana · rōmaji (Japanese) or transliteration (Arabic) when the pack has one.
   const reading = ex.kana || ex.tl ? ctx.lang.reading(ex) : null;
   return h('div', { class: 'example' },
-    playButton(ctx, ex, { label: 'Play example' }),
+    playButton(ctx, ex, { label: uiText('Play example') }),
     h('div', { class: 'example-text' },
       h('p', { class: 'ex-tr', lang: ctx.lang.code }, links ? linkedSentence(ctx, ex.tr, word) : ex.tr),
       readingText(reading, 'reading small'),
-      h('p', { class: 'ex-en' }, ex.en)),
+      h('p', { class: 'ex-en', lang: ex.meaningLang || ctx.lang.from, dir: 'auto' }, ex.en)),
   );
 }
 
@@ -151,17 +157,17 @@ export function exampleBlock(ctx, word, { links = false } = {}) {
  * direction (an Arabic “!” stays at the end of its word).
  */
 export function praiseLine(lang, line) {
-  if (!Array.isArray(line)) return line;
+  if (!Array.isArray(line)) return tx(line);
   const [native, gloss] = line;
-  return [h('bdi', { lang: lang.code }, native), ' ', gloss];
+  return [h('bdi', { lang: lang.code }, native), ' ', tx(gloss)];
 }
 
 // The same bands as the speak exercise's ratings (exercises.js): GOOD from 85 %, HARD from 70 %.
 function feedbackFor(score, lang) {
   if (score >= 0.95) return { cls: 'good', title: lang.scoreTitles.excellent };
   if (score >= 0.85) return { cls: 'good', title: lang.scoreTitles.close };
-  if (score >= 0.7) return { cls: 'warn', title: 'Almost - focus on the highlighted letters.' };
-  return { cls: 'bad', title: 'Not quite yet. Listen once more and try again.' };
+  if (score >= 0.7) return { cls: 'warn', title: tx('Almost - focus on the highlighted letters.') };
+  return { cls: 'bad', title: tx('Not quite yet. Listen once more and try again.') };
 }
 
 /** Why a transcript scored as it did, when that isn't just letters: another word, a homophone, a negative. */
@@ -170,23 +176,23 @@ function heardNote(lang, scored) {
   if (scored.match === 'other' && scored.other) {
     // This entry's own other-register form (the casual or Egyptian way to say it).
     if (scored.pair && scored.other.id === scored.word?.id) {
-      return h('p', { class: 'hint heard-note' }, 'That’s ', q(scored.other.pair.tr), ', the other way to say it. This card practises ', q(scored.word.tr), '.');
+      return h('p', { class: 'hint heard-note' }, fill(tx('That’s {0}, the other way to say it. This card practises {1}.'), q(scored.other.pair.tr), q(scored.word.tr)));
     }
     const other = scored.pair ? { tr: scored.other.pair.tr, en: scored.other.pair.en || scored.other.en } : scored.other;
-    return h('p', { class: 'hint heard-note' }, 'That’s a different word: ', q(other.tr), ` - “${other.en}”.`);
+    return h('p', { class: 'hint heard-note' }, fill(tx('That’s a different word: {0} - “{1}”.'), q(other.tr), other.en));
   }
   // A word outside the course (Japanese: a kanji the target isn't written with).
-  if (scored.match === 'other') return h('p', { class: 'hint heard-note' }, 'That sounds like a different word. Listen once more and try again.');
+  if (scored.match === 'other') return h('p', { class: 'hint heard-note' }, tx('That sounds like a different word. Listen once more and try again.'));
   if (scored.match === 'sound') {
     // The reading of the form heard: an entry's other-register form (قَوِي ʾawi) has its own.
     const heardAs = scored.other && scored.pair ? scored.other.pair : scored.other;
     const reading = lang.reading(heardAs || {}) || lang.reading(scored.word || {});
-    return h('p', { class: 'hint heard-note' }, 'Same sound, written another way ✓', reading ? [' (', q(reading.split(' · ')[0]), ')'] : null);
+    return h('p', { class: 'hint heard-note' }, tx('Same sound, written another way ✓'), reading ? [' (', q(reading.split(' · ')[0]), ')'] : null);
   }
   if (scored.match === 'negation') {
     return h('p', { class: 'hint heard-note' }, lang.negative?.(scored.word?.tr || '')
-      ? 'Listen for the negative: this one says “not”.'
-      : 'That was the negative - this one says it without “not”.');
+      ? tx('Listen for the negative: this one says “not”.')
+      : tx('That was the negative - this one says it without “not”.'));
   }
   return null;
 }
@@ -218,19 +224,20 @@ export function sayLater(ctx, target, ms = 300) {
 /** A listening question needs a completed word before either a tap or a shortcut can answer it. */
 export function quizAudio(ctx, target, buttons, prompt, leave, delay = 0) {
   const question = prompt.textContent;
+  leave.classList.add('leave-question'); // on a line of its own under the sentence
   let attempt = 0, timer;
   let ready = false, answered = false, closed = false;
 
   function wait() {
     ready = false;
     for (const button of buttons) button.disabled = true;
-    prompt.textContent = 'Playing the word…';
+    prompt.textContent = tx('Playing the word…');
   }
   function interrupt() {
     if (closed || ready || answered) return;
     clearTimeout(timer);
     attempt++;
-    set(prompt, 'Audio didn’t play. Replay the word or leave this question unscored. ', leave);
+    set(prompt, tx('Audio didn’t play. Replay the word or leave this question unscored.'), ' ', leave);
   }
   async function play(options) {
     if (closed) return;
@@ -272,7 +279,7 @@ export function quizAudio(ctx, target, buttons, prompt, leave, delay = 0) {
   };
 }
 
-export function recognitionHint(ctx, ready, unavailable = speech.RECOGNITION_ERRORS.unsupported, props = { class: 'hint' }) {
+export function recognitionHint(ctx, ready, unavailable = speech.recognitionError('unsupported'), props = { class: 'hint' }) {
   const hint = h('p', props);
   ctx.onCleanup(speech.observeRecognition(available => { hint.textContent = available ? ready : unavailable; }));
   return hint;
@@ -292,8 +299,8 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
 
   // Scoring is done by the device's speech service, which usually needs a
   // connection: say so before the learner speaks, not after a failed attempt.
-  const READY = 'Tap the mic, then say it out loud.';
-  const OFFLINE = 'You’re offline - speaking scores usually need internet. You can still listen and record yourself.';
+  const READY = tx('Tap the mic, then say it out loud.');
+  const OFFLINE = tx('You’re offline - speaking scores usually need internet. You can still listen and record yourself.');
   const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
   const status = h('p', { class: 'speak-status', 'aria-live': 'polite' });
   const onNet = () => {
@@ -309,13 +316,13 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
   const mic = h('button', {
     type: 'button',
     class: 'mic-btn',
-    'aria-label': 'Speak now',
+    'aria-label': tx('Speak now'),
     onclick: toggle,
   }, icon('mic', 30));
   function showSupport(available) {
     if (session || disposed) return; // Always leave Stop available while listening.
     mic.disabled = !available;
-    status.textContent = !available ? speech.RECOGNITION_ERRORS.unsupported : offline() ? OFFLINE : READY;
+    status.textContent = !available ? speech.recognitionError('unsupported') : offline() ? OFFLINE : READY;
   }
   ctx.onCleanup(speech.observeRecognition(showSupport));
 
@@ -323,18 +330,18 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     if (disposed) return;
     if (session) { session.stop(); return; }
     mic.classList.add('live');
-    mic.setAttribute('aria-label', 'Stop listening');
-    status.textContent = speech.manualStop() ? 'Listening… tap the mic again when you’re done' : 'Listening… speak now';
+    mic.setAttribute('aria-label', tx('Stop listening'));
+    status.textContent = speech.manualStop() ? tx('Listening… tap the mic again when you’re done') : tx('Listening… speak now');
     session = speech.listenFor(lang, word, { maxMs });
     const res = await session.result;
     session = null;
     // The card or screen went away while listening: don't score or reward the old word.
     if (disposed) return;
     mic.classList.remove('live');
-    mic.setAttribute('aria-label', 'Speak now');
+    mic.setAttribute('aria-label', tx('Speak now'));
     if (!speech.recognitionSupported()) showSupport(false);
     if (!res.ok) {
-      if (!mic.disabled) status.textContent = speech.RECOGNITION_ERRORS[res.error] || `Something went wrong (${res.error}).`;
+      if (!mic.disabled) status.textContent = speech.recognitionError(res.error) || tx('Something went wrong ({0}).', res.error);
       return;
     }
     // Against every valid written form (kanji and kana, other spellings), and
@@ -342,7 +349,7 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     const scored = { ...scoreWord(lang, word, res.alternatives), word };
     attempts++;
     best = Math.max(best, scored.score);
-    if (!mic.disabled) status.textContent = attempts > 1 ? `Attempt ${attempts} · best ${Math.round(best * 100)}%` : '';
+    if (!mic.disabled) status.textContent = attempts > 1 ? tx('Attempt {0} · best {1}%', attempts, Math.round(best * 100)) : '';
     renderResult(scored);
     ctx.game?.spoke({ lang: lang.code, wordId: word.id, score: scored.score, inSession: !!ctx.inSession });
     onResult?.({ score: scored.score, best, attempts });
@@ -363,20 +370,20 @@ export function speakPractice(ctx, word, { onResult, onOverride, maxMs } = {}) {
     result.className = `speak-result ${fb.cls}`;
     set(result, 
       h('div', { class: 'score-row' },
-        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, `${pct}%`)),
+        h('div', { class: 'score-ring', style: { '--pct': pct } }, h('span', null, percent(pct))),
         h('div', null,
           h('p', { class: 'score-title' }, praiseLine(lang, fb.title)),
-          h('p', { class: 'heard' }, 'Heard: “', h('bdi', { lang: lang.code }, scored.raw || '…'), '”'),
+          h('p', { class: 'heard' }, fill(tx('Heard: “{0}”'), h('bdi', { lang: lang.code }, scored.raw || '…'))),
         ),
       ),
       heardNote(lang, scored),
-      diffLine(diff, { lang: lang.code, 'aria-label': 'Target with letters to work on highlighted' }),
+      diffLine(diff, { lang: lang.code, 'aria-label': tx('Target with letters to work on highlighted') }),
       tips.length
         ? h('ul', { class: 'letter-notes' }, tips.map((l) =>
-          h('li', null, h('b', { lang: lang.code }, l.lower), h('span', { class: 'ipa' }, `/${l.ipa}/`), ' ', l.hint)))
+          h('li', IN_ENGLISH, h('b', { lang: lang.code }, l.lower), h('span', { class: 'ipa' }, `/${l.ipa}/`), ' ', l.hint)))
         : null,
       onOverride && scored.score < 0.85
-        ? h('button', { type: 'button', class: 'link-btn', onclick: () => onOverride() }, 'I said it right - the recogniser misheard')
+        ? h('button', { type: 'button', class: 'link-btn', onclick: () => onOverride() }, tx('I said it right - the recogniser misheard'))
         : null,
     );
   }
@@ -429,13 +436,13 @@ export function recorder(ctx, target) {
 
   function idle() {
     set(wrap, 
-      h('button', { type: 'button', class: 'btn small', onclick: start }, icon('record', 14), 'Record myself'),
-      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.stop(); ctx.say(target); } }, icon('volume', 14), 'Native') : null,
+      h('button', { type: 'button', class: 'btn small', onclick: start }, icon('record', 14), tx('Record myself')),
+      url ? h('button', { type: 'button', class: 'btn small', onclick: () => { audio?.stop(); ctx.say(target); } }, icon('volume', 14), tx('Native')) : null,
       url ? h('button', { type: 'button', class: 'btn small', onclick: event => {
         if (!event.currentTarget.isConnected || disposed || busy || !speech.canPlayRecording()) return;
         speech.cancelSpeech();
         playMine();
-      } }, icon('play', 14), 'Mine') : null,
+      } }, icon('play', 14), tx('Mine ## my own recording, beside the voice’s')) : null,
     );
   }
 
@@ -449,10 +456,10 @@ export function recorder(ctx, target) {
     try {
       r = await speech.startRecording({ maxMs: 4000, signal: lifetime.signal });
     } catch {
-      if (!disposed) ctx.toast('Microphone unavailable - check microphone access in Settings.');
+      if (!disposed) ctx.toast(tx('Microphone unavailable - check microphone access in Settings.'));
     }
     if (!r) { busy = false; button.disabled = false; return; }
-    set(wrap, h('button', { type: 'button', class: 'btn small recording', onclick: () => r.stop() }, icon('stop', 14), 'Stop'));
+    set(wrap, h('button', { type: 'button', class: 'btn small recording', onclick: () => r.stop() }, icon('stop', 14), tx('Stop')));
     const newUrl = await r.stopped;
     busy = false;
     if (disposed) { if (newUrl) URL.revokeObjectURL(newUrl); return; }
@@ -470,11 +477,29 @@ export function recorder(ctx, target) {
   return wrap;
 }
 
+/**
+ * Above a part of the course that is not translated yet (a grammar lesson, a text, the notes on sounds
+ * and letters, a usage note): says so in the learner's language. Nothing for an English reader.
+ */
+export function englishForNow(lang, small = false) {
+  return lang.from && lang.from !== 'en'
+    ? h('p', { class: `hint english-for-now${small ? ' small' : ''}`, lang: lang.from, dir: lang.from === 'ar' ? 'rtl' : 'ltr' }, tx('This part is in English for now.'))
+    : null;
+}
+
+/** What a screen reader says for a topic on the path: its name, how much of it is learned, and whether it is next. */
+const pathLabel = (name, done, learned, total, here) => {
+  const said = done ? tx('{0}: all learned', name) : tx('{0}: {1} of {2} learned', name, learned, total);
+  return here ? tx('{0}, continue here', said) : said;
+};
+
 export function voiceInstallHelp(lang) {
+  const steps = lang.voiceHelp[platform()] || lang.voiceHelp.other;
+  const note = steps ? englishForNow(lang, true) : null;
   return [
-    lang.voiceHelp[platform()] || lang.voiceHelp.other,
+    note ? [h('div', IN_ENGLISH, steps), note] : steps,
     speech.canInstallVoices()
-      ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, 'Install voice data'))
+      ? h('div', null, h('button', { type: 'button', class: 'btn small', onclick: () => speech.installVoices() }, tx('Install voice data')))
       : null,
   ];
 }
@@ -490,17 +515,17 @@ export function voiceBanner(ctx, { lang = ctx.lang.speechLang, style } = {}) {
   const update = () => {
     if (!speech.ttsSupported()) {
       el.hidden = false;
-      set(el, h('b', null, 'Audio unavailable. '), 'This browser can’t play speech, so pronunciation audio won’t work.');
+      set(el, h('b', null, tx('Audio unavailable.')), ' ', tx('This browser can’t play speech, so pronunciation audio won’t work.'));
       return;
     }
     const has = speech.canSpeak(lang) !== false;
     el.hidden = has;
     if (speech.needsConnection(lang)) {
-      set(el, h('b', null, 'Online voice unavailable. '), 'Reconnect or install an offline voice to hear the pronunciation.');
+      set(el, h('b', null, tx('Online voice unavailable.')), ' ', tx('Reconnect or install an offline voice to hear the pronunciation.'));
     } else if (!has) {
       set(el,
-        h('b', null, `No ${ctx.lang.name} voice found. `),
-        'Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation. ',
+        h('b', null, tx('No {0} voice found.', courseName(ctx.lang))), ' ',
+        tx('Audio stays off until you install one - the syllables and “Say it like” still show the pronunciation.'), ' ',
         voiceInstallHelp(ctx.lang),
       );
     }
@@ -534,8 +559,8 @@ const CASUAL = new Set(['casual', 'slang']);
 
 /** A small badge for an entry's register (nothing for neutral words). */
 export function regBadge(word) {
-  if (!word.reg || word.reg === 'neutral') return word.dialect ? h('span', { class: 'badge reg-casual' }, `🇪🇬 ${word.dialect}`) : null;
-  return h('span', { class: `badge reg-${word.reg}` }, REG_LABEL[word.reg] || word.reg, word.dialect ? ` · ${word.dialect}` : '');
+  if (!word.reg || word.reg === 'neutral') return word.dialect ? h('span', { class: 'badge reg-casual' }, `🇪🇬 ${tr(word.dialect)}`) : null;
+  return h('span', { class: `badge reg-${word.reg}` }, tr(REG_LABEL[word.reg] || word.reg), word.dialect ? ` · ${tr(word.dialect)}` : '');
 }
 
 /**
@@ -550,16 +575,16 @@ export function registerBlock(ctx, word, { compact = false } = {}) {
   const everyday = CASUAL.has(me.reg) || (!CASUAL.has(other.reg) && me.reg !== 'formal' && other.reg === 'formal') ? me : other;
   const proper = everyday === me ? other : me;
   const side = (w, title, cls) => h('div', { class: `reg-side ${cls}` },
-    h('p', { class: 'kicker' }, title, w.dialect ? ` · ${w.dialect}` : ''),
+    h('p', { class: 'kicker' }, title, w.dialect ? ` · ${tr(w.dialect)}` : ''),
     h('p', { class: 'reg-text' },
       playButton(ctx, w),
       h('span', null,
         h('b', { lang: lang.code }, w.tr),
         readingText(lang.reading(w), 'reading small', 'small'))),
     !compact && w.en && w.en !== word.en ? h('p', { class: 'muted small' }, w.en) : null);
-  return h('div', { class: `register${compact ? ' compact' : ''}`, role: 'group', 'aria-label': 'Everyday speech compared with the proper form' },
-    side(everyday, '🗣️ What people say', 'everyday'),
-    side(proper, lang.code === 'ar' ? '📖 Standard Arabic' : '🎩 Proper / polite', 'proper'));
+  return h('div', { class: `register${compact ? ' compact' : ''}`, role: 'group', 'aria-label': tx('Everyday speech compared with the proper form') },
+    side(everyday, tx('🗣️ What people say'), 'everyday'),
+    side(proper, lang.code === 'ar' ? tx('📖 Standard Arabic') : tx('🎩 Proper / polite'), 'proper'));
 }
 
 // ---------- Topic sections ----------
@@ -582,16 +607,6 @@ export function categorySections(ctx, { headingTag = 'h2' } = {}) {
   });
 }
 
-/** Link card to the grammar guide. */
-export function grammarLink(ctx) {
-  const lessons = ctx.lang.grammar || [];
-  if (!lessons.length) return null;
-  const done = lessons.filter((l) => ctx.game?.grammarBest(ctx.lang.code, l.id) != null).length;
-  return h('a', { class: 'quick-link grammar-link', href: '#/grammar' },
-    h('span', { class: 'grammar-icon', 'aria-hidden': 'true' }, '📖'),
-    h('span', null, h('b', null, `${ctx.lang.name} grammar`), h('small', null, `${lessons.length} short lessons with quizzes${done ? ` · ${done} done` : ''}`)),
-    icon('arrow'));
-}
 
 // ---------- Navigation: icons, device preferences, back links ----------
 
@@ -606,9 +621,9 @@ const GLYPHS = {
 };
 
 /** An icon from GLYPHS (or, by name, from the shared set in ui.js). */
-export function glyph(name, size = 20) {
+export function glyph(name, size = 20, flips = false) { // flips: turned round on a screen that runs from right to left
   if (!GLYPHS[name]) return icon(name, size);
-  const span = h('span', { class: 'icon', 'aria-hidden': 'true' });
+  const span = h('span', { class: flips ? 'icon flips' : 'icon', 'aria-hidden': 'true' });
   span.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</svg>`;
   return span;
 }
@@ -649,9 +664,9 @@ export function backLink(ctx, href, label) {
         e.preventDefault();
         history.back();
       },
-    }, icon('back', 16), h('span', { lang: /[A-Za-z]/.test(prev.title) ? null : scriptLang(prev.title) }, prev.title));
+    }, icon('back', 16), h('span', { lang: /[A-Za-z]/.test(prev.title) ? null : scriptLang(prev.title), dir: 'auto' }, uiText(prev.title)));
   }
-  return h('a', { href, class: 'back-link' }, icon('back', 16), label);
+  return h('a', { href, class: 'back-link' }, icon('back', 16), uiText(label));
 }
 
 /**
@@ -667,8 +682,8 @@ export function bottomSheet(ctx, { label, build, opener = document.activeElement
     wrap.remove();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   };
-  const sheet = h('div', { class: `sheet ${className}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
-    h('button', { type: 'button', class: 'icon-btn sheet-close', 'aria-label': 'Close', onclick: close }, icon('x')),
+  const sheet = h('div', { class: `sheet ${className}`, ...speakerAttrs(), role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
+    h('button', { type: 'button', class: 'icon-btn sheet-close', 'aria-label': tx('Close'), onclick: close }, icon('x')),
     build(close));
   const wrap = h('div', { class: 'sheet-wrap' }, h('div', { class: 'sheet-backdrop', onclick: close }), sheet);
   onKey = (e) => {
@@ -703,7 +718,7 @@ export function topicTile(ctx, cat, counts, { current = false, href } = {}) {
   return h('a', {
     class: `topic-tile${done ? ' done' : ''}${current ? ' current' : ''}`,
     href: href ?? `#/topic/${encodeURIComponent(cat.id)}`,
-    'aria-label': `${cat.name}: ${done ? 'all learned' : `${learned} of ${total} learned`}${current ? ', continue here' : ''}`,
+    'aria-label': pathLabel(cat.name, done, learned, total, current),
   },
     h('span', { class: 'tt-emoji', 'aria-hidden': 'true' }, cat.emoji),
     h('span', { class: 'tt-text', 'aria-hidden': 'true' },
@@ -711,8 +726,8 @@ export function topicTile(ctx, cat, counts, { current = false, href } = {}) {
       h('span', { class: 'tt-native', lang: ctx.lang.code }, cat.native)),
     h('span', { class: 'tt-meta', 'aria-hidden': 'true' },
       done
-        ? h('span', { class: 'tt-done' }, icon('check', 14), 'Done')
-        : h('span', { class: 'tt-count' }, current ? 'Continue · ' : '', `${learned}/${total}`),
+        ? h('span', { class: 'tt-done' }, icon('check', 14), uiText('Done'))
+        : h('span', { class: 'tt-count' }, current ? tx('Continue ## go on with this topic') + ' · ' : '', `${learned}/${total}`),
       h('span', { class: 'mini-meter' }, h('span', { style: { width: `${pct}%` } }))));
 }
 
@@ -735,16 +750,16 @@ export function topicPath(ctx, cats, counts, { current = null } = {}) {
     const pct = total ? Math.round((learned / total) * 100) : 0;
     const here = current === c.id;
     return h('li', { class: `path-step${done ? ' done' : ''}${here ? ' current' : ''}`, style: { '--x': `${PATH_SWING[i % PATH_SWING.length]}px` } },
-      here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, learned ? 'Continue' : 'Start') : null,
+      here ? h('span', { class: 'path-bubble', 'aria-hidden': 'true' }, learned ? tx('Continue ## go on with this topic') : uiText('Start')) : null,
       h('a', {
         class: 'path-node', href: `#/topic/${encodeURIComponent(c.id)}`, style: { '--pct': pct },
-        'aria-label': `${c.name}: ${done ? 'all learned' : `${learned} of ${total} learned`}${here ? ', continue here' : ''}`,
+        'aria-label': pathLabel(c.name, done, learned, total, here),
       },
       h('span', { class: 'path-face', 'aria-hidden': 'true' }, c.emoji),
       done ? h('span', { class: 'path-crown', 'aria-hidden': 'true' }, '👑') : null),
       h('span', { class: 'path-label', 'aria-hidden': 'true' },
         h('b', null, c.name),
-        h('small', null, done ? 'Done' : `${learned}/${total}`)));
+        h('small', null, done ? tx('Done') : `${learned}/${total}`)));
   });
   const line = svgEl('polyline', { fill: 'none' });
   const trail = svgEl('svg', { class: 'path-trail', 'aria-hidden': 'true' }, line);
@@ -797,30 +812,30 @@ export function pairSides(lang, word) {
 
 /** The label of one side of a pair: 🗣️ Everyday / 🎩 Polite (Arabic: 🗣️ Egyptian / 📖 Standard Arabic). */
 export function sideLabel(lang, side, everyday) {
-  if (lang.code === 'ar' && (side.dialect || everyday === false)) return side.dialect ? `🗣️ ${side.dialect}` : '📖 Standard Arabic';
-  if (everyday) return side.reg === 'slang' ? '🗣️ Slang' : '🗣️ Everyday';
-  return side.reg === 'formal' ? '🎩 Formal' : side.reg === 'polite' ? '🎩 Polite' : '🎩 Proper';
+  if (lang.code === 'ar' && (side.dialect || everyday === false)) return side.dialect ? `🗣️ ${tr(side.dialect)}` : `📖 ${tr('Standard Arabic')}`;
+  if (everyday) return side.reg === 'slang' ? `🗣️ ${tr('Slang')}` : `🗣️ ${tr('Everyday')}`;
+  return side.reg === 'formal' ? `🎩 ${tr('Formal')}` : side.reg === 'polite' ? `🎩 ${tr('Polite')}` : `🎩 ${tr('Proper')}`;
 }
 
 /** The name of the switch that shows each entry's other-register form. */
-export const pairToggleLabel = (lang) => (lang.code === 'ar' ? 'MSA ⇄ Egyptian' : 'Polite ⇄ everyday');
+export const pairToggleLabel = (lang) => (lang.code === 'ar' ? tr('MSA ⇄ Egyptian') : tr('Polite ⇄ everyday'));
 
 /** ★ Save an entry to the phrasebook (per language, synced); `aria-pressed` tells whether it is saved. */
 export function favButton(ctx, word, { toast = true } = {}) {
   const { lang, store } = ctx;
   const btn = h('button', {
-    type: 'button', class: 'icon-btn fav-btn', 'aria-label': `Save ${word.tr}`,
+    type: 'button', class: 'icon-btn fav-btn', 'aria-label': tr('Save {0}', word.tr),
     onclick: (e) => {
       e.stopPropagation();
       const on = store.setFav(lang.code, word.id, !store.isFav(lang.code, word.id));
       paint(on);
-      if (toast) ctx.toast?.(on ? 'Saved to your phrasebook ★' : 'Removed from saved');
+      if (toast) ctx.toast?.(on ? tr('Saved to your phrasebook ★') : tr('Removed from saved'));
       window.dispatchEvent(new CustomEvent('lisan:fav', { detail: { lang: lang.code, id: word.id, on } }));
     },
   }, icon('star'));
   function paint(on) {
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? 'Saved - tap to remove' : 'Save to your phrasebook';
+    btn.title = on ? tr('Saved - tap to remove') : tr('Save to your phrasebook');
     btn.classList.toggle('on', on);
   }
   paint(store.isFav(lang.code, word.id));
@@ -846,12 +861,12 @@ function pairLine(ctx, word, sides) {
   const { other } = sides;
   const everyday = sides.everyday === other;
   return h('div', { class: `pr-pair ${everyday ? 'everyday' : 'proper'}` },
-    playButton(ctx, other),
+    playButton(ctx, other, { label: tr('Listen') }),
     h('span', { class: 'pr-pair-text' },
       h('span', { class: 'pr-pair-label' }, sideLabel(lang, other, everyday)),
       h('b', { lang: lang.code }, other.tr),
       readingNode(lang, other),
-      other.en && other.en !== word.en ? h('span', { class: 'pr-en' }, other.en) : null));
+      other.en && other.en !== word.en ? h('span', { class: 'pr-en', lang: lang.from, dir: 'auto' }, other.en) : null));
 }
 
 /**
@@ -863,16 +878,16 @@ function pairLine(ctx, word, sides) {
 export function phraseRow(ctx, word, { pairs = false, onShow = null, status = null } = {}) {
   const { lang } = ctx;
   const sides = pairs ? pairSides(lang, word) : null;
-  const badges = [regBadge(word), status && status !== 'new' ? h('span', { class: `badge ${status}` }, STATUS_NAMES[status] || status) : null].filter(Boolean);
+  const badges = [regBadge(word), status && status !== 'new' ? h('span', { class: `badge ${status}` }, tr(STATUS_NAMES[status] || status)) : null].filter(Boolean);
   return h('li', { class: `phrase-row${sides ? ' with-pair' : ''}` },
-    playButton(ctx, word),
+    playButton(ctx, word, { label: tr('Listen') }),
     h('a', { class: 'pr-main', href: `#/word/${encodeURIComponent(word.id)}` },
       h('b', { class: 'pr-tr', lang: lang.code }, word.tr),
       readingNode(lang, word),
-      h('span', { class: 'pr-en' }, word.en, badges.length ? ' ' : null, badges)),
+      h('span', { class: 'pr-en', lang: lang.from, dir: 'auto' }, word.en, badges.length ? ' ' : null, badges)),
     h('span', { class: 'pr-tools' },
       favButton(ctx, word),
-      onShow ? h('button', { type: 'button', class: 'icon-btn show-btn', 'aria-label': `Show big: ${word.tr}`, title: 'Show in big letters', onclick: () => onShow(word) }, glyph('expand', 18)) : null),
+      onShow ? h('button', { type: 'button', class: 'icon-btn show-btn', 'aria-label': tr('Show big: {0}', word.tr), title: tr('Show in big letters'), onclick: () => onShow(word) }, glyph('expand', 18)) : null),
     sides ? pairLine(ctx, word, sides) : null);
 }
 const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Mastered', known: 'Known' };
@@ -889,7 +904,7 @@ export function showMode(ctx, words, start = 0) {
   const opener = document.activeElement;
   let i = Math.max(0, Math.min(start, words.length - 1));
   let flipped = false;
-  const box = h('div', { class: 'show-mode', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Show this phrase', tabindex: '-1' });
+  const box = h('div', { class: 'show-mode', ...speakerAttrs(lang.from), role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Show this phrase'), tabindex: '-1' });
 
   function close() {
     if (!box.isConnected) return;
@@ -899,6 +914,7 @@ export function showMode(ctx, words, start = 0) {
     ctx.speech?.cancelSpeech?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
+  const ahead = speakerAttrs(lang.from).dir === 'rtl' ? -1 : 1; // the next one lies to the left for who reads Arabic
   const step = (d) => {
     if (words.length < 2) return;
     i = (i + d + words.length) % words.length;
@@ -922,22 +938,22 @@ export function showMode(ctx, words, start = 0) {
     const otherLabel = sides ? sideLabel(lang, flipped ? w : sides.other, !shownEveryday).replace(/^\S+\s/, '') : '';
     set(box,
       h('div', { class: 'show-top' },
-        h('span', { class: 'show-count' }, words.length > 1 ? `${i + 1} / ${words.length}` : ''),
-        h('button', { type: 'button', class: 'icon-btn show-close', 'aria-label': 'Close', onclick: close }, icon('x', 26))),
+        h('span', { class: 'show-count' }, words.length > 1 ? countOf(i + 1, words.length) : ''),
+        h('button', { type: 'button', class: 'icon-btn show-close', 'aria-label': tr('Close'), onclick: close }, icon('x', 26))),
       h('div', { class: 'show-body', 'aria-live': 'polite' },
         sides ? h('p', { class: 'show-label' }, sideLabel(lang, shown, shownEveryday)) : null,
         h('p', { class: `show-tr size-${size}`, lang: lang.code }, shown.tr),
         readingNode(lang, shown, 'show-reading'),
-        h('p', { class: 'show-en' }, shown.en || w.en),
+        h('p', { class: 'show-en', lang: lang.from, dir: 'auto' }, shown.en || w.en),
         sides ? h('button', {
-          type: 'button', class: 'btn small show-flip', 'aria-label': `Show the ${otherLabel} form`,
-          title: 'Show the other way to say it', onclick: () => { flipped = !flipped; paint(); },
+          type: 'button', class: 'btn small show-flip', 'aria-label': tr('Show the {0} form', otherLabel),
+          title: tr('Show the other way to say it'), onclick: () => { flipped = !flipped; paint(); },
         }, glyph('swap', 16), otherLabel) : null),
       h('div', { class: 'show-actions' },
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': 'Previous', onclick: () => step(-1) }, glyph('prev', 28)) : null,
-        h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), 'Play'),
-        h('button', { type: 'button', class: 'btn show-slow', 'aria-label': 'Play slowly', title: 'Play slowly', onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
-        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': 'Next', onclick: () => step(1) }, glyph('next', 28)) : null));
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Previous'), onclick: () => step(-1) }, glyph('prev', 28, true)) : null,
+        h('button', { type: 'button', class: 'btn primary show-play', onclick: () => ctx.say(shown) }, icon('volume'), tr('Play')),
+        h('button', { type: 'button', class: 'btn show-slow', 'aria-label': tr('Play slowly'), title: tr('Play slowly'), onclick: () => ctx.say(shown, { slow: true }) }, icon('slow')),
+        words.length > 1 ? h('button', { type: 'button', class: 'icon-btn show-step', 'aria-label': tr('Next'), onclick: () => step(1) }, glyph('next', 28, true)) : null));
     if (focusKey) {
       const again = [...box.querySelectorAll(focusKey.cls ? `.${focusKey.cls}` : 'button')]
         .find((el) => (el.getAttribute('aria-label') || null) === (focusKey.label || null)) || box;
@@ -955,7 +971,7 @@ export function showMode(ctx, words, start = 0) {
       if (e.target.matches?.('input, select, textarea')) return;
       e.preventDefault();
       e.stopPropagation();
-      step(e.key === 'ArrowRight' ? 1 : -1);
+      step(e.key === 'ArrowRight' ? ahead : -ahead);
       return;
     }
     if (e.key === 'Tab') {
@@ -976,7 +992,7 @@ export function showMode(ctx, words, start = 0) {
     if (x0 == null) return;
     const dx = e.clientX - x0;
     x0 = null;
-    if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60) step(dx < 0 ? ahead : -ahead);
   });
 
   paint();
@@ -998,13 +1014,13 @@ export function missedChips(ctx, words, max = 12) {
   // Remembered on this device, so that a round of just these can be started (Practice, scope "missed").
   setDevicePref(`lastMissed:${ctx.lang.code}`, list.slice(0, 40).map((w) => w.id));
   return h('div', { class: 'missed-words' },
-    h('p', { class: 'muted' }, `Worth another look${list.length > max ? ` (${max} of ${list.length})` : ''}:`),
+    h('p', { class: 'muted' }, list.length > max ? tx('Worth another look ({0} of {1}):', max, list.length) : tx('Worth another look:')),
     h('ul', { class: 'word-chips' }, list.slice(0, max).map((w) =>
       h('li', null, h('a', { href: `#/word/${encodeURIComponent(w.id)}` }, h('b', { lang: ctx.lang.code }, w.tr), ' ', h('span', null, w.en))))),
     list.length >= 4
       ? h('div', { class: 'button-row missed-actions' },
-        h('a', { class: 'btn small missed-again', href: '#/practice/mixed/missed' }, icon('repeat', 16), `Practise these ${Math.min(list.length, 40)} again`),
-        h('a', { class: 'btn small', href: '#/practice/handsfree/missed' }, icon('volume', 16), 'Hear them hands-free'))
+        h('a', { class: 'btn small missed-again', href: '#/practice/mixed/missed' }, icon('repeat', 16), tx('Practise these {0} again', Math.min(list.length, 40))),
+        h('a', { class: 'btn small', href: '#/practice/handsfree/missed' }, icon('volume', 16), tx('Hear them hands-free')))
       : null,
-    h('p', { class: 'hint' }, 'Open one to hear it again - or to add a note of your own that helps it stick.'));
+    h('p', { class: 'hint' }, tx('Open one to hear it again - or to add a note of your own that helps it stick.')));
 }

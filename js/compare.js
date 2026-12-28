@@ -278,8 +278,8 @@ function otherEntry(lang, word, key, strict) {
   const hits = headwordsFirst(lang.entriesWritten?.(key, { strict, normalized: true }) || []).filter((e) => e.word.id !== word.id || e.pair);
   if (!hits.length) return null;
   // The same meaning (the Egyptian word for an MSA prompt, the polite form): also right.
-  const meaning = (e) => (e.pair ? e.word.pair.en || e.word.en : e.word.en);
-  const same = hits.find((e) => (e.word.id === word.id && e.pair) || sameMeaning(meaning(e), word.en));
+  const meaning = (e) => (e.pair && (e.word.pair.gloss || e.word.pair.en)) || e.word.gloss || e.word.en;
+  const same = hits.find((e) => (e.word.id === word.id && e.pair) || sameMeaning(meaning(e), word.gloss || word.en));
   if (same) return { verdict: 'good', kind: 'also', other: same.word, pair: same.pair, form: same.form };
   return { verdict: 'wrong', kind: 'other', other: hits[0].word, pair: hits[0].pair, form: hits[0].form };
 }

@@ -1,3 +1,4 @@
+import { tx } from '../moreLabels.js';
 // Shared helpers for language packs.
 //
 // A language pack is a plain object; makePack() fills in sensible defaults and
@@ -127,11 +128,14 @@ export function makePack(def) {
   // and used for sentence-builder tiles.
   const exampleOf = (w, extra) => {
     if (!w.ex) return undefined;
-    const [tr, en] = w.ex;
+    const [tr, original] = w.ex;
+    const translated = def.translate?.(def.code === 'en' ? tr : original, true, tr);
+    const en = translated || original;
     const reading = def.exampleReadings?.[tr] || extra?.[2];
     // An example of a dialect entry is in that dialect too (Egyptian stress, badge).
     const dialect = w.dialect ? { dialect: w.dialect } : {};
-    return reading ? { tr, en, [def.exampleReadingKey]: reading, ...dialect } : { tr, en, ...dialect };
+    const meaning = def.translate ? { meaningLang: translated ? def.from : 'en' } : {};
+    return { tr, en, ...(reading ? { [def.exampleReadingKey]: reading } : {}), ...dialect, ...meaning };
   };
   // say.js: id → what the voice reads for the headword, or { tr?, ex?, pair? }
   // for the headword, its example sentence and its other-register form.
@@ -154,8 +158,10 @@ export function makePack(def) {
     const extra = w.ex ? null : def.extraExamples?.[id];
     const word = extra ? { ...w, ex: [extra[0], extra[1]] } : w;
     const say = sayOf(id);
+    const example = withSay(exampleOf(word, extra), say.ex);
     return {
-      ...word, id, index, example: withSay(exampleOf(word, extra), say.ex),
+      ...word, id, index, example,
+      ...(def.translate && example ? { ex: [example.tr, example.en] } : {}),
       ...(word.pair ? { pair: withSay(word.pair, say.pair) } : {}),
       ...(say.tr && fits(word, say.tr) ? { say: say.tr } : {}),
     };
@@ -200,6 +206,25 @@ export function makePack(def) {
     staleSay,
     wordsIn: (cat) => words.filter((w) => w.cat === cat),
     letterHint: (ch) => letterInfo.get(ch),
+  };
+
+  // Create another independent pack, including its lookup closures. Switching
+  // direction must never mutate the module cache or translate personal words.
+  pack.from = def.from || 'en';
+  pack.sourceName = def.sourceName || 'English';
+  pack.withMeanings = (from, sourceName, translate, topicNames) => {
+    const vocab = def.vocab.map((word) => {
+      const gloss = word.en;
+      const en = translate(def.code === 'en' ? word.tr : gloss, false, word.tr);
+      const w = { ...word, gloss, en: en || gloss };
+      if (word.pair?.en) {
+        const pair = word.pair;
+        w.pair = { ...pair, gloss: pair.en, en: translate(def.code === 'en' ? pair.tr : pair.en, false, pair.tr) || en || pair.en };
+      }
+      return w;
+    });
+    const categories = def.categories.map(c => ({ ...c, name: topicNames[c.id] || c.name }));
+    return makePack({ ...def, from, sourceName, translate, vocab, categories });
   };
 
   /** Hints for the "surprising" letters that appear in a word. */
@@ -283,7 +308,8 @@ export function makePack(def) {
       words.push(w);
       byId.set(w.id, w);
     }
-    if (words.some((w) => w.own)) cats.push({ ...OWN_CATEGORY });
+    // Its name is asked for when it is shown, so it follows the learner's language.
+    if (words.some((w) => w.own)) cats.push({ ...OWN_CATEGORY, get name() { return tx(OWN_CATEGORY.name); } });
     // Whatever was built from the word list is built again when next needed.
     pack.wordsVersion = (pack.wordsVersion || 0) + 1;
     keysBuilt = false;
@@ -303,6 +329,10 @@ export function makePack(def) {
     const swap = (entry, f) => {
       const alt = [...new Set([...(entry.alt || []), entry.tr])].filter((a) => a !== f.tr);
       const { pair: _pair, ...own } = f;
+      if (def.translate && f.en) {
+        own.gloss = f.en;
+        own.en = def.translate(f.en) || entry.en;
+      }
       return { ...entry, ...own, alt, ...(entry.tl && f.tl ? { alt: [...alt, entry.tl] } : {}) };
     };
     for (const [id, f] of Object.entries(def.feminine)) {

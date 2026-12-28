@@ -1,10 +1,12 @@
+import { tx, txn, courseName, T } from '../moreLabels.js';
 import { STUDY_MODES, studyMode } from '../stats.js';
 import { h, icon, set, storageBanner } from '../ui.js';
 import * as speech from '../speech.js';
 import { voiceBanner, voiceInstallHelp, recognitionHint } from '../components.js';
-import { GOALS } from './welcome.js';
-import { loadLanguage, meta } from '../languages/index.js';
-import { languageCards, switchSpeaker } from './language.js';
+import { GOALS, welcomeLabels } from './welcome.js';
+import { shelfLabels } from '../shelfLabels.js';
+import { loadCourse, meta } from '../languages/index.js';
+import { currentPair, languageCards, languageLabels, switchSpeaker } from './language.js';
 import { remindersSupported, askPermission, parseTime, DEFAULT_TIME, eraseReminders } from '../reminders.js';
 import { cancelExports, nativePlatform, saveTextFile } from '../native.js';
 import { wordsCsv } from '../wordlist.js';
@@ -28,6 +30,11 @@ const DAMAGED = {
   say: ['voice spelling', 'voice spellings'],
   other: ['other entry', 'other entries'],
 };
+// The same kinds as a label before a count, for the languages that do not build the English plural.
+const DAMAGED_KIND = {
+  cards: T('Review cards'), days: T('Study days'), fav: T('Saved entries'), notes: T('Notes'), words: T('My words'),
+  mine: T('Personal texts'), say: T('Voice spellings'), other: T('Other entries'),
+};
 
 // The same recovery screen handles an interrupted erase at startup. A partial
 // wipe must not silently resume lessons with storage writes disabled.
@@ -41,10 +48,10 @@ export async function finishErasing(store) {
       break;
     } catch {
       window.__lisanBooted = true;
-      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, 'Retry erasing data');
+      const retry = h('button', { type: 'button', class: 'boot-btn primary' }, tx('Retry erasing data'));
       const recovery = h('div', { class: 'boot failed', role: 'alertdialog', 'aria-labelledby': 'erase-title' },
-        h('b', { id: 'erase-title' }, 'Some data could not be erased'),
-        h('p', { class: 'boot-text' }, 'Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.'),
+        h('b', { id: 'erase-title' }, tx('Some data could not be erased')),
+        h('p', { class: 'boot-text' }, tx('Check storage access and retry. You can also clear Verbuzo’s app or site data in device settings.')),
         retry);
       document.body.replaceChildren(recovery);
       retry.focus();
@@ -52,13 +59,13 @@ export async function finishErasing(store) {
       retry.disabled = true;
     }
   }
-  if (reminders < 0) alert('Couldn’t cancel reminders. Check notifications in phone Settings.');
+  if (reminders < 0) alert(tx('Couldn’t cancel reminders. Check notifications in phone Settings.'));
   // reload() schedules a navigation. Keep the old document out of course
   // loading and rendering, even when the WebView delays or refuses navigation.
   window.__lisanBooted = true;
-  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, 'Reopen Verbuzo');
+  const reopen = h('button', { type: 'button', class: 'boot-btn primary' }, tx('Reopen Verbuzo'));
   document.body.replaceChildren(h('div', { class: 'boot' },
-    h('b', { role: 'status' }, 'Data erased. Reopening Verbuzo…'), reopen));
+    h('b', { role: 'status' }, tx('Data erased. Reopening Verbuzo…')), reopen));
   for (;;) {
     try { history.replaceState(null, '', '#/welcome'); }
     catch {
@@ -72,6 +79,13 @@ export async function finishErasing(store) {
 export default function settings(ctx, section = '') {
   const { lang, store } = ctx;
   const s = store.getSettings();
+  const { from } = currentPair(ctx);
+  const choice = languageLabels(from);
+  const name = choice.names[lang.code] || lang.name;
+  const t = shelfLabels(from);
+  const welcome = welcomeLabels(from);
+  const goalCount = n => n; // Western digits for every reader, Arabic too
+  const locale = { lang: from, dir: from === 'ar' ? 'rtl' : 'ltr' };
   // Settings come in groups that fold (<details>), each showing its current
   // value on the folded line, so the panel reads as a list of answers. The
   // values are worked out again after any change inside the panel.
@@ -80,7 +94,7 @@ export default function settings(ctx, section = '') {
     const out = h('small', { class: 'set-group-value' });
     if (value) values.set(out, value);
     return h('details', { class: 'set-group', id: `set-group-${id}`, dataset: { group: id }, open: section === id },
-      h('summary', null, h('span', { class: 'set-group-title' }, title), out, icon('arrow', 16)),
+      h('summary', locale, h('span', { class: 'set-group-title' }, id === 'language' ? title : t(title)), out, icon('arrow', 16)),
       h('div', { class: 'set-group-body form' }, children));
   };
   const showValues = () => { for (const [el, fn] of values) { try { el.textContent = fn(); } catch { el.textContent = ''; } } };
@@ -91,11 +105,11 @@ export default function settings(ctx, section = '') {
     const opts = { regions: sample.regions, strict: !!sample.alt };
     const list = h('div', { class: 'voice-list' });
     const compare = h('details', { class: 'voice-fixes', id: id + '-compare' },
-      h('summary', null, 'Compare voices'), list);
+      h('summary', null, t('Compare voices')), list);
     const status = h('p', { class: 'hint voice-status', 'aria-live': 'polite' });
     const select = h('select', { class: 'select', id, onchange: () => use(select.value) });
     let options = [];
-    const unavailable = () => ctx.toast('This voice couldn’t play. Try another voice or install one.');
+    const unavailable = () => ctx.toast(t('This voice couldn’t play. Try another voice or install one.'));
     const preview = (voice) => speech.previewVoice(lang.speech(target).text, voice, speed(), unavailable);
     function use(uri) {
       const selected = options.find((v) => v.voiceURI === uri);
@@ -116,17 +130,17 @@ export default function settings(ctx, section = '') {
       const automatic = speech.pickVoice(sample.lang, opts);
       const missing = chosen && !options.some((v) => v.voiceURI === chosen);
       // Keep Automatic selectable even if the saved download was removed.
-      set(select, h('option', { value: '' }, 'Automatic'),
+      set(select, h('option', { value: '' }, t('Automatic')),
         missing ? h('option', { value: chosen, selected: true, disabled: true },
-          speech.voiceLookupFailed() ? 'Saved voice unchecked' : 'Saved voice unavailable') : null,
+          speech.voiceLookupFailed() ? t('Saved voice unchecked') : t('Saved voice unavailable')) : null,
         options.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === chosen },
-          `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · online' : ''}`)));
+          `${speech.voiceLabel(v)}${speech.isOnlineVoice(v) ? ' · ' + t('online') : ''}`)));
       select.disabled = !options.length && !chosen;
-      status.textContent = speech.voiceLookupFailed() ? 'Couldn’t check voices. Tap the sample to try again.'
+      status.textContent = speech.voiceLookupFailed() ? t('Couldn’t check voices. Tap the sample to try again.')
         : inUse
-        ? `${chosen && inUse.voiceURI !== chosen ? 'Saved voice unavailable. ' : ''}Using ${speech.voiceLabel(inUse)}${speech.isOnlineVoice(inUse) ? ' · needs internet' : ''}`
-        : sample.alt && speech.canSpeak(sample.alt.lang) ? 'No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.'
-        : speech.voicesReady() ? 'No voice available. Check your connection or install a voice.' : 'Checking voices…';
+        ? `${chosen && inUse.voiceURI !== chosen ? t('Saved voice unavailable') + '. ' : ''}${t('Using {name}', { name: speech.voiceLabel(inUse) })}${speech.isOnlineVoice(inUse) ? ' · ' + welcome.online : ''}`
+        : sample.alt && speech.canSpeak(sample.alt.lang) ? t('No Egyptian voice available. Verbuzo adapts the spelling for the other Arabic voice.')
+        : speech.voicesReady() ? t('No voice available. Check your connection or install a voice.') : t('Checking voices…');
       compare.hidden = options.length < 2;
       if (compare.hidden) return;
       set(list, options.map((v) => {
@@ -134,16 +148,16 @@ export default function settings(ctx, section = '') {
         const name = speech.voiceLabel(v);
         return h('div', { class: `voice-row${active ? ' selected' : ''}` },
           h('button', {
-            type: 'button', class: 'icon-btn play', 'aria-label': `Hear ${name}`, disabled: !speech.available(v),
+            type: 'button', class: 'icon-btn play', 'aria-label': t('Hear {name}', { name }), disabled: !speech.available(v),
             onclick: () => preview(v),
           }, icon('volume')),
           h('span', { class: 'voice-name' },
-            h('b', null, name),
-            h('small', null, [speech.isOnlineVoice(v) ? 'needs internet' : 'on device',
-              automatic?.voiceURI === v.voiceURI ? 'suggested' : null].filter(Boolean).join(' · '))),
-          active ? h('span', { class: 'voice-on' }, icon('check', 16), 'In use')
-            : h('button', { type: 'button', class: 'btn small', 'aria-label': `Use ${name}`,
-              onclick: () => { use(v.voiceURI); select.focus(); } }, 'Use'));
+            h('b', { translate: 'no' }, name),
+            h('small', null, [speech.isOnlineVoice(v) ? welcome.online : t('on device'),
+              automatic?.voiceURI === v.voiceURI ? t('suggested') : null].filter(Boolean).join(' · '))),
+          active ? h('span', { class: 'voice-on' }, icon('check', 16), t('In use'))
+            : h('button', { type: 'button', class: 'btn small', 'aria-label': t('Use {name}', { name }),
+              onclick: () => { use(v.voiceURI); select.focus(); } }, t('Use')));
       }));
     }
     fill();
@@ -172,7 +186,7 @@ export default function settings(ctx, section = '') {
     },
   });
 
-  const gameOn = h('input', { type: 'checkbox', checked: s.gameOn, onchange: (e) => { store.updateSettings({ gameOn: e.target.checked }); ctx.toast(e.target.checked ? 'Game features on' : 'Game features off'); } });
+  const gameOn = h('input', { type: 'checkbox', checked: s.gameOn, onchange: (e) => { store.updateSettings({ gameOn: e.target.checked }); ctx.toast(t(e.target.checked ? 'Game features on' : 'Game features off')); } });
   const toggle = (key) => h('input', { type: 'checkbox', checked: s[key] !== false, onchange: (e) => store.updateSettings({ [key]: e.target.checked }) });
   // The pack's voice switch, and an entry to hear it with.
   // [what it is for - an entry, or a sentence by its text -, the spelling, the key it is stored under]
@@ -196,29 +210,32 @@ export default function settings(ctx, section = '') {
       const request = ++pendingImport;
       const current = () => fileInput.isConnected && request === pendingImport;
       try {
-        if (file.size > store.MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
+        if (file.size > store.MAX_BACKUP_BYTES) throw new Error(tx('Backup exceeds 32 MiB.'));
         const text = await file.text();
         if (!current()) return;
         const preview = store.prepareRestore(text);
-        const switching = preview.lang !== lang.code || preview.speakAs !== s.speakAs;
+        const switching = preview.lang !== lang.code || preview.from !== from || preview.speakAs !== s.speakAs;
         // Preflight the course before replacing a working offline diary.
         if (switching) {
-          try { await loadLanguage(preview.lang); }
-          catch { throw new Error('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.'); }
+          try { await loadCourse(preview.lang, preview.from); }
+          catch { throw new Error(tx('That course is unavailable. Reconnect and try importing again. Your progress is unchanged.')); }
           if (!current()) return;
         }
-        const counts = `Review cards: ${preview.cards} · My words: ${preview.words} · Personal texts: ${preview.texts}`;
-        const damaged = Object.entries(preview.leftOut).map(([kind, n]) => `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`).join(', ');
-        const warning = damaged && `\n\nDamaged in this file: ${damaged}. Anything that can’t be read is left out.`;
-        if (!confirm(`Replace all progress and settings on this device?\n\nCourse: ${meta[preview.lang].name}\n${counts}${warning}\n\nThis cannot be undone. Export your current progress first if you want to keep it.`)) return;
+        const counts = tx('Review cards: {0} · My words: {1} · Personal texts: {2}', preview.cards, preview.words, preview.texts);
+        // English names each kind with its plural. The other languages get the kind and its count.
+        const damaged = Object.entries(preview.leftOut).map(([kind, n]) => (from === 'en'
+          ? `${n} ${DAMAGED[kind][n === 1 ? 0 : 1]}`
+          : `${tx(DAMAGED_KIND[kind])}: ${n}`)).join(', ');
+        const warning = damaged && `\n\n${tx('Damaged in this file: {0}. Anything that can’t be read is left out.', damaged)}`;
+        if (!confirm(tx('Replace all progress and settings on this device?\n\nCourse: {0}\nLearn through: {1}\n{2}{3}\n\nThis cannot be undone. Export your current progress first if you want to keep it.', courseName(meta[preview.lang]), courseName(meta[preview.from]), counts, warning))) return;
         preview.restore();
         if (switching) {
           // The active lesson, speech callbacks and reminder planner close over
           // the course loaded at boot. Retire them before showing the new data.
           speech.cancelSpeech();
-          const reopen = h('button', { type: 'button', class: 'boot-btn primary', onclick: () => location.reload() }, 'Reopen Verbuzo');
+          const reopen = h('button', { type: 'button', class: 'boot-btn primary', onclick: () => location.reload() }, tx('Reopen Verbuzo'));
           document.body.replaceChildren(h('div', { class: 'boot' },
-            h('b', { role: 'status' }, `Progress imported. Opening ${meta[preview.lang].name}…`), reopen));
+            h('b', { role: 'status' }, tx('Progress imported. Opening {0}…', courseName(meta[preview.lang]))), reopen));
           try { location.reload(); } catch { reopen.focus(); }
           return;
         }
@@ -227,39 +244,39 @@ export default function settings(ctx, section = '') {
         ctx.summariseLanguages?.({ fresh: true });
         ctx.rerender();
         const result = await ctx.planReminders?.();
-        ctx.toast(result < 0 ? 'Backup restored. Check reminders in Settings.' : 'Progress imported.');
+        ctx.toast(result < 0 ? tx('Backup restored. Check reminders in Settings.') : tx('Progress imported.'));
       } catch (err) {
-        if (current()) ctx.toast(err.message || 'Could not import that file.');
+        if (current()) ctx.toast(err.message || tx('Could not import that file.'));
       }
     },
   });
 
   // In the apps a file goes through the share sheet (a WebView cannot download); on the web it is a download.
   const cancelled = (e) => /cancel|abort/i.test(String(e?.message || e));
-  const backupText = () => `Last full backup export: ${agoText(store.lastBackup())}.`;
+  const backupText = () => t('Last full backup export: {when}.', { when: agoText(store.lastBackup(), Date.now(), from) });
   const backupLine = h('p', { class: 'hint', 'aria-live': 'polite' }, backupText());
   function exportProgress() {
-    saveTextFile(`four-tongues-progress-${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: 'Save your Verbuzo backup' })
+    saveTextFile(`Verbuzo backup ${store.dayKey()}.json`, store.exportData(), { type: 'application/json', dialogTitle: tx('Save your Verbuzo backup') })
       .then(() => { store.noteBackup(); backupLine.textContent = backupText(); })
-      .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
+      .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
   function exportWords() {
     const { count, text } = wordsCsv(lang, store.getCards(lang.code), store.getNotes(lang.code));
-    if (!count) { ctx.toast('Learn a few words first - then there is a list to export.'); return; }
-    saveTextFile(`lisan-${lang.code}-words-${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: `Save your ${lang.name} word list` })
-      .catch((e) => { if (!cancelled(e)) ctx.toast('Couldn’t save the file.'); });
+    if (!count) { ctx.toast(tx('Learn a few words first - then there is a list to export.')); return; }
+    saveTextFile(`Verbuzo words ${lang.code} ${store.dayKey()}.csv`, text, { type: 'text/csv', dialogTitle: tx('Save your {0} word list', courseName(lang)) })
+      .catch((e) => { if (!cancelled(e)) ctx.toast(tx('Couldn’t save the file.')); });
   }
 
   function reset() {
-    if (!confirm(`Delete all your ${lang.name} progress on this device? This can’t be undone.`)) return;
+    if (!confirm(t('Delete all your {name} progress on this device? This can’t be undone.', { name }))) return;
     store.resetProgress(lang.code);
-    ctx.toast('Progress reset.');
+    ctx.toast(tx('Progress reset.'));
     ctx.go('/');
   }
 
   // Everything, every language, then a fresh start on the welcome screen.
   async function deleteAll() {
-    if (!confirm('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.')) return;
+    if (!confirm(t('Erase ALL your Verbuzo data on this device - every language’s words and streaks, XP, badges, goals, settings and sync history? This can’t be undone.'))) return;
     await finishErasing(store);
   }
 
@@ -273,13 +290,13 @@ export default function settings(ctx, section = '') {
   let reminderRequest = 0;
   async function applyReminderPlan() {
     const request = ++reminderRequest;
-    reminderNote.textContent = 'Updating reminders...';
+    reminderNote.textContent = tx('Updating reminders...');
     const count = await ctx.planReminders?.();
     if (request !== reminderRequest) return;
     if (count < 0 || (reminderOn.checked && !count)) {
-      reminderNote.textContent = 'Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.';
+      reminderNote.textContent = tx('Reminders could not be updated. Previous reminders may still be active. Check notification access and try again.');
     } else {
-      reminderNote.textContent = count ? `${count} reminders scheduled at ${reminderTime.value}. Today is skipped if your goal is met.` : 'Reminders off.';
+      reminderNote.textContent = count ? tx('{0} reminders scheduled at {1}. Today is skipped if your goal is met.', count, reminderTime.value) : tx('Reminders off.');
     }
   }
   const reminderOn = h('input', {
@@ -290,7 +307,7 @@ export default function settings(ctx, section = '') {
       try {
         if (box.checked && !(await askPermission())) {
           box.checked = false;
-          reminderNote.textContent = 'Allow notifications for Verbuzo in phone settings, then switch this on again.';
+          reminderNote.textContent = tx('Allow notifications for Verbuzo in phone settings, then switch this on again.');
           return;
         }
         store.updateSettings({ reminder: box.checked });
@@ -302,43 +319,43 @@ export default function settings(ctx, section = '') {
       }
     },
   });
-  const reminderCard = group('reminder', 'Daily reminder', () => (store.getSettings().reminder ? `On at ${store.getSettings().reminderTime}` : 'Off'),
+  const reminderCard = group('reminder', 'Daily reminder', () => (store.getSettings().reminder ? t('On at {time}', { time: store.getSettings().reminderTime }) : t('Off')),
     remindersSupported()
       ? [
-        h('label', { class: 'field inline' }, reminderOn, h('span', null, `Remind me to practise ${lang.name}`)),
-        h('label', { class: 'field', for: 'reminder-time' }, h('span', null, 'At'), reminderTime),
-        h('p', { class: 'hint' }, 'Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.'),
+        h('label', { class: 'field inline' }, reminderOn, h('span', null, t('Remind me to practise {name}', { name }))),
+        h('label', { class: 'field', for: 'reminder-time' }, h('span', null, t('At')), reminderTime),
+        h('p', { class: 'hint' }, tx('Reminders are scheduled on this phone - nothing is sent anywhere. Today’s is skipped once you reach your daily goal, and they stop by themselves if you don’t open the app for two weeks.')),
         reminderNote,
-        h('button', { class: 'btn ghost small', type: 'button', onclick: applyReminderPlan }, 'Refresh reminders'),
+        h('button', { class: 'btn ghost small', type: 'button', onclick: applyReminderPlan }, t('Refresh reminders')),
       ]
-      : h('p', { class: 'hint' }, 'Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.'));
+      : h('p', { class: 'hint' }, tx('Daily reminders are available in the Verbuzo app for Android and iOS. A website can’t reliably notify you while it is closed.')));
 
   // Display: text size for everyone; reading aids for scripts that have them.
   const pick = (key, options) => h('select', {
     class: 'select', id: `set-${key}`,
     onchange: (e) => { store.updateSettings({ [key]: e.target.value }); ctx.applyDisplaySettings?.(); },
-  }, options.map(([value, label]) => h('option', { value, selected: (s[key] || options[0][0]) === value }, label)));
+  }, options.map(([value, label]) => h('option', { value, selected: (s[key] || options[0][0]) === value }, t(label))));
   const aidField = lang.code === 'ja'
-    ? [h('label', { class: 'field', for: 'set-aidJa' }, h('span', null, 'Readings under Japanese'),
+    ? [h('label', { class: 'field', for: 'set-aidJa' }, h('span', null, t('Readings under Japanese')),
       pick('aidJa', [['full', 'Kana and rōmaji'], ['script', 'Kana only'], ['off', 'Hidden']])),
-    h('p', { class: 'hint' }, 'New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana - it is the fastest way to stop depending on it.')]
+    h('p', { class: 'hint' }, tx('New words, answers and word pages always show the full reading. Hide rōmaji once you can read kana - it is the fastest way to stop depending on it.'))]
     : lang.code === 'ar'
-      ? [h('label', { class: 'field', for: 'set-aidAr' }, h('span', null, 'Transliteration under Arabic'),
+      ? [h('label', { class: 'field', for: 'set-aidAr' }, h('span', null, t('Transliteration under Arabic')),
         pick('aidAr', [['full', 'Shown'], ['off', 'Hidden']])),
-      h('p', { class: 'hint' }, 'New words, answers and word pages always show the transliteration. Hide it elsewhere once you can read the script.')]
+      h('p', { class: 'hint' }, tx('New words, answers and word pages always show the transliteration. Hide it elsewhere once you can read the script.'))]
       : null;
   // Who is speaking: packs with feminine forms (Ukrainian, Arabic) can give
   // first-person phrases in the form a woman says. It changes the pack, so the app reloads.
   const speakerField = lang.feminine
-    ? [h('label', { class: 'field', for: 'set-speakAs' }, h('span', null, 'I speak as'),
+    ? [h('label', { class: 'field', for: 'set-speakAs' }, h('span', null, welcome.speakAs),
       h('select', {
         class: 'select', id: 'set-speakAs',
         onchange: async (e) => {
           const select = e.currentTarget;
           if (!(await switchSpeaker(ctx, select.value))) select.value = store.getSettings().speakAs;
         },
-      }, [['m', 'A man'], ['f', 'A woman']].map(([value, label]) => h('option', { value, selected: (s.speakAs || 'm') === value }, label)))),
-    h('p', { class: 'hint' }, `${lang.name} changes some “I …” phrases with the speaker (${lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.`)]
+      }, [['m', from === 'en' ? 'A man' : welcome.man], ['f', from === 'en' ? 'A woman' : welcome.woman]].map(([value, label]) => h('option', { value, selected: (s.speakAs || 'm') === value }, label)))),
+    h('p', { class: 'hint' }, tx('{0} changes some “I …” phrases with the speaker ({1}). Verbuzo shows, says and checks the form you choose; the other one still counts as right.', courseName(lang), lang.code === 'uk' ? 'Я згоден / Я згодна' : 'آسِف / آسِفَة'))]
     : null;
   // Theme: light or dark, the colour of buttons and links, and the page
   // background. Everything applies at once; the swatches show the colours of
@@ -352,14 +369,14 @@ export default function settings(ctx, section = '') {
   };
   const modeNow = () => resolveMode(store.getSettings().theme, window.matchMedia?.(DARK_QUERY).matches);
   const swatch = (label, pressed, vars, onclick, cls = '') => h('button', {
-    type: 'button', class: `swatch ${cls}`.trim(), 'aria-pressed': String(pressed), 'aria-label': label, title: label, style: vars, onclick,
+    type: 'button', class: `swatch ${cls}`.trim(), 'aria-pressed': String(pressed), 'aria-label': t(label), title: t(label), style: vars, onclick,
   });
   const accentRow = h('div', { class: 'swatches', role: 'group', 'aria-labelledby': 'set-accent-label' });
   const accentName = h('b');
   const bgRow = h('div', { class: 'swatches', role: 'group', 'aria-labelledby': 'set-background-label' });
   const bgName = h('b');
   const hue = h('input', {
-    type: 'range', class: 'hue-slider', id: 'set-accentHue', min: '0', max: '359', step: '1', 'aria-label': 'Your own colour',
+    type: 'range', class: 'hue-slider', id: 'set-accentHue', min: '0', max: '359', step: '1', 'aria-label': t('Your own colour'),
     oninput: (e) => {
       // Dragging: recolour the page without rebuilding the swatches (the slider keeps the pointer).
       store.updateSettings({ accent: CUSTOM_ACCENT, accentHue: Number(e.target.value) });
@@ -367,11 +384,11 @@ export default function settings(ctx, section = '') {
     },
     onchange: () => drawTheme(),
   });
-  const hueField = h('label', { class: 'field', for: 'set-accentHue' }, h('span', null, 'Your own colour'), hue);
+  const hueField = h('label', { class: 'field', for: 'set-accentHue' }, h('span', null, t('Your own colour')), hue);
   // Ready-made themes: each card is a small picture of the look it sets.
   const presetRow = h('div', { class: 'theme-cards', role: 'group', 'aria-labelledby': 'set-presets-label' });
   const themeSelect = h('select', { class: 'select', id: 'set-theme', onchange: (e) => setTheme({ theme: e.target.value }) },
-    MODES.map(([value, label]) => h('option', { value }, label)));
+    MODES.map(([value, label]) => h('option', { value }, t(label))));
   const deviceDark = () => !!window.matchMedia?.(DARK_QUERY).matches;
   function drawPresets(now) {
     const current = presetOf(now);
@@ -388,8 +405,8 @@ export default function settings(ctx, section = '') {
       h('span', { class: 'theme-card-art', 'aria-hidden': 'true' },
         h('span', { class: 'tc-card' }, h('span', { class: 'tc-line' }), h('span', { class: 'tc-line short' })),
         h('span', { class: 'tc-button' })),
-      h('span', { class: 'theme-card-name' }, p.name),
-      h('small', null, p.theme === 'system' ? 'Light or dark, as the device' : p.theme === 'dark' ? 'Dark' : 'Light'));
+      h('span', { class: 'theme-card-name' }, t(p.name)),
+      h('small', null, t(p.theme === 'system' ? 'Light or dark, as the device' : p.theme === 'dark' ? 'Dark' : 'Light')));
     }));
   }
   function drawTheme() {
@@ -399,7 +416,7 @@ export default function settings(ctx, section = '') {
     drawPresets(now);
     const accent = accentKey(now);
     const background = backgroundKey(now);
-    accentName.textContent = accent === CUSTOM_ACCENT ? 'Your own' : ACCENTS[accent].name;
+    accentName.textContent = t(accent === CUSTOM_ACCENT ? 'Your own' : ACCENTS[accent].name);
     set(accentRow,
       Object.entries(ACCENTS).map(([key, a]) => swatch(a.name, key === accent,
         { '--sw': a[mode][0], '--sw-ink': a[mode][2] }, () => setTheme({ accent: key }))),
@@ -408,59 +425,66 @@ export default function settings(ctx, section = '') {
         () => { setTheme({ accent: CUSTOM_ACCENT, accentHue: hueOf(now) }); hue.focus(); }, accent === CUSTOM_ACCENT ? '' : 'rainbow'));
     hueField.hidden = accent !== CUSTOM_ACCENT;
     hue.value = String(hueOf(now));
-    hue.setAttribute('aria-valuetext', `Hue ${hueOf(now)}°`);
-    bgName.textContent = backgroundName(background, mode);
+    hue.setAttribute('aria-valuetext', t('Hue {hue}°', { hue: hueOf(now) }));
+    bgName.textContent = t(backgroundName(background, mode));
     set(bgRow, Object.entries(BACKGROUNDS).map(([key, b]) => swatch(backgroundName(key, mode), key === background,
       { '--sw': b[mode][0], '--sw-card': b[mode][1], '--sw-line': b[mode][3], '--sw-ink': mode === 'dark' ? '#f3eee6' : '#1f1b16' },
       () => setTheme({ background: key }), 'page')));
   }
   drawTheme();
   const themeFields = [
-    h('div', { class: 'field' }, h('span', { id: 'set-presets-label' }, 'Themes'), presetRow),
-    h('p', { class: 'hint' }, 'One tap sets light or dark, the colour and the background together. Change any of them below to make your own.'),
-    h('label', { class: 'field', for: 'set-theme' }, h('span', null, 'Light or dark'), themeSelect),
-    h('div', { class: 'field' }, h('span', { id: 'set-accent-label' }, 'Colour: ', accentName), accentRow),
+    h('div', { class: 'field' }, h('span', { id: 'set-presets-label' }, t('Themes')), presetRow),
+    h('p', { class: 'hint' }, tx('One tap sets light or dark, the colour and the background together. Change any of them below to make your own.')),
+    h('label', { class: 'field', for: 'set-theme' }, h('span', null, t('Light or dark')), themeSelect),
+    h('div', { class: 'field' }, h('span', { id: 'set-accent-label' }, t('Colour: '), accentName), accentRow),
     hueField,
-    h('div', { class: 'field' }, h('span', { id: 'set-background-label' }, 'Background: ', bgName), bgRow),
-    h('p', { class: 'hint' }, 'The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.'),
+    h('div', { class: 'field' }, h('span', { id: 'set-background-label' }, t('Background: '), bgName), bgRow),
+    h('p', { class: 'hint' }, tx('The colour is used for buttons, links and highlights. Every combination keeps text easy to read; right answers stay green and wrong ones red.')),
   ];
   const displayCard = group('display', 'Appearance', () => {
     const now = store.getSettings();
     const preset = PRESETS.find((p) => p.id === presetOf(now));
     const size = { l: 'large text', xl: 'extra large text' }[now.textSize];
-    return [preset ? preset.name : 'Your own mix', size].filter(Boolean).join(' · ');
+    return [t(preset ? preset.name : 'Your own mix'), size && t(size)].filter(Boolean).join(' · ');
   },
     themeFields,
-    h('label', { class: 'field', for: 'set-textSize' }, h('span', null, 'Text size'),
+    h('label', { class: 'field', for: 'set-textSize' }, h('span', null, t('Text size')),
       pick('textSize', [['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])),
-    h('label', { class: 'field', for: 'set-headings' }, h('span', null, 'Headings'),
+    h('label', { class: 'field', for: 'set-headings' }, h('span', null, t('Headings')),
       pick('headings', [['rounded', 'Rounded'], ['serif', 'Classic (serif)']])),
-    h('label', { class: 'field', for: 'set-corners' }, h('span', null, 'Corners'),
+    h('label', { class: 'field', for: 'set-corners' }, h('span', null, t('Corners')),
       pick('corners', [['round', 'Round'], ['square', 'Square']])),
-    h('label', { class: 'field', for: 'set-motion' }, h('span', null, 'Animations'),
+    h('label', { class: 'field', for: 'set-motion' }, h('span', null, t('Animations')),
       pick('motion', [['system', 'On (less if the device asks for it)'], ['off', 'Off']])),
     aidField,
     speakerField);
 
-  const GOAL_NAME = (n) => GOALS.find((g) => g.value === n)?.name || `${n} a day`;
-  const root = h('div', { class: 'settings-body' },
+  const goalName = (n) => {
+    const goal = GOALS.find((g) => g.value === n);
+    return goal ? welcome.goalName(goal) : welcome.custom(goalCount(n));
+  };
+  const languageGroup = group('language', choice.title,
+    () => choice.names[from] + (from === 'ar' ? ' ← ' : ' → ') + choice.names[lang.code],
+    languageCards(ctx, { path: '/settings/language' }));
+  languageGroup.lang = from;
+  languageGroup.dir = from === 'ar' ? 'rtl' : 'ltr';
+  const root = h('div', { class: 'settings-body', ...locale },
     storageBanner(ctx),
     voiceBanner(ctx),
-    group('language', 'Language', () => `${lang.flag} ${lang.name}`,
-      languageCards(ctx, { path: '/settings' })),
+    languageGroup,
     group('audio', 'Audio', () => {
       const now = store.getSettings();
-      return [`Speed ${speed().toFixed(2)}×`, now.autoplay ? 'words play by themselves' : null, now.sounds === false ? 'sounds off' : null].filter(Boolean).join(' · ');
+      return [t('Speed {rate}', { rate: speed().toFixed(2) + '×' }), now.autoplay ? t('words play by themselves') : null, now.sounds === false ? t('sounds off') : null].filter(Boolean).join(' · ');
     },
-      voicePicker('voice', lang.code, lang.code === 'ar' ? 'Standard Arabic voice' : `${lang.name} voice`, lang.sampleSentence),
-      lang.code === 'ar' ? voicePicker('voice-eg', 'ar-EG', 'Egyptian Arabic voice', lang.byId('عاملايه')) : null,
+      voicePicker('voice', lang.code, lang.code === 'ar' ? t('Standard Arabic voice') : t('{name} voice', { name }), lang.sampleSentence),
+      lang.code === 'ar' ? voicePicker('voice-eg', 'ar-EG', t('Egyptian Arabic voice'), lang.byId('عاملايه')) : null,
       speech.ttsSupported() ? h('details', { class: 'voice-fixes' },
-        h('summary', null, 'Find a more natural voice'),
+        h('summary', null, t('Find a more natural voice')),
         h('div', { class: 'hint' }, voiceInstallHelp(lang)),
-        h('p', { class: 'hint' }, 'Try an Enhanced or Premium voice if available. Return here and choose Automatic or compare voices. Online voices send the text to their provider.')) : null,
-      h('label', { class: 'field', for: 'rate' }, h('span', null, `${lang.name} speed `, rateOut), rate),
-      h('label', { class: 'field inline' }, autoplay, h('span', null, 'Play words automatically')),
-      h('label', { class: 'field inline' }, sounds, h('span', null, 'Sounds for right and wrong answers, combos and rewards')),
+        h('p', { class: 'hint' }, t('Try an Enhanced or Premium voice if available. Return here and choose Automatic or compare voices. Online voices send the text to their provider.'))) : null,
+      h('label', { class: 'field', for: 'rate' }, h('span', null, t('{name} speed', { name }) + ' ', rateOut), rate),
+      h('label', { class: 'field inline' }, autoplay, h('span', null, t('Play words automatically'))),
+      h('label', { class: 'field inline' }, sounds, h('span', null, t('Sounds for right and wrong answers, combos and rewards'))),
       // The pack's own way of helping the voice (Ukrainian stress marks, Japanese kana): a switch to try.
       voiceOption ? [
         h('label', { class: 'field inline' },
@@ -472,75 +496,76 @@ export default function settings(ctx, section = '') {
               if (voiceSample) ctx.say(voiceSample); // hear the difference at once
             },
           }),
-          h('span', null, voiceOption.label)),
-        h('p', { class: 'hint' }, voiceOption.hint, voiceSample ? ' Listen with it on and off, and keep what sounds better.' : ''),
+          h('span', null, tx(voiceOption.label))),
+        h('p', { class: 'hint' }, tx(voiceOption.hint), voiceSample ? ` ${tx('Listen with it on and off, and keep what sounds better.')}` : ''),
         voiceSample ? h('button', { type: 'button', class: 'btn small', id: 'voiceOption-listen', onclick: () => ctx.say(voiceSample) },
           icon('volume', 16), h('span', { lang: lang.code }, `“${voiceSample.tr}”`)) : null,
       ] : null,
       // The learner's own spellings for the voice (a word's page → "Voice says it wrong?"), to find and undo.
       ownSays.length ? h('details', { class: 'voice-fixes' },
-        h('summary', null, `Your spellings for the voice (${ownSays.length})`),
+        h('summary', null, tx('Your spellings for the voice ({0})', ownSays.length)),
         h('ul', { class: 'word-chips' }, ownSays.map(([w, text]) => h('li', null,
           h(w.id ? 'a' : 'span', w.id ? { href: `#/word/${encodeURIComponent(w.id)}` } : null, h('b', { lang: lang.code }, w.tr), ' → ', h('span', { lang: lang.code }, text))))),
         h('button', {
           type: 'button', class: 'btn small', id: 'voice-fixes-clear',
           onclick: () => {
-            if (!confirm(`Go back to the course’s spelling for ${ownSays.length === 1 ? 'this word' : `all ${ownSays.length} words`}?`)) return;
+            if (!confirm(txn(ownSays.length, 'Go back to the course’s spelling for this word?', 'Go back to the course’s spelling for all {0} words?'))) return;
             for (const [, , id] of ownSays) store.setSay(lang.code, id, '');
             lang.setOwnSay(store.getSay(lang.code));
-            ctx.toast('The voice reads the course’s spellings again.');
+            ctx.toast(tx('The voice reads the course’s spellings again.'));
             ctx.rerender();
           },
-        }, 'Use the course’s spelling for all')) : null,
-      recognitionHint(ctx, speechDataHint())),
-    group('game', 'Motivation', () => (store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
-      h('label', { class: 'field inline' }, gameOn, h('span', null, 'Game features - XP, levels, weekly challenges, badges and celebrations')),
-      h('p', { class: 'hint' }, 'Daily goal, streaks and personal goals stay on either way.')),
+        }, tx('Use the course’s spelling for all'))) : null,
+      recognitionHint(ctx, t(speechDataHint()), welcome.unsupported)),
+    group('game', 'Motivation', () => t(store.getSettings().gameOn ? 'Game features on' : 'Game features off'),
+      h('label', { class: 'field inline' }, gameOn, h('span', null, t('Game features - XP, levels, weekly challenges, badges and celebrations'))),
+      h('p', { class: 'hint' }, t('Daily goal, streaks and personal goals stay on either way.'))),
     displayCard,
     reminderCard,
     group('lessons', 'Lessons', () => {
       const now = store.getSettings();
-      return [`${GOAL_NAME(now.dailyGoal)} goal`, STUDY_MODES.find((m) => m.id === studyMode(now)).name].join(' · ');
+      return [t('{goal} goal', { goal: goalName(now.dailyGoal) }), t(STUDY_MODES.find((m) => m.id === studyMode(now)).name)].join(' · ');
     },
-      h('label', { class: 'field' }, h('span', null, 'Daily goal'),
+      h('label', { class: 'field' }, h('span', null, t('Daily goal')),
         h('select', { class: 'select', onchange: (e) => store.updateSettings({ dailyGoal: Number(e.target.value) }) },
-          GOALS.map((g) => h('option', { value: String(g.value), selected: g.value === s.dailyGoal }, `${g.name} - ${g.value} exercises (${g.time})`)))),
-      h('label', { class: 'field inline' }, number('lessonSize', 3, 15), h('span', null, 'New words per lesson')),
-      h('label', { class: 'field inline' }, number('sessionSize', 5, 100), h('span', null, 'Max words per review session')),
-      h('label', { class: 'field', for: 'set-studyMode' }, h('span', null, 'Study mode'),
+          GOALS.map((g) => h('option', { value: String(g.value), selected: g.value === s.dailyGoal },
+            `${welcome.goalName(g)} - ${welcome.exercises(goalCount(g.value))} (${welcome.time(g)})`)))),
+      h('label', { class: 'field inline' }, number('lessonSize', 3, 15), h('span', null, t('New words per lesson'))),
+      h('label', { class: 'field inline' }, number('sessionSize', 5, 100), h('span', null, t('Max words per review session'))),
+      h('label', { class: 'field', for: 'set-studyMode' }, h('span', null, t('Study mode')),
         h('select', { class: 'select', id: 'set-studyMode', onchange: (e) => { store.updateSettings({ studyMode: e.target.value }); ctx.rerender(); } },
-          STUDY_MODES.map((m) => h('option', { value: m.id, selected: m.id === studyMode(s) }, `${m.emoji} ${m.name}`)))),
-      h('p', { class: 'hint' }, STUDY_MODES.find((m) => m.id === studyMode(s)).hint, ' Also on the Practice screen.'),
-      h('label', { class: 'field inline' }, toggle('typing'), h('span', null, 'Typing questions')),
-      h('label', { class: 'field inline' }, toggle('speaking'), h('span', null, 'Speaking questions')),
-      h('p', { class: 'hint' }, `In reviews and Mixed practice. Switch typing off if you have no ${lang.name} keyboard, speaking off when you can’t talk - the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.`),
+          STUDY_MODES.map((m) => h('option', { value: m.id, selected: m.id === studyMode(s) }, `${m.emoji} ${t(m.name)}`)))),
+      h('p', { class: 'hint' }, t(STUDY_MODES.find((m) => m.id === studyMode(s)).hint), ' ', t('Also on the Practice screen.')),
+      h('label', { class: 'field inline' }, toggle('typing'), h('span', null, t('Typing questions'))),
+      h('label', { class: 'field inline' }, toggle('speaking'), h('span', null, t('Speaking questions'))),
+      h('p', { class: 'hint' }, tx('In reviews and Mixed practice. Switch typing off if you have no {0} keyboard, speaking off when you can’t talk - the words are then asked by choosing or as flashcards. Spelling and Speaking practice stay available when you pick them yourself.', courseName(lang))),
       h('label', { class: 'field inline' },
         h('input', { type: 'checkbox', id: 'set-autoNext', checked: s.autoNext === true, onchange: (e) => store.updateSettings({ autoNext: e.target.checked }) }),
-        h('span', null, 'Go on by itself after a right answer')),
-      h('p', { class: 'hint' }, 'In multiple-choice questions: the next one comes once the word has been said. A wrong answer always waits for you.'),
-      h('label', { class: 'field' }, h('span', null, 'Flashcards show first'),
+        h('span', null, t('Go on by itself after a right answer'))),
+      h('p', { class: 'hint' }, tx('In multiple-choice questions: the next one comes once the word has been said. A wrong answer always waits for you.')),
+      h('label', { class: 'field' }, h('span', null, t('Flashcards show first')),
         h('select', { class: 'select', id: 'set-cardFront', onchange: (e) => store.updateSettings({ cardFront: e.target.value }) },
-          h('option', { value: 'en', selected: s.cardFront !== 'word' }, 'The meaning - recall the word'),
-          h('option', { value: 'word', selected: s.cardFront === 'word' }, `The ${lang.name} word - recall what it means`)))),
-    group('data', 'Data and backup', () => `Last full export: ${agoText(store.lastBackup())}`,
-      h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), 'Sync between devices'),
-      h('p', { class: 'hint' }, 'Copy your progress to another phone, tablet or computer - no account or server needed.'),
-      h('p', { class: 'hint' }, 'A full backup includes all courses, settings, notes, pronunciation edits and personal texts. The file is unencrypted. Keep it private.'),
+          h('option', { value: 'en', selected: s.cardFront !== 'word' }, t('The meaning - recall the word')),
+          h('option', { value: 'word', selected: s.cardFront === 'word' }, t('The {name} word - recall what it means', { name }))))),
+    group('data', 'Data and backup', () => t('Last full export: {when}', { when: agoText(store.lastBackup(), Date.now(), from) }),
+      h('a', { class: 'btn primary', href: '#/sync' }, icon('repeat', 16), t('Sync between devices')),
+      h('p', { class: 'hint' }, t('Copy your progress to another phone, tablet or computer - no account or server needed.')),
+      h('p', { class: 'hint' }, t('A full backup includes all courses, settings, notes, pronunciation edits and personal texts. The file is unencrypted. Keep it private.')),
       backupLine,
       h('div', { class: 'button-row' },
-        h('button', { type: 'button', class: 'btn', onclick: exportProgress }, 'Export progress'),
-        h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, 'Import progress'),
-        h('button', { type: 'button', class: 'btn', onclick: exportWords }, 'Export my words (CSV)'),
-        h('button', { type: 'button', class: 'btn danger', onclick: reset }, 'Reset progress')),
-      h('p', { class: 'hint' }, `“Export my words” saves the ${lang.name} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.`),
-      h('p', { class: 'hint' }, `Reset clears only your ${lang.name} words and daily history; XP, badges and other languages stay.`),
+        h('button', { type: 'button', class: 'btn', onclick: exportProgress }, t('Export progress')),
+        h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, t('Import progress')),
+        h('button', { type: 'button', class: 'btn', onclick: exportWords }, t('Export my words (CSV)')),
+        h('button', { type: 'button', class: 'btn danger', onclick: reset }, t('Reset progress'))),
+      h('p', { class: 'hint' }, tx('“Export my words” saves the {0} words you have started as a spreadsheet file (word, reading, meaning, example) - for printing or a flashcard program.', courseName(lang))),
+      h('p', { class: 'hint' }, t('Reset clears only your {name} words and daily history; XP, badges and other languages stay.', { name })),
       fileInput),
     group('delete', 'Erase all data', null,
-      h('p', { class: 'hint' }, 'Removes everything Verbuzo has stored on this device: all languages, XP, badges, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.'),
-      h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, 'Erase all data')),
+      h('p', { class: 'hint' }, t('Removes everything Verbuzo has stored on this device: all languages, XP, badges, goals, settings, the device id and the sync log - including the copy the app keeps in the phone’s own storage. Backups or sync codes you saved elsewhere aren’t touched.')),
+      h('button', { type: 'button', class: 'btn danger', onclick: deleteAll }, t('Erase all data'))),
     group('about', 'About the lessons', null,
-      h('p', { class: 'hint' }, 'Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.')),
-    h('p', { class: 'hint center' }, h('a', { href: 'support.html' }, 'Support'), ' · ', h('a', { href: 'privacy.html' }, 'Privacy policy')),
+      h('p', { class: 'hint' }, t('Verbuzo’s words, phrases, grammar notes and texts were written and checked with AI help and automated tests. They haven’t been reviewed by native speakers yet - if a native speaker tells you something different, trust them.'))),
+    h('p', { class: 'hint center' }, h('a', { href: 'support.html' }, t('Support')), ' · ', h('a', { href: 'privacy.html' }, t('Privacy policy'))),
   );
   showValues();
   for (const type of ['change', 'input', 'click']) root.addEventListener(type, () => setTimeout(showValues, 0));

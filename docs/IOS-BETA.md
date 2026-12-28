@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.0.0 is live, so the next build needs a higher one). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json` (1.1.0 since the five courses; 1.0.0 is live, and Apple takes only higher ones). Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. The next free number is 8, and it needs a version above 1.0.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
@@ -10,22 +10,55 @@ Use a fresh checkout of the intended commit. Confirm it with `git rev-parse HEAD
 
 From the repository root, run `scripts/ios-beta.sh launch`. This installs the prerequisites for the project, builds an unsigned simulator app, checks the bundle, installs and launches it. For a compile check only, run `scripts/ios-beta.sh simulator`. The simulator uses its own local data. Use synthetic records and avoid resetting a personal installation.
 
-Use `npm run check:mobile` to compare both bundled interfaces. The simulator adds a real WebKit check. Both wrappers disable web inspection and native logging.
+Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:mobile` to compare both bundled interfaces. Inspect the app in Simulator to check the native WebView. Both wrappers disable web inspection and native logging.
 
 ## Test this build
+
+### Five-course candidate
+
+- Start with a fresh profile and the phone set to Turkish. Expect Turkish instructions and English as the suggested target. Try Arabic and check right-to-left setup. A profile with a saved pair should keep it when the phone language changes.
+- Open Sync from the first screen, preview a test code and go back. Setup should still appear after reopening. Repeat and confirm a merge containing review cards. Verify the imported cards after relaunch.
+- Choose Japanese under **I speak**, then English under **I want to learn** and continue. Open *water*, check for *水* and mark it learned.
+- In **Languages**, change only **I speak** to Arabic. Confirm *ماء* appears, the picker runs right to left and the same English card remains learned after reopening. Swap the languages and check that the Arabic course has separate progress.
+- Export a full backup of that test profile. Change the active pair, restore the backup and verify both the selected languages and the card. Older backups without a teaching language should keep the original target and review dates.
+- Download an English voice on the phone. Compare *sit* with *seat*, then listen to the English clinic dialogue and take a speaking turn. Try hands-free meanings with the other language’s voice installed. Repeat offline. Some services require a network connection.
+- Every control is in the language chosen under **I speak**. Walk Home, a lesson, Practice, Progress, Settings and Sync in Turkish, Ukrainian, Japanese and Arabic: no English button or message should be left, no word cut in two, and Arabic shows the digits 0 to 9.
+- Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line (not the few words of a hint for one letter). When reporting a wrong or missing text, include the direction, the screen and the text.
+- Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
+
+### The microphone in another language (on a real iPhone)
+
+A simulator has no speech recognition to speak of, so this walk is for the owner's phone. It takes about ten minutes. Note the number of the step and take a screenshot wherever what you see differs.
+
+1. Install the build and open Verbuzo. If you already learn with 1.0.0 on this phone, erase nothing: Home shows "What's new" with three new lines at the top, and your cards are as they were.
+2. Tap the language button in the top bar. Set **I speak** to Türkçe and **I want to learn** to English. The whole screen turns Turkish.
+3. Open **Pratik**, then **Konuş**, and tap the microphone on the first word. iOS asks twice, for the microphone and for speech recognition, in the phone's own language: allow both.
+4. Say the word and tap the microphone again to finish. Expect a score, a line that starts with "Duyulan:" and has an opening and a closing quotation mark, and praise or a hint in Turkish. No English sentence on the card.
+5. Say a different word on purpose. Expect a hint in Turkish.
+6. While the microphone is open, tap the speaker on the same card: the microphone closes first ("Durduruldu."), and Verbuzo does not score its own voice.
+7. In the iPhone's Settings, open Verbuzo and switch the microphone off. Back in Verbuzo tap the microphone: a Turkish message says that access is off ("Mikrofon veya konuşma tanıma izni kapalı ..."). Switch it on again.
+8. Turn on airplane mode and tap the microphone: either it works, or a Turkish message says that speech recognition needs a connection ("Konuşma tanıma için internet bağlantısı gerekli."). Turn airplane mode off.
+9. Open **Oku ve dinle**, a text, and **Sesimi kaydet**. Record one line, then tap **Kaydım** to hear yourself. The button beside it plays the voice.
+10. In Languages set **I speak** to العربية and keep English as the course. Repeat steps 3 to 5. Expect the screen from right to left, the English word from left to right, the digits 0 to 9 in the score, and "ما سُمع: «...»" with both marks.
+11. Set **I speak** to 日本語 and the course to Türkçe, and repeat steps 3 and 4 once: the heard line reads "聞き取り結果：「...」".
+12. Put both languages back the way you learn. Open Progress: the number of words you have learned in each course is what it was before step 2.
+
+### Regression checks
 
 - Use test progress. Export a Japanese course, change to Turkish and select that file. Cancel once. Confirm on the next try and check the Japanese title, voice preview and reminder language. An export with a damaged card should say "Damaged in this file: 1 review card" before you confirm, and restore the rest.
 - Interrupt an Ear training or Alphabet question before playback completes. Check that neither a key nor a tap scores it. Retry, then leave a failed question without scoring. Check visual questions with speech unavailable.
 - Let a study notification arrive. On a disposable installation, erase data and verify that both scheduled and delivered study notifications disappear. Other notifications should remain. If cleanup cannot be verified, expect a warning.
-
 - Start an exercise in each language and play both Arabic varieties. Check pronunciation and rate with iPhone voices.
+- Play a word, tap Record and switch away immediately, before the permission prompt appears. Returning must leave the microphone off until you tap Record again. Repeat with a real system permission alert. A prompt that is still active should let you finish granting access.
 - Start a recording and leave before granting permission. Verify that no later recording starts. Try denial and an unsupported language and confirm you can retry or continue.
 - Speak in several exercises in a row, tapping the microphone off before some answers arrive. Each new attempt must hear you.
 - Tap Listen or Slowly while speaking. Expect "Stopped", then the word, with no score. Repeat during a recording and confirm that no new clip is saved. If you can tap while permission is pending, grant it afterwards and verify that the abandoned attempt never starts.
-- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and check that the page stays at the same scale. (Pinching does not zoom in the iPhone app: Capacitor turns it off.)
-- Play a word, then speak or record straight away, and again after a pause of ten seconds. The microphone must keep hearing you for the whole attempt, not just the first two seconds. (On the iPhone simulator it stayed open for the full four seconds each time on 25 December; the iPad has not been tried.)
-- Tap Record myself and at once pull down Control Centre, then return. No recording may start by itself; tapping again must work.
-- Say a word and check that it is recognised and scored. In the simulator one word came through on 25 December; other attempts ended in Apple's error "Retry". Then stay silent for one attempt: it must say "I didn't catch that", also with the phone in another language.
+- Start speaking before an automatic example plays. The example must stay silent and the attempt must continue. Double-tap the mic and verify that the page stays at the same scale. Capacitor disables pinch zoom in the iPhone app. Check pinch zoom separately on the website.
+- Play a word and immediately start speaking or recording. Repeat after waiting ten seconds. Continue past two seconds and verify the input stays open until you finish. Record input start and end times. The red button alone cannot show whether iOS is receiving sound.
+- On a physical iPhone, verify a transcript and score. The 25 December simulator recheck at `10f19cd` returned one transcript and Apple's "Retry" error on other attempts. Report recurring errors with their code and language. Keep audio and personal transcripts private.
+- On December 25, both four-second simulator attempts kept the microphone active. Repeat on iPad and iPhone with an actual spoken answer. A simulator launch and a timer cannot establish that speech will be recognised on the phone.
+- Stay silent for one attempt. Check for “I didn’t catch that” with the iPhone set to a different language.
+- Tap Record myself and immediately open Control Centre. Return to the app and verify it stays idle until you tap Record again.
 - During a speaking exercise, take a phone call or start Siri. The attempt ends with "Stopped", and the next one works after you return.
 - Connect and disconnect Bluetooth headphones, then speak and play a word again.
 - Tap several words quickly, then use Play all and hands-free listening. None of them may stall.

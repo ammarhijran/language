@@ -5894,10 +5894,10 @@ export const vocab = [
     "en": "How do you say this in Turkish?",
     "cat": "p-language",
     "ex": [
-      "— “Umbrella” Türkçede nasıl denir? — “Şemsiye” denir.",
-      "- How do you say “umbrella” in Turkish? - You say “şemsiye”."
+      "— Bu Türkçede nasıl denir? — “Şemsiye” denir.",
+      "- How do you say this in Turkish? - You say “şemsiye”."
     ],
-    "note": "Point at something, or say the English word first.",
+    "note": "Point at something, or say the word in your own language first.",
     "pair": {
       "tr": "Bunun Türkçesi ne?",
       "reg": "casual",

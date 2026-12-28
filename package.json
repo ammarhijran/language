@@ -1,8 +1,8 @@
 {
   "name": "lisan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Language learning app for Turkish, Ukrainian, Japanese and Arabic: vocabulary, phrases, grammar, reading and pronunciation.",
+  "description": "Language learning app for English, Turkish, Ukrainian, Japanese and Arabic: vocabulary, phrases, grammar, reading and pronunciation.",
   "type": "module",
   "scripts": {
     "check:mobile": "npm run parity",
@@ -12,6 +12,7 @@
     "parity": "npm run build && cap sync android && cap copy ios && node scripts/mobile-parity.cjs",
     "monkey": "node scripts/monkey.mjs",
     "words": "node scripts/wordbreak.mjs",
+    "direction": "node scripts/reading-direction.cjs",
     "build": "node scripts/build-web.js",
     "cap:sync": "npm run build && cap sync",
     "android:open": "cap open android",

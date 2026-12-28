@@ -169,7 +169,7 @@ export const ACHIEVEMENTS = [
   A('level-5', '⭐', 'Rising Star', 'Reach level 5', 'level', 5, 'Skill'),
   A('level-10', '🌟', 'Language Lover', 'Reach level 10', 'level', 10, 'Skill'),
   A('polyglot-2', '🌍', 'Bilingual Brain', 'Learn words in 2 languages', 'langs', 2, 'Skill'),
-  A('polyglot-4', '🗺️', 'Polyglot', 'Learn words in all 4 languages', 'langs', 4, 'Skill'),
+  A('polyglot-4', '🗺️', 'Polyglot', 'Learn words in 4 languages', 'langs', 4, 'Skill'),
 ];
 
 // ---------- Weekly challenges ----------

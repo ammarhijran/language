@@ -152,7 +152,7 @@ export function acceptedOrders(lang, sentence) {
   const twoSentences = /[。！？!?](?=.)/u.test((sentence.display || '').trim());
   if (!twoSentences) ruleOrders(lang, want, sentence.tokens).forEach(add);
   for (const o of sentence.orders || []) add(tokenize(o).map((t) => tileKey(lang, t)));
-  courseOrders(lang, bag, sentence.en).forEach(add);
+  courseOrders(lang, bag, sentence.audio?.gloss || sentence.en).forEach(add);
   return out;
 }
 
@@ -289,7 +289,7 @@ function courseOrders(lang, bag, en) {
       const keys = x.tokens.map((t) => tileKey(lang, t));
       const k = [...keys].sort().join(' ');
       if (!index.has(k)) index.set(k, []);
-      index.get(k).push({ keys, meaning: meaningKey(x.en) });
+      index.get(k).push({ keys, meaning: meaningKey(x.audio?.gloss || x.en) });
     }
     COURSE.set(lang, index);
   }
@@ -319,6 +319,8 @@ export function makeSentence(lang, src, source, id) {
     audio: src,
     audioText: src.tr,
     source,
+    // The lines of a text or a lesson have an English translation only.
+    meaningLang: src.meaningLang || (source.kind === 'text' || source.kind === 'grammar' ? 'en' : lang.from),
     reg: src.reg,
     dialect: src.dialect,
     ...(src.orders ? { orders: src.orders } : {}),
@@ -398,4 +400,15 @@ export function sentencesFor(lang, scope, { cards = {} } = {}) {
   const out = words.flatMap((w) => wordSentences(lang, w, groups.get(w.cat)));
   if (scope === 'all') for (const l of lang.grammar || []) out.push(...lessonSentences(lang, l.id));
   return unique(lang, out);
+}
+
+/**
+ * The sentences of a round. Over everything only those whose meaning is in the learner's own language: the
+ * examples of the grammar lessons are still explained in English, and until 27 December 2026 more than half of
+ * these rounds asked somebody who reads Turkish or Arabic to translate from English. A round from one lesson or
+ * one text keeps its sentences: that page says that it is in English, and so does each card (exercises.js, build).
+ */
+export function roundSentences(lang, scope, options) {
+  const reads = lang.from || 'en';
+  return sentencesFor(lang, scope, options).filter((s) => scope !== 'all' || (s.meaningLang || reads) === reads);
 }

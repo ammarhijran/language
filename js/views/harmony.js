@@ -4,6 +4,7 @@
 // -da / -de / -ta / -te for "in, at", where the consonant matters too. The
 // words are everyday course nouns that follow the rule; a few borrowed words
 // that do not (saat → saatler) are deliberately not among them.
+import { tx, T } from '../moreLabels.js';
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
 
@@ -26,7 +27,7 @@ export const questionOf = (word) => ({ a: 'mı', ı: 'mı', e: 'mi', i: 'mi', o:
  */
 export const locativeOf = (word) => `${word}${'pçtkfhsş'.includes([...String(word).toLowerCase()].pop()) ? 't' : 'd'}${'aıou'.includes(lastVowel(word)) ? 'a' : 'e'}`;
 
-const KIND = { a: 'back, unrounded', ı: 'back, unrounded', o: 'back, rounded', u: 'back, rounded', e: 'front, unrounded', i: 'front, unrounded', ö: 'front, rounded', ü: 'front, rounded' };
+const KIND = { a: T('back, unrounded'), ı: T('back, unrounded'), o: T('back, rounded'), u: T('back, rounded'), e: T('front, unrounded'), i: T('front, unrounded'), ö: T('front, rounded'), ü: T('front, rounded') };
 
 /** A round: [{ word, kind: 'plural' | 'question' | 'place', answer, options }], on course words only. */
 export function harmonyQuestions(lang, count = COUNT, mix = shuffle) {
@@ -43,8 +44,8 @@ export default function harmony(ctx) {
   const view = h('div', { class: 'view letter-quiz harmony' });
   const qs = lang.code === 'tr' ? harmonyQuestions(lang) : [];
   if (!qs.length) {
-    set(view, backLink(ctx, '#/speak/alphabet', 'Alphabet'),
-      h('div', { class: 'summary' }, h('h1', null, 'Not for this language'), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, 'See the letters')));
+    set(view, backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
+      h('div', { class: 'summary' }, h('h1', null, tx('Not for this language')), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
   const missed = [];
@@ -76,14 +77,22 @@ export default function harmony(ctx) {
         else if (n === k) b.classList.add('wrong');
         else b.classList.add('dim');
       });
-      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? 'Next word' : 'See my score');
+      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? tx('Next word') : tx('See my score'));
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite:'),
+          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite:')),
           h('div', { class: 'letter-quiz-ex' }, playButton(ctx, { text: q.answer, lang: lang.speechLang }),
             h('span', { class: 'letter-answer' }, h('b', { lang: lang.code }, q.answer))),
-          h('p', { class: 'small' }, `The last vowel of ${q.word.tr} is ${v} (${KIND[v]}), so the ending has ${q.kind === 'question' ? `${questionOf(q.word.tr).slice(1)}: ${questionOf(q.word.tr)}` : 'aıou'.includes(v) ? 'a' : 'e'}${q.kind === 'plural' ? `: -${q.answer.slice(q.word.tr.length)}` : ''}.`,
-            q.kind === 'place' ? ` ${q.word.tr} ends in ${[...q.word.tr].pop()}, ${q.answer.slice(q.word.tr.length)[0] === 't' ? 'a voiceless consonant, so the d becomes t' : 'so the d stays'}: -${q.answer.slice(q.word.tr.length)}.` : '')),
+          // Whole sentences, so a translation can order them its own way. The plural and the question word name
+          // their ending; "in, at" adds a second sentence about the consonant.
+          h('p', { class: 'small' }, q.kind === 'place'
+            ? tx('The last vowel of {0} is {1} ({2}), so the ending has {3}.', q.word.tr, v, tx(KIND[v]), 'aıou'.includes(v) ? 'a' : 'e')
+            : tx('The last vowel of {0} is {1} ({2}), so the ending has {3}: {4}.', q.word.tr, v, tx(KIND[v]),
+              q.kind === 'question' ? questionOf(q.word.tr).slice(1) : 'aıou'.includes(v) ? 'a' : 'e',
+              q.kind === 'question' ? questionOf(q.word.tr) : `-${q.answer.slice(q.word.tr.length)}`),
+          q.kind === 'place' ? ` ${tx(q.answer.slice(q.word.tr.length)[0] === 't'
+            ? '{0} ends in {1}, a voiceless consonant, so the d becomes t: -{2}.'
+            : '{0} ends in {1}, so the d stays: -{2}.', q.word.tr, [...q.word.tr].pop(), q.answer.slice(q.word.tr.length))}` : '')),
         next);
       if (ctx.settings.autoplay) ctx.say({ text: q.answer, lang: lang.speechLang }, { auto: true });
       next.focus({ preventScroll: true });
@@ -95,11 +104,11 @@ export default function harmony(ctx) {
       if (i < qs.length) show(); else summary();
     };
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
       h('div', { class: 'exercise' },
-        h('p', { class: 'kicker' }, `Vowel harmony · ${i + 1} of ${qs.length}`),
+        h('p', { class: 'kicker' }, tx('Vowel harmony · {0} of {1}', i + 1, qs.length)),
         h('p', { class: `letter-quiz-prompt${q.word.tr.length > 10 ? ' long' : ''}`, lang: lang.code }, q.word.tr),
-        h('p', { class: 'muted letter-quiz-ask' }, q.kind === 'plural' ? `${q.word.en} - more than one?` : q.kind === 'place' ? `${q.word.en} - “in / at / on it”?` : `${q.word.en} - “Is it a …?”`),
+        h('p', { class: 'muted letter-quiz-ask' }, tx(q.kind === 'plural' ? '{0} - more than one?' : q.kind === 'place' ? '{0} - “in / at / on it”?' : '{0} - “Is it a …?”', q.word.en)),
         h('div', { class: 'options two' }, buttons),
         feedback));
     window.scrollTo(0, 0);
@@ -108,19 +117,19 @@ export default function harmony(ctx) {
   function summary() {
     const unique = [...new Set(missed)];
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
       h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === qs.length ? '🌟' : '🎶'),
-        h('h2', null, 'Round done'),
+        h('h2', null, tx('Round done')),
         h('p', { class: 'big-number' }, `${right}/${qs.length}`),
         unique.length
-          ? [h('p', { class: 'muted' }, 'Worth another look:'),
+          ? [h('p', { class: 'muted' }, tx('Worth another look:')),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((q) => h('li', null, h('span', null, h('b', { lang: lang.code }, q.answer)))))]
-          : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'After a, ı, o, u the plural is -lar; after e, i, ö, ü it is -ler. The question word copies the vowel more closely: mı after a ı, mi after e i, mu after o u, mü after ö ü. “In / at” is -da or -de, with t for d after p, ç, t, k, f, h, s, ş. A few borrowed words go their own way (saat → saatler).'),
+          : h('p', { class: 'muted' }, tx('Every one right.')),
+        h('p', { class: 'hint' }, tx('After a, ı, o, u the plural is -lar; after e, i, ö, ü it is -ler. The question word copies the vowel more closely: mı after a ı, mi after e i, mu after o u, mü after ö ü. “In / at” is -da or -de, with t for d after p, ç, t, k, f, h, s, ş. A few borrowed words go their own way (saat → saatler).')),
         h('div', { class: 'actions stack' },
-          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
-          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));
+          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
+          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
     ctx.flushRewards?.();
     window.scrollTo(0, 0);
   }

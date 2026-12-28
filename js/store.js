@@ -1,3 +1,4 @@
+import { tx, T } from './moreLabels.js';
 // Progress + settings persistence. Everything stays on-device.
 // Browser: localStorage. Android/iOS apps: localStorage plus a mirror in
 // native storage (Capacitor Preferences), because the OS may clear WebView
@@ -29,6 +30,7 @@ const MIRROR_GAP = 10000;
 
 const DEFAULTS = {
   lang: 'tr',
+  from: 'en', // Meanings and instructions. Scheduling and personal content belong to the target.
   rate: 0.9,
   voiceURI: '',
   lessonSize: 5,
@@ -68,7 +70,16 @@ const RANGES = { rate: [0.5, 1.2, false], lessonSize: [3, 15, true], sessionSize
 const isObj = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const fresh = () => ({ settings: { ...DEFAULTS }, progress: {}, game: {}, mine: {}, words: {}, say: {}, skills: {} });
+// Only a new profile follows the device. Existing profiles, including old
+// backups without a teaching language, keep their original course direction.
+function fresh() {
+  const device = globalThis.navigator;
+  const locales = [device?.language, ...(device?.languages || [])];
+  const from = locales.map(tag => typeof tag === 'string' && tag.toLowerCase().split(/[-_]/, 1)[0])
+    .find(language) || DEFAULTS.from;
+  const lang = from === DEFAULTS.lang ? DEFAULTS.from : DEFAULTS.lang;
+  return { settings: { ...DEFAULTS, lang, from }, progress: {}, game: {}, mine: {}, words: {}, say: {}, skills: {} };
+}
 
 // The learner's own texts for Read & Listen ("My texts"): kept on this device
 // and in backup files, not in sync codes (they are personal, and can be long).
@@ -195,6 +206,8 @@ function cleanSettings(raw) {
   // (`colours: 3`). Saved settings hold the default whether or not it was
   // picked, so whoever has the default of their time moves to today's; any
   // other colour stays, and so does a colour picked under the current marker.
+  if (!language(out.lang)) out.lang = DEFAULTS.lang;
+  if (!language(out.from) || out.from === out.lang) out.from = out.lang === 'en' ? 'tr' : 'en';
   const was = raw.colours === 2 ? 'tea' : raw.colours === 3 ? null : 'indigo';
   if (was && out.accent === was) out.accent = DEFAULTS.accent;
   return out;
@@ -274,7 +287,7 @@ function checkWebProfile() {
     if (raw === ERASING || (webSaved && raw === null) ||
       (webProfile && localStorage.getItem(DEVICE_KEY) !== webProfile)) letGo();
   }
-  if (wiped) throw new Error('Reopen Verbuzo before saving progress.');
+  if (wiped) throw new Error(tx('Reopen Verbuzo before saving progress.'));
 }
 
 if (onWebsite && typeof window !== 'undefined') {
@@ -544,7 +557,19 @@ export function setSpeechRate(code, rate) {
   }
 }
 
+function language(value) {
+  return typeof value === 'string' && Object.hasOwn(meta, value);
+}
+
+function languagePair(previous, patch) {
+  const lang = patch.lang ?? (patch.from === previous.lang ? previous.from : previous.lang);
+  const from = patch.from ?? (patch.lang === previous.from ? previous.lang : previous.from);
+  if (!language(lang) || !language(from) || lang === from) throw new Error(tx('Choose two different languages.'));
+  return { lang, from };
+}
+
 export function updateSettings(patch) {
+  if ('lang' in patch || 'from' in patch) patch = { ...patch, ...languagePair(state.settings, patch) };
   const goalBefore = state.settings.dailyGoal;
   Object.assign(state.settings, patch);
   save();
@@ -872,6 +897,15 @@ function activateReplacement(next, value) {
 // A full WebView can still read an older snapshot, which init() prefers.
 // Drain earlier writes and keep that snapshot until Preferences confirms the
 // replacement. A concurrent edit or erase takes precedence over it.
+// The three things that are saved in one piece. Each has its whole sentence, so that a translation
+// need not fit an English word into it.
+const NOT_SAVED = {
+  merge: T('Could not save the merge. Free some space and retry. Your progress is unchanged.'),
+  backup: T('Could not save the backup. Free some space and retry. Your progress is unchanged.'),
+  'language change': T('Could not save the language change. Free some space and retry. Your progress is unchanged.'),
+};
+const notSaved = (label) => tx(NOT_SAVED[label]);
+
 async function commitInPreferences(next, value, label) {
   const revision = gen;
   const changed = () => wiped || revision !== gen;
@@ -896,23 +930,23 @@ async function commitInPreferences(next, value, label) {
         if ((await prefs.get({ key: KEY })).value !== current) throw new Error();
       } catch {
         setProblem('full');
-        throw new Error('Could not verify device storage. Export your current progress before closing Verbuzo.');
+        throw new Error(tx('Could not verify device storage. Export your current progress before closing Verbuzo.'));
       }
     }
     if (changed()) throw new Error(label === 'merge'
-      ? 'Your progress changed. Check the code again before merging.'
-      : 'Your progress changed. Try the language change again.');
-    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
+      ? tx('Your progress changed. Check the code again before merging.')
+      : tx('Your progress changed. Try the language change again.'));
+    throw new Error(notSaved(label));
   }
 }
 
 // Commit an incoming snapshot before touching active progress or pending writes.
 function commitReplacement(next, label) {
-  if (wiped) throw new Error('Reopen Verbuzo before importing progress.');
-  if (nativeCommit) throw new Error('Wait for the current merge or language change to finish.');
+  if (wiped) throw new Error(tx('Reopen Verbuzo before importing progress.'));
+  if (nativeCommit) throw new Error(tx('Wait for the current merge or language change to finish.'));
   const value = JSON.stringify(next);
   try { saveLocal(value); } catch (err) {
-    if (wiped) throw new Error('Reopen Verbuzo before importing progress.'); // erased in another tab
+    if (wiped) throw new Error(tx('Reopen Verbuzo before importing progress.')); // erased in another tab
     if (prefs && (label === 'language change' || (label === 'merge' && isQuota(err)))) {
       nativeCommit = commitInPreferences(next, value, label).finally(() => {
         nativeCommit = null;
@@ -920,7 +954,7 @@ function commitReplacement(next, label) {
       });
       return nativeCommit;
     }
-    throw new Error(`Could not save the ${label}. Free some space and retry. Your progress is unchanged.`);
+    throw new Error(notSaved(label));
   }
   activateReplacement(next, value);
   mirrorDirty = !!prefs;
@@ -930,10 +964,14 @@ function commitReplacement(next, label) {
 // A course or speaker change reloads the language pack immediately. Keep the
 // old choice active until a copy that will win on the next launch is saved.
 export function setLanguageChoice(key, value) {
-  const course = key === 'lang' && typeof value === 'string' && Object.hasOwn(meta, value);
-  const speaker = key === 'speakAs' && ['m', 'f'].includes(value);
-  if (!course && !speaker) throw new Error('Unknown language setting.');
-  const settings = { ...state.settings, [key]: value };
+  let changes;
+  if (key === 'speakAs' && ['m', 'f'].includes(value)) changes = { speakAs: value };
+  else if (key === 'pair' && isObj(value) && language(value.lang) && language(value.from)) {
+    changes = languagePair(state.settings, value);
+  } else if ((key === 'lang' || key === 'from') && language(value)) {
+    changes = languagePair(state.settings, { [key]: value });
+  } else throw new Error('Unknown language setting.');
+  const settings = { ...state.settings, ...changes };
   return commitReplacement({ ...state, settings }, 'language change');
 }
 
@@ -943,13 +981,14 @@ export function setLanguageChoice(key, value) {
  * to see before confirming; the rest can be restored.
  */
 export function prepareRestore(text) {
-  if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds 32 MiB.');
+  if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error(tx('Backup exceeds 32 MiB.'));
   let data;
   try { data = JSON.parse(text); } catch { data = null; }
   if (!isObj(data) || data.app !== 'lisan' || data.version !== 1 || !isObj(data.settings) || !isObj(data.progress) ||
       ('lang' in data.settings && (typeof data.settings.lang !== 'string' || !Object.hasOwn(meta, data.settings.lang))) ||
+      ('from' in data.settings && (!language(data.settings.from) || data.settings.from === (data.settings.lang ?? DEFAULTS.lang))) ||
       ('speakAs' in data.settings && !['m', 'f'].includes(data.settings.speakAs))) {
-    throw new Error('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.');
+    throw new Error(tx('Choose a complete Verbuzo backup. Open sync codes in Sync between devices.'));
   }
   const next = fromData(data);
   const leftOut = progressFaults(data.progress, next.progress);
@@ -970,11 +1009,12 @@ export function prepareRestore(text) {
   const readable = [...Object.values(next.progress).flatMap((p) => [p.cards, p.days, p.fav, p.notes]),
     ...[next.mine, next.words, next.say, next.skills].flatMap((all) => Object.values(all))]
     .some((rows) => Object.keys(rows || {}).length);
-  if (!readable && Object.keys(leftOut).length) throw new Error('Nothing in this backup is readable. Your progress is unchanged.');
+  if (!readable && Object.keys(leftOut).length) throw new Error(tx('Nothing in this backup is readable. Your progress is unchanged.'));
   const cards = Object.values(next.progress).flatMap((entry) => Object.values(entry.cards || {}));
   const active = (items) => items.filter((item) => !item.deleted).length;
   return {
     lang: next.settings.lang,
+    from: next.settings.from,
     speakAs: next.settings.speakAs,
     cards: active(cards),
     words: active(Object.values(next.words).flat()),
@@ -988,7 +1028,7 @@ export function prepareRestore(text) {
 export function importData(text) {
   let d;
   try { d = JSON.parse(text); } catch { d = null; }
-  if (!isObj(d) || !isObj(d.progress)) throw new Error('That file is not a Verbuzo backup.');
+  if (!isObj(d) || !isObj(d.progress)) throw new Error(tx('That file is not a Verbuzo backup.'));
   state = fromData(d);
   cancelExports();
   save();
@@ -1083,7 +1123,7 @@ export async function deleteAllData() {
       if (localStorage.getItem(KEY) !== null) failed = true;
     } catch { failed = true; }
   }
-  if (failed) throw new Error('Some data could not be erased. Check device storage and retry.');
+  if (failed) throw new Error(tx('Some data could not be erased. Check device storage and retry.'));
 }
 
 /** Everything that sync carries between devices, tombstones included (no settings - those stay per device). */

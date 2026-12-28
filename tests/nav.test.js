@@ -9,7 +9,7 @@ import { sanitize, mergeAll } from '../js/sync.js';
 import * as store from '../js/store.js';
 import { tripKit } from '../js/kit.js';
 import { NEWS, newsToShow } from '../js/news.js';
-import { rankEntries, scoreEntry, searchGrammar, searchTexts, searchLines, searchTopics, glossesOf } from '../js/views/search.js';
+import { rankEntries, scoreEntry, searchGrammar, searchTexts, searchLines, searchTopics, glossesOf, isCourseWord } from '../js/views/search.js';
 
 const card = (t = Date.now()) => ({ ease: 2.5, interval: 1, reps: 1, lapses: 0, due: t + 86400000, added: t, last: t });
 const group = (c) => c.group || 'words';
@@ -276,6 +276,18 @@ test('search: an entry is found by its other-register form, just below its own f
   assert.equal(r[1].word.tr, 'Nasılsınız?', 'the polite entry whose everyday form is “Nasılsın?”');
 });
 
+test('search: a word nobody found is offered as the course’s only when its letters say so', () => {
+  const cases = [
+    ['uk', 'en', 'кіт', true], ['uk', 'en', 'cat', false], ['ja', 'en', '猫', true], ['ja', 'en', 'ねこ', true], ['ar', 'en', 'قطة', true],
+    // Both in Latin letters: it may be either.
+    ['tr', 'en', 'kedi', false], ['en', 'tr', 'kedi', false],
+    // Until December 2026 a Ukrainian who learned English got the Ukrainian word filled in as the English one.
+    ['en', 'uk', 'кіт', false], ['en', 'uk', 'cat', true], ['tr', 'ar', 'قطة', false], ['tr', 'ar', 'kedi', true],
+    ['ja', 'ar', 'قطة', false], ['ja', 'ar', '猫', true], ['ar', 'ja', '猫', false], ['ar', 'uk', 'кіт', false], ['en', 'ja', 'CDを聞く', false],
+  ];
+  for (const [code, from, q, want] of cases) assert.equal(isCourseWord(q, { code, from }), want, `${q}: ${code} learned from ${from}`);
+});
+
 test('search: nothing for an empty query; a limit; a subset', () => {
   assert.deepEqual(rankEntries(languages.tr, '  '), []);
   assert.equal(scoreEntry(languages.tr, languages.tr.words[0], ''), null);
@@ -330,7 +342,7 @@ test('Phrasebook: every language has a trip-essentials kit, each entry once, str
     assert.ok(kit.length >= 34, `${lang.code}: ${kit.length} essentials`);
     assert.equal(new Set(kit.map((w) => w.id)).size, kit.length, `${lang.code}: no entry twice`);
     assert.equal(tripKit(lang), kit, 'computed once');
-    const en = kit.map((w) => w.en).join(' | ');
+    const en = kit.map((w) => lang.code === 'en' ? w.tr : w.en).join(' | ');
     for (const must of [/hello/i, /thank/i, /please/i, /don.?t understand/i, /where is the toilet/i, /how much/i, /help/i]) assert.match(en, must, `${lang.code}: ${must}`);
     assert.ok(kit.every((w) => [...w.tr].length <= 45), `${lang.code}: short enough to say`);
     assert.ok(kit.filter((w) => ['casual', 'slang'].includes(w.reg)).length <= 4, `${lang.code}: not the casual forms`);
@@ -613,6 +625,11 @@ test('search finds what the app can do', async () => {
   assert.deepEqual(names('da'), [], 'two letters are not a search');
   assert.deepEqual(names('zzqx'), []);
   assert.ok(searchTips(tr, 'the').length <= 4, 'a few at most');
+  // The reminder is a tip in the two apps only: Tips named it there, Search did not find it.
+  assert.ok(!searchTips(tr, 'reminder').some((x) => x.name === 'Daily reminder'));
+  assert.ok(searchTips(tr, 'reminder', { reminders: true }).some((x) => x.name === 'Daily reminder'));
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../js/views/search.js', import.meta.url), 'utf8'), /searchTips\(lang, q, \{ reminders: remindersSupported\(\), /);
 });
 
 test('a word’s record in a line', async () => {

@@ -13,19 +13,19 @@ const WANTED = [
   /^help\b|i need help/i, /i.?m lost/i, /need a doctor/i, /call (an ambulance|the police)/i,
   /enjoy your meal|bon app/i,
 ];
-const cache = new Map();
+const cache = new WeakMap();
 
 /** The pack's entries for the trip essentials, in order, each at most once. */
 export function tripKit(lang) {
-  if (cache.has(lang.code) && cache.get(lang.code).speaker === lang.speaker) return cache.get(lang.code).list;
+  if (cache.has(lang) && cache.get(lang).speaker === lang.speaker) return cache.get(lang).list;
   const used = new Set();
   const list = [];
   for (const re of WANTED) {
-    const hits = lang.words.filter((w) => !used.has(w.id) && re.test(w.en) && [...w.tr].length <= 45);
+    const hits = lang.words.filter((w) => !used.has(w.id) && re.test(lang.code === 'en' ? w.tr : w.gloss || w.en) && [...w.tr].length <= 45);
     // A polite or neutral form before a casual one: these are for talking to strangers.
     const pick = hits.find((w) => !['casual', 'slang'].includes(w.reg)) || hits[0];
     if (pick) { used.add(pick.id); list.push(pick); }
   }
-  cache.set(lang.code, { speaker: lang.speaker, list });
+  cache.set(lang, { speaker: lang.speaker, list });
   return list;
 }

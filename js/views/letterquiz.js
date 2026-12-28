@@ -1,4 +1,6 @@
+import { tx, fill } from '../moreLabels.js';
 // Speak → Alphabet → Quiz: ten letters, one at a time (js/letterquiz.js).
+import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, bindKeys } from '../ui.js';
 import { backLink, cleanupScope, playButton, devicePref, quizAudio, setDevicePref } from '../components.js';
 import { rich } from './grammar.js';
@@ -12,9 +14,9 @@ export default function letterQuiz(ctx, setId) {
   const chosen = sets.find((s) => s.id === setId) || sets[0];
   const view = h('div', { class: 'view letter-quiz' });
   if (!chosen) {
-    set(view, backLink(ctx, '#/speak/alphabet', 'Alphabet'),
-      h('div', { class: 'summary' }, h('h1', null, 'No letter quiz for this language'),
-        h('a', { class: 'btn primary', href: '#/speak/alphabet' }, 'See the letters')));
+    set(view, backLink(ctx, '#/speak/alphabet', tx('Alphabet')),
+      h('div', { class: 'summary' }, h('h1', null, tx('No letter quiz for this language')),
+        h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
   // The letters missed in the last round of this set come up again in this one.
@@ -35,7 +37,7 @@ export default function letterQuiz(ctx, setId) {
   let goOn = () => {};
   const round = cleanupScope(ctx);
 
-  const pair = (x) => [h('b', { lang: lang.code }, x.glyph), ' ', chosen.native ? h('span', { lang: lang.code }, `${x.label} · ${lang.letterName(x.letter)}`) : x.label];
+  const pair = (x) => [h('b', { lang: lang.code }, x.glyph), ' ', chosen.native ? h('span', { lang: lang.code }, `${x.label} · ${lang.letterName(x.letter)}`) : h('span', IN_ENGLISH, x.label)];
 
   function show() {
     answered = false;
@@ -49,11 +51,11 @@ export default function letterQuiz(ctx, setId) {
       ...(read && !chosen.native ? {} : { lang: lang.code }),
     },
       h('span', { class: 'kbd', 'aria-hidden': 'true' }, String(k + 1)),
-      h('span', { class: `option-label${read && !chosen.native ? '' : ' letter-option'}` }, read ? o.label : o.glyph)));
+      h('span', { class: `option-label${read && !chosen.native ? '' : ' letter-option'}`, ...(read && !chosen.native ? IN_ENGLISH : {}) }, read ? o.label : o.glyph)));
     const prompt = h('p', { class: 'muted letter-quiz-ask', role: hear ? 'status' : null },
-      hear ? 'Which one does the word start with?' : chosen.asks ? chosen.asks[read ? 0 : 1] : read ? 'How is it read?' : 'Which one is it?');
+      hear ? tx('Which one does the word start with?') : chosen.asks ? tx(chosen.asks[read ? 0 : 1]) : read ? tx('How is it read?') : tx('Which one is it?'));
     const audio = hear ? quizAudio(round.ctx, word, buttons, prompt,
-      h('button', { type: 'button', class: 'btn small', onclick: () => skip() }, 'Skip this letter')) : null;
+      h('button', { type: 'button', class: 'btn small', onclick: () => skip() }, tx('Skip this letter'))) : null;
     // A word that will not play must not end the round: go on without scoring it.
     const skip = () => {
       if (answered || qs[i] !== q) return;
@@ -76,16 +78,16 @@ export default function letterQuiz(ctx, setId) {
         else b.classList.add('dim');
       });
       const l = q.item.letter;
-      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? 'Next letter' : 'See my score');
+      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? tx('Next letter') : tx('See my score'));
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite:'),
+          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite:')),
           h('p', { class: 'letter-answer' }, pair(q.item), l.ipa ? h('span', { class: 'ipa' }, ` /${l.ipa}/`) : null),
           // What was picked instead: the two side by side are what to tell apart.
-          ok ? null : h('p', { class: 'hint' }, 'You picked ', pair(q.options[k]), '.'),
-          l.hint ? h('p', { class: 'small' }, rich(l.hint, lang.code)) : null,
+          ok ? null : h('p', { class: 'hint' }, fill(tx('You picked {0}.'), pair(q.options[k]))),
+          l.hint ? h('p', { class: 'small', ...IN_ENGLISH }, rich(l.hint, lang.code)) : null,
           l.ex ? h('div', { class: 'letter-quiz-ex' }, playButton(ctx, l.ex[0]),
-            h('span', null, h('b', { lang: lang.code }, l.ex[0]), ' ', h('span', { class: 'muted' }, l.ex[1]))) : null),
+            h('span', null, h('b', { lang: lang.code }, l.ex[0]), ' ', h('span', { class: 'muted', ...IN_ENGLISH }, l.ex[1]))) : null),
         next);
       if (l.ex && ctx.settings.autoplay) ctx.say(l.ex[0], { auto: true });
       next.focus({ preventScroll: true });
@@ -98,12 +100,12 @@ export default function letterQuiz(ctx, setId) {
       if (i < qs.length) show(); else summary();
     };
     set(view,
-      backLink(ctx, '#/speak/alphabet', lang.code === 'ja' ? 'Kana' : 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', lang.code === 'ja' ? tx('Kana') : tx('Alphabet')),
       h('div', { class: 'exercise' },
-        h('p', { class: 'kicker' }, `${chosen.name} · ${i + 1} of ${qs.length}`),
+        h('p', { class: 'kicker' }, tx('{0} · {1} of {2}', tx(chosen.name), i + 1, qs.length)),
         hear
-          ? h('p', { class: 'letter-quiz-prompt' }, h('button', { type: 'button', class: 'icon-btn play big', id: 'letter-hear', 'aria-label': 'Play the word again', onclick: () => audio.play() }, icon('volume', 28)))
-          : h('p', { class: `letter-quiz-prompt${read || chosen.native ? '' : ' as-label'}`, ...(read || chosen.native ? { lang: lang.code } : {}) }, read ? q.item.glyph : q.item.label),
+          ? h('p', { class: 'letter-quiz-prompt' }, h('button', { type: 'button', class: 'icon-btn play big', id: 'letter-hear', 'aria-label': tx('Play the word again'), onclick: () => audio.play() }, icon('volume', 28)))
+          : h('p', { class: `letter-quiz-prompt${read || chosen.native ? '' : ' as-label'}`, ...(read || chosen.native ? { lang: lang.code } : IN_ENGLISH) }, read ? q.item.glyph : q.item.label),
         prompt,
         // Two columns, unless the glyphs are long (きゃ キャ) and are what is being picked: then one, so none is cut off.
         h('div', { class: `options${!read && wideGlyphs ? '' : ' two'}` }, buttons),
@@ -118,19 +120,19 @@ export default function letterQuiz(ctx, setId) {
     const total = qs.length - skipped;
     setDevicePref(prefKey, unique.map((x) => x.glyph));
     set(view,
-      backLink(ctx, '#/speak/alphabet', lang.code === 'ja' ? 'Kana' : 'Alphabet'),
+      backLink(ctx, '#/speak/alphabet', lang.code === 'ja' ? tx('Kana') : tx('Alphabet')),
       h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, total && right === total ? '🌟' : '🔤'),
-        h('h2', null, 'Round done'),
+        h('h2', null, tx('Round done')),
         h('p', { class: 'big-number' }, `${right}/${total}`),
         unique.length
-          ? [h('p', { class: 'muted' }, 'Worth another look - they come up again next round:'),
+          ? [h('p', { class: 'muted' }, tx('Worth another look - they come up again next round:')),
             h('ul', { class: 'word-chips letter-missed' }, unique.map((x) => h('li', null, h('span', null, pair(x)))))]
-          : h('p', { class: 'muted' }, total ? 'Every one right.' : 'No letter was scored.'),
+          : h('p', { class: 'muted' }, total ? tx('Every one right.') : tx('No letter was scored.')),
         h('div', { class: 'actions stack' },
-          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
-          others.map((s) => h('a', { class: 'btn wide', href: `#/speak/alphabet/quiz/${s.id}` }, `Quiz: ${s.name}`)),
-          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));
+          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
+          others.map((s) => h('a', { class: 'btn wide', href: `#/speak/alphabet/quiz/${s.id}` }, tx('Quiz: {0}', tx(s.name)))),
+          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
     ctx.flushRewards?.();
     window.scrollTo(0, 0);
   }

@@ -358,6 +358,7 @@ test('recording drops autoplay and a tapped word discards a pending or live clip
   const pending = speech.startRecording();
   await flush(); // the voice has let go and the alert is up
   assert.equal(await say(true), false);
+  await flush(); // wait for the permission sheet after the voice releases its engine
   assert.equal(await say(false), true);
   mic.grant();
   assert.equal(await pending, null);

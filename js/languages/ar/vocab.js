@@ -39,7 +39,7 @@ const data = {
     ['آسِف', 'ʾāsif', 'sorry (said by a man)', { note: 'A woman says آسِفَة (ʾāsifa).' }],
     ['كَيْفَ حَالُكَ', 'kayfa ḥāluk', 'how are you? (to a man)', { note: 'To a woman: كَيْفَ حَالُكِ (kayfa ḥāluki).' }],
     ['أَنَا بِخَيْرٍ', 'ʾanā bi-khayr', 'I’m fine', { ex: ['أَنَا بِخَيْرٍ، شُكْرًا.', 'I’m fine, thank you.'] }],
-    ['اِسْمِي', 'ismī', 'my name is', { ex: ['اِسْمِي سَارَة.', 'My name is Sara.'] }],
+    ['اِسْمِي', 'ismī', 'my name is', { ex: ['اِسْمِي سَارَةُ.', 'My name is Sara.'] }],
     ['تَشَرَّفْنَا', 'tasharrafnā', 'nice to meet you'],
     ['لَا أَفْهَمُ', 'lā ʾafham', 'I don’t understand'],
     ['أَهْلًا وَسَهْلًا', 'ʾahlan wa-sahlan', 'welcome'],
@@ -70,12 +70,12 @@ const data = {
     ['اِبْن', 'ibn', 'son'],
     ['بِنْت', 'bint', 'daughter; girl'],
     ['وَلَد', 'walad', 'boy; child'],
-    ['عَائِلَة', 'ʿāʾila', 'family', { ex: ['عَائِلَتِي كَبِيرَة.', 'My family is big.'] }],
+    ['عَائِلَة', 'ʿāʾila', 'family', { ex: ['عَائِلَتِي كَبِيرَةٌ.', 'My family is big.'] }],
     ['صَدِيق', 'ṣadīq', 'friend', { note: 'A female friend: صَدِيقَة (ṣadīqa).' }],
     ['رَجُل', 'rajul', 'man', { id: 'rajul', note: 'Written like رِجْل (rijl, leg) - only the vowel marks tell them apart.' }],
     ['اِمْرَأَة', 'imraʾa', 'woman'],
     ['مُعَلِّم', 'muʿallim', 'teacher'],
-    ['طَالِب', 'ṭālib', 'student', { ex: ['أَنَا طَالِب.', 'I am a student.'] }],
+    ['طَالِب', 'ṭālib', 'student', { ex: ['أَنَا طَالِبٌ.', 'I am a student.'] }],
   ],
 
   food: [
@@ -94,7 +94,7 @@ const data = {
     ['سُكَّر', 'sukkar', 'sugar'],
     ['لَذِيذ', 'ladhīdh', 'delicious', { ex: ['الطَّعَامُ لَذِيذٌ جِدًّا.', 'The food is very delicious.'] }],
     ['فُطُور', 'fuṭūr', 'breakfast'],
-    ['الْحِسَاب', 'al-ḥisāb', 'the bill', { ex: ['الْحِسَابُ مِنْ فَضْلِكَ.', 'The bill, please.'] }],
+    ['الْحِسَاب', 'al-ḥisāb', 'the bill', { ex: ['الْحِسَابُ، مِنْ فَضْلِكَ.', 'The bill, please.'] }],
   ],
 
   time: [

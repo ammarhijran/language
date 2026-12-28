@@ -1,3 +1,4 @@
+import { tx, fill, T } from '../moreLabels.js';
 // Speak → Kana → "は: ha or wa?" (Japanese). The kana は and へ are read ha
 // and he inside a word, but wa and e when they stand alone as particles (the
 // topic marker and "to"). The questions are the course's own example
@@ -7,7 +8,7 @@ import { h, icon, set, shuffle, bindKeys } from '../ui.js';
 import { backLink, playButton } from '../components.js';
 
 const COUNT = 10;
-const READ = { は: { particle: 'wa', word: 'ha', role: 'the topic particle' }, へ: { particle: 'e', word: 'he', role: 'the particle for “to, towards”' } };
+const READ = { は: { particle: 'wa', word: 'ha', role: T('the topic particle') }, へ: { particle: 'e', word: 'he', role: T('the particle for “to, towards”') } };
 // 歯 (tooth) and 葉 (leaf) are words read は on their own: sentences with them are left out.
 const LONE_WORDS = /[歯葉派]/;
 
@@ -49,8 +50,8 @@ export default function particles(ctx) {
   const view = h('div', { class: 'view letter-quiz particles' });
   const qs = lang.code === 'ja' ? particleQuestions(lang) : [];
   if (!qs.length) {
-    set(view, backLink(ctx, '#/speak/alphabet', 'Kana'),
-      h('div', { class: 'summary' }, h('h1', null, 'Not for this language'), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, 'See the letters')));
+    set(view, backLink(ctx, '#/speak/alphabet', tx('Kana')),
+      h('div', { class: 'summary' }, h('h1', null, tx('Not for this language')), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
   const missed = [];
@@ -87,15 +88,15 @@ export default function particles(ctx) {
         if (order[n] === q.particle) b.classList.add('correct');
         else if (n === k) b.classList.add('wrong');
       });
-      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? 'Next sentence' : 'See my score');
+      const next = h('button', { type: 'button', class: 'btn primary wide', onclick: () => goOn() }, i + 1 < qs.length ? tx('Next sentence') : tx('See my score'));
       set(feedback,
         h('div', { class: `reveal ${ok ? 'good' : 'bad'}` },
-          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? 'Right!' : 'Not quite:'),
+          h('p', { class: 'verdict' }, icon(ok ? 'check' : 'x', 18), ok ? tx('Right!') : tx('Not quite:')),
           h('div', { class: 'letter-quiz-ex' }, playButton(ctx, q.example),
             h('span', null, h('b', { lang: lang.code }, q.example.tr), ' ', h('span', { class: 'muted' }, q.example.en))),
           h('p', { class: 'small' }, q.particle
-            ? [h('span', { lang: lang.code }, q.kana), ` stands on its own here: it is ${r.role}, read “${r.particle}”.`]
-            : [h('span', { lang: lang.code }, q.kana), ' is part of the word ', h('span', { lang: lang.code }, q.tokens[q.token]), ` here, so it is read “${r.word}”.`])),
+            ? fill(tx('{0} stands on its own here: it is {1}, read “{2}”.'), h('span', { lang: lang.code }, q.kana), tx(r.role), r.particle)
+            : fill(tx('{0} is part of the word {1} here, so it is read “{2}”.'), h('span', { lang: lang.code }, q.kana), h('span', { lang: lang.code }, q.tokens[q.token]), r.word))),
         next);
       if (ctx.settings.autoplay) ctx.say(q.example, { auto: true });
       next.focus({ preventScroll: true });
@@ -107,11 +108,11 @@ export default function particles(ctx) {
       if (i < qs.length) show(); else summary();
     };
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Kana'),
+      backLink(ctx, '#/speak/alphabet', tx('Kana')),
       h('div', { class: 'exercise' },
-        h('p', { class: 'kicker' }, `は and へ · ${i + 1} of ${qs.length}`),
+        h('p', { class: 'kicker' }, tx('は and へ · {0} of {1}', i + 1, qs.length)),
         h('p', { class: 'particle-line', lang: lang.code }, marked(q)),
-        h('p', { class: 'muted letter-quiz-ask' }, 'How is the marked kana read here?'),
+        h('p', { class: 'muted letter-quiz-ask' }, tx('How is the marked kana read here?')),
         h('div', { class: 'options two' }, buttons),
         feedback));
     window.scrollTo(0, 0);
@@ -120,19 +121,19 @@ export default function particles(ctx) {
   function summary() {
     const unique = [...new Set(missed)];
     set(view,
-      backLink(ctx, '#/speak/alphabet', 'Kana'),
+      backLink(ctx, '#/speak/alphabet', tx('Kana')),
       h('div', { class: 'summary' },
         h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, right === qs.length ? '🌟' : '🔤'),
-        h('h2', null, 'Round done'),
+        h('h2', null, tx('Round done')),
         h('p', { class: 'big-number' }, `${right}/${qs.length}`),
         unique.length
-          ? [h('p', { class: 'muted' }, 'Worth another look:'),
+          ? [h('p', { class: 'muted' }, tx('Worth another look:')),
             h('ul', { class: 'link-list particle-missed' }, unique.map((q) => h('li', null, h('span', { lang: lang.code }, marked(q)))))]
-          : h('p', { class: 'muted' }, 'Every one right.'),
-        h('p', { class: 'hint' }, 'As particles - standing on their own after a word - は is read wa and へ is read e. Inside a word they are ha and he. (The particle を is always o.)'),
+          : h('p', { class: 'muted' }, tx('Every one right.')),
+        h('p', { class: 'hint' }, tx('As particles - standing on their own after a word - は is read wa and へ is read e. Inside a word they are ha and he. (The particle を is always o.)')),
         h('div', { class: 'actions stack' },
-          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, 'Another round'),
-          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, 'Back to the chart'))));
+          h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
+          h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
     ctx.flushRewards?.();
     window.scrollTo(0, 0);
   }

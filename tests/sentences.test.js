@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { languages } from './all-languages.js';
 import {
-  tokenize, checkOrder, makeSentence, phraseSentence, sentencesFor, tileKey, tileTexts, acceptedOrders, MIN_TOKENS, MAX_TOKENS, MIN_SENTENCES,
+  tokenize, checkOrder, makeSentence, phraseSentence, sentencesFor, roundSentences, tileKey, tileTexts, acceptedOrders, MIN_TOKENS, MAX_TOKENS, MIN_SENTENCES,
 } from '../js/sentences.js';
 import { chooseReviewType } from '../js/stats.js';
 import { newCard, markKnown } from '../js/srs.js';
@@ -14,6 +14,33 @@ const { tr, uk, ja, ar } = languages;
 const NBSP = '\u00a0';
 const find = (L, scope, id) => sentencesFor(L, scope).find((s) => s.id === id);
 const swap = (a, i, j) => { const b = [...a]; [b[i], b[j]] = [b[j], b[i]]; return b; };
+
+// ---------- Whose language the meaning is in ----------
+
+test('a round over everything asks nobody to translate from a language they did not choose', async () => {
+  // Seen on a phone in December 2026: "Very close, around the corner, next to the pharmacy." for a reader of Turkish.
+  const { loadCourse } = await import('../js/languages/index.js');
+  for (const [course, ...readers] of [['tr', 'uk', 'ar'], ['uk', 'tr', 'ja'], ['ja', 'ar', 'tr'], ['ar', 'ja', 'uk'], ['en', 'ar', 'tr', 'uk', 'ja']]) {
+    for (const from of readers) {
+      const lang = await loadCourse(course, from);
+      const round = roundSentences(lang, 'all');
+      assert.deepEqual(round.filter((s) => s.meaningLang !== from).slice(0, 3).map((s) => s.en), [], `${course} read in ${from}`);
+      assert.ok(round.length >= 300, `${course} read in ${from}: ${round.length} sentences left`);
+      // A lesson's own round keeps its examples: they are why the learner came.
+      const lesson = `grammar:${lang.grammar[0].id}`;
+      assert.equal(roundSentences(lang, lesson).length, sentencesFor(lang, lesson).length);
+    }
+  }
+  for (const L of [tr, uk, ja, ar]) assert.equal(roundSentences(L, 'all').length, sentencesFor(L, 'all').length, `${L.code}: who reads English loses nothing`);
+});
+
+test('where a sentence still has an English meaning, the card says so, and the answer runs from left to right', async () => {
+  const { readFileSync } = await import('node:fs');
+  const code = readFileSync(new URL('../js/exercises.js', import.meta.url), 'utf8');
+  assert.match(code, /const inEnglish = s\.meaningLang === 'en' \? englishForNow\(lang, true\) : null;/);
+  assert.match(code, /h\('p', \{ class: 'en', lang: s\.meaningLang \|\| lang\.from, dir: 'auto' \}, s\.en\)/);
+  assert.match(readFileSync(new URL('../js/views/practice.js', import.meta.url), 'utf8'), /textSentences\(lang, text\) : roundSentences\(lang, scope/);
+});
 
 // ---------- Tokenization ----------
 
@@ -306,7 +333,7 @@ test('valid other orders count: “please”, time words, Ukrainian object prono
     [tr, 'Lütfen bir doktor çağırın!', 'bir doktor çağırın lütfen'],
     [tr, 'Bir çay, lütfen.', 'lütfen bir çay'],
     [tr, 'Bebek uyuyor, lütfen sessiz olun.', 'bebek uyuyor sessiz olun lütfen'],
-    [ar, 'الْحِسَابُ مِنْ فَضْلِكَ.', 'مِنْ فَضْلِكَ الْحِسَابُ'],
+    [ar, 'الْحِسَابُ، مِنْ فَضْلِكَ.', 'مِنْ فَضْلِكَ الْحِسَابُ'],
     [ar, 'الْجَوُّ حَارٌّ جِدًّا الْيَوْمَ.', 'الْيَوْمَ الْجَوُّ حَارٌّ جِدًّا'],
     [ja, '母は毎朝お弁当を作ります。', 'まいあさ はは は おべんとう を つくります'], // a time word before or after the topic
     [ja, 'お父さんは今、家にいますか。', 'いま おとうさん は いえ に います か'],

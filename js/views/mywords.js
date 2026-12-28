@@ -1,3 +1,4 @@
+import { tx, txn, courseName, T } from '../moreLabels.js';
 // My words: the learner's own words and phrases. Added here, they become one
 // more topic of the language pack (pack.setOwnWords), so lessons, reviews,
 // practice, search and the word page work for them like for the course's own.
@@ -7,34 +8,34 @@ import { status } from '../srs.js';
 import { OWN_CATEGORY } from '../languages/common.js';
 import { copyText } from '../native.js';
 
-const STATUS_NAMES = { learning: 'Learning', familiar: 'Familiar', mastered: 'Mastered', known: 'Known' };
+const STATUS_NAMES = { learning: T('Learning'), familiar: T('Familiar'), mastered: T('Mastered'), known: T('Known') };
 const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー\s、。！？!?・〜~]+$/u;
 
 /** The optional "reading" field of a language: what it is called, and what may go in it. null when it has none. */
 export function readingField(lang) {
   if (lang.code === 'ja') {
     return {
-      label: 'Reading in kana',
-      hint: 'Needed for words with kanji: it gives the rōmaji, the syllables and lets you answer in kana. Put spaces between the words of a phrase.',
+      label: tx('Reading in kana'),
+      hint: tx('Needed for words with kanji: it gives the rōmaji, the syllables and lets you answer in kana. Put spaces between the words of a phrase.'),
       attrs: { lang: 'ja' },
-      check: (v) => (KANA.test(v) ? null : 'Write the reading in kana (hiragana or katakana), for example たべもの.'),
+      check: (v) => (KANA.test(v) ? null : tx('Write the reading in kana (hiragana or katakana), for example たべもの.')),
     };
   }
   if (lang.code === 'ar') {
     return {
-      label: 'Transliteration',
-      hint: 'In Latin letters, for example kitāb. It gives the syllables and the stress, and lets you answer in Latin letters.',
+      label: tx('Transliteration'),
+      hint: tx('In Latin letters, for example kitāb. It gives the syllables and the stress, and lets you answer in Latin letters.'),
       attrs: { lang: 'ar-Latn', dir: 'ltr' },
-      check: (v) => (/\p{Script=Latin}/u.test(v) && !/\p{Script=Arabic}/u.test(v) ? null : 'Write the transliteration in Latin letters, for example kitāb.'),
+      check: (v) => (/\p{Script=Latin}/u.test(v) && !/\p{Script=Arabic}/u.test(v) ? null : tx('Write the transliteration in Latin letters, for example kitāb.')),
     };
   }
   if (lang.code === 'uk') {
     // Not typed: picked by tapping a syllable (see stressPicker). Stored as the
     // stressed syllable of each word, counted from 1: "2", or "1 0 3" for a phrase.
     return {
-      label: 'Stress', picked: true,
-      hint: 'Tap the stressed syllable of each word if you know it. It is shown on the word’s page and asked in Word stress practice.',
-      check: (v) => (/^\d+(?: \d+)*$/.test(v) ? null : 'Tap the stressed syllable.'),
+      label: tx('Stress'), picked: true,
+      hint: tx('Tap the stressed syllable of each word if you know it. It is shown on the word’s page and asked in Word stress practice.'),
+      check: (v) => (/^\d+(?: \d+)*$/.test(v) ? null : tx('Tap the stressed syllable.')),
     };
   }
   return null;
@@ -78,16 +79,16 @@ export function stressFromAccents(lang, text) {
  */
 export function ownWordProblem(lang, { id = null, tr = '', en = '', read = '' }, known = null) {
   const word = tr.replace(/\s+/g, ' ').trim();
-  if (!word) return { field: 'tr', message: `Type the word or phrase in ${lang.name}.` };
-  if (!en.trim()) return { field: 'en', message: 'Type what it means.' };
+  if (!word) return { field: 'tr', message: tx('Type the word or phrase in {0}.', courseName(lang)) };
+  if (!en.trim()) return { field: 'en', message: tx('Type what it means.') };
   const reading = readingField(lang);
   const problem = read.trim() && reading ? reading.check(read.trim()) : null;
   if (problem) return { field: 'read', message: problem };
   const key = lang.normalize(word);
   // `known` (a pasted list checks many entries): the pack's words by their normalised form.
   const same = key && (known ? [known.get(key)].find((w) => w && w.id !== id) : lang.words.find((w) => w.id !== id && lang.normalize(w.tr) === key));
-  if (same?.own) return { field: 'tr', message: `“${same.tr}” is already in your words.` };
-  if (same) return { field: 'tr', message: `“${same.tr}” (${same.en}) is already in the course.`, word: same };
+  if (same?.own) return { field: 'tr', short: tx('already in your words'), message: tx('“{0}” is already in your words.', same.tr) };
+  if (same) return { field: 'tr', short: tx('already in the course'), message: tx('“{0}” ({1}) is already in the course.', same.tr, same.en), word: same };
   return null;
 }
 
@@ -132,7 +133,7 @@ export function parseWordList(text, lang) {
 /**
  * The learner's own words as text, one a line, in the columns a pasted list
  * is read from (word, meaning, reading, note - separated by tabs): what is
- * copied here can be pasted into a spreadsheet, or back into "Paste a list"
+ * copied here can be pasted into a spreadsheet, or into "Add several at once"
  * on another device.
  */
 export function ownWordsText(list) {
@@ -152,14 +153,14 @@ export default function myWords(ctx, editId, prefill = '') {
 
   const input = (id, attrs = {}) => h('input', { type: 'text', class: 'select', id: `mw-${id}`, maxlength: String(limits[id]), autocomplete: 'off', ...attrs });
   const fields = {
-    tr: input('tr', { lang: lang.code, dir: lang.dir === 'rtl' ? 'rtl' : null, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
-    en: input('en', { placeholder: lang.sampleWords?.[0]?.[1] || 'What it means' }),
+    tr: input('tr', { lang: lang.code, dir: lang.dir, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
+    en: input('en', { placeholder: lang.sampleWords?.[0]?.[1] ? tx(lang.sampleWords[0][1]) : tx('What it means') }),
     read: reading ? (reading.picked ? h('input', { type: 'hidden', id: 'mw-read' }) : input('read', { ...reading.attrs, autocapitalize: 'off', spellcheck: 'false' })) : null,
-    note: input('note', { placeholder: 'Where you met it, how it is used…' }),
+    note: input('note', { placeholder: tx('Where you met it, how it is used…') }),
   };
   const message = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });
   const submit = h('button', { type: 'submit', class: 'btn primary' });
-  const cancel = h('button', { type: 'button', class: 'btn', onclick: () => edit(null) }, 'Cancel');
+  const cancel = h('button', { type: 'button', class: 'btn', onclick: () => edit(null) }, tx('Cancel'));
   const formTitle = h('h2', { class: 'card-title' });
   const list = h('ul', { class: 'phrase-list own-words' });
   const summary = h('div', { class: 'own-summary' });
@@ -168,7 +169,7 @@ export default function myWords(ctx, editId, prefill = '') {
 
   // Stress (Ukrainian): the word in syllables; tap one to mark it, again to unmark.
   // The choice lives in the hidden "read" field as "2" or "1 0 3".
-  const picker = reading?.picked ? h('div', { class: 'stress-pick', role: 'group', 'aria-label': 'Stressed syllable' }) : null;
+  const picker = reading?.picked ? h('div', { class: 'stress-pick', role: 'group', 'aria-label': tx('Stressed syllable') }) : null;
   function drawPicker() {
     if (!picker) return;
     // Accent marks pasted with the word (мете́лик) become the choice, and leave the word.
@@ -191,7 +192,7 @@ export default function myWords(ctx, editId, prefill = '') {
           picker.querySelectorAll('.stress-word')[wi]?.children[si]?.focus();
         },
       }, syl.text))))
-      : h('span', { class: 'muted' }, text ? 'One syllable: nothing to mark.' : 'Type the word first.'));
+      : h('span', { class: 'muted' }, text ? tx('One syllable: nothing to mark.') : tx('Type the word first.')));
   }
   fields.tr.addEventListener('input', drawPicker);
 
@@ -199,8 +200,8 @@ export default function myWords(ctx, editId, prefill = '') {
     editing = rec;
     for (const [k, el] of Object.entries(fields)) if (el) el.value = rec?.[k] || '';
     drawPicker();
-    formTitle.textContent = rec ? 'Change a word' : 'Add a word or phrase';
-    set(submit, icon('check', 16), rec ? 'Save' : 'Add');
+    formTitle.textContent = rec ? tx('Change a word') : tx('Add a word or phrase');
+    set(submit, icon('check', 16), rec ? tx('Save') : tx('Add'));
     cancel.hidden = !rec;
     say('');
     if (rec) fields.tr.focus();
@@ -211,30 +212,30 @@ export default function myWords(ctx, editId, prefill = '') {
     const entry = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el ? el.value : '']));
     const problem = ownWordProblem(lang, { id: editing?.id, ...entry });
     if (problem) {
-      say(problem.message, problem.word ? [' ', h('a', { href: `#/word/${encodeURIComponent(problem.word.id)}` }, 'Open it')] : null);
+      say(problem.message, problem.word ? [' ', h('a', { href: `#/word/${encodeURIComponent(problem.word.id)}` }, tx('Open it'))] : null);
       fields[problem.field]?.focus();
       return;
     }
     const id = store.saveOwnWord(lang.code, { id: editing?.id, ...entry });
     if (!id) {
-      say(`You can keep ${store.OWN_WORDS_MAX} words of your own per language. Delete some first.`);
+      say(tx('You can keep {0} words of your own per language. Delete some first.', store.OWN_WORDS_MAX));
       return;
     }
     const changed = !!editing;
     ctx.refreshOwnWords?.();
     edit(null);
     paint();
-    say(changed ? 'Saved.' : `Added “${lang.byId(id)?.tr || entry.tr.trim()}”.`);
+    say(changed ? tx('Saved.') : tx('Added “{0}”.', lang.byId(id)?.tr || entry.tr.trim()));
     fields.tr.focus();
   }
 
   function remove(w) {
-    if (!confirm(`Delete “${w.tr}”? What you have learned about it is forgotten too.`)) return;
+    if (!confirm(tx('Delete “{0}”? What you have learned about it is forgotten too.', w.tr))) return;
     store.deleteOwnWord(lang.code, w.id);
     ctx.refreshOwnWords?.();
     if (editing?.id === w.id) edit(null);
     paint();
-    say(`Deleted “${w.tr}”.`);
+    say(tx('Deleted “{0}”.', w.tr));
   }
 
   function paint() {
@@ -245,17 +246,17 @@ export default function myWords(ctx, editId, prefill = '') {
     const size = Math.min(ctx.settings.lessonSize, unseen);
     set(summary,
       h('p', { class: 'muted' }, words.length
-        ? `${words.length} of ${store.OWN_WORDS_MAX} · ${words.length - unseen} learned`
-        : 'Nothing here yet. Add the first word above.'),
+        ? tx('{0} of {1} · {2} learned', words.length, store.OWN_WORDS_MAX, words.length - unseen)
+        : tx('Nothing here yet. Add the first word above.')),
       words.length ? h('div', { class: 'button-row' },
-        unseen ? h('a', { class: 'btn primary', href: `#/learn/${OWN_CATEGORY.id}` }, `Learn ${size === unseen ? (unseen === 1 ? 'it' : `all ${unseen}`) : `the next ${size}`}`, icon('arrow', 16)) : null,
-        words.length >= 4 ? h('a', { class: 'btn', href: `#/practice/mixed/${OWN_CATEGORY.id}` }, icon('repeat', 16), 'Practise') : null,
-        h('a', { class: 'btn', href: `#/topic/${OWN_CATEGORY.id}` }, 'Open as a topic'),
+        unseen ? h('a', { class: 'btn primary', href: `#/learn/${OWN_CATEGORY.id}` }, size === unseen ? (unseen === 1 ? tx('Learn it') : tx('Learn all {0}', unseen)) : tx('Learn the next {0}', size), icon('arrow', 16)) : null,
+        words.length >= 4 ? h('a', { class: 'btn', href: `#/practice/mixed/${OWN_CATEGORY.id}` }, icon('repeat', 16), tx('Practise')) : null,
+        h('a', { class: 'btn', href: `#/topic/${OWN_CATEGORY.id}` }, tx('Open as a topic')),
         h('button', {
           type: 'button', class: 'btn', id: 'own-copy',
-          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? `Copied ${words.length} - paste them into a spreadsheet, or into “Paste a list” on another device` : 'Couldn’t copy the list.'),
-        }, 'Copy the list')) : null,
-      words.length && words.length < 4 ? h('p', { class: 'hint' }, 'With four or more words you can practise them on their own; until then they are mixed in with the course’s.') : null);
+          onclick: async () => ctx.toast(await copyText(ownWordsText(store.getOwnWords(lang.code))) ? tx('Copied {0} - paste them into a spreadsheet, or into “Add several at once” on another device', words.length) : tx('Couldn’t copy the list.')),
+        }, tx('Copy the list'))) : null,
+      words.length && words.length < 4 ? h('p', { class: 'hint' }, tx('With four or more words you can practise them on their own; until then they are mixed in with the course’s.')) : null);
     // Newest first: the word just added is at the top.
     set(list, [...words].reverse().map((w) => {
       const st = status(cards[w.id]);
@@ -264,24 +265,24 @@ export default function myWords(ctx, editId, prefill = '') {
         h('a', { class: 'pr-main', href: `#/word/${encodeURIComponent(w.id)}` },
           h('b', { class: 'pr-tr', lang: lang.code }, w.tr),
           readingText(lang.fullReading(w), 'pr-reading', 'span'),
-          h('span', { class: 'pr-en' }, w.en, st && st !== 'new' ? [' ', h('span', { class: `badge ${st}` }, STATUS_NAMES[st] || st)] : null)),
+          h('span', { class: 'pr-en' }, w.en, st && st !== 'new' ? [' ', h('span', { class: `badge ${st}` }, tx(STATUS_NAMES[st] || st))] : null)),
         h('span', { class: 'pr-tools' },
-          h('button', { type: 'button', class: 'btn small', 'aria-label': `Change ${w.tr}`, onclick: () => { edit(stored.get(w.id) || w); form.scrollIntoView?.({ block: 'start' }); } }, 'Edit'),
-          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Delete ${w.tr}`, title: 'Delete', onclick: () => remove(w) }, icon('x', 18))));
+          h('button', { type: 'button', class: 'btn small', 'aria-label': tx('Change {0}', w.tr), onclick: () => { edit(stored.get(w.id) || w); form.scrollIntoView?.({ block: 'start' }); } }, tx('Edit')),
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': tx('Delete {0}', w.tr), title: tx('Delete'), onclick: () => remove(w) }, icon('x', 18))));
     }));
   }
 
   // Several at once: a pasted list, one "word - meaning" per line.
   const listBody = h('textarea', {
     class: 'own-body', id: 'mw-list', rows: '6', spellcheck: 'false', autocapitalize: 'off', dir: 'auto',
-    placeholder: `${lang.sampleWords?.[0]?.[0] || 'word'} - ${lang.sampleWords?.[0]?.[1] || 'meaning'}\n${lang.sampleWords?.[1]?.[0] || 'word'} - ${lang.sampleWords?.[1]?.[1] || 'meaning'}`,
+    placeholder: [0, 1].map((i) => `${lang.sampleWords?.[i]?.[0] || tx('word')} - ${lang.sampleWords?.[i]?.[1] ? tx(lang.sampleWords[i][1]) : tx('meaning')}`).join('\n'),
   });
   const listMessage = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });
   function addList() {
     const { entries, unread } = parseWordList(listBody.value, lang);
-    if (!entries.length && !unread.length) { set(listMessage, 'Paste or type a list first: one word and its meaning per line.'); listBody.focus(); return; }
+    if (!entries.length && !unread.length) { set(listMessage, tx('Paste or type a list first: one word and its meaning per line.')); listBody.focus(); return; }
     let added = 0;
-    const skipped = unread.map((u) => `line ${u.line} (no meaning found)`);
+    const skipped = unread.map((u) => tx('line {0} (no meaning found)', u.line));
     const done = new Set(); // lines that were added
     const known = new Map();
     for (const w of lang.words) { const k = lang.normalize(w.tr); if (k && !known.has(k)) known.set(k, w); }
@@ -299,21 +300,25 @@ export default function myWords(ctx, editId, prefill = '') {
         known.set(lang.normalize(e.tr.replace(/\s+/g, ' ').trim()), { id, tr: e.tr, en: e.en, own: true });
         continue;
       }
-      skipped.push(`“${e.tr}” (${problem ? (/already/.test(problem.message) ? (problem.word ? 'already in the course' : 'already in your words') : problem.message) : `the list is full: ${store.OWN_WORDS_MAX} words`})`);
+      skipped.push(`“${e.tr}” (${problem ? problem.short || problem.message : tx('the list is full: {0} words', store.OWN_WORDS_MAX)})`);
     }
     // What was added leaves the box; what was not stays there to be corrected.
     listBody.value = listBody.value.split(/\r?\n/).filter((l, i) => l.trim() && !done.has(i + 1)).join('\n');
     if (added) ctx.refreshOwnWords?.();
     paint();
-    set(listMessage, `Added ${added} ${added === 1 ? 'entry' : 'entries'}.`,
-      skipped.length ? ` Not added: ${skipped.slice(0, 6).join(', ')}${skipped.length > 6 ? ` and ${skipped.length - 6} more` : ''}.` : null);
+    set(listMessage, txn(added, 'Added {0} entry.', 'Added {0} entries.'),
+      skipped.length ? ` ${skipped.length > 6
+        ? tx('Not added: {0} and {1} more.', skipped.slice(0, 6).join(', '), skipped.length - 6)
+        : tx('Not added: {0}.', skipped.join(', '))}` : null);
   }
   const listPanel = h('div', { class: 'own-list-panel', hidden: true },
-    h('label', { class: 'field', for: 'mw-list' }, h('span', null, 'One entry per line'), listBody),
-    h('p', { class: 'hint' }, 'Write the word, then a dash, “=” or “;”, then its meaning - or paste two columns from a spreadsheet.',
-      reading ? ` The ${reading.label.toLowerCase().replace('reading in ', '')} can follow the word in brackets: ${lang.code === 'ja' ? '蝶 (ちょう) = butterfly' : 'كتاب (kitāb) = book'}.` : ''),
+    h('label', { class: 'field', for: 'mw-list' }, h('span', null, tx('One entry per line')), listBody),
+    h('p', { class: 'hint' }, tx('Write the word, then a dash, “=” or “;”, then its meaning - or paste two columns from a spreadsheet.'),
+      reading ? ` ${lang.code === 'ja' ? tx('The kana can follow the word in brackets: {0}.', `蝶 (ちょう) = ${tx('butterfly')}`)
+        : lang.code === 'ar' ? tx('The transliteration can follow the word in brackets: {0}.', `كتاب (kitāb) = ${tx('book')}`)
+          : tx('The stress can follow the word in brackets: {0}.', `молоко (3) = ${tx('milk')}`)}` : ''),
     listMessage,
-    h('button', { type: 'button', class: 'btn primary', onclick: addList }, icon('check', 16), 'Add them all'));
+    h('button', { type: 'button', class: 'btn primary', onclick: addList }, icon('check', 16), tx('Add them all')));
   const listToggle = h('button', {
     type: 'button', class: 'btn small', 'aria-expanded': 'false', 'aria-controls': 'mw-list-panel',
     onclick: () => {
@@ -321,7 +326,7 @@ export default function myWords(ctx, editId, prefill = '') {
       listToggle.setAttribute('aria-expanded', String(!listPanel.hidden));
       if (!listPanel.hidden) listBody.focus();
     },
-  }, 'Add several at once');
+  }, tx('Add several at once'));
   listPanel.id = 'mw-list-panel';
   const listCard = h('section', { class: 'card form own-list' }, listToggle, listPanel);
 
@@ -331,12 +336,12 @@ export default function myWords(ctx, editId, prefill = '') {
   ] : null);
   const form = h('form', { class: 'card form', onsubmit: save, novalidate: true },
     formTitle,
-    field('tr', `In ${lang.name}`, fields.tr),
-    field('en', 'Meaning', fields.en),
+    field('tr', tx('In {0}', courseName(lang)), fields.tr),
+    field('en', tx('Meaning'), fields.en),
     reading?.picked
-      ? [fields.read, h('div', { class: 'field' }, h('span', null, `${reading.label} (optional)`), picker), h('p', { class: 'hint' }, reading.hint)]
-      : field('read', reading ? `${reading.label} (optional)` : '', fields.read, reading?.hint),
-    field('note', 'Note (optional)', fields.note),
+      ? [fields.read, h('div', { class: 'field' }, h('span', null, tx('{0} (optional)', reading.label)), picker), h('p', { class: 'hint' }, reading.hint)]
+      : field('read', reading ? tx('{0} (optional)', reading.label) : '', fields.read, reading?.hint),
+    field('note', tx('Note (optional)'), fields.note),
     message,
     h('div', { class: 'button-row' }, submit, cancel));
 
@@ -349,12 +354,12 @@ export default function myWords(ctx, editId, prefill = '') {
   paint();
 
   return h('div', { class: 'view my-words' },
-    backLink(ctx, '#/learn/g/words', 'Learn'),
-    h('h1', null, `${OWN_CATEGORY.emoji} ${OWN_CATEGORY.name}`),
-    h('p', { class: 'muted' }, `Words and phrases you met somewhere else - a sign, a song, a friend. Add them here and learn, review and practise them like the course’s. The ${lang.name} voice reads them; the app does not check or translate them.`),
+    backLink(ctx, '#/learn/g/words', tx('Learn')),
+    h('h1', null, `${OWN_CATEGORY.emoji} ${tx(OWN_CATEGORY.name)}`),
+    h('p', { class: 'muted' }, tx('Words and phrases you met somewhere else - a sign, a song, a friend. Add them here and learn, review and practise them like the course’s. The {0} voice reads them; the app does not check or translate them.', courseName(lang))),
     form,
     listCard,
     summary,
     list,
-    h('p', { class: 'hint' }, 'Your words are saved on this device. They are part of the backup file you can export and of sync codes (Settings → Data and backup), so they can follow you to another device.'));
+    h('p', { class: 'hint' }, tx('Your words are saved on this device. They are part of the backup file you can export and of sync codes (Settings → Data and backup), so they can follow you to another device.')));
 }
