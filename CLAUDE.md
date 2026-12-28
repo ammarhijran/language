@@ -237,6 +237,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   English). Two stood in two lines there and not in Chrome: the label over the next topic on Learn (始める, *Devam et*) and the
   second form of a word on its page (*Nasılsınız?* with large text). A floating label needs `white-space: nowrap`; Japanese
   breaks between any two characters.
+- **What stands under an iPhone's clock cannot be touched.** The app's screens keep clear of it (`env(safe-area-inset-top)`),
+  `support.html` and `privacy.html` did not until 834c85d: their only way back lay there, in 1.0.0 too, and an iPhone has no
+  Back button. A page outside the app's own screens needs `viewport-fit=cover`, the inset and a way back that stays in view.
 - **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
   `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
   193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until
