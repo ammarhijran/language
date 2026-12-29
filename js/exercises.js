@@ -201,13 +201,14 @@ function choice(ctx, word, onDone, { kicker, prompt, label, optionLang, render, 
     });
     buttons[i].classList.add('picked');
     el.classList.add('answered');
-    ctx.onAnswer?.({ correct, rating: correct ? GOOD : wrong });
-    if (!correct) buzzWrong();
-    const btn = continueButton(finish);
     // A wrong tap that was only a slip: the word is not treated as forgotten
     // (in a review it counts as Hard - sooner than Good, but no starting over).
     // The points and the combo of this answer stay as they fell.
-    const slip = !correct && wrong === AGAIN ? h('button', {
+    const canSlip = !correct && wrong === AGAIN;
+    ctx.onAnswer?.({ correct, rating: correct ? GOOD : wrong }, { open: canSlip });
+    if (!correct) buzzWrong();
+    const btn = continueButton(finish);
+    const slip = canSlip ? h('button', {
       type: 'button', class: 'link-btn slip-btn',
       onclick: () => { slipped = true; correct = true; finish(); },
     }, tx('I mis-tapped - I knew this one')) : null;
@@ -653,7 +654,8 @@ export function speak(ctx, word, onDone) {
       bar.className = `answer-sheet ${tone}`;
       set(verdict, icon(r === AGAIN ? 'x' : 'check', 18), h('span', null, text, ' ', h('small', null, `· ${score}`)));
       verdict.hidden = false;
-      if (r === AGAIN) buzzWrong();
+      // What counts if the round is left now. "Not yet - try again" is no answer yet: the word stays due.
+      if (r === AGAIN) buzzWrong(); else ctx.onTry?.({ correct: true, rating: r });
       announce(ctx, live, `${text} ${score}.`);
       // Show the score, but keep the mic in view to try again.
       bar.refit([practice.querySelector?.('.mic-btn'), practice.querySelector?.('.speak-result')]);

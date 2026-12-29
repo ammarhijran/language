@@ -242,12 +242,12 @@ All lessons, texts and grammar ship inside the app and work offline. On the devi
 Speech recognition may require a network connection and may send audio to Apple for transcription.
 ```
 
-## Version 1.1.1 (not in the stores)
+## Version 1.1.2 (not in the stores)
 
-> **A draft.** 1.1.1 follows 1.1.0 and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
+> **A draft.** 1.1.2 holds everything of 1.1.1, which is in no store either, and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
 
 ### What's New in This Version (App Store) and release notes (Google Play)
-_336 / 500 characters_
+_414 / 500 characters_
 
 ```
 When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
@@ -255,4 +255,6 @@ When you choose another of Verbuzo's five languages in your phone's settings, Ve
 Arabic: the dots and small marks of the letters are whole in every list and title.
 
 After a choice, lists stay closed and pages stay where you were. Without a connection, Listen says why it is silent.
+
+In a review, an answer now counts even if you leave before tapping Continue.
 ```

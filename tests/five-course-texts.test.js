@@ -9,7 +9,7 @@ import { loadLanguage } from '../js/languages/index.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const listing = read('store/listing.md');
-const [, sent = '', next = ''] = listing.split(/^## Version 1\.1\.[01] .*$/m);
+const [, sent = '', next = ''] = listing.split(/^## Version 1\.1\.[02] .*$/m);
 const field = (title, texts = sent) => {
   const found = texts.match(new RegExp(`### ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
   assert.ok(found, `store/listing.md has no field "${title}"`);

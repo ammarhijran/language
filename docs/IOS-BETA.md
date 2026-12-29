@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.1 is in TestFlight and in no store yet. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.1 is in TestFlight and in no store yet; 1.1.2 holds everything of it and comes next. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 The builds so far. This list is the only place that names them all and the next number: add a row after each upload, and other documents point here.
 
@@ -17,7 +17,7 @@ The builds so far. This list is the only place that names them all and the next 
 | 9 | `db4d0108` | 1.1.1 | `upload` | TestFlight since 28 December 2026 |
 | 10 | `53246505` | 1.1.1 | `upload` | TestFlight since 29 December 2026 |
 
-**The next free number is 11.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so 1.1.1 needs a new number and `upload-store` when it goes to the App Store. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+**The next free number is 11.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
@@ -40,6 +40,12 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Every control is in the language chosen under **I speak**. Walk Home, a lesson, Practice, Progress, Settings and Sync in Turkish, Ukrainian, Japanese and Arabic: no English button or message should be left, no word cut in two, and Arabic shows the digits 0 to 9.
 - Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line (not the few words of a hint for one letter). When reporting a wrong or missing text, include the direction, the screen and the text.
 - Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
+
+### New in 1.1.2
+
+- In Review answer a word right and close the round with the cross, without "Continue". Open Review again: the word is not asked again. Do the same with a wrong answer: it is asked again.
+- Answer a word wrong, leave the app for a moment and come back: "I mis-tapped - I knew this one" still stands there, and the word then counts as right.
+- On a real iPhone, say a word well and close the round before "Continue": the word is not asked again. After "Not yet - try again" it is.
 
 ### New in 1.1.1
 

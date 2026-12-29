@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-Version 1.1.1. In the web app since 28 December 2026 and in TestFlight; in neither store yet.
+Version 1.1.2. In the web app and in neither store yet. It holds everything of 1.1.1, which is in TestFlight and in neither store either.
+
+New since 1.1.1:
+
+- An answer counts as soon as you see whether it was right, also when you leave the round before "Continue" or the phone ends the app there. Until now the points were given and the review was not: the word stayed due and was asked again (1.0.0 too). A wrong tap waits for "Continue" or for leaving, because you can still say "I mis-tapped". A word you say counts on leaving once it was said well enough; "Not yet - try again" does not. In a practice round the answer counts for the day in the same way.
+
+New in 1.1.1:
 
 - When another of the five languages is chosen in the phone's own settings, the app asks at its next start, once, whether to follow. (iOS has such a setting for Verbuzo alone: Settings > Apps > Verbuzo > Language.)
 - Arabic letters are whole in every list and title. On an iPhone the marks over tall letters were gone from the topic names on Learn (النّاس والعائلة) and cut on the title of that page (تعلّم), on Android the two dots under the last letter (في المدينة), with large text also in the tab bar, on a computer with the font Noto Naskh Arabic the hamza in two rows on Home, and in the list of texts of the Arabic course the tops of the titles (1.0.0 too).

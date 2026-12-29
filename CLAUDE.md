@@ -220,6 +220,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   drops it; quests stay per device through a sync. The round results card is `roundResult` in
   `session.js`; the Learn path is `topicPath` in `components.js`, its trail drawn from the
   measured node positions.
+- An answer counts once and at once (since 1.1.2, the owner's choice): `session.js` hands it to the
+  screen (`onResult`: the word's next date, the day's count) when its verdict is shown, not on
+  Continue. What can still change waits for Continue or for leaving the round: a wrong tap that may
+  be a slip (`ctx.onAnswer(result, { open: true })`) and a spoken try that is good enough
+  (`ctx.onTry`). A new kind of exercise reports its verdict through one of the two, or a round that
+  is left forgets it, and `tests/session.test.js` gets a line for it.
 - Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude
   Design artifact https://claude.ai/artifact/VWCdnbms4HzmZfQyBswPaT (read with the
   claude-artifacts tools; `project/in-each-app.md` maps its tokens to ours). Verbuzo follows it in: Inter for Latin text
@@ -472,7 +478,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.1 since the question about the phone's language; Google Play has 1.1.0 since 28 December, the App Store shows 1.0.0 until Apple has approved 1.1.0). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.2 since an answer counts as soon as it is shown; Google Play has 1.1.0 since 28 December, the App Store shows 1.0.0 until Apple has approved 1.1.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
@@ -515,8 +521,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
   changes `package.json`, so it also makes a Play bundle. The app now has public users: every
   change to saved data must open what 1.0.0 (63fb31c) and 1.1.0 (574ec36) wrote. The way back counts too: TestFlight is ahead of
-  the store, and whoever installs the store's version over it has the newer record opened by the older app (1.1.0 over 1.1.1:
-  nothing lost or changed, both ways, measured on 29 December 2026).
+  the store, and whoever installs the store's version over it has the newer record opened by the older app (1.1.0 over 1.1.1,
+  and both over 1.1.2: nothing lost or changed, there and back, measured on 29 December 2026).
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -821,7 +827,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Stores: 1.0.0 is live in both since 27 December, 1.1.0 on Google Play since 28 December, and Apple still has it
-   for approval. 1.1.1 goes to a store only on a new yes of the owner.
+   for approval. 1.1.2, which holds 1.1.1, goes to a store only on a new yes of the owner.
 7. PR #2 (plain hyphens) is merged. The owner still has to decide whether to change course
    punctuation, extend the rule to CLAUDE.md, workflows and `.gitignore`, or rename the test
    APK from `Lisan-…`.
