@@ -75,6 +75,10 @@ does not prove how a real phone voice sounds. Say so when reporting anything abo
 Emulating a touch phone (`isMobile`, `hasTouch`, 320 px, text size `xl`) has found layout bugs the
 desktop viewport missed. Use it for anything with wide content in narrow columns.
 
+A check that something is gone first shows that it was there, and a check that nothing was deleted shows that the question
+came and was answered. Ask of each: would it pass on an empty page? On 29 December 2026, 24 of the 741 rows walked on the phones
+said only "it is not there"; behind three of them stood something nobody had looked at.
+
 What no browser check showed and one evening on an iPhone simulator and an Android emulator did (27 December 2026):
 
 - An iPhone enlarges the page when a field with letters under 16 px is tapped, until they have 16, and leaves it so
@@ -506,11 +510,13 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
   Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review; 694 is live.
-  Apple takes no more builds of an approved version, for TestFlight either: the next iPhone build
-  needs a higher version as well as build 9. `scripts/ios-beta.sh` reads it from `package.json` (since
+  Apple takes no more builds of an approved version, for TestFlight either: after an approval the next
+  iPhone build needs a higher version as well as a new number. `scripts/ios-beta.sh` reads the version from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
   changes `package.json`, so it also makes a Play bundle. The app now has public users: every
-  change to saved data must open what 1.0.0 (63fb31c) and 1.1.0 (574ec36) wrote.
+  change to saved data must open what 1.0.0 (63fb31c) and 1.1.0 (574ec36) wrote. The way back counts too: TestFlight is ahead of
+  the store, and whoever installs the store's version over it has the newer record opened by the older app (1.1.0 over 1.1.1:
+  nothing lost or changed, both ways, measured on 29 December 2026).
   Lessons: check every number and claim in the listing against the course data by script (three were
   wrong after months); an app that teaches "wine" and "beer" is not 4+; look at store pictures for
   the other platform's status bar and for a frame that cuts buttons; inside the iPhone app name no
@@ -519,8 +525,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - iOS builds: App archives on the owner's Mac with `scripts/ios-beta.sh` (`simulator`, `launch`,
   `archive N`, `upload N` for internal testing, `upload-store N` for public review), signed by the owner's
   own Xcode account (team from `APPLE_TEAM_ID`); it archives only committed files at HEAD. Build numbers
-  are their own series, not the Android run number: `docs/IOS-BETA.md` lists the ones used, 8 is next, and
-  that list is the only place to update after an upload. An internal-only build cannot go to public review.
+  are their own series, not the Android run number: `docs/IOS-BETA.md` lists the ones used and names the
+  next, and that list is the only place to update after an upload: write no number anywhere else. On 29 December 2026 three other sentences
+  still called 8 or 9 the next one; `tests/ios-builds.test.js` refuses them now. An internal-only build cannot go to public review.
   Support URL: https://ammarhijran.github.io/language/support.html. The owner's test phone is an iPhone 14
   Pro Max. What to try on it: audio per course, both Arabic voices, speaking with permission allowed and
   denied, Record myself, a reminder, backup to Files, airplane mode, Support and Privacy.
@@ -805,12 +812,12 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
    NAIST-JDIC may ship.
 2. Native-speaker review of the content. One concrete question: are *salı, cuma, pazar, çorba*
    stressed on the last syllable (they are unmarked)?
-3. A check on a real phone: everything since build 46 has only run in desktop Chromium and on
-   App's Mac simulators, and there is no record of anyone trying an iPhone build on a real iPhone.
-   Build 8 in TestFlight (1.1.0) is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
-   tapping Record myself (the fix in build 5), the first microphone question, a phone
-   call, Turkish speech on an iPhone, a small iPhone's import question, and the narrow-phone layout
-   (build 6) on an iPhone 375 px wide: App saw only a large simulator.
+3. A check on a real phone: everything since build 46 has only run in desktop browsers, on iPhone simulators
+   and on an Android emulator, and there is no record of anyone trying an iPhone build on a real iPhone.
+   The newest build in TestFlight is the one to try, with docs/IOS-BETA.md. Never tried anywhere: Control Centre right after
+   tapping Record myself (the fix in build 5), the iPhone's own question for the microphone (the one for speech
+   recognition was seen on a simulator, in Turkish and in English), a phone call, Turkish speech on an iPhone, and an
+   iPhone 375 px wide: the simulators were 402 px and wider, narrow screens were seen on Android and in the browsers.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
 6. Stores: 1.0.0 is live in both since 27 December, 1.1.0 on Google Play since 28 December, and Apple still has it

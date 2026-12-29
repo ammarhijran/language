@@ -1,8 +1,23 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.1 is in TestFlight and in no store yet. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
-Internal TestFlight builds of 1.0.0 so far: build 1 (`0298a41f`), 2 (`44da4a40`), 3 (`b1793815`), 4 (`79f7b8dd`), 5 (`f28f22ac`) and 6 (`b711acd6`). Build 7 (`63fb31c5`) is the first App Store build, live since 27 December 2026. Build 8 (`574ec361`) is version 1.1.0, uploaded on 28 December, 11:10 (UTC+3), with `upload-store`, so that one build could go to TestFlight and to the App Store. The next free number is 9, and it needs a version above 1.1.0: Apple takes no more builds of an approved version. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+The builds so far. This list is the only place that names them all and the next number: add a row after each upload, and other documents point here.
+
+| Build | Commit | Version | Sent with | What it is |
+| --- | --- | --- | --- | --- |
+| 1 | `0298a41f` | 1.0.0 | `upload` | TestFlight |
+| 2 | `44da4a40` | 1.0.0 | `upload` | TestFlight |
+| 3 | `b1793815` | 1.0.0 | `upload` | TestFlight |
+| 4 | `79f7b8dd` | 1.0.0 | `upload` | TestFlight |
+| 5 | `f28f22ac` | 1.0.0 | `upload` | TestFlight |
+| 6 | `b711acd6` | 1.0.0 | `upload` | TestFlight |
+| 7 | `63fb31c5` | 1.0.0 | `upload-store` | the first App Store build, live since 27 December 2026 |
+| 8 | `574ec361` | 1.1.0 | `upload-store` | TestFlight and, since 28 December 2026, 11:23 (UTC+3), with Apple for the App Store |
+| 9 | `db4d0108` | 1.1.1 | `upload` | TestFlight since 28 December 2026 |
+| 10 | `53246505` | 1.1.1 | `upload` | TestFlight since 29 December 2026 |
+
+**The next free number is 11.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so 1.1.1 needs a new number and `upload-store` when it goes to the App Store. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
@@ -25,6 +40,13 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Every control is in the language chosen under **I speak**. Walk Home, a lesson, Practice, Progress, Settings and Sync in Turkish, Ukrainian, Japanese and Arabic: no English button or message should be left, no word cut in two, and Arabic shows the digits 0 to 9.
 - Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line (not the few words of a hint for one letter). When reporting a wrong or missing text, include the direction, the screen and the text.
 - Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
+
+### New in 1.1.1
+
+- In the iPhone's Settings open Apps > Verbuzo > Language and choose another of the five languages. Open Verbuzo: it asks once whether to follow. Say no, close the app and open it again: it does not ask a second time.
+- Scroll down on Journey and choose another daily goal: the phone's list closes and stays closed, and the page stays where it was. Choose a topic on Speak and one on Already learned: there too the list stays closed.
+- Read Learn in Arabic: the small marks over and under the letters are whole in every topic name and in the title of the page.
+- Hold a finger on a topic, a card or a tab for a second: nothing is marked. Words and sentences of the course can still be marked and copied.
 
 ### The microphone in another language (on a real iPhone)
 
@@ -68,7 +90,7 @@ A simulator has no speech recognition to speak of, so this walk is for the owner
 
 ## Archive and upload
 
-Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. The builds used so far are listed at the top of this page. In the examples below, replace `N` with the next free number, and add it to that list after the upload. This route uses the Mac's Xcode account and needs no API key in the repository.
+Sign into Xcode with the Apple Developer account that has access to this app. Choose the paid team for distribution and set `APPLE_TEAM_ID` locally to its ten-character identifier. Use an unused build number greater than the last one in App Store Connect. The builds used so far are listed at the top of this page. In the examples below, replace `N` with the next free number. After the upload add a row to that list and raise the number below it. This route uses the Mac's Xcode account and needs no API key in the repository.
 
 ```sh
 scripts/ios-beta.sh archive N
