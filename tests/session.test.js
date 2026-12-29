@@ -3,7 +3,8 @@
 // session runs and come back after it (finish, ✕, leaving the screen), that
 // every exercise puts its main action and, once answered, the verdict, the
 // answer and Continue in the docked sheet, that Continue takes the focus and
-// Enter continues, that XP is scored with the answer (once), and that a wrong
+// Enter continues, that XP is scored with the answer (once), that an answer counts
+// for its word once, also when the round is left before Continue, and that a wrong
 // answer buzzes where the device can. Also checks css/session.css.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -137,7 +138,8 @@ const { askFirst, ASK_STILL_MS, bottomSheet } = await import('../js/components.j
 const { useLabels } = await import('../js/labels.js');
 const { loadMoreLabels } = await import('../js/moreLabels.js');
 const { EXERCISES, buzzWrong } = await import('../js/exercises.js');
-const { GOOD, AGAIN } = await import('../js/srs.js');
+const { GOOD, HARD, AGAIN, DAY } = await import('../js/srs.js');
+const { scoreWord } = await import('../js/compare.js');
 const { phraseSentence } = await import('../js/sentences.js');
 const { tr, ja, ar } = languages;
 
@@ -400,11 +402,170 @@ test('the XP chip waits for the first XP; XP and combo come with the answer, sco
   option(root, ws[0], false).click();
   assert.equal(ctx.answers.length, 1, 'scored as soon as the answer is shown');
   assert.equal(ctx.answers[0].rating, AGAIN);
-  assert.equal(results.length, 0, 'the item itself is only done on Continue');
+  assert.equal(results.length, 0, 'a wrong tap can still be a slip: what it means for the word waits');
   root.find(cls('continue')).click();
   assert.equal(ctx.answers.length, 1, 'not scored again on Continue');
   assert.equal(results[0].rating, AGAIN);
   ctx.leave();
+});
+
+// ---------- An answer counts once ----------
+// Until 1.1.1 the points of an answer were there as soon as it was shown, but its review only came with
+// Continue: whoever left in between, or whose phone ended the app, was asked the word again.
+
+/** A round of one card, and what it said about its word. */
+function oneCard(type, word = words(tr, 1)[0], again = null) {
+  const ctx = fakeCtx(tr);
+  const got = [];
+  const root = runSession(ctx, { items: [{ word, type }], onResult: (item, r) => { got.push(r); return got.length === 1 ? again : null; }, onFinish: () => h('div', 'summary') });
+  const next = () => root.find(cls('continue')).click();
+  return { ctx, got, root, word, next };
+}
+
+/** Answers the card on the screen, right or wrong. */
+const give = {
+  meaning: (root, word, right) => option(root, word, right).click(),
+  type: (root, word, right) => {
+    root.find((e) => e.tagName === 'INPUT').value = right ? word.tr : 'qqqq';
+    root.find((e) => e.tagName === 'FORM').dispatch('submit');
+  },
+  build: (root, word, right) => {
+    const order = phraseSentence(tr, word).tiles || phraseSentence(tr, word).tokens;
+    for (const text of right ? order : order.toReversed()) root.find(cls('build-bank')).findAll(cls('tile')).find((t) => !t.disabled && t.children.at(-1).textContent === text).click();
+    byText(root, 'Check').click();
+  },
+};
+
+test('a round left before Continue counts the answer on the screen as it was shown, once', () => {
+  const phrase = tr.words.find((w) => w.tr.split(' ').length >= 3 && phraseSentence(tr, w));
+  for (const [type, word] of [['meaning'], ['type'], ['build', phrase]]) {
+    for (const right of [true, false]) {
+      const say = `${type}, ${right ? 'right' : 'wrong'}`;
+      const shown = [{ correct: right, rating: right ? GOOD : AGAIN }];
+      for (const goOn of [false, true]) {
+        const { ctx, got, root, next, ...card } = oneCard(type, word);
+        assert.deepEqual(got, [], `${say}: no answer yet`);
+        give[type](root, card.word, right);
+        const slip = root.find(cls('slip-btn'));
+        assert.equal(!!slip, type === 'meaning' && !right, `${say}: only a wrong tap can be a slip`);
+        assert.deepEqual(got, slip ? [] : shown, `${say}: saved with the verdict, unless it can still change`);
+        if (goOn) { next(); assert.ok(root.find(cls('summary'))); }
+        ctx.leave();
+        assert.deepEqual(got, shown, `${say}: ${goOn ? 'after Continue' : 'left'}`);
+        assert.equal(ctx.answers.length, 1, `${say}: the points as well`);
+      }
+    }
+  }
+  const { ctx, got } = oneCard('meaning');
+  ctx.leave();
+  assert.deepEqual([got, ctx.answers], [[], []], 'a question without an answer counts for nothing');
+});
+
+test('a slip is still a slip, and leaving after it adds nothing', () => {
+  const { ctx, got, root, word } = oneCard('meaning');
+  give.meaning(root, word, false);
+  root.find(cls('slip-btn')).click();
+  ctx.leave();
+  assert.deepEqual(got, [{ correct: true, rating: HARD, slip: true }]);
+  assert.equal(ctx.answers.length, 1);
+});
+
+test('a wrong answer that is saved at once is still asked again in the round', () => {
+  const [word] = words(tr, 1);
+  const { ctx, got, root, next } = oneCard('type', word, { word, type: 'meaning' });
+  give.type(root, word, false);
+  assert.equal(got.length, 1);
+  assert.ok(!root.find(cls('option')), 'not before Continue');
+  next();
+  give.meaning(root, word, true);
+  next();
+  ctx.leave();
+  assert.deepEqual(got.map((r) => r.rating), [AGAIN, GOOD]);
+});
+
+test('a word said well counts when the round is left; "Not yet - try again" is no answer', async () => {
+  const [word] = words(tr, 1);
+  const almost = [...word.tr].map((_, i, all) => all.with(i, 'x').join('')).concat([...word.tr].map((_, i, all) => all.with(i, 'x').with((i + 3) % all.length, 'x').join('')))
+    .find((heard) => { const { score } = scoreWord(tr, word, [{ transcript: heard }]); return score >= 0.7 && score < 0.85; });
+  assert.ok(almost, 'something that is almost the word');
+  for (const [tries, end, wanted] of [
+    [['qqq zzz'], 'leave', []],
+    [[almost], 'leave', [HARD]],
+    [['qqq zzz', word.tr], 'leave', [GOOD]],
+    [[word.tr, 'qqq zzz'], 'leave', [GOOD]], // the best try counts, as on Continue
+    [[almost, word.tr], 'continue', [GOOD]],
+    [['qqq zzz'], 'continue', [AGAIN]],
+  ]) {
+    const { ctx, got, root, next } = oneCard('speak', word);
+    for (const heard of tries) {
+      globalThis.heard = heard;
+      root.find(cls('mic-btn')).click();
+      await wait(20);
+    }
+    assert.deepEqual([got, ctx.answers], [[], []], 'the learner may say it again');
+    if (end === 'continue') next();
+    ctx.leave();
+    assert.deepEqual(got.map((r) => r.rating), wanted, `${tries.join(', ')}: ${end}`);
+    assert.deepEqual(ctx.answers.map((a) => a.rating), wanted, 'the points as well');
+  }
+});
+
+/** The review screen itself with what the app saves, and one word that is due. */
+async function reviewing(check) {
+  const { default: review } = await import('../js/views/review.js');
+  const store = await import('../js/store.js');
+  const [w] = words(tr, 1);
+  const screen = () => {
+    const ctx = Object.assign(fakeCtx(tr), { store });
+    Object.assign(ctx.settings, { sessionSize: 25, dailyGoal: 20 });
+    return { ctx, root: review(ctx) };
+  };
+  globalThis.dispatchEvent = () => true;
+  try {
+    await check({ store, w, screen });
+  } finally {
+    store.deleteCard('tr', w.id);
+    delete globalThis.dispatchEvent;
+  }
+}
+
+test('Review, left with the answer on the screen: a right word has its next date, a wrong one is due again', async () => {
+  await reviewing(({ store, w, screen }) => {
+    for (const right of [true, false]) {
+      const now = Date.now();
+      const card = { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: now - 1000, added: now - 2 * DAY, last: now - DAY };
+      store.setCard('tr', w.id, card);
+      const day = store.getDay('tr');
+      const { ctx, root } = screen();
+      option(root, w, right).click();
+      ctx.leave();
+      const saved = store.getCard('tr', w.id);
+      const after = store.getDay('tr');
+      assert.deepEqual([after.reviews - day.reviews, after.correct - day.correct], [1, right ? 1 : 0], 'one review more');
+      assert.deepEqual([saved.reps, saved.lapses, saved.due > Date.now()], right ? [2, 0, true] : [0, 1, false]);
+      const again = screen();
+      assert.equal(!!again.root.find(cls('option')), !right, right ? 'nothing is left to review' : 'the word is asked again');
+      again.ctx.leave();
+      assert.deepEqual(store.getCard('tr', w.id), saved, 'a question without an answer changes nothing');
+    }
+  });
+});
+
+test('Review: an answer counts for the day on which it was given, also when Continue comes after midnight', async (t) => {
+  const evening = new Date(2031, 4, 6, 23, 59, 50).getTime(); // a day that no other test counts on
+  t.mock.timers.enable({ apis: ['Date'], now: evening });
+  await reviewing(({ store, w, screen }) => {
+    store.setCard('tr', w.id, { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: evening - 1000, added: evening - 2 * DAY, last: evening - DAY });
+    const { ctx, root } = screen();
+    option(root, w, true).click();
+    t.mock.timers.setTime(evening + 20_000);
+    root.find(cls('continue')).click();
+    assert.match(root.textContent, /Review complete/);
+    ctx.leave();
+    const days = [new Date(2031, 4, 6), new Date(2031, 4, 7)].map((d) => store.getDay('tr', d).reviews);
+    assert.deepEqual(days, [1, 0]);
+    assert.equal(store.getCard('tr', w.id).last, evening);
+  });
 });
 
 // ---------- The answer sheet, per exercise ----------

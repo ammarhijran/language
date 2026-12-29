@@ -13,7 +13,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 1. Setup starts in the first supported language on your device, with English as a fallback. Set **I speak** to the language you want to use for meanings. Each option appears in its own script.
 2. Under **I want to learn**, choose the language you will read, type and speak. Tap **Continue**. For example, choose **日本語** and then English to see *water* with the meaning *水*.
 3. To change either choice later, tap the language button in the top bar or open **Settings > Languages**. Changes there apply immediately. **Swap languages** reverses the direction.
-4. In the Android and iPhone apps: when you choose another of the five languages in your phone's own settings, Verbuzo asks once, at its next start, whether to follow. This is new in version 1.1.1, which is not in the stores yet.
+4. In the Android and iPhone apps: when you choose another of the five languages in your phone's own settings, Verbuzo asks once, at its next start, whether to follow. This came with version 1.1.1 and is not in the stores yet.
 
 Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
 
@@ -70,7 +70,7 @@ The five courses contain **5,388 words and phrases**, **80 grammar lessons** and
 - **Lessons** introduce 5 words at a time (you can change this). Each word comes with audio, a pronunciation breakdown and an example, then a quick quiz checks you remember them.
 - **Placement check:** 24 quick questions over the first eight topics; the topics you clearly know can be marked as already learned in one tap.
 - **Already learned:** tick off words you already know, during a lesson, in bulk per topic, or on a word's page. Lessons skip them, and they come back once after about a month for a quick check.
-- **Spaced-repetition reviews** (an SM-2-style scheduler, like Anki) bring each word back just before you're likely to forget it.
+- **Spaced-repetition reviews** (an SM-2-style scheduler, like Anki) bring each word back just before you're likely to forget it. An answer counts as soon as you see whether it was right, also when you leave the round there.
 - **Exercises get harder as you learn:** listening → reading → choosing the word → flashcards → typing → speaking. The typing exercise has buttons for the language’s special letters (in Turkish, ç ğ ı ö ş ü). If you only get a special letter wrong, you're told exactly which one.
 - **Practice mode** gives you free rounds on any topic, in any mode. It doesn't change your review schedule. It can also drill your ★ saved phrases or your **tricky words** - the ones you keep forgetting in reviews.
 - **Read the script** (Japanese, Arabic, Ukrainian): see a word with no audio or reading and pick how it is read.

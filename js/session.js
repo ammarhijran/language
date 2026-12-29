@@ -35,13 +35,14 @@ const bodyClass = (on) => {
  * @param ctx
  * @param {object} opts
  * @param {Array<{word, type, meta?}>} opts.items
- * @param {(item, result) => object|null} opts.onResult  may return an item to re-queue,
- *   or { drop: true } to remove the word's remaining items
+ * @param {(item, result) => object|null} opts.onResult  what an answer means for its word, once for each:
+ *   as soon as the verdict is shown and nothing can change it, otherwise on "Continue" or when the round
+ *   is left. May return an item to re-queue, or { drop: true } to remove the word's remaining items
  * @param {() => Node} opts.onFinish  rendered when the queue is empty
  * @param {string|((state: {done: number, left: number}) => string|null)} [opts.confirmExit]
  *   only for sessions that would lose answers when left early: the question the ✕
  *   asks once something has been answered and before the end. Without it the ✕
- *   simply leaves (reviews and practice save every answer as it is given).
+ *   simply leaves (reviews and practice save every answer that was shown).
  */
 export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', label = tx('Session'), confirmExit = null }) {
   const game = ctx.game;
@@ -58,6 +59,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
   const counter = h('span', { class: 'session-count' });
   const stage = h('div', { class: 'stage' });
   let queue = [...items];
+  let card = null; // the one on the screen (see next())
   let done = 0;
   let localCleanups = [];
   let running = true;
@@ -97,6 +99,9 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     localCleanups = [];
     endFocus();
     ctx.inSession = false;
+    // Left with an answer that waited for "Continue": it counts as it was shown. Until 1.1.1 its points
+    // were there and its review was not, and the word came again.
+    if (card?.waiting) handOn(card, card.waiting, true);
     ctx.flushRewards?.();
   });
 
@@ -159,7 +164,25 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     stay.focus({ preventScroll: true });
   }
 
-  function scoreAnswer(item, result) {
+  /** The points of an answer (XP, the combo, its skill), once. */
+  function score(c, result, quiet = false) {
+    if (c.scored) return;
+    c.scored = true;
+    scoreAnswer(c.item, result, quiet);
+  }
+
+  /** The points of an answer and what it means for its word (the next date, the day's count), each once. */
+  function handOn(c, result, quiet = false) {
+    score(c, result, quiet);
+    if (!c.handed) {
+      c.handed = true;
+      c.again = onResult(c.item, result);
+    }
+    return c.again;
+  }
+
+  /** `quiet`: without a sound or a banner, which would belong to a screen that is gone. */
+  function scoreAnswer(item, result, quiet) {
     if (result.intro || result.skipped || result.known || result.rating == null) return;
     answered++;
     const right = result.rating !== AGAIN;
@@ -170,7 +193,7 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     comboEl.textContent = `🔥 ${combo}`;
     if (combo >= 3) { comboEl.classList.remove('pop'); void comboEl.offsetWidth; comboEl.classList.add('pop'); }
     // The sound of the answer; a combo milestone gets a banner and a run up the scale instead.
-    if (gameOn && isMilestone(combo)) { comboBurst(stage, combo); sfx('combo', combo); } else sfx(right ? 'right' : 'wrong');
+    if (!quiet) { if (gameOn && isMilestone(combo)) { comboBurst(stage, combo); sfx('combo', combo); } else sfx(right ? 'right' : 'wrong'); }
     game.answer({ lang: ctx.lang.code, rating: result.rating, combo });
     // Filed under the skill the exercise trains (Progress → Your skills). A wrong tap taken back says nothing.
     const skill = skillOf(item.type, item.meta);
@@ -213,16 +236,22 @@ export function runSession(ctx, { items, onResult, onFinish, exitHref = '#/', la
     }
     counter.textContent = countOf(done + 1, total);
     const item = queue.shift();
+    // `waiting`: an answer that can still change. `again`: what onResult said about the answer.
+    const c = card = { item, waiting: null, scored: false, handed: false, again: null };
     const render = EXERCISES[item.type] || EXERCISES.flashcard;
-    // An exercise reports its verdict as soon as it is shown (onAnswer), so XP
-    // and the combo land with the answer sheet; the item is scored once.
-    let scored = false;
     const itemCtx = Object.create(exCtx, {
-      onAnswer: { value: (result) => { if (!scored && running) { scored = true; scoreAnswer(item, result); } } },
+      // An exercise reports its verdict as soon as it is shown: XP and the combo land with the answer
+      // sheet, and the answer is saved, whatever happens to the round or the app after it. `open`: the
+      // learner can still take it back (a slip), so what it means for the word waits.
+      onAnswer: { value: (result, { open = false } = {}) => {
+        if (!running || c.scored) return;
+        if (open) { c.waiting = result; score(c, result); } else handOn(c, result);
+      } },
+      // Said well enough, and the learner may say it again: the points wait too.
+      onTry: { value: (result) => { if (running) c.waiting = result; } },
     });
     const el = render(itemCtx, item.word, (result) => {
-      if (!scored) { scored = true; scoreAnswer(item, result); }
-      const again = onResult(item, result);
+      const again = handOn(c, result);
       if (again?.drop) queue = queue.filter((q) => q.word.id !== item.word.id);
       else if (again) queue.push(again);
       done++;

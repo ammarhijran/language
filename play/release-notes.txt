@@ -4,4 +4,6 @@ When you choose another of Verbuzo's five languages in your phone's settings, Ve
 Arabic: the dots and small marks of the letters are whole in every list and title.
 
 After a choice, lists stay closed and pages stay where you were. Without a connection, Listen says why it is silent.
+
+In a review, an answer now counts even if you leave before tapping Continue.
 </en-US>
