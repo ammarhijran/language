@@ -22,7 +22,7 @@ If a saved download disappears, its preference remains in the selector. Choose *
 
 Automatic can use an online provider. With an online voice, the text goes to that provider, including words from **My texts**. The app relies on the engine's voice identifiers and network labels. It cannot verify audio quality or guarantee offline processing. If the native voice lookup fails or takes over 1.5 seconds, tap again. Verbuzo discards the old playback index. Engines that return an empty list can still play ordinary lessons if they confirm language support. In that case the engine chooses the voice.
 
-After a failed online attempt, the mobile app checks the voice list again before retrying locally. If this check fails, the retry stays silent. The sound check and Settings stop showing the previous voice as ready until the device reports its voices again.
+After a failed online attempt, the mobile app checks the voice list again before retrying locally. If this check fails, the retry stays silent. When every voice of the device for the course needs the internet and a try fails, the app says *Reconnect or install an offline Turkish voice to hear this*, with the name of the course. The sound check and Settings stop showing the previous voice as ready until the device reports its voices again.
 
 Each course keeps its own speed. Read & Listen uses the same setting. The two Arabic varieties share the speed and have separate voice selectors. Automatic selection gives a small preference to the following voices when the device exposes them alongside comparable voices. The device may offer entirely different names.
 

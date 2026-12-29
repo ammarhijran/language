@@ -13,6 +13,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 1. Setup starts in the first supported language on your device, with English as a fallback. Set **I speak** to the language you want to use for meanings. Each option appears in its own script.
 2. Under **I want to learn**, choose the language you will read, type and speak. Tap **Continue**. For example, choose **日本語** and then English to see *water* with the meaning *水*.
 3. To change either choice later, tap the language button in the top bar or open **Settings > Languages**. Changes there apply immediately. **Swap languages** reverses the direction.
+4. In the Android and iPhone apps: when you choose another of the five languages in your phone's own settings, Verbuzo asks once, at its next start, whether to follow. This is new in version 1.1.1, which is not in the stores yet.
 
 Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
 
