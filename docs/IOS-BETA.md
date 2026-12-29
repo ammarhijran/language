@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.1 is in TestFlight and in no store yet; 1.1.2 holds everything of it and comes next. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.2 was uploaded on 30 December 2026 and is in no store yet; it holds everything of 1.1.1, which is in no store either. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 The builds so far. This list is the only place that names them all and the next number: add a row after each upload, and other documents point here.
 
@@ -16,8 +16,9 @@ The builds so far. This list is the only place that names them all and the next 
 | 8 | `574ec361` | 1.1.0 | `upload-store` | TestFlight and, since 28 December 2026, 11:23 (UTC+3), with Apple for the App Store |
 | 9 | `db4d0108` | 1.1.1 | `upload` | TestFlight since 28 December 2026 |
 | 10 | `53246505` | 1.1.1 | `upload` | TestFlight since 29 December 2026 |
+| 11 | `6bf2d746` | 1.1.2 | `upload-store` | uploaded on 30 December 2026, shortly after midnight; it can go to the App Store as it is |
 
-**The next free number is 11.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+**The next free number is 12.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 
