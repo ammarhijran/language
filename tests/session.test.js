@@ -552,9 +552,12 @@ test('Review, left with the answer on the screen: a right word has its next date
 });
 
 test('Review: an answer counts for the day on which it was given, also when Continue comes after midnight', async (t) => {
-  const evening = new Date(2031, 4, 6, 23, 59, 50).getTime(); // a day that no other test counts on
+  const evening = new Date(2031, 4, 6, 23, 59, 50).getTime();
   t.mock.timers.enable({ apis: ['Date'], now: evening });
   await reviewing(({ store, w, screen }) => {
+    // What each day gains, not how much it holds: on the real 6 May 2031 the tests before this one have counted there too.
+    const reviews = () => [new Date(2031, 4, 6), new Date(2031, 4, 7)].map((d) => store.getDay('tr', d).reviews);
+    const before = reviews();
     store.setCard('tr', w.id, { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: evening - 1000, added: evening - 2 * DAY, last: evening - DAY });
     const { ctx, root } = screen();
     option(root, w, true).click();
@@ -562,8 +565,7 @@ test('Review: an answer counts for the day on which it was given, also when Cont
     root.find(cls('continue')).click();
     assert.match(root.textContent, /Review complete/);
     ctx.leave();
-    const days = [new Date(2031, 4, 6), new Date(2031, 4, 7)].map((d) => store.getDay('tr', d).reviews);
-    assert.deepEqual(days, [1, 0]);
+    assert.deepEqual(reviews().map((n, i) => n - before[i]), [1, 0]);
     assert.equal(store.getCard('tr', w.id).last, evening);
   });
 });
