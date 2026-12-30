@@ -48,6 +48,9 @@ this repository says something else about asking him, this one counts.
   later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
+- `node scripts/other-days.mjs`: the unit tests that can know the day, as if it were the next 1 January, a leap day, nine years
+  on, and every coming day that a test names (about a minute; CI runs it after `npm test`). On 29 December 2026 a made-up day in a
+  test was the real one, and the test before it had already counted there. So a test measures what a day gains, not what it holds.
 - `npm run smoke`: every screen in all five courses (about a minute each). For layout changes
   also `SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke <code>`.
 - `npm run monkey` — random clicking; worth running after a batch of features.
@@ -225,7 +228,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   Continue. What can still change waits for Continue or for leaving the round: a wrong tap that may
   be a slip (`ctx.onAnswer(result, { open: true })`) and a spoken try that is good enough
   (`ctx.onTry`). A new kind of exercise reports its verdict through one of the two, or a round that
-  is left forgets it, and `tests/session.test.js` gets a line for it.
+  is left forgets it, and `tests/session.test.js` gets a line for it. In general: save a thing in
+  the moment it is certain, and do not wait for an event of the phone. Leaving, `pause` and
+  `visibilitychange` do not come when the battery is empty or the phone ends the app.
 - Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude
   Design artifact https://claude.ai/artifact/VWCdnbms4HzmZfQyBswPaT (read with the
   claude-artifacts tools; `project/in-each-app.md` maps its tokens to ours). Verbuzo follows it in: Inter for Latin text

@@ -21,3 +21,6 @@ jobs:
       # Dates are local: a test that only passes in UTC once failed on a Mac at UTC+3.
       - name: npm test at UTC+3 and UTC-8
         run: TZ=Asia/Riyadh npm test && TZ=America/Los_Angeles npm test
+      # A made-up day in a test was the real one on 29 December 2026: the tests that can know the day run on other days too.
+      - name: The tests on other days
+        run: node scripts/other-days.mjs
