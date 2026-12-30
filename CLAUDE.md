@@ -236,7 +236,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   Until then they added everything at the end, and a round that was left was worth nothing. They go
   through `countedRound()` in `components.js`: `answered()` with every answer, `over()` at the end;
   the windows about rewards wait in between. The points for a right answer come with the answer
-  (`earAnswer`, and `questionAnswered`, which pays a question once a day), those for finishing from
+  (`earAnswer`, and `questionAnswered`, which pays each question once a day), those for finishing from
   `earQuiz`, `textDone`, `grammarDone` and `textPractised` in `game.js`. `checkRoundsLeft` in
   `scripts/smoke.cjs` leaves each kind in the middle: a new kind of round gets a line there.
 - Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude

@@ -392,7 +392,9 @@ async function checkRoundsLeft(browser) {
         for (const n of [0, 1, 2]) await page.locator('.read-quiz .g-q').nth(n).locator('.option').nth(at.right[n]).click();
         return 'text5 text5 text5';
       }],
-      ['the questions after a lesson', `#/grammar/${at.lesson}`, 1, async () => { await page.locator('.g-quiz .option').nth(at.ruled).click(); return 'grammar5'; }],
+      ['a wrong answer after a lesson', `#/grammar/${at.lesson}`, 1, async () => { await page.locator('.g-quiz .option').nth(at.ruled ? 0 : 1).click(); return ''; }],
+      ['the same question, right', `#/grammar/${at.lesson}`, 1, async () => { await page.locator('.g-quiz .option').nth(at.ruled).click(); return 'grammar5'; }],
+      ['and once more', `#/grammar/${at.lesson}`, 1, async () => { await page.locator('.g-quiz .option').nth(at.ruled).click(); return ''; }],
       ['the mixed review', '#/grammar/review', 1, async () => { await page.locator('.g-quiz .option').first().click(); return ''; }],
       ['the gaps of a text', `#/read/${at.text}/gaps`, 1, async () => { await page.locator('.read-gaps .option').first().click(); return ''; }],
       ['a line repeated', `#/read/${at.saying}/practice/repeat`, 1, async () => { await say(); await say(); return ''; }], // twice, and counted once

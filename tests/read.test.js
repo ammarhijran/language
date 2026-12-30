@@ -311,11 +311,10 @@ test('questions after a text or a lesson: what was answered keeps its points whe
     const ask = (question, right) => game.questionAnswered({ lang: 'tr', kind, id, question, right });
     assert.deepEqual([ask(0, true), ask(1, false)], [5, 0], kind);
     assert.equal(game.totalXp(), 5, `${kind}: two of four answered, and the point of it is there`);
-    // Left, and begun again the same day.
-    assert.deepEqual([ask(0, true), ask(1, true)], [0, 0], `${kind}: one was paid, the right answer to the other has been seen`);
-    assert.deepEqual([ask(2, true), ask(3, true)], [5, 5], kind);
+    // Left, and begun again the same day: what was paid is not paid again, and what was wrong can still be right.
+    assert.deepEqual([ask(0, true), ask(1, true), ask(2, true), ask(3, true)], [0, 5, 5, 5], kind);
     assert.equal((kind === 'text' ? game.textDone : game.grammarDone)({ lang: 'tr', id, correct: 4, total: 4 }), first, kind);
-    assert.equal(game.totalXp(), 15 + first, `${kind}: never more than one whole round earned before`);
+    assert.equal(game.totalXp(), 20 + first, `${kind}: as much as the one whole round of that day earned in 1.1.2, no less and no more`);
     assert.equal(answerAll('tr', id, 4, kind), 0, `${kind}: a second whole round today`);
     assert.equal(game.questionAnswered({ lang: 'tr', kind, id: 'another', question: 0, right: true }), 5, kind);
     nextDay();

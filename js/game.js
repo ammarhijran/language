@@ -605,17 +605,17 @@ const QUESTION_XP = { text: XP.textCorrect, grammar: 5 };
 
 /**
  * One answered question after a text or a grammar lesson (`kind`: 'text' or 'grammar'). A right answer earns its points
- * at once: they stay when the round is left. A question pays only for its first answer of the day, because after it the
- * right one has stood on the screen. The key of the whole round, set when it is finished, says "paid" as well: versions
- * up to 1.1.2 paid all of it at the end and know only that key.
+ * at once: they stay when the round is left. Each question pays once a day, and none any more once the whole round is
+ * finished, so a day never brings less than one whole round did, and never more. The key of the whole round is the one
+ * that versions up to 1.1.2 know, which paid all of it at the end.
  */
 export function questionAnswered({ lang, kind, id, question, right }) {
   const { ids } = spokenToday(g());
   const round = `${kind}:${lang}:${id}`;
   const key = `${round}:${question}`;
-  if (ids.includes(round) || ids.includes(key)) return 0;
+  if (!right || ids.includes(round) || ids.includes(key)) return 0;
   ids.push(key);
-  const xp = right ? addXp(lang, QUESTION_XP[kind], kind) : 0;
+  const xp = addXp(lang, QUESTION_XP[kind], kind);
   evaluate(lang);
   return xp;
 }
