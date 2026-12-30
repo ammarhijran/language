@@ -189,6 +189,18 @@ function option(el, word, right, lang = tr) {
   return el.findAll(cls('option')).find((o) => [word.en, word.tr].includes(label(o)) === right);
 }
 
+// ---------- What an answer counts for ----------
+
+test('no screen adds several answers to the day in one go: each counts when it is given', () => {
+  // Ear training, the questions after a text or a lesson and a practised text did so up to 1.1.2, at the end of the round:
+  // whoever left before it had nothing of it. The lessons' questions were found only by looking at every place like this.
+  const views = new URL('../js/views/', import.meta.url);
+  const calls = readdirSync(views).filter((f) => f.endsWith('.js')).concat('../components.js')
+    .flatMap((f) => [...readFileSync(new URL(f, views), 'utf8').matchAll(/logActivity\((.*)\);/g)].map(([, given]) => `${f}: ${given}`));
+  assert.ok(calls.length > 10, `only ${calls.length} places found`);
+  for (const call of calls) assert.match(call, /\{ (practiced|learned|reviews): 1(,| \})/, call);
+});
+
 // ---------- Focus mode ----------
 
 test('a session hides the app’s bars while it runs and brings them back on its summary', async () => {
