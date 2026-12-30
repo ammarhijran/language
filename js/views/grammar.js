@@ -4,7 +4,7 @@ import { languageLabels } from './language.js';
 // Grammar guide: a list of short lessons per language, each with explanations,
 // tables, audio examples and a 4-question quiz.
 import { h, icon, set, bindKeys, shuffle, motionOff } from '../ui.js';
-import { playButton, backLink, readingText, englishForNow } from '../components.js';
+import { playButton, backLink, countedRound, readingText, englishForNow } from '../components.js';
 import { sentencesFor, MIN_SENTENCES } from '../sentences.js';
 
 // Runs of Arabic or Japanese inside the English text of a lesson get their
@@ -135,6 +135,8 @@ function quiz(ctx, lesson, next) {
   const dots = h('span', { class: 'g-quiz-dots', 'aria-hidden': 'true' }, qs.map(() => h('i')));
   const counter = h('span', { class: 'muted small' });
   const stage = h('div', { 'aria-live': 'polite' });
+  const counted = countedRound(ctx);
+  let earned = 0;
   let at = 0;
   let unbind = () => {};
   ctx.onCleanup(() => unbind());
@@ -149,9 +151,8 @@ function quiz(ctx, lesson, next) {
   function finish() {
     unbind();
     const correct = answers.filter((a, i) => a === qs[i].answer).length;
-    ctx.store.logActivity(code, { practiced: qs.length });
     // A mixed review is practice: it is no lesson of its own, so nothing is recorded for one.
-    const xp = lesson.mixed ? 0 : ctx.game.grammarDone({ lang: code, id: lesson.id, correct, total: qs.length });
+    const xp = lesson.mixed ? 0 : earned + ctx.game.grammarDone({ lang: code, id: lesson.id, correct, total: qs.length });
     paintDots();
     set(stage, h('div', { class: 'summary g-result' },
       h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, correct === qs.length ? '🌟' : '📘'),
@@ -165,10 +166,10 @@ function quiz(ctx, lesson, next) {
       h('div', { class: 'actions stack' },
         next ? h('a', { class: 'btn primary wide', href: `#/grammar/${encodeURIComponent(next.id)}` }, tr('Next: {0}', next.title), icon('arrow', 18)) : null,
         lesson.mixed ? h('button', { type: 'button', class: 'btn primary wide', id: 'g-mixed-again', onclick: () => ctx.rerender() }, tr('Another ten'), icon('arrow', 18)) : null,
-        h('button', { type: 'button', class: 'btn wide', onclick: () => { answers.fill(null); at = 0; show(); } }, icon('repeat', 18), lesson.mixed ? tr('These ten again') : tr('Try the quiz again')),
+        h('button', { type: 'button', class: 'btn wide', onclick: () => { answers.fill(null); earned = 0; at = 0; show(); } }, icon('repeat', 18), lesson.mixed ? tr('These ten again') : tr('Try the quiz again')),
         h('a', { class: 'btn ghost wide', href: LESSONS_HREF }, tr('All lessons')))));
     stage.querySelector('.g-result-title')?.focus({ preventScroll: true });
-    ctx.flushRewards?.();
+    counted.over();
   }
 
   function show() {
@@ -184,6 +185,8 @@ function quiz(ctx, lesson, next) {
       if (answers[at] !== null || !buttons[oi]) return;
       answers[at] = oi;
       const right = oi === q.answer;
+      counted.answered();
+      if (!lesson.mixed) earned += ctx.game.questionAnswered({ lang: code, kind: 'grammar', id: lesson.id, question: at, right });
       buttons.forEach((b, j) => {
         b.disabled = true;
         if (j === q.answer) { b.classList.add('correct'); b.append(h('span', { class: 'mark yes', 'aria-hidden': 'true' }, icon('check', 16))); }

@@ -231,6 +231,14 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   is left forgets it, and `tests/session.test.js` gets a line for it. In general: save a thing in
   the moment it is certain, and do not wait for an event of the phone. Leaving, `pause` and
   `visibilitychange` do not come when the battery is empty or the phone ends the app.
+- Rounds outside a lesson count each answer as well (after 1.1.2, the owner's choice of 30 December
+  2026): ear training, the questions after a text and after a grammar lesson, practising a text.
+  Until then they added everything at the end, and a round that was left was worth nothing. They go
+  through `countedRound()` in `components.js`: `answered()` with every answer, `over()` at the end;
+  the windows about rewards wait in between. The points for a right answer come with the answer
+  (`earAnswer`, and `questionAnswered`, which pays a question once a day), those for finishing from
+  `earQuiz`, `textDone`, `grammarDone` and `textPractised` in `game.js`. `checkRoundsLeft` in
+  `scripts/smoke.cjs` leaves each kind in the middle: a new kind of round gets a line there.
 - Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude
   Design artifact https://claude.ai/artifact/VWCdnbms4HzmZfQyBswPaT (read with the
   claude-artifacts tools; `project/in-each-app.md` maps its tokens to ours). Verbuzo follows it in: Inter for Latin text

@@ -215,6 +215,21 @@ export function cleanupScope(ctx) {
   return { ctx: Object.create(ctx, { onCleanup: { value: (fn) => fns.push(fn) } }), cleanup };
 }
 
+/**
+ * A round outside a lesson: ear training, the questions after a text or a grammar lesson, practising a text. Each answer
+ * counts for the day when it is given, so a round that is left loses none of them. (Up to 1.1.2 they were all added at
+ * its end: nine answers of ten were worth nothing.) An answer in the middle can reach the daily goal; the window that
+ * says so waits for `over()`, or until the screen is left, as it does in a lesson.
+ */
+export function countedRound(ctx) {
+  const over = () => { ctx.inRound = false; ctx.flushRewards?.(); };
+  ctx.onCleanup(over);
+  return {
+    answered() { ctx.inRound = true; ctx.store.logActivity(ctx.lang.code, { practiced: 1 }); },
+    over,
+  };
+}
+
 /** Speak `target` after a short pause, unless the card or screen has gone by then (autoplay: no "no voice" toast). */
 export function sayLater(ctx, target, ms = 300) {
   const t = setTimeout(() => ctx.say(target, { auto: true }), ms);

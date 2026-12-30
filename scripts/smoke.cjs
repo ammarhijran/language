@@ -315,6 +315,126 @@ async function checkNewDay(browser) {
   } finally { await ctx.close(); }
 }
 
+// A round outside a lesson that is left in the middle (ear training, the questions after a text or a grammar lesson, a
+// practised text): the day and the points have the answers that were given. Up to 1.1.2 they had nothing of it. The window
+// about the daily goal waits until the round is left, and a whole round is worth what it was worth before.
+async function checkRoundsLeft(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await ctx.addInitScript(stubs, ['tr', 'm']);
+    await ctx.addInitScript(patientHand);
+    await ctx.addInitScript(() => {
+      // Hears the line that stands on the screen, said without a mistake.
+      window.SpeechRecognition = class {
+        start() {
+          setTimeout(() => {
+            const line = document.querySelector('.your-turn .read-tr, .read-repeat .read-big').textContent;
+            this.onresult?.({ resultIndex: 0, results: [[{ transcript: line, confidence: 0.9 }]] });
+            this.onend?.();
+          }, 20);
+        }
+        stop() {}
+        abort() {}
+      };
+    });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    await page.goto(BASE + '#/');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    // Two lessons done (the mixed review needs them), the texts at hand, and every payment written down.
+    const at = await page.evaluate(async () => {
+      const [store, game, { loadTexts, canPractise }] = await Promise.all(['store', 'game', 'reader'].map((name) => import(`/js/${name}.js`)));
+      const pack = (await import('/js/languages/tr/index.js')).default;
+      const texts = await loadTexts('tr', 'en');
+      for (const { id } of pack.grammar.slice(1, 3)) game.grammarDone({ lang: 'tr', id, correct: 4, total: 4 });
+      window.paid = [];
+      game.onReward((r) => { if (r.kind === 'xp' && ['ear', 'ear-perfect', 'text', 'grammar', 'text-practice'].includes(r.reason)) window.paid.push(r.reason + r.amount); });
+      window.practised = () => store.getDay('tr').practiced;
+      window.settings = (s) => store.updateSettings(s);
+      const text = texts.find((t) => t.questions?.length === 4 && t.kind !== 'dialogue');
+      return {
+        text: text.id,
+        right: text.questions.map((q) => q.answer),
+        lesson: pack.grammar[0].id,
+        ruled: pack.grammar[0].quiz[0].answer,
+        dialogue: texts.find((t) => t.kind === 'dialogue').id,
+        saying: texts.filter(canPractise).sort((a, b) => a.lines.length - b.lines.length)[0].id,
+      };
+    });
+    const go = async (path) => { await page.evaluate((to) => { location.hash = to; }, path); await page.waitForTimeout(250); };
+    const now = () => page.evaluate(() => ({ day: window.practised(), paid: window.paid.splice(0).join(' ') }));
+    const windows = page.locator('.celebrate:not(.leaving)');
+    const option = (n) => page.locator('.exercise .option:not([disabled])').nth(n);
+    const hear = async () => {
+      await option(0).click();
+      return await page.locator('.exercise .option').first().evaluate((b) => b.classList.contains('correct')) ? 'ear4' : '';
+    };
+
+    // The first answer reaches the daily goal. Its window comes when the round is left, not over the question.
+    await page.evaluate(() => window.settings({ gameOn: true, dailyGoal: 1 }));
+    await go('#/speak/ear');
+    await page.getByRole('button', { name: /Quiz me/ }).click();
+    let due = await hear();
+    await page.waitForTimeout(400);
+    if (await windows.count()) throw new Error('Ear training: the window about the daily goal came over the question.');
+    let is = await now();
+    if (is.day !== 1 || is.paid !== due) throw new Error(`Ear training, one answer given: ${is.day} in the day and “${is.paid}” paid, not 1 and “${due}”.`);
+    await go('#/practice');
+    await windows.waitFor().catch(() => { throw new Error('Ear training left: no window about the daily goal.'); });
+    await page.evaluate(() => window.settings({ gameOn: false }));
+    while (await windows.count()) { await windows.locator('.btn.primary').click(); await page.waitForTimeout(400); }
+
+    // Every kind of round: one or more answers, left, and what stays.
+    const say = async () => { await page.locator('.mic-btn').click(); await page.locator('.speak-result .score-ring').waitFor(); };
+    const rounds = [
+      ['ear training', '#/speak/ear', 1, async () => { await page.getByRole('button', { name: /Quiz me/ }).click(); return hear(); }],
+      ['the questions after a text', `#/read/${at.text}`, 3, async () => {
+        for (const n of [0, 1, 2]) await page.locator('.read-quiz .g-q').nth(n).locator('.option').nth(at.right[n]).click();
+        return 'text5 text5 text5';
+      }],
+      ['the questions after a lesson', `#/grammar/${at.lesson}`, 1, async () => { await page.locator('.g-quiz .option').nth(at.ruled).click(); return 'grammar5'; }],
+      ['the mixed review', '#/grammar/review', 1, async () => { await page.locator('.g-quiz .option').first().click(); return ''; }],
+      ['the gaps of a text', `#/read/${at.text}/gaps`, 1, async () => { await page.locator('.read-gaps .option').first().click(); return ''; }],
+      ['a line repeated', `#/read/${at.saying}/practice/repeat`, 1, async () => { await say(); await say(); return ''; }], // twice, and counted once
+      ['a line of a role-play', `#/read/${at.dialogue}/roleplay/0`, 1, async () => { await page.locator('.read-rp-bar .btn.primary').click(); await say(); return ''; }],
+      ['one round of shadowing', `#/read/${at.saying}/practice/shadow`, 1, async () => {
+        await page.locator('.read-shadow-controls .btn.primary').click();
+        await page.locator('.read-shadow-controls .btn:not(.primary):not([hidden])').filter({ hasText: 'Next:' }).waitFor();
+        return '';
+      }],
+    ];
+    for (const [name, path, answers, give] of rounds) {
+      await go(path);
+      const { day } = await now();
+      due = await give();
+      await go('#/practice');
+      is = await now();
+      if (is.day !== day + answers || is.paid !== due) throw new Error(`Left in the middle, ${name}: ${is.day - day} in the day and “${is.paid}” paid, not ${answers} and “${due}”.`);
+    }
+
+    // The same text once more that day, to its end: only the fourth question is still to be paid, and the text itself.
+    await go(`#/read/${at.text}`);
+    const { day } = await now();
+    for (const [n, right] of at.right.entries()) await page.locator('.read-quiz .g-q').nth(n).locator('.option').nth(right).click();
+    is = await now();
+    const says = (await page.locator('.read-quiz .g-result').innerText()).replace(/\s+/g, ' ');
+    if (is.day !== day + 4 || is.paid !== 'text5 text40' || !/4 \/ 4 correct \+45 XP/.test(says)) throw new Error(`A text finished after it was left: ${is.day - day} in the day, “${is.paid}” paid, and its end says “${says}”.`);
+
+    // A whole round of ear training: ten in the day, four points for each right answer, and its end adds them up.
+    await go('#/speak/ear');
+    await page.evaluate(() => window.settings({ gameOn: true }));
+    const before = (await now()).day;
+    await page.getByRole('button', { name: /Quiz me/ }).click();
+    let right = 0;
+    for (let n = 0; n < 10; n++) { if (await hear()) right++; await page.locator('.exercise .btn.primary:not([hidden])').click(); }
+    is = await now();
+    due = [...new Array(right).fill('ear4'), ...(right === 10 ? ['ear-perfect20'] : [])].join(' ');
+    const end = (await page.locator('.summary').innerText()).replace(/\s+/g, ' ');
+    const sum = right * 4 + (right === 10 ? 20 : 0);
+    if (is.day !== before + 10 || is.paid !== due || !end.includes(`${right}/10`) || (sum && !end.includes(`+${sum} XP`))) throw new Error(`Ear training to its end, ${right} right: ${is.day - before} in the day, “${is.paid}” paid, and its end says “${end}”.`);
+  } finally { await ctx.close(); }
+}
+
 // A phone is turned to show a phrase in big letters. Every entry of the course has to be whole there: above the edge of a
 // box that scrolls nobody can get to it, and most Arabic phrases had their first line there in 1.0.0.
 async function checkBigLetters(browser, lang, from) {
@@ -695,7 +815,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkNewDay, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkNewDay, checkRoundsLeft, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -706,7 +826,7 @@ if (require.main === module) runBrowser(async browser => {
     if (!Object.hasOwn(meta, code)) throw new Error('Unknown course: ' + code);
     const started = Date.now();
     if (code === 'ja') await checkReaderFocus(browser);
-    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
+    if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkRoundsLeft(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     await checkBigLetters(browser, code, from);
     const pack = await loadCourse(code, from);

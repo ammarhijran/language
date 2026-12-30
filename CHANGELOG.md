@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+For the version after 1.1.2, on a branch of its own until both stores have 1.1.2:
+
+- Every answer counts for the day as soon as it is given, in ear training too, in the questions after a text and after a grammar lesson, and when you practise a text (a line said, a gap filled, a round of shadowing). A right answer gives its points at the same moment. Until now all of it came at the end of the round, and whoever left ear training after nine of ten answers had nothing of them (1.0.0 too). What is for finishing stays for finishing, such as the points for the first time through a text. The end of ear training says how many points the round has brought.
+
 Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. It holds everything of 1.1.1, which is in neither store either.
 
 New since 1.1.1:

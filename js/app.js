@@ -195,6 +195,7 @@ const ctx = {
   redraw,
   game,
   inSession: false,
+  inRound: false, // a round outside a lesson has its first answer: countedRound() in js/components.js
 };
 
 function shell() {

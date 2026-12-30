@@ -11,7 +11,7 @@ import { languageLabels } from './language.js';
 // Texts load on demand (js/reader.js), so the first visit renders a short
 // loading state and fills in; later visits render straight away.
 import { h, icon, set, bindKeys, meter, motionOff, dialogKey } from '../ui.js';
-import { voiceBanner, diffLine, praiseLine, cleanupScope, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow, titlesInEnglish } from '../components.js';
+import { voiceBanner, diffLine, praiseLine, cleanupScope, countedRound, backLink, readingText, devicePref, setDevicePref, bottomSheet, askFirst, recognitionHint, englishForNow, titlesInEnglish } from '../components.js';
 import { voiceFix } from './word.js';
 import { rich } from './grammar.js';
 import * as speech from '../speech.js';
@@ -481,6 +481,7 @@ function textQuiz(ctx, texts, text) {
   const { lang } = ctx;
   const wrap = h('section', { class: 'card g-quiz read-quiz' });
   const qs = text.questions || [];
+  const counted = countedRound(ctx);
 
   function result(correct, xp) {
     const next = nextText(texts, text.id, (id) => ctx.game.textBest(lang.code, id) != null);
@@ -502,6 +503,7 @@ function textQuiz(ctx, texts, text) {
 
   function questions() {
     const answers = new Array(qs.length).fill(null);
+    let earned = 0;
     const items = qs.map((q, qi) => {
       const feedback = h('p', { class: 'g-explain', 'aria-live': 'polite' });
       const buttons = q.options.map((opt, oi) => h('button', {
@@ -515,12 +517,12 @@ function textQuiz(ctx, texts, text) {
             else if (j === oi) b.classList.add('wrong');
           });
           set(feedback, h('b', null, oi === q.answer ? tr('Correct.') : tr('Not quite.'), ' '), h('span', { class: 'g-why', ...IN_ENGLISH }, rich(q.explain || '')));
+          counted.answered();
+          earned += ctx.game.questionAnswered({ lang: lang.code, kind: 'text', id: text.id, question: qi, right: oi === q.answer });
           if (answers.every((a) => a !== null)) {
             const correct = answers.filter((a, i) => a === qs[i].answer).length;
-            ctx.store.logActivity(lang.code, { practiced: qs.length });
-            const xp = ctx.game.textDone({ lang: lang.code, id: text.id, correct, total: qs.length });
-            result(correct, xp);
-            ctx.flushRewards?.();
+            result(correct, earned + ctx.game.textDone({ lang: lang.code, id: text.id, correct, total: qs.length }));
+            counted.over();
           } else if (e.detail === 0) {
             // Answered from the keyboard: the button just got disabled, so move
             // on to the next unanswered question (Space mustn't fall through to
@@ -1057,9 +1059,9 @@ function speakLine(ctx, line, { onAttempt, entry = line } = {}) {
     result);
 }
 
-function practiceSummary(ctx, text, { emoji, title, lines, mode, practiced, again }) {
+/** The end of a practice. Its lines, gaps or rounds have counted for the day one by one (`counted`); its points are for finishing. */
+function practiceSummary(ctx, text, { emoji, title, lines, mode, counted, again }) {
   const { lang } = ctx;
-  if (practiced) ctx.store.logActivity(lang.code, { practiced });
   const xp = ctx.game.textPractised({ lang: lang.code, id: text.id, mode, own: !!text.own });
   const heading = h('h2', { tabindex: '-1' }, title);
   const box = h('div', { class: 'summary read-summary-box' },
@@ -1071,7 +1073,7 @@ function practiceSummary(ctx, text, { emoji, title, lines, mode, practiced, agai
       again,
       h('a', { class: 'btn wide', href: href(text.id) }, tr('Back to the text')),
       h('a', { class: 'btn ghost wide', href: '#/read' }, tr('All texts'))));
-  ctx.flushRewards?.();
+  counted.over();
   requestAnimationFrame(() => heading.focus({ preventScroll: true }));
   return box;
 }
@@ -1089,6 +1091,7 @@ function repeatMode(ctx, text) {
   const n = text.lines.length;
   const best = new Array(n).fill(null);
   const tried = new Set();
+  const counted = countedRound(ctx);
   const card = h('section', { class: 'card read-repeat' });
   const scope = cleanupScope(ctx);
 
@@ -1107,7 +1110,10 @@ function repeatMode(ctx, text) {
       h('div', { class: 'button-row' },
         h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry) }, icon('volume', 16), tr('Listen')),
         h('button', { type: 'button', class: 'btn small', onclick: () => ctx.say(entry, { slow: true }) }, icon('slow', 16), tr('Slowly'))),
-      speakLine(scope.ctx, line, { entry, onAttempt: (score) => { tried.add(i); if (score != null) best[i] = Math.max(best[i] ?? 0, score); } }),
+      speakLine(scope.ctx, line, { entry, onAttempt: (score) => {
+        if (!tried.has(i)) { tried.add(i); counted.answered(); }
+        if (score != null) best[i] = Math.max(best[i] ?? 0, score);
+      } }),
       h('div', { class: 'actions split' },
         h('button', { type: 'button', class: 'btn', disabled: i === 0, onclick: () => show(i - 1, true) }, icon('back', 16), tr('Previous')),
         i < n - 1
@@ -1128,7 +1134,7 @@ function repeatMode(ctx, text) {
       emoji: '🔁',
       title: tr('Speech repeated!'),
       mode: 'repeat',
-      practiced: tried.size,
+      counted,
       lines: [
         tr('You went through all {0} lines.', n),
         avg != null ? tr('Average of your best scores: {0} ({1} scored).', pct(avg), lineCount(scores.length)) : null,
@@ -1156,6 +1162,8 @@ function shadowMode(ctx, text) {
   const { lang } = ctx;
   const spk = speakerIndex(text);
   const n = text.lines.length;
+  const counted = countedRound(ctx);
+  let heard = 0; // rounds played to their end; one that is played again counts once
   let round = 0;
   let current = -1;
   const slow = { on: prefs(ctx).slow };
@@ -1208,6 +1216,7 @@ function shadowMode(ctx, text) {
   function roundDone() {
     list.rows[current]?.classList.remove('current');
     current = -1;
+    if (heard === round) { heard++; counted.answered(); }
     if (round < 2) {
       status.textContent = tr('Round {0} done.', round + 1);
       nextBtn.hidden = false;
@@ -1219,7 +1228,7 @@ function shadowMode(ctx, text) {
       emoji: '👥',
       title: tr('Three rounds of shadowing!'),
       mode: 'shadow',
-      practiced: 3,
+      counted,
       lines: [tr(text.kind === 'speech'
         ? 'From the full text to none at all - the speech is getting into your ears and mouth.'
         : 'From the full text to none at all - they are getting into your ears and mouth.')],
@@ -1340,6 +1349,7 @@ function rolePlay(ctx, texts, text, who) {
   const mine = text.lines.filter((l) => l.speaker === me).length;
   const scores = [];
   const tried = new Set();
+  const counted = countedRound(ctx);
   let k = 0;
   let gen = 0;
   let running = false;
@@ -1435,7 +1445,10 @@ function rolePlay(ctx, texts, text, who) {
         revealBtn,
         h('button', { type: 'button', class: 'btn small', onclick: () => { textBox.hidden = false; revealBtn.hidden = true; ctx.say(entry); } }, icon('volume', 16), tr('Hear it')),
         h('button', { type: 'button', class: 'btn small', onclick: () => { textBox.hidden = false; revealBtn.hidden = true; ctx.say(entry, { slow: true }); } }, icon('slow', 16), tr('Slowly'))),
-      speakLine(turnScope.ctx, line, { entry, onAttempt: (score) => { tried.add(i); if (score != null) scores[i] = score; } }),
+      speakLine(turnScope.ctx, line, { entry, onAttempt: (score) => {
+        if (!tried.has(i)) { tried.add(i); counted.answered(); }
+        if (score != null) scores[i] = score;
+      } }),
       h('div', { class: 'actions' }, cont));
     transcript.append(turn);
     bringIntoView(turn, controls);
@@ -1451,7 +1464,7 @@ function rolePlay(ctx, texts, text, who) {
       emoji: '🎭',
       title: tr('You played {0}!', me),
       mode: 'roleplay',
-      practiced: tried.size,
+      counted,
       lines: [tr('{0} in a {1}-line dialogue.', lineCount(mine), n), avg != null ? tr('Average score: {0}.', pct(avg)) : null].filter(Boolean),
       again: h('a', { class: 'btn primary wide', href: href(text.id, 'roleplay', String(other)) }, tr('Swap: be {0}', names[other]), icon('arrow', 18)),
     })));
@@ -1471,6 +1484,7 @@ function rolePlay(ctx, texts, text, who) {
 function gapMode(ctx, text) {
   const { lang } = ctx;
   const card = h('section', { class: 'card read-gaps' });
+  const counted = countedRound(ctx);
   let items = [];
   let i = 0;
   let correct = 0;
@@ -1494,6 +1508,7 @@ function gapMode(ctx, text) {
         done = true;
         const ok = opt === it.option;
         if (ok) correct++;
+        counted.answered();
         buttons.forEach((b, k) => {
           b.disabled = true;
           if (it.options[k] === it.option) b.classList.add('correct');
@@ -1530,7 +1545,7 @@ function gapMode(ctx, text) {
       emoji: correct === n ? '🌟' : '🧩',
       title: tr('{0} / {1} gaps filled', correct, n),
       mode: 'gaps',
-      practiced: n,
+      counted,
       lines: [correct === n ? tr('Every word in its place.') : tr('The words you missed are in the glossary under the text.')],
       again: h('button', { type: 'button', class: 'btn primary wide', onclick: start }, tr('Try again - other gaps')),
     }));

@@ -54,17 +54,18 @@ function quiz(t, lang, say, random = 0) {
   const close = () => cleanup.splice(0).forEach(fn => fn());
   t.after(close);
   const ctx = {
-    lang, say, settings: { autoplay: false }, onCleanup: fn => cleanup.push(fn),
+    lang, say, settings: { autoplay: false, gameOn: true }, onCleanup: fn => cleanup.push(fn),
+    flushRewards: t.mock.fn(),
     speech: { cancelSpeech: t.mock.fn() },
     store: {
       getCards: () => ({}), logActivity: (_, data) => activity.push(data),
       logSkill: (_, skill, ok) => results.push({ skill, ok }),
     },
-    game: { earQuiz: data => results.push(data) },
+    game: { earAnswer: ({ right }) => right ? 4 : 0, earQuiz: data => { results.push(data); return 20; } },
   };
   const view = lang === tr ? pronounce(ctx, 'ear') : pronounce(ctx, 'alphabet', 'quiz');
   if (lang === tr) view.byText('Quiz me (10 rounds)').click();
-  return { view, close, activity, results, cancel: ctx.speech.cancelSpeech };
+  return { view, close, activity, results, ctx, cancel: ctx.speech.cancelSpeech };
 }
 
 function tryLocked(view) {
@@ -80,7 +81,7 @@ function tryLocked(view) {
 test('Ear training scores only completed playback, including a replay that overtakes autoplay', async t => {
   const first = Promise.withResolvers(), second = Promise.withResolvers();
   const requests = [first.promise, second.promise];
-  const { view, activity, results } = quiz(t, tr, () => requests.shift() ?? Promise.resolve(true));
+  const { view, activity, results, ctx } = quiz(t, tr, () => requests.shift() ?? Promise.resolve(true));
   tryLocked(view);
   t.mock.timers.tick(300);
   key('r');
@@ -103,10 +104,30 @@ test('Ear training scores only completed playback, including a replay that overt
     assert.equal(option.disabled, false);
     key('1');
     option.click();
+    assert.equal(activity.length, i + 1, 'the answer counts when it is given, once');
+    assert.equal(ctx.inRound, true, 'a window with a reward waits');
     key('Enter');
   }
-  assert.deepEqual(activity, [{ practiced: 10 }]);
+  assert.deepEqual(activity, new Array(10).fill({ practiced: 1 }));
   assert.deepEqual(results, [{ lang: 'tr', correct: 10, total: 10 }]);
+  assert.ok(view.byText('+60 XP'), 'ten times four, and the bonus for all of them');
+  assert.equal(ctx.inRound, false);
+  assert.equal(ctx.flushRewards.mock.callCount(), 1);
+});
+
+test('Ear training that is left keeps the answers that were given, and is no finished round', async t => {
+  const { view, close, activity, results, ctx } = quiz(t, tr, () => Promise.resolve(true));
+  for (let i = 0; i < 3; i++) {
+    t.mock.timers.tick(300);
+    await flush();
+    key('1');
+    if (i < 2) key('Enter');
+  }
+  assert.ok(view.byText('Next'));
+  assert.deepEqual([activity, results, ctx.inRound], [new Array(3).fill({ practiced: 1 }), [], true]);
+  close(); // the screen goes away
+  assert.deepEqual([activity.length, results.length, ctx.inRound], [3, 0, false]);
+  assert.ok(ctx.flushRewards.mock.callCount(), 'what waited is shown now');
 });
 
 test('Ear training can exit unscored when iOS has no course voice for an early manual replay', async t => {
