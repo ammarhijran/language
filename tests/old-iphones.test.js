@@ -189,6 +189,10 @@ test('newer rules in the stylesheets have a second way for iOS 15', () => {
       for (const [, prop] of rule.matchAll(/([\w-]+):[^;]*\d[dsl]v[hw]/g)) assert.match(rule.slice(0, rule.search(/\d[dsl]v[hw]/)), new RegExp(`${prop}:[^;]*\\dvh[^;]*;`), `${file}: ${prop} with dvh and no line with vh before it`);
     }
     assert.equal(/@container\b/.test(text), /@supports not \(container-type: inline-size\)/.test(text), `${file}: @container and its second way`);
+    // The blur under the bars: Safari on the iPhone knows this name without -webkit- from iOS 18 on.
+    for (const { 1: value, index } of text.matchAll(/(?<!-webkit-)backdrop-filter:\s*([^;}]+)/g)) {
+      assert.ok(text.slice(0, index).trimEnd().endsWith(`-webkit-backdrop-filter: ${value.trim()};`), `${file}: backdrop-filter: ${value.trim()} without the same line with -webkit- before it`);
+    }
     // One name that a browser does not know drops the whole list of selectors.
     for (const [, head] of text.matchAll(/([^{};]*\[tabindex="-1"\][^{};]*)\{/g)) assert.ok(!head.includes(','), `${file}: “${head.trim()}” is dropped as a whole before iOS 15.4`);
     for (const [what, pattern] of Object.entries({ 'nested rules (16.5)': /[{;}]\s*&/, '@layer (15.4)': /@layer\b/, 'oklch (15.4)': /\bokl(ch|ab)\(/, 'light-dark() (17.5)': /\blight-dark\(/, 'relative colours (16.4)': /\b(rgb|hsl)a?\(from\b/, 'a width with < or > (16.4)': /@media[^{]*[<>]/, 'mask without -webkit-mask': /(?<!-webkit-mask-image:[^;]*;\s*)(?<![-\w])mask(-image)?:/ })) {
