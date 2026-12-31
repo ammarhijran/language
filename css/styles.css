@@ -1487,6 +1487,9 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    language inside it goes back to the app's own face: left to inherit, Cyrillic came out
    full-width in the Japanese face and Latin letters in the Arabic one. */
 :root :is(:lang(ar), :lang(ja)) :is([lang="en"], [lang="tr"], [lang="uk"]) { font-family: var(--font); }
+/* So does the grey hint in a field for Japanese: "Твоя відповідь" came out full-width there and lost its end on a narrow phone. Not for Arabic,
+   whose hints can be Arabic words and belong in the Naskh. */
+:root :is(input, textarea)[lang="ja"]::placeholder { font-family: var(--font); }
 /* On a right-to-left screen "forward" points left. Arrows are mirrored here, where they are drawn,
    so no screen picks another icon for Arabic. Not inside an island that reads left to right, and
    not in the folding groups of Settings, which turn the same arrow to point down and up. */
