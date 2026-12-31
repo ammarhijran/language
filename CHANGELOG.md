@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. It holds everything of 1.1.1, which is in neither store either.
+Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. The first point below came a day later: it is in the web app since 31 December and in iPhone build 12. It holds everything of 1.1.1, which is in neither store either.
 
 New since 1.1.1:
 
