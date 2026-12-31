@@ -1,12 +1,14 @@
 // Copies the static web app into www/ - the folder the native apps (Capacitor)
 // and the GitHub Pages deploy are built from. No bundling: the app is plain
-// ES modules. The only change to the files is that the language packs' data
-// files are written compactly (see below).
+// ES modules. Two things change on the way: the language packs' data files are
+// written compactly, and the stylesheets get their mixed colours written out
+// for browsers that cannot mix (see below).
 import { cp, rm, mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { withPlainColours } from './plain-colours.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = resolve(root, process.argv[2] || 'www');
@@ -15,6 +17,11 @@ const FILES = ['index.html', 'privacy.html', 'support.html', 'manifest.webmanife
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const f of FILES) await cp(join(root, f), join(out, f), { recursive: true });
+
+// iPhones before iOS 16.2 do not know color-mix(): for them only, every mix also stands there in numbers.
+const sheets = {};
+for (const name of await readdir(join(out, 'css'))) if (name.endsWith('.css')) sheets[name] = await readFile(join(out, 'css', name), 'utf8');
+for (const [name, css] of Object.entries(withPlainColours(sheets))) await writeFile(join(out, 'css', name), css);
 
 // The language packs' data files (word lists, lessons, texts, readings) are
 // kept readable in the repository: indented JSON after `export const … =`.

@@ -131,6 +131,17 @@
       });
     } catch (e) { /* storage blocked: the app loads the pack itself */ }
   </script>
+  <!-- iPhones with iOS 15.0 to 15.3 know neither Object.hasOwn() nor at(), and the app stopped there before its first
+       screen. The modules below run after this. Not for anything newer: tests/old-iphones.test.js names what the app may use. -->
+  <script id="older-iphones">
+    (function () {
+      function add(to, name, fn) { if (!to[name]) Object.defineProperty(to, name, { value: fn, writable: true, configurable: true }); }
+      function at(i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }
+      add(Object, 'hasOwn', function (of, key) { return Object.prototype.hasOwnProperty.call(of, key); });
+      add(Array.prototype, 'at', at);
+      add(String.prototype, 'at', at);
+    })();
+  </script>
   <!-- Start the native read while the screen modules load. Only app.js can restore a profile. -->
   <script type="module">
     import * as phone from './js/native.js';

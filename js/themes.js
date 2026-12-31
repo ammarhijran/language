@@ -166,6 +166,11 @@ let settingsNow = {};
 let watching = false;
 
 const prefersDark = () => typeof matchMedia === 'function' && matchMedia(DARK_QUERY).matches;
+/** False on an iPhone before iOS 16.2: its mixed colours come from the red, green and blue of each colour (scripts/plain-colours.js). */
+const canMix = () => typeof CSS === 'undefined' || !CSS.supports || CSS.supports('color', 'color-mix(in srgb, red, blue)');
+
+/** What to set on <html> for these colours in such a browser: --bg-r, --bg-g and --bg-b for --bg. */
+export const channelVars = (vars) => Object.fromEntries(Object.entries(vars).flatMap(([name, hex]) => rgb(hex).map((v, i) => [`${name}-${'rgb'[i]}`, String(v)])));
 
 /** Apply the theme settings to the document, and remember them for the next start. */
 export function applyTheme(settings = {}) {
@@ -183,8 +188,9 @@ export function applyTheme(settings = {}) {
   root.dataset.theme = mode;
 
   const vars = themeVars(settings, mode);
-  for (const name of THEME_VARS) {
-    if (vars[name]) root.style.setProperty(name, vars[name]);
+  const all = canMix() ? vars : { ...vars, ...channelVars(vars) };
+  for (const name of [...THEME_VARS, ...THEME_VARS.flatMap((v) => [`${v}-r`, `${v}-g`, `${v}-b`])]) {
+    if (all[name]) root.style.setProperty(name, all[name]);
     else root.style.removeProperty(name);
   }
 
