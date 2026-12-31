@@ -258,3 +258,12 @@ After a choice, lists stay closed and pages stay where you were. Without a conne
 
 In a review, an answer now counts even if you leave before tapping Continue.
 ```
+
+### One more paragraph at its end, App Store only
+_74 characters; with it the text has 490 / 500_
+
+```
+On older iPhones with iOS 15 or 16, Verbuzo now opens and is easy to read.
+```
+
+It speaks of iPhones only, so it is not in `play/release-notes.txt`. What it stands for: until this version the app did not start on iOS 15.0 to 15.3 and showed white text on white up to 16.1.

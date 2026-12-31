@@ -6,7 +6,7 @@ Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neith
 
 New since 1.1.1:
 
-- iPhones with iOS 15 and 16.0 or 16.1, among them every iPhone 6s, 7 and first SE, look like newer ones. On iOS 15.0 to 15.3 the app did not start ("Verbuzo couldn't start"). Up to 16.1 the greeting on Home was white on white, the page shone through the tab bar and the top bar, and the tints and tracks that are mixed from two colours were missing (1.0.0 too). In dark mode the greeting could be read.
+- iPhones with iOS 15 and 16.0 or 16.1, among them every iPhone 6s, 7 and first SE, look like newer ones. On iOS 15.0 to 15.3 the app did not start ("Verbuzo couldn't start"). Up to 16.1 the greeting on Home was white on white, the page shone through the tab bar and the top bar, the bars of the last 14 days on Progress were gone, and so were the tints and tracks that are mixed from two colours (1.0.0 too). In dark mode the greeting could be read.
 - An answer counts as soon as you see whether it was right, also when you leave the round before "Continue" or the phone ends the app there. Until now the points were given and the review was not: the word stayed due and was asked again (1.0.0 too). A wrong tap waits for "Continue" or for leaving, because you can still say "I mis-tapped". A word you say counts on leaving once it was said well enough; "Not yet - try again" does not. In a practice round the answer counts for the day in the same way.
 
 New in 1.1.1:
