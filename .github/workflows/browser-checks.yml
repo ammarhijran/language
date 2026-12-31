@@ -89,9 +89,53 @@ jobs:
           retention-days: 7
           path: result
 
+  # The app in the Safari engine of the oldest iPhones it accepts (scripts/old-safari.cjs): WebKit 15.0 stands for iOS 15.0 to
+  # 15.3, 15.4 for everything up to 16.1. Only these images of 2021 hold it, for the system of that year.
+  old-safari:
+    name: old Safari ${{ matrix.webkit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - webkit: '15.0'
+            playwright: 1.14.1
+            image: mcr.microsoft.com/playwright:v1.14.1-focal@sha256:310e3ca5bb884f4b9a4a8452dbabda4a35ac62a0d6f46eee953558e8d7d4cfb0
+          - webkit: '15.4'
+            playwright: 1.16.3
+            image: mcr.microsoft.com/playwright:v1.16.3-focal@sha256:a0de6ebd61b878821914fe58bfd3f8fb3e6bcc8cfb06e3815ff387290e6e0b4a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Look
+        env:
+          IMAGE: ${{ matrix.image }}
+          PLAYWRIGHT: ${{ matrix.playwright }}
+          NAME: old-safari-${{ matrix.webkit }}
+        run: |
+          mkdir -p result/pictures
+          node scripts/build-web.js www
+          (cd www && python3 -m http.server 8177 > /dev/null 2>&1 &)
+          docker pull -q "$IMAGE"
+          docker run --rm --network host --ipc=host -e PLAYWRIGHT -e NAME -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 -v "$PWD/scripts/old-safari.cjs:/look/old-safari.cjs:ro" -v "$PWD/result/pictures:/pictures" -w /look "$IMAGE" \
+            bash -c 'npm install --no-audit --no-fund --no-save "playwright@$PLAYWRIGHT" > /tmp/npm.txt 2>&1 || cat /tmp/npm.txt; node old-safari.cjs http://localhost:8177/ /pictures "$NAME"' 2>&1 | tee result/lines.txt || true
+          grep -qE '^(ok|FAILED) ' result/lines.txt || echo "FAILED  $NAME (nothing ran)" | tee -a result/lines.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: checks-old-${{ matrix.webkit }}
+          retention-days: 7
+          path: result
+
   result:
     name: Result
-    needs: checks
+    needs: [checks, old-safari]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -102,4 +146,4 @@ jobs:
       - name: One line for each check
         run: |
           grep -rhE '^(ok|FAILED) ' all --include=lines.txt | sort -u
-          echo "$(grep -rhE '^ok ' all --include=lines.txt | sort -u | wc -l) ok, $(grep -rhE '^FAILED ' all --include=lines.txt | sort -u | wc -l) failed, of 31, on $GITHUB_SHA"
+          echo "$(grep -rhE '^ok ' all --include=lines.txt | sort -u | wc -l) ok, $(grep -rhE '^FAILED ' all --include=lines.txt | sort -u | wc -l) failed, of 33, on $GITHUB_SHA"

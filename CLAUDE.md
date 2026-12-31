@@ -40,7 +40,8 @@ this repository says something else about asking him, this one counts.
   background; logs go to a new folder it names). It reads this folder's files as it runs: do other work in a separate worktree.
   With names it runs only those: `bash scripts/checks.sh smoke-tr words`.
 - **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
-  "Browser checks": the same 31 parts on thirteen machines at once. Its last job, "Result", prints one line for each. The run is
+  "Browser checks": the same 31 parts on thirteen machines at once, and two that run only there: the app in the Safari engine of
+  iOS 15.0 and of 15.4 (`scripts/old-safari.cjs`). Its last job, "Result", prints one line for each of the 33. The run is
   never red, so read the result, not the colour. Delete the branch afterwards.
   With `chrome` in that branch's name the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
   Playwright's own Chromium is 148, months older than what people's phones have. Run it again when GitHub's machines get 159.
@@ -48,6 +49,12 @@ this repository says something else about asking him, this one counts.
   later all five courses "could not delete a word", which they can.
 - `npm test` — must be all green. Several tests are content guards (see below); a failure there is
   usually real.
+- **The oldest iPhones count.** The iPhone app takes iOS 15.0, no simulator of today is that old, and until 31 December 2026
+  nobody had looked: on 15.0 to 15.3 the app did not start, and up to 16.1 white text stood on white, because `color-mix()`
+  is unknown there. A plain colour on the line above does not help where the value holds a `var()`. So `scripts/build-web.js`
+  puts a second rule behind every one that mixes, with the mix in numbers (`scripts/plain-colours.js`); the stylesheets here
+  stay as they are, and a new `color-mix(in srgb, ...)` needs nothing. `tests/old-iphones.test.js` works out every mix both
+  ways and names functions and rules that are newer than iOS 15.0: they ask first, or have a second way beside them.
 - `node scripts/other-days.mjs`: the unit tests that can know the day, as if it were the next 1 January, a leap day, nine years
   on, and every coming day that a test names (about a minute; CI runs it after `npm test`). On 29 December 2026 a made-up day in a
   test was the real one, and the test before it had already counted there. So a test measures what a day gains, not what it holds.
