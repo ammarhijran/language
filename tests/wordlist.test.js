@@ -75,15 +75,25 @@ test('keeping the screen on uses the KeepAwake plugin in the apps and never thro
   window.Capacitor.nativePromise = real;
 });
 
-test('a forced theme sets the phone’s status-bar icons to match, where the page is drawn under them', async () => {
-  const NEW = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.0.0 Mobile Safari/537.36';
-  const OLD = NEW.replace('Chrome/141', 'Chrome/120');
+test('the phone’s status-bar icons match the page: when it begins, in a forced theme, and when the phone turns dark', async () => {
+  const NEW = { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0.0.0 Mobile Safari/537.36' };
+  const OLD = { userAgent: NEW.userAgent.replace('Chrome/141', 'Chrome/120') };
   calls.length = 0;
   assert.equal(await systemBars('dark', NEW), null, 'without the plugin nothing happens');
   window.Capacitor.PluginHeaders.push({ name: 'SystemBars' });
-  assert.equal(await systemBars('system', NEW), null, 'the bars already follow the device');
-  assert.equal(await systemBars('dark', OLD), null, 'older WebViews keep the phone’s strip behind the icons: leave them');
   assert.equal(calls.length, 0);
+  // A page that begins cannot know what the bars are set to: the app may have run on while the page opened anew.
+  assert.equal(await systemBars('system', NEW), 'DEFAULT', 'said once, also when the bars follow the device');
+  assert.equal(await systemBars('system', NEW), null, 'not set twice');
+  // Android's part works out "as the device has it" once and keeps it: told again when the phone turns dark or light.
+  assert.equal(await systemBars('system', { ...NEW, again: true }), 'DEFAULT');
+  assert.match(readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'),
+    /matchMedia\?\.\(DARK_QUERY\)\.addEventListener\?\.\('change', \(\) => systemBars\(store\.getSettings\(\)\.theme, \{ again: true \}\)\)/);
+  // Older WebViews keep the phone's own strip behind the icons: they stay the phone's in every theme.
+  assert.equal(await systemBars('dark', OLD), null);
+  assert.equal(await systemBars('dark', { ...OLD, again: true }), 'DEFAULT');
+  assert.deepEqual(calls.map((c) => c.options.style), ['DEFAULT', 'DEFAULT', 'DEFAULT']);
+  calls.length = 0;
   assert.equal(await systemBars('dark', NEW), 'DARK');
   assert.equal(await systemBars('dark', NEW), null, 'not set twice');
   assert.equal(await systemBars('light', NEW), 'LIGHT');

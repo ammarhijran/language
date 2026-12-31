@@ -343,6 +343,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - **What stands under an iPhone's clock cannot be touched.** The app's screens keep clear of it (`env(safe-area-inset-top)`),
   `support.html` and `privacy.html` did not until 834c85d: their only way back lay there, in 1.0.0 too, and an iPhone has no
   Back button. A page outside the app's own screens needs `viewport-fit=cover`, the inset and a way back that stays in view.
+- **The clock's colour** is set by `systemBars()` in `js/native.js` and kept by the phone, not by the page. A page that begins
+  does not know what it is set to (the app may have run on while the page opened anew), so it says it once. Capacitor's Android
+  part works out "as the phone has it" once and puts that back when the phone turns dark or light (8.6.2), so `js/app.js` tells
+  it again then. No browser shows either: `system=dark` on a phone with the app open, and a look at the clock.
 - **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
   `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
   193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until

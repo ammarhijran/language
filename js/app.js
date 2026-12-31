@@ -12,7 +12,7 @@ import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppP
 import { bootDone, introGone, keepPageSize, labelsAtStart, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
-import { applyTheme } from './themes.js';
+import { applyTheme, DARK_QUERY } from './themes.js';
 import home from './views/home.js';
 import learn from './views/learn.js';
 import review from './views/review.js';
@@ -86,6 +86,8 @@ function applyDisplaySettings() {
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's
 }
 applyDisplaySettings();
+// The phone turned dark or light: the page follows by itself (js/themes.js), the clock and battery icons have to be told.
+window.matchMedia?.(DARK_QUERY).addEventListener?.('change', () => systemBars(store.getSettings().theme, { again: true }));
 keepPageSize(document.querySelector('meta[name="viewport"]'));
 tabsAsideWhileTyping(document.body);
 
