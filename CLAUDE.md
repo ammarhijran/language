@@ -346,7 +346,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - **The clock's colour** is set by `systemBars()` in `js/native.js` and kept by the phone, not by the page. A page that begins
   does not know what it is set to (the app may have run on while the page opened anew), so it says it once. Capacitor's Android
   part works out "as the phone has it" once and puts that back when the phone turns dark or light (8.6.2), so `js/app.js` tells
-  it again then. No browser shows either: `system=dark` on a phone with the app open, and a look at the clock.
+  it again then. The three buttons at the bottom have a second master since Android 15: the system chooses their colour by the
+  window's background, and only when a new one is set (`MainActivity.java` sets one; `dumpsys window` says
+  FORCE_LIGHT_NAVIGATION_BARS). No browser shows any of it: turn a phone dark with the app open, and look at both bars.
 - **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
   `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
   193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until

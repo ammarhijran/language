@@ -89,6 +89,11 @@ test('the phone’s status-bar icons match the page: when it begins, in a forced
   assert.equal(await systemBars('system', { ...NEW, again: true }), 'DEFAULT');
   assert.match(readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'),
     /matchMedia\?\.\(DARK_QUERY\)\.addEventListener\?\.\('change', \(\) => systemBars\(store\.getSettings\(\)\.theme, \{ again: true \}\)\)/);
+  // The three buttons at the bottom since Android 15: chosen by the window's background, and only when a new one is set.
+  const android = (file) => readFileSync(new URL(`../android/app/src/main/${file}`, import.meta.url), 'utf8');
+  assert.match(android('AndroidManifest.xml'), /android:configChanges="[^"]*\buiMode\b/, 'the activity is kept when the phone turns dark');
+  assert.match(android('java/com/ammarmahdi/lisan/MainActivity.java'),
+    /onConfigurationChanged\(Configuration newConfig\) \{\s*super\.onConfigurationChanged\(newConfig\);[^}]*windowBackground[^}]*getWindow\(\)\.setBackgroundDrawable\(new ColorDrawable\(/);
   // Older WebViews keep the phone's own strip behind the icons: they stay the phone's in every theme.
   assert.equal(await systemBars('dark', OLD), null);
   assert.equal(await systemBars('dark', { ...OLD, again: true }), 'DEFAULT');
