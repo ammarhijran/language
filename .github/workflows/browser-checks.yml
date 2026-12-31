@@ -81,7 +81,7 @@ jobs:
           bash scripts/checks.sh ${{ matrix.checks }} 2>&1 | tee result/lines.txt || true
           grep -E '^(ok|FAILED) ' result/lines.txt || echo "FAILED  ${{ matrix.checks }} (nothing ran)" | tee -a result/lines.txt
           # An artifact takes no file with a colon in its name, and "words-en:uk" has one.
-          for log in "$CHECK_LOGS"/*/*.log; do name=$(basename "$log"); cp "$log" "result/logs/${name//:/_}"; done
+          for log in "$CHECK_LOGS"/*/*.log "$CHECK_LOGS"/*/*.png; do [[ -e $log ]] || continue; name=$(basename "$log"); cp "$log" "result/logs/${name//:/_}"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
