@@ -278,7 +278,7 @@ js/languages/index.js, meta.js loadCourse(target, from) · generated names and c
 js/views/language.js           setup and language selection, including swaps
 js/labels.js                   translated interface labels
 design/icons/                  the app icon's sources (SVG); scripts/icons.cjs renders every icon from them
-scripts/                       language-pairs.cjs, serve.js (npm start), checks.sh (grouped local checks), build-web.js, icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
+scripts/                       language-pairs.cjs, serve.js (npm start), checks.sh (grouped local checks), build-web.js, plain-colours.js (mixed colours for iPhones before iOS 16.2), old-safari.cjs (the app in the Safari of iOS 15, on GitHub), icons.cjs, smoke.cjs (npm run smoke), monkey.mjs (npm run monkey),
                                wordbreak.mjs (npm run words), reading-direction.cjs (npm run direction), mobile-parity.cjs (npm run parity), ios-beta.sh, store-screenshots.cjs
 tests/                         unit tests (npm test)
 ```
