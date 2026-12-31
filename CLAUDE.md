@@ -347,6 +347,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
   193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until
   `xcrun simctl spawn <device> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false`.
+  iOS puts the field in the middle of what is left: the top bar goes up under the clock, and a page shorter than the screen
+  moves up beyond its end. What lies there has the colour of the scroll view, and the glass keyboard of newer systems lets it
+  through: it was the start screen's violet until 31 December 2026. Now it is that only while a page loads: once it stands,
+  `SceneDelegate.swift` takes the colour away, and WebKit uses the page's own. No browser shows any of this: look at a picture with the keyboard open, whole.
 - **A new language of the interface** needs an `InfoPlist.strings` under `ios/App/App/<code>.lproj` and its lines in the Xcode
   project (`tests/iphone-languages.test.js`), or the App Store does not list it and iOS asks for the microphone in English.
 - `overflow-wrap: anywhere` hides a squeeze: a tile too narrow for its longest word cuts it

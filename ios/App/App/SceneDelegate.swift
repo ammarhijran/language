@@ -43,10 +43,22 @@ private final class VerbuzoViewController: CAPBridgeViewController {
         if loading == nil, let webView {
             // A reload clears the page's style: send the value again once it has loaded.
             loading = webView.observe(\.isLoading, options: [.new]) { [weak self] view, _ in
-                guard !view.isLoading else { return }
-                DispatchQueue.main.async { self?.sendWindowControls() }
+                let stands = !view.isLoading
+                DispatchQueue.main.async {
+                    self?.colourBeyondThePage(stands: stands)
+                    if stands { self?.sendWindowControls() }
+                }
             }
         }
+    }
+
+    // capacitor.config.json paints whatever lies beyond the page in the violet of the start
+    // screen. That is right while a page loads and wrong once it stands: when somebody types,
+    // iOS moves a page that is shorter than the screen up beyond its end (numbers by ear, a
+    // text of one's own), and the keyboard of newer systems lets the violet through. Without
+    // a colour of its own the scroll view takes the page's, light, dark and in every theme.
+    private func colourBeyondThePage(stands: Bool) {
+        webView?.scrollView.backgroundColor = stands ? nil : bridge?.config.backgroundColor
     }
 
     // Only an iPad window smaller than its screen has window controls. On iPhone and
