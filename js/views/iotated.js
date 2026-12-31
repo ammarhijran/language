@@ -6,7 +6,7 @@ import { tx, T } from '../moreLabels.js';
 // without exceptions - and the questions are the course's own words.
 import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
-import { backLink, playButton } from '../components.js';
+import { backLink, playButton, countedRound } from '../components.js';
 
 const COUNT = 10;
 const VOWELS = 'аеєиіїоуюя';
@@ -47,6 +47,7 @@ export default function iotated(ctx) {
       h('div', { class: 'summary' }, h('h1', null, tx('Not for this language')), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
+  const counted = countedRound(ctx);
   const missed = [];
   let i = 0;
   let right = 0;
@@ -70,7 +71,7 @@ export default function iotated(ctx) {
       answered = true;
       const ok = order[k] === q.two;
       if (ok) right++; else missed.push(q);
-      ctx.store.logActivity(lang.code, { practiced: 1 });
+      counted.answered();
       ctx.store.logSkill?.(lang.code, 'sounds', ok);
       if (ok) ctx.game?.count?.({ lang: lang.code, key: 'soundQuiz' });
       buttons.forEach((b, n) => {
@@ -122,7 +123,7 @@ export default function iotated(ctx) {
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
-    ctx.flushRewards?.();
+    counted.over();
     window.scrollTo(0, 0);
   }
 

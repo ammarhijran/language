@@ -197,8 +197,61 @@ test('no screen adds several answers to the day in one go: each counts when it i
   const views = new URL('../js/views/', import.meta.url);
   const calls = readdirSync(views).filter((f) => f.endsWith('.js')).concat('../components.js')
     .flatMap((f) => [...readFileSync(new URL(f, views), 'utf8').matchAll(/logActivity\((.*)\);/g)].map(([, given]) => `${f}: ${given}`));
-  assert.ok(calls.length > 10, `only ${calls.length} places found`);
+  assert.ok(calls.length >= 7, `only ${calls.length} places found`); // countedRound(), the lessons, the reviews, the recorder
   for (const call of calls) assert.match(call, /\{ (practiced|learned|reviews): 1(,| \})/, call);
+});
+
+// ---------- The windows for rewards ----------
+
+test('a small quiz holds the windows for rewards back until its score, or until it is left', async () => {
+  // Up to 1.1.2 "Daily goal reached!" lay over the answer that had reached it.
+  const quizzes = [['harmony', tr], ['iotated', languages.uk], ['particles', ja], ['sunquiz', ar], ['letterquiz', languages.uk], ['numbers', tr, '100']];
+  for (const [name, lang, ...args] of quizzes) {
+    const { default: draw } = await import(`../js/views/${name}.js`);
+    const open = () => {
+      const ctx = Object.assign(fakeCtx(lang), { counted: 0, shown: 0, rerender() {}, previous: () => null });
+      ctx.store = { logActivity(code, given) { assert.equal(code, lang.code); assert.deepEqual(given, { practiced: 1 }); assert.equal(ctx.inRound, true, `${name}: counted with the windows held back`); ctx.counted++; }, logSkill() {} };
+      ctx.speech.canSpeak = () => false;
+      ctx.flushRewards = () => { if (!ctx.inRound) ctx.shown++; };
+      const view = draw(ctx, ...args);
+      const give = () => {
+        if (name === 'numbers') { view.find(cls('answer-input')).value = '5'; view.find((e) => e.tagName === 'FORM').dispatch('submit'); } else view.find(cls('option')).click();
+      };
+      const goOn = () => (name === 'numbers' ? view.find((e) => e.tagName === 'FORM').dispatch('submit') : view.find(cls('feedback')).find(cls('primary')).click());
+      return { ctx, view, give, goOn };
+    };
+
+    const whole = open();
+    assert.ok(!whole.ctx.inRound, `${name}: nothing is held back before the first answer`);
+    for (let n = 1; !whole.view.find(cls('summary')); n++) {
+      assert.ok(n <= 12, `${name}: no end`);
+      whole.give();
+      assert.equal(whole.ctx.counted, n, `${name}: each answer counts when it is given`);
+      assert.equal(whole.ctx.shown, 0, `${name}: no window over answer ${n}`);
+      whole.goOn();
+    }
+    assert.equal(whole.ctx.inRound, false, `${name}: over`);
+    assert.equal(whole.ctx.shown, 1, `${name}: the windows come with the score`);
+    whole.ctx.leave();
+
+    const left = open();
+    left.give();
+    left.ctx.leave();
+    assert.deepEqual([left.ctx.counted, left.ctx.inRound, left.ctx.shown], [1, false, 1], `${name}: left after one answer`);
+  }
+});
+
+test('every screen that counts answers holds the windows back: with countedRound(), or in a lesson', () => {
+  const views = new URL('../js/views/', import.meta.url);
+  // A lesson, a review and a practice round run in runSession(), which does it by itself. A recorded speech is counted when it is over.
+  const known = { 'learn.js': 2, 'practice.js': 2, 'review.js': 1, 'read.js': 1 };
+  for (const file of readdirSync(views).filter((f) => f.endsWith('.js'))) {
+    const src = readFileSync(new URL(file, views), 'utf8');
+    assert.equal([...src.matchAll(/\blogActivity\(/g)].length, known[file] || 0, `${file}: count with countedRound(ctx).answered(), so that no window comes over the answer`);
+    assert.equal([...src.matchAll(/\bflushRewards\b/g)].length, file === 'read.js' ? 1 : 0, `${file}: end a round with countedRound(ctx).over()`);
+    const rounds = [...src.matchAll(/= countedRound\(ctx\)/g)].length, ends = [...src.matchAll(/counted\.over\(\)/g)].length;
+    if (rounds && file !== 'read.js') assert.ok(ends >= rounds, `${file}: a round without an end`);
+  }
 });
 
 // ---------- Focus mode ----------

@@ -156,7 +156,7 @@ export default function myWords(ctx, editId, prefill = '') {
     tr: input('tr', { lang: lang.code, dir: lang.dir, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
     en: input('en', { placeholder: lang.sampleWords?.[0]?.[1] ? tx(lang.sampleWords[0][1]) : tx('What it means') }),
     read: reading ? (reading.picked ? h('input', { type: 'hidden', id: 'mw-read' }) : input('read', { ...reading.attrs, autocapitalize: 'off', spellcheck: 'false' })) : null,
-    note: input('note', { placeholder: tx('Where you met it, how it is used…') }),
+    note: input('note', { placeholder: tx('Where you met it…') }),
   };
   const message = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });
   const submit = h('button', { type: 'submit', class: 'btn primary' });

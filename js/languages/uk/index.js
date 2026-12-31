@@ -85,7 +85,7 @@ export default makePack({
   sampleWords: [['Привіт', 'hi'], ['Дякую', 'thank you'], ['Добрий день', 'good afternoon']],
   sampleSentence: 'Привіт! Давай вчити українську!',
   specialChars: ['і', 'ї', 'є', 'ґ', 'и', 'щ', 'ь', '’'],
-  typingHint: 'Type in Ukrainian (or Latin letters)…',
+  typingHint: 'or Latin letters…', // goes on from "Write it in Ukrainian" above the field
   // Stress is free and unwritten, and phone voices sometimes misplace it: the
   // course asks for it (Practice → Word stress, and now and then in reviews).
   stressPractice: true,

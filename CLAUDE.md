@@ -222,6 +222,11 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   `splash.png` files, which `icons.cjs` re-renders at their own sizes. The page hides the native
   splash once it has painted. `js/boot.js` `introWait` keeps it about a second, no wait for a
   deep link or a tap; the fade-out uses Web Animations so it still runs with motion off.
+  What it says when a start takes long or fails stands in the page itself in five languages (`SAY`):
+  the app's labels are not there yet. A message that comes later but before the course is loaded
+  calls `labelsAtStart()` first.
+- A grey hint in a field is short: at 320 pixels it has 146 to 226 of them, and what is longer is cut
+  without a sign. `checkHints` in `scripts/smoke.cjs` measures them for all five readers.
 - Game feel (29 November 2026): `js/sfx.js` makes short Web Audio sounds (no files; off with
   `settings.sounds`), played by `session.js` (right, wrong, combo milestones 3/5/10/every 5, round
   done) and `celebrate.js`. Daily quests are `QUESTS` in `game.js`: three a day from the date
@@ -242,7 +247,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   2026): ear training, the questions after a text and after a grammar lesson, practising a text.
   Until then they added everything at the end, and a round that was left was worth nothing. They go
   through `countedRound()` in `components.js`: `answered()` with every answer, `over()` at the end;
-  the windows about rewards wait in between. The points for a right answer come with the answer
+  the windows about rewards wait in between. The small quizzes and hands-free listening go through it
+  as well (31 December 2026), because the window about the daily goal used to lie over the answer. The points for a right answer come with the answer
   (`earAnswer`, and `questionAnswered`, which pays each question once a day), those for finishing from
   `earQuiz`, `textDone`, `grammarDone` and `textPractised` in `game.js`. `checkRoundsLeft` in
   `scripts/smoke.cjs` leaves each kind in the middle: a new kind of round gets a line there.

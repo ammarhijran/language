@@ -789,10 +789,10 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 }
 .syl.stressed { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .syl-gap { width: .75rem; }
-.pron-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; }
-/* The IPA of a phrase is long and its stress marks are joined to their syllables (ipaText): it
-   gets the whole row, and wraps inside a word only if one word is wider than the row. */
-.pron-facts > .wide { grid-column: 1 / -1; }
+/* Each fact has the whole row. In half of it "MEHR-hah-bah" broke on an iPhone, with nothing beside it. */
+.pron-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin: 0; }
+/* The IPA of a phrase is long and its stress marks are joined to their syllables (ipaText): it wraps inside a word
+   only if one word is wider than the row. */
 .pron-facts dd.ipa { overflow-wrap: anywhere; }
 .pron-facts dt { font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .pron-facts dd { margin: 0; font-size: var(--fs-md); }
@@ -1296,7 +1296,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* ---------- Sync ---------- */
 .sync .how .steps { margin: 0 0 .75rem; padding-left: 1.3rem; display: grid; gap: var(--sp-2); }
 .privacy-note { margin: 0; padding: .6rem .8rem; border-radius: var(--r-sm); background: var(--good-soft); font-size: var(--fs-sm); }
-.pass-row { display: flex; gap: var(--sp-2); align-items: center; }
+.pass-row { display: flex; gap: var(--sp-1); align-items: center; }
 .pass-row .select { flex: 1; }
 .code-box {
   width: 100%; min-height: 96px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);

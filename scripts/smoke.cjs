@@ -351,6 +351,7 @@ async function checkRoundsLeft(browser) {
       game.onReward((r) => { if (r.kind === 'xp' && ['ear', 'ear-perfect', 'text', 'grammar', 'text-practice'].includes(r.reason)) window.paid.push(r.reason + r.amount); });
       window.practised = () => store.getDay('tr').practiced;
       window.settings = (s) => store.updateSettings(s);
+      window.goalNext = () => { delete store.getDays('tr')[store.dayKey()].goalMet; store.updateSettings({ gameOn: true, dailyGoal: store.dayTotal(store.getDay('tr')) + 1 }); };
       const text = texts.find((t) => t.questions?.length === 4 && t.kind !== 'dialogue');
       return {
         text: text.id,
@@ -381,8 +382,25 @@ async function checkRoundsLeft(browser) {
     if (is.day !== 1 || is.paid !== due) throw new Error(`Ear training, one answer given: ${is.day} in the day and “${is.paid}” paid, not 1 and “${due}”.`);
     await go('#/practice');
     await windows.waitFor().catch(() => { throw new Error('Ear training left: no window about the daily goal.'); });
+    const close = async () => { while (await windows.count()) { await windows.locator('.btn.primary').click(); await page.waitForTimeout(400); } };
+    await close();
+
+    // The small quizzes have counted each answer from the start, and up to 1.1.2 the window lay over the answer.
+    await page.evaluate(() => window.goalNext());
+    await go('#/numbers/10');
+    for (let n = 1; n <= 10; n++) {
+      await page.locator('.answer-input').fill('5');
+      await page.locator('.numbers-card button[type=submit]').click();
+      await page.locator('.numbers-answer').waitFor();
+      if (n === 1) await page.waitForTimeout(400);
+      if (await windows.count()) throw new Error(`Numbers by ear, answer ${n}: the window about the daily goal came over it.`);
+      await page.locator('.numbers-card button[type=submit]').click();
+    }
+    await page.locator('.summary').waitFor();
+    await windows.waitFor().catch(() => { throw new Error('Numbers by ear to its end: no window about the daily goal.'); });
     await page.evaluate(() => window.settings({ gameOn: false }));
-    while (await windows.count()) { await windows.locator('.btn.primary').click(); await page.waitForTimeout(400); }
+    await close();
+    await now();
 
     // Every kind of round: one or more answers, left, and what stays.
     const say = async () => { await page.locator('.mic-btn').click(); await page.locator('.speak-result .score-ring').waitFor(); };
@@ -434,6 +452,35 @@ async function checkRoundsLeft(browser) {
     const end = (await page.locator('.summary').innerText()).replace(/\s+/g, ' ');
     const sum = right * 4 + (right === 10 ? 20 : 0);
     if (is.day !== before + 10 || is.paid !== due || !end.includes(`${right}/10`) || (sum && !end.includes(`+${sum} XP`))) throw new Error(`Ear training to its end, ${right} right: ${is.day - before} in the day, “${is.paid}” paid, and its end says “${end}”.`);
+  } finally { await ctx.close(); }
+}
+
+// A grey hint that is longer than its field loses its end without a sign: up to 1.1.2 on narrow phones, in each of the five
+// languages. No element tells, the browser draws the hint, so its text is measured in its own font. The narrowest iPhone
+// that the app takes, the first SE, has 320 points.
+async function checkHints(browser, lang, from) {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(stubs, [lang, 'm', from]);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '#/');
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    const seen = new Set(), cut = [];
+    for (const to of ['phrases', 'search', 'mywords', 'progress', 'sync', 'practice/type/all', 'read/new']) {
+      await page.evaluate((hash) => { location.hash = hash; }, `#/${to}`);
+      await page.waitForTimeout(300);
+      const hints = await page.evaluate(() => {
+        const pen = document.createElement('canvas').getContext('2d');
+        return [...document.querySelectorAll('input[placeholder]')].filter((f) => f.offsetParent && f.placeholder).map((f) => {
+          const hint = getComputedStyle(f, '::placeholder'), box = getComputedStyle(f);
+          pen.font = `${hint.fontStyle} ${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`;
+          return [f.placeholder, Math.round(pen.measureText(f.placeholder).width), Math.round(f.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight))];
+        });
+      });
+      for (const [hint, need, room] of hints) { seen.add(hint); if (need > room + 1) cut.push(`#/${to}: “${hint}” needs ${need}, has ${room}`); }
+    }
+    if (seen.size < 5) throw new Error(`Hints, ${lang} read in ${from}: only ${seen.size} seen (${[...seen].join(', ')}), so this check looks past them.`);
+    if (cut.length) throw new Error(`Hints cut off at 320 pixels, ${lang} read in ${from}: ${cut.join(' | ')}`);
   } finally { await ctx.close(); }
 }
 
@@ -817,7 +864,7 @@ async function runBrowser(check) {
   }
 }
 
-module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkDoubleTap, checkNewDay, checkRoundsLeft, checkSecondTouch };
+module.exports = { BASE, runBrowser, stubs, patientHand, checkBigLetters, checkHints, checkDoubleTap, checkNewDay, checkRoundsLeft, checkSecondTouch };
 
 if (require.main === module) runBrowser(async browser => {
   const { loadCourse, meta } = await import(path.join(ROOT, 'js', 'languages', 'index.js'));
@@ -831,6 +878,7 @@ if (require.main === module) runBrowser(async browser => {
     if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkRoundsLeft(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     await checkBigLetters(browser, code, from);
+    for (const reader of [from, { tr: 'uk', uk: 'ja', ja: 'uk', ar: 'tr', en: 'ar' }[code]]) await checkHints(browser, code, reader); // all five readers, and the two courses with letters of their own twice
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
     const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));

@@ -3,7 +3,7 @@ import { tx, courseName, fill } from '../moreLabels.js';
 // ranges by size there are years, and phone numbers said digit by digit.
 import { h, icon, set } from '../ui.js';
 import * as speech from '../speech.js';
-import { backLink, voiceBanner, readingLine } from '../components.js';
+import { backLink, voiceBanner, readingLine, countedRound } from '../components.js';
 import { RANGES, SPECIAL, rangeOf, pickNumbers, parseNumber, parseDigits, groupDigits } from '../numbers.js';
 
 const COUNT = 10;
@@ -33,6 +33,7 @@ function round(ctx, range) {
   let i = 0;
   let right = 0;
   let answered = false;
+  const counted = countedRound(ctx);
   const view = h('div', { class: 'view numbers' });
   const spelled = !!range.digits; // a phone number: said and answered digit by digit
   // Each digit is its own utterance, so no voice can read "4 7 0" as one
@@ -88,7 +89,7 @@ function round(ctx, range) {
     const n = list[i];
     const ok = typed === n;
     if (ok) right++;
-    ctx.store.logActivity(lang.code, { practiced: 1 });
+    counted.answered();
     ctx.store.logSkill?.(lang.code, 'numbers', ok); // Progress → Your skills
     if (ok) ctx.game?.count?.({ lang: lang.code, key: 'numbersRight' });
     input.readOnly = true;
@@ -132,7 +133,7 @@ function round(ctx, range) {
         h('button', { type: 'button', class: `btn wide${right >= list.length - 1 && harder ? '' : ' primary'}`, onclick: () => ctx.rerender() }, tx('Another round')),
         h('a', { class: 'btn wide', href: '#/numbers' }, tx('Choose a range')),
         h('a', { class: 'btn ghost wide', href: '#/practice' }, tx('Back to Practice')))));
-    ctx.flushRewards?.();
+    counted.over();
   }
 
   ctx.onCleanup(() => { gone = true; stop(); });

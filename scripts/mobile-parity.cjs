@@ -160,11 +160,11 @@ function bridge({ os, locales, lockedStore }) {
   };
 }
 
-async function openPhone(browser, os, lockedStore) {
+async function openPhone(browser, os, lockedStore, locale = 'en-US') {
   const { width, height, ua } = phones[os];
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
-    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
+    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale, timezoneId: 'UTC',
   });
   const p = await ctx.newPage();
   const problems = [];
@@ -270,10 +270,13 @@ async function checkPhoneLanguage(browser, os) {
 
 async function checkInterruptedErase(browser, os) {
   for (const storage of ['Preferences', 'WebView']) {
-    const { p, ctx, problems } = await openPhone(browser, os, storage);
+    // Which language the learner reads cannot be read either when the WebView's storage is closed: then it is the phone's.
+    const inUkrainian = storage === 'WebView';
+    const { p, ctx, problems } = await openPhone(browser, os, storage, inUkrainian ? 'uk-UA' : 'en-US');
     try {
       await p.goto(site + '/');
-      await p.getByText(/couldn’t check your saved progress/).waitFor();
+      await p.getByText(inUkrainian ? /не вдалося перевірити збережений прогрес/ : /couldn’t check your saved progress/).waitFor();
+      assert.equal(await p.locator('#boot-retry').innerText(), inUkrainian ? 'Спробувати ще раз' : 'Try again');
       assert.equal(await p.locator('#view').count(), 0, os + ' exposed a stale profile');
       await p.evaluate(() => { mock.unlocked = true; sessionStorage.removeItem('denyRead'); });
       await p.locator('#boot-retry').click();

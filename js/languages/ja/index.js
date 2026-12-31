@@ -183,7 +183,7 @@ const pack = makePack({
   welcome: 'ようこそ!',
   sampleWords: [['こんにちは', 'hello'], ['ありがとう', 'thanks'], ['おはよう', 'good morning']],
   sampleSentence: 'こんにちは!一緒に日本語を勉強しましょう。',
-  typingHint: 'Type in Japanese or rōmaji…',
+  typingHint: 'or rōmaji…', // goes on from "Write it in Japanese" above the field
   almostHint: 'Almost! Check the long vowels and double consonants:',
   // Feedback: Japanese words with an English gloss.
   praise: [['正解！', 'Correct.'], ['すごい！', 'Great.'], ['よくできました！', 'Well done.'], ['いいね！', 'Nice.']],

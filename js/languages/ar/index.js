@@ -159,7 +159,7 @@ export default makePack({
   welcome: 'أَهْلًا وَسَهْلًا!',
   sampleWords: [['مَرْحَبًا', 'hello'], ['شُكْرًا', 'thank you'], ['صَبَاحُ الْخَيْرِ', 'good morning']],
   sampleSentence: 'مَرْحَبًا! هَيَّا نَتَعَلَّمُ الْعَرَبِيَّةَ.',
-  typingHint: 'Type in Arabic or Latin letters (e.g. shukran, ma3lesh)…',
+  typingHint: 'or Latin letters…', // goes on from "Write it in Arabic" above the field, and fits into it on every phone
   // Stress is not written and follows rules of syllable weight (different ones in
   // Egyptian): the course asks for it (Practice → Word stress, and now and then in reviews).
   stressPractice: true,

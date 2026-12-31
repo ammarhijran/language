@@ -2,7 +2,7 @@ import { tx, fill } from '../moreLabels.js';
 // Speak → Alphabet → Quiz: ten letters, one at a time (js/letterquiz.js).
 import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, bindKeys } from '../ui.js';
-import { backLink, cleanupScope, playButton, devicePref, quizAudio, setDevicePref } from '../components.js';
+import { backLink, cleanupScope, countedRound, playButton, devicePref, quizAudio, setDevicePref } from '../components.js';
 import { rich } from './grammar.js';
 import { letterSets, letterQuestions } from '../letterquiz.js';
 
@@ -28,6 +28,7 @@ export default function letterQuiz(ctx, setId) {
   for (const q of qs) {
     if (q.dir === 'hear' && ctx.speech.canSpeak?.(lang.speech(q.item.letter.ex[0]).lang) === false) q.dir = 'read';
   }
+  const counted = countedRound(ctx);
   const missed = [];
   let i = 0;
   let right = 0;
@@ -68,7 +69,7 @@ export default function letterQuiz(ctx, setId) {
       answered = true;
       const ok = q.options[k] === q.item;
       if (ok) right++; else missed.push(q.item);
-      ctx.store.logActivity(lang.code, { practiced: 1 });
+      counted.answered();
       ctx.store.logSkill?.(lang.code, 'letters', ok); // Progress → Your skills
       if (ok) ctx.game?.count?.({ lang: lang.code, key: 'lettersRight' });
       buttons.forEach((b, n) => {
@@ -133,7 +134,7 @@ export default function letterQuiz(ctx, setId) {
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
           others.map((s) => h('a', { class: 'btn wide', href: `#/speak/alphabet/quiz/${s.id}` }, tx('Quiz: {0}', tx(s.name)))),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
-    ctx.flushRewards?.();
+    counted.over();
     window.scrollTo(0, 0);
   }
 

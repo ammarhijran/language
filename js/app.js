@@ -9,7 +9,7 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, onAppResume, hasPlugin, isNative, plugin } from './native.js';
-import { bootDone, introGone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
+import { bootDone, introGone, keepPageSize, labelsAtStart, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
 import { applyTheme } from './themes.js';
@@ -53,6 +53,7 @@ startupPhase('storage');
 while (!(await store.init())) await retryStorage();
 if (store.erasurePending()) {
   startupPhase('erase');
+  await labelsAtStart(store.getSettings().from);
   await finishErasing(store);
 }
 void clearOldExports();

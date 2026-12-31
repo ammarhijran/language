@@ -181,3 +181,17 @@ test('iPhone centres the same 288 point Verbuzo mark on violet in both appearanc
   const rgb = storyboard.match(/key="backgroundColor" red="([^"]+)" green="([^"]+)" blue="([^"]+)"/);
   assert.deepEqual(rgb.slice(1).map(c => Math.round(Number(c) * 255)), [0x4c, 0x1d, 0x95]);
 });
+
+test('a message that comes before the course is loaded has its labels', async () => {
+  const [{ labelsAtStart }, { tx, loadMoreLabels }, { useLabels }] = await Promise.all(['boot', 'moreLabels', 'labels'].map((name) => import(`../js/${name}.js`)));
+  const text = 'Verbuzo couldn’t check your saved progress. Check storage access and try again.';
+  try {
+    const said = [];
+    for (const from of ['tr', 'uk', 'ja', 'ar', 'en']) { await labelsAtStart(from); said.push(tx(text)); }
+    assert.equal(new Set(said).size, 5, said.join(' | '));
+    assert.equal(said.at(-1), text);
+  } finally { useLabels('en'); await loadMoreLabels('en'); }
+  const boot = readFileSync(new URL('../js/boot.js', import.meta.url), 'utf8'), app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(boot, /await labelsAtStart\(bootEl\.lang[^\n]*\n[\s\S]{0,120}tx\('Verbuzo couldn’t check/, 'the profile cannot be read');
+  assert.match(app, /await labelsAtStart\(store\.getSettings\(\)\.from\);\s+await finishErasing\(store\);/, 'erasing was interrupted');
+});

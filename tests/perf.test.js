@@ -181,7 +181,7 @@ test('the loading screen uses the app’s light and dark colours', () => {
 });
 
 /** Run the loading screen's inline watchdog against a tiny fake page. */
-function bootPage() {
+function bootPage({ saved = null, blocked = false, language, languages } = {}) {
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('boot-retry'));
   const els = {};
@@ -196,7 +196,8 @@ function bootPage() {
   const window = { addEventListener: (type, fn) => { page.listeners[type] = fn; } };
   vm.runInNewContext(code, {
     window,
-    navigator: {},
+    navigator: { language, languages },
+    localStorage: { getItem() { if (blocked) throw new Error('blocked'); return saved; } },
     location: { reload() { page.reloads++; } },
     console: { error: (...a) => page.logged.push(a) },
     setTimeout: (fn, ms) => unref(setTimeout(fn, ms)),
@@ -266,6 +267,49 @@ test('the loading screen says when starting failed, with a way to try again', as
   assert.match(els['boot-text'].text, /couldn’t start.*didn’t load/);
   assert.equal(els['boot-actions'].hidden, false);
   assert.equal(page.logged.length, 1, 'and the error is logged');
+});
+
+// Up to 1.1.2 the start page spoke English with everybody.
+const profile = (from) => JSON.stringify({ settings: { lang: 'tr', ...(from ? { from } : {}) } });
+const greets = (options) => { const { els } = bootPage(options); return [els.boot.lang, els.boot.dir, els['boot-text'].textContent, els['boot-retry'].textContent].join(' | '); };
+
+test('the start page speaks the language chosen in the app, at the very first start the phone’s', () => {
+  const english = 'en | ltr | Loading… | Try again', ukrainian = 'uk | ltr | Завантаження… | Спробувати ще раз';
+  assert.equal(greets({ saved: profile('uk'), language: 'tr-TR' }), ukrainian);
+  assert.equal(greets({ saved: profile('ar'), language: 'en-CA' }), 'ar | rtl | جارٍ التحميل… | حاول مجددًا');
+  assert.equal(greets({ saved: profile('en'), language: 'uk-UA' }), english);
+  assert.equal(greets({ saved: profile(), language: 'uk-UA' }), english, 'a learner of 1.0.0, which knew only English');
+  assert.equal(greets({ saved: profile('xx'), language: 'uk-UA' }), english, 'a language the app does not speak');
+  assert.equal(greets({ language: 'uk-UA' }), ukrainian, 'nothing saved yet');
+  assert.equal(greets({ blocked: true, language: 'uk' }), ukrainian, 'the storage cannot be read');
+  assert.equal(greets({ saved: '{damaged', language: 'uk' }), ukrainian);
+  assert.equal(greets({ language: 'de-DE' }), english);
+});
+
+test('at the first start the start page chooses the language the app will choose', async () => {
+  const { deviceLanguage } = await import('../js/store.js');
+  const phones = [{ language: 'ja-JP', languages: ['ja-JP', 'en-US'] }, { language: 'de-DE', languages: ['de-DE', 'ar-SA', 'en-US'] }, { language: 'EN_ca' }, { language: 'fr', languages: ['fr', 'tr-TR'] },
+    { language: 'zh-Hant-TW', languages: ['zh-Hant-TW'] }, { language: '', languages: [] }, {}];
+  for (const phone of phones) assert.equal(bootPage(phone).els.boot.lang, deviceLanguage(phone) || 'en', JSON.stringify(phone));
+});
+
+test('every sentence of the start page has four translations, and a failed start shows them', () => {
+  const code = [...readFileSync(join(root, 'index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('boot-retry'));
+  const [all, table] = code.match(/var SAY = (\{[\s\S]*?\n {6}\});/);
+  const say = vm.runInNewContext(`(${table})`);
+  for (const [english, others] of Object.entries(say)) {
+    assert.equal(others.length, 4, english);
+    assert.equal(new Set([english, ...others]).size, 5, `${english}: ${others.join(' | ')}`);
+    assert.ok(/[а-яіїє]/.test(others[1]) && /[ぁ-んァ-ン一-龯]/.test(others[2]) && /[ء-ي]/.test(others[3]), `${english}: the four are Turkish, Ukrainian, Japanese, Arabic`);
+  }
+  // What the script shows goes through the table: every quoted sentence in the rest of it is a key there.
+  const shown = [...code.replace(all, '').matchAll(/'([A-Z][^'\n]* [^'\n]*|[A-Z][a-z]+…)'/g)].map((m) => m[1]).filter((t) => !/^(Verbuzo could not start:|Could not load )/.test(t)); // for the log only
+  assert.ok(shown.length >= 10, shown.join(' | '));
+  for (const text of shown) assert.ok(Object.hasOwn(say, text), `“${text}” has no translation`);
+
+  const { page, els } = bootPage({ saved: profile('ja') });
+  page.listeners.error({ target: { tagName: 'SCRIPT', src: 'https://x/js/app.js' } });
+  assert.equal(els['boot-text'].text, 'Verbuzoを起動できませんでしたアプリの一部を読み込めませんでした。接続を確認して、もう一度お試しください。');
 });
 
 // ---------- Service worker ----------
