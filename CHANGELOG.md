@@ -12,7 +12,7 @@ For the version after 1.1.2, on a branch of its own until both stores have 1.1.2
 - A start that takes long or fails tells you so in your own language, and so do the messages when saved progress cannot be read or erasing was interrupted. Until now they were in English for everybody.
 - "Say it like" has the whole width of its box. On an iPhone 375 points wide one Turkish word in four broke into two lines there ("MEHR-hah-" and "bah"), now none does (1.0.0 too).
 
-Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. It holds everything of 1.1.1, which is in neither store either.
+Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. The first point below came a day later: it is in the web app since 31 December and in iPhone build 12. It holds everything of 1.1.1, which is in neither store either.
 
 New since 1.1.1:
 
