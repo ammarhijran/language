@@ -2,7 +2,7 @@
 
 Copy each field into App Store Connect / Google Play Console. The character counts are shown against each store's limit.
 
-> These are the texts of version 1.1.0, live on Google Play since 28 December, 14:14 (UTC+3), and in the App Store since 1 January 2027, 22:30 (UTC+3). The app teaches five languages; English is a short course. The **app name** is “Verbuzo” (the owner’s choice on 29 November 2026, checked free as .com, .app and .io and with no app, site or service of that name; it replaced “Four Tongues”, which had replaced “Lisan”). The package ID stays `com.ammarmahdi.lisan`. The screenshots and the feature graphic in `store/` are those of 1.1.0: the current design and all five languages (regenerate them with `node scripts/store-screenshots.cjs`).
+> These are the texts of version 1.1.0, live on Google Play since 28 December, 14:14 (UTC+3), and in the App Store since 1 January 2027, 22:26 (UTC+3). The app teaches five languages; English is a short course. The **app name** is “Verbuzo” (the owner’s choice on 29 November 2026, checked free as .com, .app and .io and with no app, site or service of that name; it replaced “Four Tongues”, which had replaced “Lisan”). The package ID stays `com.ammarmahdi.lisan`. The screenshots and the feature graphic in `store/` are those of 1.1.0: the current design and all five languages (regenerate them with `node scripts/store-screenshots.cjs`).
 >
 > **Decided:** the store description says the lessons were written and checked with AI help and have not been reviewed by native speakers yet (its last section), as the app does in Settings → About the lessons.
 
