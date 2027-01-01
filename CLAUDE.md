@@ -490,7 +490,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   it (228's notes covered 220 and 228). Update it in the same commit as any user-visible app change; the workflow puts
   it in the bundle artifact with a `build.txt` (versionCode, versionName, commit, branch). The
   artifact `lisan-android-apk` is the sideload build and never goes to Play. The versionCode is
-  the run number, so it always rises; versionName comes from `package.json` (1.1.2 since an answer counts as soon as it is shown; Google Play has 1.1.0 since 28 December, the App Store shows 1.0.0 until Apple has approved 1.1.0). Play's notes are read by people on
+  the run number, so it always rises; versionName comes from `package.json` (1.1.2 since an answer counts as soon as it is shown; the stores show 1.1.0). Play's notes are read by people on
   Android: lead with what changes for them. For an iPad-only or iOS-only piece say briefly that
   nothing visible changes on Android, or let the bundle wait for the next Android change (App's
   advice, 19 December, after 453's notes were all about iPad).
@@ -527,7 +527,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   internal only, and a number can be sent once). Prepared answers and their reasons: STORE.md 3.4. Build 7
   (63fb31c) was submitted on 26 December, approved without changes and is live since 27 December, 04:25
   on the Mac's clock, since the same day in 174 countries (all but mainland China; the EU was added on the owner's word). What was entered: STORE.md 3.3.
-  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694, and waits for review; 694 is live.
+  Build 8 (574ec36, version 1.1.0) was sent on 28 December, 11:23, together with Android build 694. Both are live, build 8 since 1 January 2027, 22:26 (UTC+3).
   Apple takes no more builds of an approved version, for TestFlight either: after an approval the next
   iPhone build needs a higher version as well as a new number. `scripts/ios-beta.sh` reads the version from `package.json` (since
   27 December); STORE.md 4 says how to raise it, and a test keeps the Xcode project in step. Raising it
@@ -838,8 +838,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
    iPhone 375 px wide: the simulators were 402 px and wider, narrow screens were seen on Android and in the browsers.
 4. Whether to try R8 code shrinking for the Android build.
 5. New long texts and speeches are on hold until reviewers are available.
-6. Stores: 1.0.0 is live in both since 27 December, 1.1.0 on Google Play since 28 December, and Apple still has it
-   for approval. 1.1.2, which holds 1.1.1, goes to a store only on a new yes of the owner.
+6. Stores: 1.1.0 is live in both, on Google Play since 28 December, in the App Store since 1 January 2027, 22:26 (UTC+3).
+   1.1.2, which holds 1.1.1, goes to a store only on a new yes of the owner.
 7. PR #2 (plain hyphens) is merged. The owner still has to decide whether to change course
    punctuation, extend the rule to CLAUDE.md, workflows and `.gitignore`, or rename the test
    APK from `Lisan-…`.
