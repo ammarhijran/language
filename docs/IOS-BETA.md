@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.0.0 is live; 1.1.0 waits for review since 28 December 2026. 1.1.2 is in TestFlight and in no store yet; it holds everything of 1.1.1, which is in no store either. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.1.0 is live since 1 January 2027, 22:30 (UTC+3). 1.1.2 is in TestFlight and in no store yet; it holds everything of 1.1.1, which is in no store either. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 The builds so far. This list is the only place that names them all and the next number: add a row after each upload, and other documents point here.
 
@@ -13,7 +13,7 @@ The builds so far. This list is the only place that names them all and the next 
 | 5 | `f28f22ac` | 1.0.0 | `upload` | TestFlight |
 | 6 | `b711acd6` | 1.0.0 | `upload` | TestFlight |
 | 7 | `63fb31c5` | 1.0.0 | `upload-store` | the first App Store build, live since 27 December 2026 |
-| 8 | `574ec361` | 1.1.0 | `upload-store` | TestFlight and, since 28 December 2026, 11:23 (UTC+3), with Apple for the App Store |
+| 8 | `574ec361` | 1.1.0 | `upload-store` | TestFlight and the App Store, live since 1 January 2027, 22:30 (UTC+3) |
 | 9 | `db4d0108` | 1.1.1 | `upload` | TestFlight since 28 December 2026 |
 | 10 | `53246505` | 1.1.1 | `upload` | TestFlight since 29 December 2026 |
 | 11 | `6bf2d746` | 1.1.2 | `upload-store` | TestFlight since 30 December 2026, 00:08 (UTC+3); goes to no store, build 12 takes its place |

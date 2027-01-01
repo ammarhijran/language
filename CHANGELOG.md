@@ -24,9 +24,9 @@ New in 1.1.1:
 - A long press on a topic, a card or a tab no longer marks its picture or its words, as on a web page. Words and sentences of the course can still be marked and copied (1.0.0 too).
 - A voice that needs the internet says so when it is touched without a connection. On Android nothing was heard and nothing was said, and a text asked for a voice to be installed (1.0.0 too).
 
-## 1.1.0 on Google Play, sent to the App Store - 2026-12-28
+## 1.1.0 on Google Play and in the App Store - 2026-12-28
 
-iPhone and iPad build 8 and Android build 694, both from 574ec361. Live on Google Play, waiting for Apple's approval.
+iPhone and iPad build 8 and Android build 694, both from 574ec361. In the App Store since 1 January 2027.
 
 - Setup starts in a supported device language and keeps existing language choices. You can open Sync and go back without skipping setup.
 - Learn English, Turkish, Ukrainian, Japanese or Arabic using any of the other four languages. Choose the language you speak during setup or in Languages. Your cards and review dates stay with the language you are learning.
