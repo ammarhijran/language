@@ -8,16 +8,16 @@ Since 27 December 2026 the code is written on the owner's Mac, and [CLAUDE.md](.
 - **No Android build and no iPhone build.** For Android the run on GitHub is the check. For anything under `ios/`, a plugin or `capacitor.config.json` it is App's build on the Mac, of the exact commit.
 - **No artifacts.** `gh api .../artifacts/<id>/zip` leads to a storage host that the proxy refuses. The `.aab`'s SHA-256 stands in `build.txt` inside the artifact, so whoever can download it compares the two.
 - **Not the owner's browser,** and no store console. The proxy refuses the App Store's look-up and the published web app, too (2 January 2027): what a store shows is in STORE.md, and that `main` was deployed is in the run "Deploy to GitHub Pages".
-- **No merge.** It opens a draft pull request and names the commit. The coordinator on the Mac merges.
+- **No merge.** It opens a draft pull request against `staging`, never against `main` (a push there puts the web app online), and names the commit. The coordinator on the Mac reads and merges it, and deletes the branch the same day.
 
 ## First steps
 
-- **The repository first, your memory after it.** A cloud session can sleep for days while the Mac goes on: between 27 December 2026 and 2 January 2027 `main` gained 162 commits, and three things that the session still had in its summary no longer held (who merges, where the code is written, what the stores have). Run `git fetch --prune`, bring your branch to `origin/main`, read CLAUDE.md again and look at the open branches before you say or change anything.
-- Compare your change with the branches that are not in `main` yet (`git diff origin/main...origin/<branch> -- '*.md'`). A version that waits for the stores brings its own lines for the guide: leave those to it.
+- **The repository first, your memory after it.** A cloud session can sleep for days while the Mac goes on: between 27 December 2026 and 2 January 2027 `main` gained 162 commits, and three things that the session still had in its summary no longer held (who merges, where the code is written, what the stores have). Run `git fetch --prune`, start your branch anew from `origin/staging`, read CLAUDE.md again and look at the open branches before you say or change anything.
+- `main` is what is released, `staging` holds the test work (CLAUDE.md, "When the owner is asked"). What differs between them, `git diff origin/main origin/staging`, waits for the next release: write for `staging`, and do not call it public.
 - `npm ci`. The container can be replaced between two turns: pushed commits survive, `node_modules`, scripts in the scratch folder and running checks do not. `npm test` passes without it, `npm run parity` does not.
 - An old `node_modules` can lack a plugin that came since. Parity then fails ("ios needs HapticsPlugin"), and `cap sync` drops the plugin from two Gradle files: install what `package.json` lists, and run `git checkout -- android/` before a commit.
-- A fresh branch for each change. A reused name once made the session's stop hook compare with the old branch, which cost a run of the checks and of Android. A session that may push to one name only starts that branch anew from `origin/main` once its old commits are in there.
-- Such a session cannot start "Browser checks" through a `claude/check-...` branch, and it cannot delete a branch (403). Ask the Mac for both, or run the parts here with `bash scripts/checks.sh <names>`.
+- The branch of a pull request is a passing one. A session that may push to one name only starts it anew from `origin/staging` (`git checkout -B <name> origin/staging`) once its old commits are in there. It cannot delete a branch itself (403).
+- "Browser checks" and "Store pictures" are started by hand and need no branch of their own: see CLAUDE.md. Where GitHub refuses that to the session, ask the Mac, or run the parts here with `bash scripts/checks.sh <names>`.
 
 ## GitHub
 

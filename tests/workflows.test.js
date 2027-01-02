@@ -52,3 +52,14 @@ test('Pages deploys from main without executing project code in the deployment j
   assert.match(deploy, /needs: build[\s\S]+pages: write[\s\S]+id-token: write[\s\S]+deploy-pages@/);
   assert.doesNotMatch(deploy, /checkout@|\brun:/);
 });
+
+test('the long checks and the store pictures start by hand only, so that they need no branch of their own', () => {
+  for (const name of ['browser-checks', 'store-pictures']) {
+    const on = workflow(name).match(/^on:\n((?: .*\n)+)/m)[1];
+    assert.match(on, /^  workflow_dispatch:$/m, name);
+    assert.deepEqual(on.match(/^  \w+(?=:)/gm), ['  workflow_dispatch'], name);
+  }
+  const checks = workflow('browser-checks');
+  assert.doesNotMatch(checks, /GITHUB_REF_NAME/, 'the name of a branch decides nothing');
+  assert.match(checks, /group: [^\n]*inputs\.chrome/, 'one browser does not stop the other on the same branch');
+});

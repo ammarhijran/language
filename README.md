@@ -187,7 +187,7 @@ npm run monkey   # random clicking through the app, failing on any script error 
 
 Any static file server works too, e.g. `python3 -m http.server`.
 
-**Deploying:** `.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`: <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
+**Deploying:** `.github/workflows/pages.yml` publishes the app to GitHub Pages on every push to `main`, which holds what is released (test work stands on `staging`): <https://ammarhijran.github.io/language/> (the privacy policy is `privacy.html` there).
 
 ## Android & iOS apps
 
