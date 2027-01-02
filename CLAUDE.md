@@ -55,7 +55,7 @@ this repository says something else about asking him, this one counts.
   request, `gh workflow run browser-checks.yml --ref staging`: the same 31 parts on thirteen machines at once, and two that run only there: the app in the Safari engine of
   iOS 15.0 and of 15.4 (`scripts/old-safari.cjs`). Its last job, "Result", prints one line for each of the 33. The run is
   never red, so read the result, not the colour. No push starts it.
-  With `-f chrome=true` the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
+  With `-f chrome=true` the same parts run in Google's newest Chrome: 158.0.8127.88 on 2 January 2027, 33 of 33.
   Playwright's own Chromium is 148, months older than what people's phones have. Run it again when GitHub's machines get 159.
 - Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
   later all five courses "could not delete a word", which they can.

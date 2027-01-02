@@ -45,6 +45,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 
 ### New in 1.1.3
 
+- Choose Ukrainian under **I speak** and the largest text, and open Sync on the narrowest phone: the grey hint in the passphrase field can be read to its end, with the button under the field. Tap the button twice: it stays where it is. In Arabic the button stands on the left of the field.
 - Turn dark mode on and off in the phone's Control Centre with Verbuzo open: the clock, the network and the battery at the top can be read both times. After "Erase all data" in a dark theme on a light phone they can be read on the first page, too.
 - Answer three questions of ear training and close the round with the cross: Home has counted all three, and the right ones have given their points.
 - Reach the daily goal in the middle of a small quiz, such as numbers by ear: "Daily goal reached!" waits for the end of the round and does not cover the answer. Close the round instead, and it comes on the next page.

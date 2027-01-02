@@ -17,7 +17,8 @@ Since 27 December 2026 the code is written on the owner's Mac, and [CLAUDE.md](.
 - `npm ci`. The container can be replaced between two turns: pushed commits survive, `node_modules`, scripts in the scratch folder and running checks do not. `npm test` passes without it, `npm run parity` does not.
 - An old `node_modules` can lack a plugin that came since. Parity then fails ("ios needs HapticsPlugin"), and `cap sync` drops the plugin from two Gradle files: install what `package.json` lists, and run `git checkout -- android/` before a commit.
 - The branch of a pull request is a passing one. A session that may push to one name only starts it anew from `origin/staging` (`git checkout -B <name> origin/staging`) once its old commits are in there. It cannot delete a branch itself (403).
-- "Browser checks" and "Store pictures" are started by hand and need no branch of their own: see CLAUDE.md. Where GitHub refuses that to the session, ask the Mac, or run the parts here with `bash scripts/checks.sh <names>`.
+- "Browser checks" and "Store pictures" are started by hand and need no branch of their own: see CLAUDE.md. From here it works (2 January 2027) with `gh api -X POST repos/ammarhijran/language/actions/workflows/browser-checks.yml/dispatches -f ref=<branch>`, and `-f 'inputs[chrome]=true'` for the newest Chrome. Both take about six minutes, side by side. A few parts can be run here: `bash scripts/checks.sh <names>`.
+- **Say "not yet" while a check still runs.** The Mac merges quickly: pull request 40 was in `staging` before its long checks had ended, and the fault they showed came after the merge. Name the head, say what is still running, and send a second message when it is ready.
 
 ## GitHub
 
@@ -30,7 +31,7 @@ Since 27 December 2026 the code is written on the owner's Mac, and [CLAUDE.md](.
 
 - Not Gradle's checksum host: the branch's Android run checks that.
 - Not download.swift.org. The official image `library/swift:6.1-noble` can be pulled layer by layer from mirror.gcr.io; put its `usr/bin` on the PATH and `tests/ios-speech.test.js` runs. It compiles plain Swift, not Apple's frameworks.
-- Newer Chromium builds: `storage.googleapis.com/chrome-for-testing-public/<version>/linux64/`, unpacked into a scratch folder and given as `SMOKE_CHROMIUM`.
+- Other Chromium builds: `storage.googleapis.com/chrome-for-testing-public/<version>/linux64/`, unpacked into a scratch folder and given as `SMOKE_CHROMIUM`. The container's own was 159 on 2 January 2027, GitHub's are 148 (Playwright's) and 158 (Chrome). When a check fails in one of them only, fetch 148.0.7778.96 and 158.0.8127.88 and compare the same page with a picture of each, before anybody is told of a fault: on that day the page was right and the check was wrong.
 - RDAP, to see whether a name is free (CLAUDE.md, "Name, icon and identity").
 
 ## Waiting and stopping
