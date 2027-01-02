@@ -225,6 +225,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   What it says when a start takes long or fails stands in the page itself in five languages (`SAY`):
   the app's labels are not there yet. A message that comes later but before the course is loaded
   calls `labelsAtStart()` first.
+- **A field for words of the course says `autocorrect: 'off'`.** Without it a phone may put a word it knows in the place of one it does
+  not know when the next space comes, and in My words the wrong one would be saved; `spellcheck: 'false'` only takes the red line away.
+  Typed on an English keyboard, Apple's correction on a Mac would change half of the Turkish, Japanese and Arabic words (2 January 2027).
+  `tests/typed-words.test.js` counts the fields. Notes are in the learner's own language and may be corrected.
 - A grey hint in a field is short: at 320 pixels it has 146 to 226 of them, and what is longer is cut
   without a sign. `checkHints` in `scripts/smoke.cjs` measures them for all five readers.
 - Game feel (29 November 2026): `js/sfx.js` makes short Web Audio sounds (no files; off with
