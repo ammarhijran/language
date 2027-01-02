@@ -436,7 +436,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   dialogue and Ukrainian uses such as grammar examples and menu prices. Keep the wording and
   punctuation consistent in quiz options, readings and example keys. See `tests/dashes.test.js`
   for the exceptions. Code that must recognise a dash in course text writes `\u2014` or `\u2013`.
-  The owner has yet to decide about CLAUDE.md, the workflows and `.gitignore`.
+  The same test holds the rule in this file, the workflows and `.gitignore`.
 - Writing an escape like `\u2014` through a tool call can arrive as the real character (the call
   is JSON). Write escapes into files from Python with `chr(92)`, then grep for the character.
 
