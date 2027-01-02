@@ -15,7 +15,9 @@ Version 1.1.3, on a branch of its own until both stores have 1.1.2:
 - The clock, the network and the battery at the top of the phone, and Android's three buttons at the bottom, can be read when the phone turns dark or light while the app is open. On Android they kept the colour they had when the app was started: in the evening nearly black on dark grey, in the morning white on white, until the next start (1.0.0 too).
 - After "Erase all data" with a dark theme on a light phone, the same signs can be read on the first page of the new setup. On an iPhone they stayed white on the light page until the next start (1.0.0 too).
 
-Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. The first point below came a day later: it is in the web app since 31 December and in iPhone build 12. It holds everything of 1.1.1, which is in neither store either.
+## 1.1.2 on Google Play, sent to the App Store - 2027-01-02
+
+iPhone and iPad build 12 and Android build 778, both from 3073869d. Live on Google Play, waiting for Apple's approval. In the web app since 30 December 2026, the first point below since 31 December. It holds everything of 1.1.1, which went to neither store.
 
 New since 1.1.1:
 

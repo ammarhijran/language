@@ -141,9 +141,9 @@ Speech recognition may require a network connection and may send audio to Apple 
 | Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |
 | Copyright (App Store) | The year and the rights holder's legal name, for example `2026 Name`. Only the owner can confirm the name; it is not written here. |
 
-## Version 1.1.2 (not in the stores)
+## Version 1.1.2 (on Google Play, sent to the App Store)
 
-> **A draft.** 1.1.2 holds everything of 1.1.1, which is in no store either, and goes to a store only on a new yes of the owner. Everything but this field stays as it is.
+> **Waiting for Apple's approval.** Google Play shows this text since 2 January 2027, seen at 12:24 (UTC+3). The App Store shows the field above until Apple has approved version 1.1.2, and then this one takes its place. Every other field stays as it is. 1.1.2 holds everything of 1.1.1, which went to no store.
 
 ### What's New in This Version (App Store) and release notes (Google Play)
 _414 / 500 characters_
@@ -166,3 +166,27 @@ On older iPhones with iOS 15 or 16, Verbuzo now opens and is easy to read.
 ```
 
 It speaks of iPhones only, so it is not in `play/release-notes.txt`. What it stands for: until this version the app did not start on iOS 15.0 to 15.3 and showed white text on white up to 16.1.
+
+## Version 1.1.3 (not in the stores)
+
+> **A draft.** 1.1.3 goes to a store only on a new yes of the owner, and only once both stores have 1.1.2. Everything but this field stays as it is.
+
+### What's New in This Version (App Store) and release notes (Google Play)
+_387 / 500 characters_
+
+```
+Every answer counts for your day as soon as you give it: in ear training, after texts and lessons, and when you practise a text.
+
+"Daily goal reached" waits for the end of a round and no longer covers the answer.
+
+If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields are short enough for every phone, and "Say it like" stands on one line.
+```
+
+### One more paragraph at its end, Google Play only
+_72 characters; with it the text has 461 / 500_
+
+```
+The clock at the top stays readable when your phone turns dark or light.
+```
+
+On Android the clock kept its old colour every evening and every morning, when the phone changed while the app was open. On an iPhone it did so only after "Erase all data" or a backup of another course, so the App Store does not get this sentence.

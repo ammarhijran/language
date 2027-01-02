@@ -13,7 +13,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 1. Setup starts in the first supported language on your device, with English as a fallback. Set **I speak** to the language you want to use for meanings. Each option appears in its own script.
 2. Under **I want to learn**, choose the language you will read, type and speak. Tap **Continue**. For example, choose **日本語** and then English to see *water* with the meaning *水*.
 3. To change either choice later, tap the language button in the top bar or open **Settings > Languages**. Changes there apply immediately. **Swap languages** reverses the direction.
-4. In the Android and iPhone apps: when you choose another of the five languages in your phone's own settings, Verbuzo asks once, at its next start, whether to follow. This came with version 1.1.1 and is not in the stores yet.
+4. In the Android and iPhone apps: when you choose another of the five languages in your phone's own settings, Verbuzo asks once, at its next start, whether to follow. This came with version 1.1.2, on Google Play since 2 January 2027 and with Apple for approval.
 
 Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
 
@@ -228,7 +228,7 @@ Run `npm run cap:sync` again after changing anything in `js/`, `css/` or `index.
 
 ### Publishing to the stores
 
-See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.1.0 is live in both stores. Verify the public URLs, privacy answers and signed build before each new submission.
+See the [Mac and TestFlight guide](docs/IOS-BETA.md) and [store checklist](STORE.md). The listing text, screenshots and graphics are in `store/`. The [support page](support.html) and [privacy policy](privacy.html) work offline from Settings. Version 1.1.2 is live on Google Play and waits for Apple's approval; the App Store has 1.1.0. Verify the public URLs, privacy answers and signed build before each new submission.
 
 ## Browser support
 
