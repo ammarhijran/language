@@ -31,6 +31,8 @@ this repository says something else about asking him, this one counts.
   on an iPhone simulator and on an Android emulator, and the differences are listed. The pull request
   says what was walked on which phone, at which commit, and what was not. Tests do not replace it. A
   change that reaches no page (documents, tests, scripts) needs no walk.
+- This guide is written for a session on the owner's Mac. One in the cloud has no phones and other limits: it reads
+  [docs/cloud-session.md](docs/cloud-session.md) first.
 
 ## Checks before every commit
 
@@ -521,6 +523,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   The coordinator handles the merge, and first confirms the owner's approval for a change to what
   the public web app offers.
   Confirm deployment from the Pages workflow and the published page.
+- What a sync code holds stands in `privacy.html`, and `tests/sync-holds.test.js` unpacks one and compares: a new kind of data
+  goes into the policy first (the owner's yes) or stays out of the code.
 - Play's Data safety form (since 5 December 2026) declares one type: Audio, voice or sound
   recordings (optional, not shared, App functionality, not ephemeral), because the phone's speech
   service may send the microphone audio off the device. `STORE.md` records every answer; keep it,

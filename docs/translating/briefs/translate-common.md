@@ -43,7 +43,7 @@ Verbuzo agent through the files below. You do not talk to the owner.
    copy."): translate it so it reads right after the lead that the `code` line shows.
 5. Plain hyphens only. No em dash and no en dash anywhere. Japanese uses its own full-width punctuation
    (。、：「」) and "-" where a dash is unavoidable.
-6. Names stay as they are: Verbuzo, XP, AirDrop, Nearby Share, iCloud Drive, Google Drive, Chrome, Edge, Safari,
+6. Names stay as they are: Verbuzo, XP, AirDrop, Quick Share, iCloud Drive, Google Drive, Chrome, Edge, Safari,
    Android, LISAN1. Course examples inside a key stay too (っ, ん, きゃ, しゅ, ちょ, "not").
 7. A path such as "Settings → Sync between devices" uses the glossary's names for those screens, with the same arrow.
 8. Tone: friendly and plain, speaking to one person, the way the glossary already does.
