@@ -172,18 +172,20 @@ It speaks of iPhones only, so it is not in `play/release-notes.txt`. What it sta
 > **A draft.** 1.1.3 goes to a store only on a new yes of the owner, and only once both stores have 1.1.2. Everything but this field stays as it is.
 
 ### What's New in This Version (App Store) and release notes (Google Play)
-_387 / 500 characters_
+_413 / 500 characters_
 
 ```
 Every answer counts for your day as soon as you give it: in ear training, after texts and lessons, and when you practise a text.
 
 "Daily goal reached" waits for the end of a round and no longer covers the answer.
 
-If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields are short enough for every phone, and "Say it like" stands on one line.
+Foreign words stay as you type them, in Search, My words and your own texts.
+
+If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields fit on every phone.
 ```
 
 ### One more paragraph at its end, Google Play only
-_72 characters; with it the text has 461 / 500_
+_72 characters; with it the text has 487 / 500_
 
 ```
 The clock at the top stays readable when your phone turns dark or light.

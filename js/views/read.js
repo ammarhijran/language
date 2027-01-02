@@ -328,9 +328,9 @@ function listView(ctx, texts, own = []) {
 
 function editor(ctx, rec) {
   const { lang, store } = ctx;
-  const title = h('input', { type: 'text', class: 'select', id: 'own-title', maxlength: '80', value: rec?.title || '', placeholder: tr('For example: My introduction') });
+  const title = h('input', { type: 'text', class: 'select', id: 'own-title', maxlength: '80', autocorrect: 'off', value: rec?.title || '', placeholder: tr('For example: My introduction') });
   const body = h('textarea', {
-    class: 'own-body', id: 'own-body', rows: '10', ...textAttrs(lang), spellcheck: 'false', autocapitalize: 'sentences',
+    class: 'own-body', id: 'own-body', rows: '10', ...textAttrs(lang), autocorrect: 'off', spellcheck: 'false', autocapitalize: 'sentences',
     placeholder: tr('Type or paste your {0} text here.', targetName(lang)),
   });
   body.value = rec?.body || '';

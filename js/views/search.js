@@ -307,7 +307,7 @@ export default function search(ctx, initial = '') {
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
     placeholder: tx('Search words'), 'aria-label': tx('Search {0} words, phrases, grammar and texts', courseName(lang)),
-    autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
       () => { later.cancel(); update(); rememberSearch(lang.code, query); },

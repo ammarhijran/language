@@ -153,9 +153,9 @@ export default function myWords(ctx, editId, prefill = '') {
 
   const input = (id, attrs = {}) => h('input', { type: 'text', class: 'select', id: `mw-${id}`, maxlength: String(limits[id]), autocomplete: 'off', ...attrs });
   const fields = {
-    tr: input('tr', { lang: lang.code, dir: lang.dir, autocapitalize: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
+    tr: input('tr', { lang: lang.code, dir: lang.dir, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: lang.sampleWords?.[0]?.[0] || '' }),
     en: input('en', { placeholder: lang.sampleWords?.[0]?.[1] ? tx(lang.sampleWords[0][1]) : tx('What it means') }),
-    read: reading ? (reading.picked ? h('input', { type: 'hidden', id: 'mw-read' }) : input('read', { ...reading.attrs, autocapitalize: 'off', spellcheck: 'false' })) : null,
+    read: reading ? (reading.picked ? h('input', { type: 'hidden', id: 'mw-read' }) : input('read', { ...reading.attrs, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' })) : null,
     note: input('note', { placeholder: tx('Where you met it…') }),
   };
   const message = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });
@@ -274,7 +274,7 @@ export default function myWords(ctx, editId, prefill = '') {
 
   // Several at once: a pasted list, one "word - meaning" per line.
   const listBody = h('textarea', {
-    class: 'own-body', id: 'mw-list', rows: '6', spellcheck: 'false', autocapitalize: 'off', dir: 'auto',
+    class: 'own-body', id: 'mw-list', rows: '6', autocorrect: 'off', spellcheck: 'false', autocapitalize: 'off', dir: 'auto',
     placeholder: [0, 1].map((i) => `${lang.sampleWords?.[i]?.[0] || tx('word')} - ${lang.sampleWords?.[i]?.[1] ? tx(lang.sampleWords[i][1]) : tx('meaning')}`).join('\n'),
   });
   const listMessage = h('p', { class: 'form-message', role: 'status', 'aria-live': 'polite' });

@@ -3,7 +3,9 @@ Every answer counts for your day as soon as you give it: in ear training, after 
 
 "Daily goal reached" waits for the end of a round and no longer covers the answer.
 
-If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields are short enough for every phone, and "Say it like" stands on one line.
+Foreign words stay as you type them, in Search, My words and your own texts.
+
+If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields fit on every phone.
 
 The clock at the top stays readable when your phone turns dark or light.
 </en-US>

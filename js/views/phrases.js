@@ -61,7 +61,7 @@ export default function phrases(ctx, chipArg, queryArg = '') {
   const input = h('input', {
     type: 'search', class: 'search', dir: 'auto', value: query, enterkeyhint: 'search',
     placeholder: tr('Search the phrasebook'), 'aria-label': tr('Search the phrasebook'),
-    autocomplete: 'off', spellcheck: 'false',
+    autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
       () => { later.cancel(); paint(); },

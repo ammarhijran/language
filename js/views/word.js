@@ -185,7 +185,7 @@ export function voiceFix(ctx, w, { ask = tx('Voice says it wrong?'), idBase = 'v
     const mine = lang.ownSay(w);
     const input = h('input', {
       type: 'text', class: 'my-note-input', id: `${idBase}-input`, lang: lang.code, dir: lang.dir || 'auto', maxlength: String(store.SAY_MAX),
-      autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': tx('How the voice should read {0}', w.tr),
+      autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': tx('How the voice should read {0}', w.tr),
     });
     input.value = mine || course().text;
     const back = (focus = true) => { show(); if (focus) box.querySelector('button')?.focus(); };

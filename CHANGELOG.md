@@ -13,6 +13,7 @@ Version 1.1.3, on a branch of its own until both stores have 1.1.2:
 - "Say it like" has the whole width of its box. On an iPhone 375 points wide one Turkish word in four broke into two lines there ("MEHR-hah-" and "bah"), now none does (1.0.0 too).
 - On an iPhone the keyboard keeps its own colour on short pages, such as numbers by ear and adding a text. Until now the violet of the start screen showed through its lower part and beside its corners (1.0.0 too).
 - The clock, the network and the battery at the top of the phone, and Android's three buttons at the bottom, can be read when the phone turns dark or light while the app is open. On Android they kept the colour they had when the app was started: in the evening nearly black on dark grey, in the morning white on white, until the next start (1.0.0 too).
+- Foreign words stay as you type them in Search, the Phrasebook, My words, your own texts, the spelling for the voice and the list on Progress. A phone may put a word of its own in the place of one it does not know as soon as the next space comes; until now only the typed answers asked it not to (1.0.0 too).
 - After "Erase all data" with a dark theme on a light phone, the same signs can be read on the first page of the new setup. On an iPhone they stayed white on the light page until the next start (1.0.0 too).
 
 ## 1.1.2 on Google Play, sent to the App Store - 2027-01-02

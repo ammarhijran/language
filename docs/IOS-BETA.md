@@ -49,6 +49,7 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Answer three questions of ear training and close the round with the cross: Home has counted all three, and the right ones have given their points.
 - Reach the daily goal in the middle of a small quiz, such as numbers by ear: "Daily goal reached!" waits for the end of the round and does not cover the answer. Close the round instead, and it comes on the next page.
 - Open numbers by ear and touch the field: the keyboard has its own colour down to its lower edge, without the violet of the start screen.
+- With the phone's English keyboard, type a foreign word and a space into Search and into My words, such as *taif* or *cocuk*: the phone leaves it as it is. The field for a note of your own on a word still corrects, because notes are in your language.
 - On an iPhone with iOS 17 or older: what scrolls under the top bar and the tab bar is blurred, not sharp. Nobody has seen this on a real one yet.
 
 ### New in 1.1.2

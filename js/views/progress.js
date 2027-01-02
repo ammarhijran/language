@@ -89,6 +89,7 @@ export default function progress(ctx, catFilter) {
 
   const search = h('input', {
     type: 'search', class: 'search', placeholder: tx('Search words'), 'aria-label': tx('Search words'),
+    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
     oninput: (e) => { query = e.target.value.trim(); searchLater(); },
   });
   const statusSelect = h('select', { class: 'select', 'aria-label': tx('Filter by status'), onchange: (e) => { filter = e.target.value; renderList(); } },
