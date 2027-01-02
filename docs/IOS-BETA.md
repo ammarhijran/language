@@ -43,6 +43,14 @@ Run `npm test` separately and confirm the Swift replay ran. Use `npm run check:m
 - Grammar lessons, story translations and the notes on sounds, letters and usage remain in English and say so in one line (not the few words of a hint for one letter). When reporting a wrong or missing text, include the direction, the screen and the text.
 - Someone who already uses 1.0.0 sees three new lines under What's new on Home, and Sync says that both devices need the same version.
 
+### New in 1.1.3
+
+- Turn dark mode on and off in the phone's Control Centre with Verbuzo open: the clock, the network and the battery at the top can be read both times. After "Erase all data" in a dark theme on a light phone they can be read on the first page, too.
+- Answer three questions of ear training and close the round with the cross: Home has counted all three, and the right ones have given their points.
+- Reach the daily goal in the middle of a small quiz, such as numbers by ear: "Daily goal reached!" waits for the end of the round and does not cover the answer. Close the round instead, and it comes on the next page.
+- Open numbers by ear and touch the field: the keyboard has its own colour down to its lower edge, without the violet of the start screen.
+- On an iPhone with iOS 17 or older: what scrolls under the top bar and the tab bar is blurred, not sharp. Nobody has seen this on a real one yet.
+
 ### New in 1.1.2
 
 - In Review answer a word right and close the round with the cross, without "Continue". Open Review again: the word is not asked again. Do the same with a wrong answer: it is asked again.
