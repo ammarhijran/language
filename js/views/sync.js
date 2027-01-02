@@ -114,11 +114,21 @@ const cancelled = (e) => /cancel|abort/i.test(`${e?.name} ${e?.message}`);
 
 function passField(id, label, placeholder = tx('Optional')) {
   const input = h('input', { id, type: 'password', class: 'select', autocomplete: 'new-password', placeholder, spellcheck: 'false' });
+  const SHOW = tx('Show ## show the passphrase'), HIDE = tx('Hide');
+  // data-room: the words that the styles keep room for (.pass-row). The field holds its whole hint, and the button is as wide
+  // as the longer of its two words, so that it stays where it is when it is tapped.
   const toggle = h('button', {
-    type: 'button', class: 'btn small ghost', 'aria-pressed': 'false',
-    onclick: () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; toggle.textContent = show ? tx('Hide') : tx('Show ## show the passphrase'); toggle.setAttribute('aria-pressed', String(show)); },
-  }, tx('Show ## show the passphrase'));
-  return { input, el: h('label', { class: 'field', for: id }, h('span', null, label), h('span', { class: 'pass-row' }, input, toggle)) };
+    type: 'button', class: 'btn small ghost', 'aria-pressed': 'false', 'data-room': HIDE,
+    onclick: () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      toggle.textContent = show ? HIDE : SHOW;
+      toggle.dataset.room = show ? SHOW : HIDE;
+      toggle.setAttribute('aria-pressed', String(show));
+    },
+  }, SHOW);
+  return { input, el: h('label', { class: 'field', for: id }, h('span', null, label),
+    h('span', { class: 'pass-row' }, h('span', { class: 'pass-box', 'data-room': placeholder }, input), toggle)) };
 }
 
 export default function sync(ctx) {

@@ -240,7 +240,9 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   Typed on an English keyboard, Apple's correction on a Mac would change half of the Turkish, Japanese and Arabic words (2 January 2027).
   `tests/typed-words.test.js` counts the fields. Notes are in the learner's own language and may be corrected.
 - A grey hint in a field is short: at 320 pixels it has 146 to 226 of them, and what is longer is cut
-  without a sign. `checkHints` in `scripts/smoke.cjs` measures them for all five readers.
+  without a sign. `checkHints` in `scripts/smoke.cjs` measures them for all five readers, by the
+  width of the hint's own box: `clientWidth` of a field holds its padding in Chromium 148 and not in Chrome 158, which made a
+  whole hint look cut (2 January 2027). A finding in one browser only: look at a picture before reporting it.
 - Game feel (29 November 2026): `js/sfx.js` makes short Web Audio sounds (no files; off with
   `settings.sounds`), played by `session.js` (right, wrong, combo milestones 3/5/10/every 5, round
   done) and `celebrate.js`. Daily quests are `QUESTS` in `game.js`: three a day from the date

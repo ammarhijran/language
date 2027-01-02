@@ -458,29 +458,32 @@ async function checkRoundsLeft(browser) {
 // A grey hint that is longer than its field loses its end without a sign: up to 1.1.2 on narrow phones, in each of the five
 // languages. No element tells, the browser draws the hint, so its text is measured in its own font. The narrowest iPhone
 // that the app takes, the first SE, has 320 points.
-async function checkHints(browser, lang, from) {
+// The room is the width of the hint's own box. Not clientWidth: that of a field holds its padding in Chromium 148 and not in
+// Chrome 158, and on 2 January 2027 this check called a hint cut there that was whole.
+const SCREENS_WITH_HINTS = ['phrases', 'search', 'mywords', 'progress', 'sync', 'practice/type/all', 'read/new'];
+async function checkHints(browser, lang, from, size = 'm', screens = SCREENS_WITH_HINTS) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
   try {
-    await ctx.addInitScript(stubs, [lang, 'm', from]);
+    await ctx.addInitScript(stubs, [lang, size, from]);
     const page = await ctx.newPage();
     await page.goto(BASE + '#/');
     await page.locator('#boot').waitFor({ state: 'detached' });
     const seen = new Set(), cut = [];
-    for (const to of ['phrases', 'search', 'mywords', 'progress', 'sync', 'practice/type/all', 'read/new']) {
+    for (const to of screens) {
       await page.evaluate((hash) => { location.hash = hash; }, `#/${to}`);
       await page.waitForTimeout(300);
       const hints = await page.evaluate(() => {
         const pen = document.createElement('canvas').getContext('2d');
         return [...document.querySelectorAll('input[placeholder]')].filter((f) => f.offsetParent && f.placeholder).map((f) => {
-          const hint = getComputedStyle(f, '::placeholder'), box = getComputedStyle(f);
+          const hint = getComputedStyle(f, '::placeholder');
           pen.font = `${hint.fontStyle} ${hint.fontWeight} ${hint.fontSize} ${hint.fontFamily}`;
-          return [f.placeholder, Math.round(pen.measureText(f.placeholder).width), Math.round(f.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight))];
+          return [f.placeholder, Math.round(pen.measureText(f.placeholder).width), Math.round(parseFloat(hint.width))];
         });
       });
-      for (const [hint, need, room] of hints) { seen.add(hint); if (need > room + 1) cut.push(`#/${to}: “${hint}” needs ${need}, has ${room}`); }
+      for (const [hint, need, room] of hints) { seen.add(hint); if (!(need <= room + 1)) cut.push(`#/${to}: “${hint}” needs ${need}, has ${room}`); }
     }
-    if (seen.size < 5) throw new Error(`Hints, ${lang} read in ${from}: only ${seen.size} seen (${[...seen].join(', ')}), so this check looks past them.`);
-    if (cut.length) throw new Error(`Hints cut off at 320 pixels, ${lang} read in ${from}: ${cut.join(' | ')}`);
+    if (seen.size < (screens === SCREENS_WITH_HINTS ? 5 : 1)) throw new Error(`Hints, ${lang} read in ${from}: only ${seen.size} seen (${[...seen].join(', ')}), so this check looks past them.`);
+    if (cut.length) throw new Error(`Hints cut off at 320 pixels, text size ${size}, ${lang} read in ${from}: ${cut.join(' | ')}`);
   } finally { await ctx.close(); }
 }
 
@@ -878,7 +881,10 @@ if (require.main === module) runBrowser(async browser => {
     if (code === 'tr') { await checkSecondTouch(browser); await checkDoubleTap(browser); await checkNewDay(browser); await checkRoundsLeft(browser); await checkTwoTabs(browser); await checkCourseRestore(browser); }
     const from = code === 'en' ? 'tr' : 'en';
     await checkBigLetters(browser, code, from);
-    for (const reader of [from, { tr: 'uk', uk: 'ja', ja: 'uk', ar: 'tr', en: 'ar' }[code]]) await checkHints(browser, code, reader); // all five readers, and the two courses with letters of their own twice
+    for (const reader of [from, { tr: 'uk', uk: 'ja', ja: 'uk', ar: 'tr', en: 'ar' }[code]]) {
+      await checkHints(browser, code, reader);
+      await checkHints(browser, code, reader, 'xl', ['sync']); // the button beside the field goes under it there
+    } // all five readers, and the two courses with letters of their own twice
     const pack = await loadCourse(code, from);
     if (pack.from !== from || pack.code !== code) throw new Error(`Wrong course for ${from} to ${code}`);
     const { pages, problems } = await walk(browser, code, pack, await loadTexts(code, from));

@@ -1296,8 +1296,14 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* ---------- Sync ---------- */
 .sync .how .steps { margin: 0 0 .75rem; padding-left: 1.3rem; display: grid; gap: var(--sp-2); }
 .privacy-note { margin: 0; padding: .6rem .8rem; border-radius: var(--r-sm); background: var(--good-soft); font-size: var(--fs-sm); }
-.pass-row { display: flex; gap: var(--sp-1); align-items: center; }
-.pass-row .select { flex: 1; }
+/* The button goes under the field where the two do not fit side by side: in Ukrainian with the largest text, on phones up to 345 px.
+   How wide the hint and the button's other word are is measured with the words themselves, unseen, in the phone's own font. */
+.pass-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; }
+.pass-box { flex: 1 0 auto; max-width: 100%; }
+.pass-box .select { display: block; width: 0; min-width: 100%; }
+.pass-box::before, .pass-row .btn::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+.pass-box::before { padding: 0 calc(.75rem + 1px); } /* the field's own padding and border */
+.pass-row .btn { flex-direction: column; gap: 0; }
 .code-box {
   width: 100%; min-height: 96px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--text); font: var(--fs-xs)/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
