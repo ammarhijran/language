@@ -3,7 +3,7 @@ import { tx } from './moreLabels.js';
 // achievements, challenges and goals. Overlays wait while a session is running, or a
 // round like ear training (countedRound() in js/components.js), so they never interrupt
 // an exercise; they appear on the summary screen.
-import { h, icon, dialogKey } from './ui.js';
+import { h, icon, dialogKey, focusAgain } from './ui.js';
 import { speakerAttrs, xpGain } from './labels.js';
 import { feedbackTap } from './native.js';
 import * as game from './game.js';
@@ -105,7 +105,8 @@ function show(batch, done) {
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.classList.add('leaving');
-    setTimeout(() => { overlay.remove(); prevFocus?.focus?.({ preventScroll: true }); done(); }, 180);
+    // A lower daily goal, chosen in the phone's list in Settings, can be met at once: then it is that list that had the focus.
+    setTimeout(() => { overlay.remove(); if (prevFocus?.isConnected) focusAgain(prevFocus); done(); }, 180);
     if (path) location.hash = path;
   };
   // Tab and Shift+Tab cycle through the dialog's buttons (wrapping around).

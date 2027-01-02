@@ -335,9 +335,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   divides by `--text-zoom` (`js/app.js` measures it): `.goal-ring`, `.tab-badge`. A test refuses a line height in pixels.
 - **An iPhone opens a list (a `select`) that gets the focus, whoever gives it.** So the focus goes back to a control only through `focusAgain()`
   in `js/ui.js`: there the field around a list gets it. Until 28 December 2026 the phone's list stood open again after a choice that drew the
-  page once more. A step that sets a list through the page does not show it: choose by hand, on the glass. `js/celebrate.js` and
-  `js/session.js` still give the focus back themselves (read on 2 January 2027, not tried on a phone yet). A test refuses a direct
-  `focus()` on the names `select`, `...Select`, `same`, `returnFocus` and `opener`; under another name nothing stops it.
+  page once more. A step that sets a list through the page does not show it: choose by hand, on the glass. Since 1.1.3 the windows for
+  rewards (`js/celebrate.js`) go through it, too: a lower daily goal chosen in Settings can be met at once, and then the list had the focus.
+  `js/session.js` gives the focus back itself after "Keep going"; no list stands in an exercise, and a test refuses one there. The test
+  also refuses a direct `focus()` on the names `select`, `...Select`, `same`, `returnFocus`, `prevFocus` and `opener`; under another name nothing stops it.
 - **After a choice on a page call `ctx.redraw()`: the page stays where it stands. `ctx.rerender()` begins at the top,** for another round or the
   next words. The browser check does this with the daily goal on Journey.
 - **A part that may be left out goes through `h()` or `set()` (`js/ui.js`): both skip null.** `set()` empties the element first, it fills and

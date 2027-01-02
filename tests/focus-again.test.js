@@ -39,10 +39,12 @@ test('everything else keeps getting it, and so does a list anywhere else', () =>
 });
 
 test('nowhere does the app give the focus to a list or to an opener by itself', () => {
-  const files = ['js/app.js', 'js/components.js', 'js/panel.js', ...readdirSync('js/views').filter((f) => f.endsWith('.js')).map((f) => `js/views/${f}`)];
+  const files = ['js/app.js', 'js/celebrate.js', 'js/components.js', 'js/panel.js', ...readdirSync('js/views').filter((f) => f.endsWith('.js')).map((f) => `js/views/${f}`)];
   for (const file of files) {
     const code = readFileSync(file, 'utf8');
-    assert.doesNotMatch(code, /\b(select|\w+Select|same|returnFocus)\??\.focus\(/, `${file}: use focusAgain()`);
+    assert.doesNotMatch(code, /\b(select|\w+Select|same|returnFocus|prevFocus)\??\.focus(\?\.)?\(/, `${file}: use focusAgain()`);
   }
   assert.doesNotMatch(readFileSync('js/components.js', 'utf8'), /opener\??\.focus/, 'js/components.js: a window can close over a list');
+  // js/session.js gives it back by itself after "Keep going": right as long as no list stands in an exercise.
+  for (const file of ['js/session.js', 'js/exercises.js']) assert.doesNotMatch(readFileSync(file, 'utf8'), /h\('select'/, `${file}: then js/session.js needs focusAgain(), too`);
 });
