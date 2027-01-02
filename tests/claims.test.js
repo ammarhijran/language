@@ -96,15 +96,19 @@ test('store description: every number is true for every course it names', async 
   const opening = listing.match(/^Learn ([^:\n]+): the words people really use/m);
   assert.ok(opening, 'the description no longer opens with "Learn <languages>: the words people really use"');
   const named = packs.filter((p) => opening[1].includes(p.name)).map((p) => p.code);
-  assert.ok(named.length >= 4, `the description names only ${named}`);
-  const [fewest, most, topicsFrom, topicsTo] = numbers(listing, /• ([\d,]+) to ([\d,]+) everyday words and phrases per language in (\d+) to (\d+) topics/);
-  assert.deepEqual([topicsFrom, topicsTo], span(named, 'topics'));
+  assert.deepEqual(named.toSorted(), [...FULL, 'en'].toSorted(), 'the description names all five');
+  const [fewest, most, topicsFrom, topicsTo] = numbers(listing, /• Turkish, Ukrainian, Japanese and Arabic: ([\d,]+) to ([\d,]+) everyday words and phrases each in (\d+) to (\d+) topics/);
+  assert.deepEqual([topicsFrom, topicsTo], span(FULL, 'topics'));
   // Rounded down to tens, so the store never promises more than there is.
-  assert.deepEqual([fewest, most], span(named, 'all').map((n) => Math.floor(n / 10) * 10));
-  assert.deepEqual(numbers(listing, /A phrasebook for (\d+) to (\d+) situations/), span(named, 'situations'));
-  span(named, 'kit').forEach((n) => near(numbers(listing, /Trip essentials: about (\d+) phrases/)[0], n, 'trip essentials'));
-  const [graded] = numbers(listing, /• (\d+) graded dialogues, stories and speeches per language/);
-  for (const c of named) assert.equal(texts[c], graded, `texts ${c}`);
+  assert.deepEqual([fewest, most], span(FULL, 'all').map((n) => Math.floor(n / 10) * 10));
+  assert.deepEqual(numbers(listing, /• English: a first, short course of (\d+) words and phrases in (\d+) topics/), [counts.en.all, counts.en.topics]);
+  const book = (c) => counts[c].situations + counts[c].talkTopics; // as the Phrasebook itself counts them
+  assert.deepEqual(numbers(listing, /A phrasebook for (\d+) to (\d+) situations \((\w+) in English\)/), [Math.min(...FULL.map(book)), Math.max(...FULL.map(book)), book('en')]);
+  const [kit, englishKit] = numbers(listing, /Trip essentials: about (\d+) phrases \((\d+) in English\)/);
+  span(FULL, 'kit').forEach((n) => near(kit, n, 'trip essentials'));
+  assert.equal(englishKit, counts.en.kit);
+  const [graded, englishGraded] = numbers(listing, /• (\d+) graded dialogues, stories and speeches per language \((\w+) in English\)/);
+  for (const c of named) assert.equal(texts[c], c === 'en' ? englishGraded : graded, `texts ${c}`);
   const [lessons] = numbers(listing, /• (\d+) grammar lessons per language/);
   assert.equal(lessons, same(named, 'grammar'));
 });

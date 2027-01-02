@@ -1,6 +1,5 @@
 // What 1.1.0 tells people about itself: What's new on Home, the hint on the Sync screen, the release notes
-// and its store texts. Google Play shows them; until Apple has approved 1.1.0, the fields above them in
-// store/listing.md are what the App Store shows (tests/claims.test.js reads those).
+// and its store texts, which are the live fields of store/listing.md (tests/claims.test.js holds their numbers against the courses).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,9 +8,9 @@ import { loadLanguage } from '../js/languages/index.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const listing = read('store/listing.md');
-const [, sent = '', next = ''] = listing.split(/^## Version 1\.1\.[02] .*$/m);
-const field = (title, texts = sent) => {
-  const found = texts.match(new RegExp(`### ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
+const [live, next = ''] = listing.split(/^## Version 1\.1\.2 .*$/m);
+const field = (title, texts = live) => {
+  const found = texts.match(new RegExp(`##+ ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
   assert.ok(found, `store/listing.md has no field "${title}"`);
   return { said: Number(found[1]), limit: Number(found[2]), text: found[3] };
 };
@@ -24,8 +23,7 @@ test('someone who already learns is told about the five languages, the short Eng
   assert.ok(read('js/views/sync.js').includes("tx('Both devices need the same version of Verbuzo. Update the older one first.')"));
 });
 
-test('the draft of the store texts fits each field and names five courses', async () => {
-  assert.ok(sent.includes("**Waiting for Apple's approval.**"), 'whoever reads it knows that the App Store does not show it yet');
+test('each store text fits its field, and the description names five courses', async () => {
   for (const title of ['Short description', 'Promotional text', 'Keywords', 'Full description', 'What.s New in This Version', 'App Review notes']) {
     const { said, limit, text } = field(title);
     assert.equal(said, text.length, `${title}: the count beside it`);
