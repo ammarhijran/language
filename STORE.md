@@ -15,7 +15,7 @@ Verbuzo is live in the App Store and on Google Play (where things stand is below
 | App Store icon 1024×1024 (already in the Xcode project as well) | `store/graphics/app-store-icon-1024.png` |
 | Offline help and support | [support.html](support.html) in Settings, and live at <https://ammarhijran.github.io/language/support.html> (checked 13 December 2026). |
 | Privacy policy page | [`privacy.html`](privacy.html) (also linked from the app's Settings) |
-| iOS privacy manifest, export-compliance flag, permission texts | `ios/App/App/PrivacyInfo.xcprivacy`, `ios/App/App/Info.plist` |
+| iOS privacy manifest, export-compliance flag, permission texts | `ios/App/App/PrivacyInfo.xcprivacy`, `ios/App/App/Info.plist`, and for each of the five languages `ios/App/App/<code>.lproj/InfoPlist.strings` |
 | Android release signing, version numbering | `android/app/build.gradle` |
 | Play upload key generator | `scripts/create-upload-key.sh` |
 | Android builds and manual TestFlight upload | `.github/workflows/android.yml`, `ios-testflight.yml` |
@@ -105,7 +105,7 @@ To build the bundle on your own computer, set the same four values as `LISAN_KEY
    > **Data safety note (as entered in Play on 5 December 2026, on the owner's yes; it said "No data collected" before):** Verbuzo's own code sends nothing to any server: no analytics, ads, crash reporting or accounts, and progress stays on the device. But Google counts data that leaves the device for the app's features as collected, even when a third party's service handles it, and pronunciation scoring hands the microphone to the phone's speech service (usually Google's), which may send the audio to its servers. So the form declares:
    > - **Audio → Voice or sound recordings:** collected; **not shared**; **optional** (only when the learner taps the microphone); purpose **App functionality**; **encrypted in transit: Yes** (resting on Google's own Data safety page for its speech service); **processed ephemerally: No** (we can't vouch for how the phone's speech service keeps the audio).
    > - **Account creation:** none, and no sign-in with outside accounts. The optional data-deletion question was left blank (the app holds nothing on a server; *Erase all data* clears the device).
-   > - Not declared: text read aloud. Course text and the learner's own words go to the device's text-to-speech engine, which may use an online voice if one is picked; the app itself sends nothing. "Record myself" stays on the device. Sync codes are shared only by the learner, through the share sheet.
+   > - Not declared: text read aloud. Course text and the learner's own words go to the device's text-to-speech engine, which may use an online voice if one is picked; the app itself sends nothing. "Record myself" stays on the device. Sync codes leave the device only when the learner copies or shares them.
    >
    > Things to know when you answer again:
    > - **Device backups.** The app allows Android's own backup (`android:allowBackup="true"`), so Android may copy the app's data into the user's Google account backup and restore it when the app is reinstalled. Android does this under the user's account; you never receive the data. The privacy policy says so.
@@ -166,11 +166,11 @@ The alternative **iOS → TestFlight** workflow runs only on manual dispatch. Th
 
 ### 3.3 Prepare the store page
 
-Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The version in App Store Connect must match the app's, as 1.0.0 does.
+Internal testing and public submission are separate. An internal-only build cannot be submitted. Archive the chosen commit under a new build number and send it with `scripts/ios-beta.sh upload-store N` ([guide](docs/IOS-BETA.md)). That uploads a build which can be submitted; submitting and releasing stay separate steps in App Store Connect. The version in App Store Connect must match the app's (`package.json`).
 
 | Field | Source |
 | --- | --- |
-| Screenshots | `store/screenshots/ios-iphone-6.3/` (required), `ios-iphone-6.9/` and `ios-ipad-13/`. Compare them with the current app; regenerate only these with `STORE_ONLY=ios-iphone-6.3,ios-iphone-6.9,ios-ipad-13 node scripts/store-screenshots.cjs`. |
+| Screenshots | `store/screenshots/ios-iphone-6.3/` (required), `ios-iphone-6.9/` and `ios-ipad-13/`. Compare them with the current app; make them again with the workflow **Store pictures** (top of this file). |
 | Promotional text, description, keywords and subtitle | [Listing](store/listing.md) |
 | Support URL | `https://ammarhijran.github.io/language/support.html` (live since 13 December 2026). |
 | App Review information | No sign-in required. See [review notes](store/listing.md). The contact name, phone number and email are the owner's to give. |
@@ -205,7 +205,7 @@ Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and use
 | Record myself | Held in memory for playback, never written or sent | Not collected |
 | Text read aloud | Apple's voices on the device | Not collected |
 | Progress, notes, own words and texts | On the device; in the person's own device backup if they keep one | Not collected |
-| Sync codes and backup files | Made on the device and moved by the person through the share sheet | Not collected |
+| Sync codes and backup files | Made on the device and moved by the person, who copies, shares or saves them | Not collected |
 | Crash and usage data | No crash or analytics SDK, and no network request in the app's code. Reports people share with Apple are Apple's | Not collected |
 | Tracking | None | No |
 
@@ -227,7 +227,7 @@ Prepared on 25 December 2026 from the code at 6a4b133 and Apple's pages, and use
 | Parental controls, age assurance | No | |
 | Made for Kids | No | |
 
-Where alcohol and smoking come up, for the same question on either store (searched in all course files by their English text, 27 December 2026). It is 21 of the 5,044 word and phrase entries, some only in an example or a note, plus a few grammar sentences and texts:
+Where alcohol and smoking come up, for the same question on either store (searched in all course files by their English text, 27 December 2026). It is 21 of the 5,388 word and phrase entries, all in the four older courses, some only in an example or a note, plus a few grammar sentences and texts:
 
 | Course | Alcohol | Smoking |
 | --- | --- | --- |
@@ -235,6 +235,7 @@ Where alcohol and smoking come up, for the same question on either store (search
 | Ukrainian | Eating Out: the word *wine*, "A glass of red wine, please". Problems & Complaints: "we didn't order wine". "Cheers!", "to propose a toast". Text: a wedding toast | A text with house rules: "No smoking on the stairs" |
 | Japanese | Slang & Expressions: "A beer to start with!" (the usual first order in an izakaya). "Cheers!". "I don't drink much alcohol". Grammar: "I drink beer, but not wine", "When I drink alcohol, my face goes red". Text: a wedding toast | Eating Out: "non-smoking". "My father gave up smoking last year". Grammar: "You must not smoke here" |
 | Arabic | None | "I have to stop smoking"; a sign, "No smoking" |
+| English (searched on 2 January 2027) | Only the pair of sounds *wine* and *vine* in the ear training | None |
 
 Nothing shows or recommends drinking or smoking; the smoking lines are about not doing it.
 
