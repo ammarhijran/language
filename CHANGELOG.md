@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+Version 1.1.3, on a branch of its own until both stores have 1.1.2:
+
+- Every answer counts for the day as soon as it is given, in ear training too, in the questions after a text and after a grammar lesson, and when you practise a text (a line said, a gap filled, a round of shadowing). A right answer gives its points at the same moment. Until now all of it came at the end of the round, and whoever left ear training after nine of ten answers had nothing of them (1.0.0 too). What is for finishing stays for finishing, such as the points for the first time through a text. The end of ear training says how many points the round has brought.
+- On iPhones before iOS 18 the page is blurred under the top bar, the tab bar and the windows for rewards, as on newer ones. Until now it shone through sharp (1.0.0 too).
+- In the typing exercise of the Japanese course, the grey hint in the empty box has the letters of your own language. In Ukrainian they were as wide as Japanese ones, and on a narrow iPhone the last one was cut off.
+- "Daily goal reached!", a new level and a badge wait for the end of the round in the small quizzes, too: numbers by ear, the letters, vowel harmony, я ю є, は and へ, sun and moon letters, and hands-free listening. Until now the window lay over the answer that had just reached the goal (1.0.0 too). When you leave the round, it comes on the next page.
+- iPhone and iPad: when a lower daily goal is chosen in Settings and today's answers already meet it, the phone's own list no longer opens again after "Daily goal reached!" is closed (1.0.0 too).
+- The grey hints in empty fields are short enough for the narrowest phone, in all five languages (only with the app's extra large text a few are still cut on a screen 320 points wide). Until now their end was cut off without a sign, and in the typing exercises of the Arabic course only the middle of the hint could be read (1.0.0 too).
+- A start that takes long or fails tells you so in your own language, and so do the messages when saved progress cannot be read or erasing was interrupted. Until now they were in English for everybody.
+- "Say it like" has the whole width of its box. On an iPhone 375 points wide one Turkish word in four broke into two lines there ("MEHR-hah-" and "bah"), now none does (1.0.0 too).
+- On an iPhone the keyboard keeps its own colour on short pages, such as numbers by ear and adding a text. Until now the violet of the start screen showed through its lower part and beside its corners (1.0.0 too).
+- The clock, the network and the battery at the top of the phone, and Android's three buttons at the bottom, can be read when the phone turns dark or light while the app is open. On Android they kept the colour they had when the app was started: in the evening nearly black on dark grey, in the morning white on white, until the next start (1.0.0 too).
+- Foreign words stay as you type them in Search, the Phrasebook, My words, your own texts, the spelling for the voice and the list on Progress. A phone may put a word of its own in the place of one it does not know as soon as the next space comes; until now only the typed answers asked it not to (1.0.0 too).
+- After "Erase all data" with a dark theme on a light phone, the same signs can be read on the first page of the new setup. On an iPhone they stayed white on the light page until the next start (1.0.0 too).
+
 ## 1.1.2 on Google Play, sent to the App Store - 2027-01-02
 
 iPhone and iPad build 12 and Android build 778, both from 3073869d. Live on Google Play, waiting for Apple's approval. In the web app since 30 December 2026, the first point below since 31 December. It holds everything of 1.1.1, which went to neither store.

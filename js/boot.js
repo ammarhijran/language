@@ -1,4 +1,5 @@
-import { tx } from './moreLabels.js';
+import { tx, loadMoreLabels } from './moreLabels.js';
+import { useLabels } from './labels.js';
 // Start-up helpers: hand over from the loading screen in index.html, then
 // (website only) the service worker with its "Update ready" prompt, a request
 // for persistent storage, and a warning when progress can't be saved.
@@ -183,8 +184,19 @@ export const introGone = () => new Promise((resolve) => {
   look();
 });
 
+/**
+ * The labels for a message that comes before the course is loaded. Up to 1.1.2 these messages were in English for
+ * everybody, although they had long been translated. Without the file they still are.
+ */
+export async function labelsAtStart(from) {
+  useLabels(from);
+  try { await loadMoreLabels(from); } catch { /* not to be had now: English */ }
+}
+
 /** Keep onboarding from overwriting a profile while the native store is unavailable. */
 export async function retryStorage() {
+  // Which language to speak stands in the profile, and that is what cannot be read: take the start page's.
+  await labelsAtStart(bootEl.lang || 'en');
   bootEl.className = 'boot failed';
   document.getElementById('boot-text').textContent = tx('Verbuzo couldn’t check your saved progress. Check storage access and try again.');
   document.getElementById('boot-actions').hidden = false;

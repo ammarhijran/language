@@ -223,6 +223,7 @@ button, a[href], summary, label, input, select, textarea { touch-action: manipul
      centred header does not already leave free. 0 everywhere else. */
   padding-left: max(16px, calc(var(--window-controls-left, 0px) + 8px - max(0px, (100vw - var(--topbar-width, 760px)) / 2)));
   background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px); /* iOS before 18 */
   backdrop-filter: blur(12px);
 }
 .brand {
@@ -299,6 +300,7 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 16px 24px; outline: none; 
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
 }
@@ -787,10 +789,10 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 }
 .syl.stressed { background: var(--action); border-color: var(--action); color: var(--action-ink); }
 .syl-gap { width: .75rem; }
-.pron-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; }
-/* The IPA of a phrase is long and its stress marks are joined to their syllables (ipaText): it
-   gets the whole row, and wraps inside a word only if one word is wider than the row. */
-.pron-facts > .wide { grid-column: 1 / -1; }
+/* Each fact has the whole row. In half of it "MEHR-hah-bah" broke on an iPhone, with nothing beside it. */
+.pron-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin: 0; }
+/* The IPA of a phrase is long and its stress marks are joined to their syllables (ipaText): it wraps inside a word
+   only if one word is wider than the row. */
 .pron-facts dd.ipa { overflow-wrap: anywhere; }
 .pron-facts dt { font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .pron-facts dd { margin: 0; font-size: var(--fs-md); }
@@ -1230,7 +1232,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* Celebration overlay */
 .celebrate {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
-  background: rgb(20 16 12 / 55%); backdrop-filter: blur(3px); animation: fade .2s ease;
+  background: rgb(20 16 12 / 55%); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: fade .2s ease;
   /* Several rewards at once are taller than a turned phone, and the window stays until its button is pressed. */
   overflow-y: auto; overscroll-behavior: contain;
 }
@@ -1294,7 +1296,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 /* ---------- Sync ---------- */
 .sync .how .steps { margin: 0 0 .75rem; padding-left: 1.3rem; display: grid; gap: var(--sp-2); }
 .privacy-note { margin: 0; padding: .6rem .8rem; border-radius: var(--r-sm); background: var(--good-soft); font-size: var(--fs-sm); }
-.pass-row { display: flex; gap: var(--sp-2); align-items: center; }
+.pass-row { display: flex; gap: var(--sp-1); align-items: center; }
 .pass-row .select { flex: 1; }
 .code-box {
   width: 100%; min-height: 96px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
@@ -1356,7 +1358,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
   position: sticky; top: var(--g-top, 60px); z-index: 15;
   display: flex; gap: var(--sp-2); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   margin-left: -16px; margin-right: -16px; padding: var(--sp-2) 16px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .g-nav::-webkit-scrollbar { display: none; }
 .g-nav button {
@@ -1485,6 +1487,9 @@ body.bare main { padding-top: 0; padding-bottom: 0; }
    language inside it goes back to the app's own face: left to inherit, Cyrillic came out
    full-width in the Japanese face and Latin letters in the Arabic one. */
 :root :is(:lang(ar), :lang(ja)) :is([lang="en"], [lang="tr"], [lang="uk"]) { font-family: var(--font); }
+/* So does the grey hint in a field for Japanese: "Твоя відповідь" came out full-width there and lost its end on a narrow phone. Not for Arabic,
+   whose hints can be Arabic words and belong in the Naskh. */
+:root :is(input, textarea)[lang="ja"]::placeholder { font-family: var(--font); }
 /* On a right-to-left screen "forward" points left. Arrows are mirrored here, where they are drawn,
    so no screen picks another icon for Arabic. Not inside an island that reads left to right, and
    not in the folding groups of Settings, which turn the same arrow to point down and up. */

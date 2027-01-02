@@ -186,14 +186,68 @@
       var $ = function (id) { return document.getElementById(id); };
       var sw = navigator.serviceWorker;
 
+      // This page speaks the learner's language, too. The app's own labels come later (js/moreLabels.js), so the few
+      // sentences of a start that takes long or fails stand here: Turkish, Ukrainian, Japanese, Arabic.
+      var SAY = {
+        'Loading…': ['Yükleniyor…', 'Завантаження…', '読み込み中…', 'جارٍ التحميل…'],
+        'Try again': ['Tekrar dene', 'Спробувати ще раз', 'もう一度', 'حاول مجددًا'],
+        'Repair offline files': ['Çevrimdışı dosyaları onar', 'Відновити офлайн-файли', 'オフライン用ファイルを修復', 'إصلاح الملفات المتاحة دون اتصال'],
+        'Still loading…': ['Hâlâ yükleniyor…', 'Усе ще завантажується…', 'まだ読み込み中です…', 'ما زال التحميل جاريًا…'],
+        'You can keep waiting or try opening Verbuzo again.': [
+          'Biraz daha bekleyebilir ya da Verbuzo’yu yeniden açmayı deneyebilirsin.',
+          'Можна ще зачекати або спробувати відкрити Verbuzo знову.',
+          'このまま待つか、Verbuzoを開き直してみてください。',
+          'يمكنك مواصلة الانتظار أو محاولة فتح Verbuzo مجددًا.'],
+        'Verbuzo couldn’t start': ['Verbuzo açılamadı', 'Не вдалося запустити Verbuzo', 'Verbuzoを起動できませんでした', 'تعذّر تشغيل Verbuzo'],
+        'You’re offline, and part of the app isn’t saved on this device yet. Connect to the internet and try again.': [
+          'Çevrimdışısın ve uygulamanın bir bölümü henüz bu cihaza kaydedilmedi. İnternete bağlanıp tekrar dene.',
+          'Немає з’єднання, а частину застосунку ще не збережено на цьому пристрої. Під’єднайся до інтернету й спробуй ще раз.',
+          'オフラインです。アプリの一部がまだこの端末に保存されていません。インターネットに接続して、もう一度お試しください。',
+          'أنت غير متصل بالإنترنت، وجزء من التطبيق لم يُحفظ على هذا الجهاز بعد. اتصل بالإنترنت وحاول مجددًا.'],
+        'Part of the app didn’t load. Check your connection and try again.': [
+          'Uygulamanın bir bölümü yüklenemedi. Bağlantını kontrol edip tekrar dene.',
+          'Не вдалося завантажити частину застосунку. Перевір з’єднання і спробуй ще раз.',
+          'アプリの一部を読み込めませんでした。接続を確認して、もう一度お試しください。',
+          'تعذّر تحميل جزء من التطبيق. تحقّق من الاتصال وحاول مجددًا.'],
+        'Something went wrong while starting. Try again - your progress on this device is safe.': [
+          'Açılırken bir hata oluştu. Tekrar dene. Bu cihazdaki ilerlemen güvende.',
+          'Під час запуску сталася помилка. Спробуй ще раз. Твій прогрес на цьому пристрої збережено.',
+          '起動中にエラーが発生しました。もう一度お試しください。この端末の学習記録はそのまま残っています。',
+          'حدث خطأ أثناء التشغيل. حاول مجددًا. تقدّمك على هذا الجهاز محفوظ.'],
+        'This browser can’t run Verbuzo': ['Verbuzo bu tarayıcıda çalışmıyor', 'Verbuzo не працює в цьому браузері', 'このブラウザではVerbuzoを使えません', 'لا يعمل Verbuzo في هذا المتصفّح'],
+        'Please update it, or open Verbuzo in a current version of Chrome, Edge, Firefox or Safari.': [
+          'Tarayıcını güncelle veya Verbuzo’yu Chrome, Edge, Firefox ya da Safari’nin güncel bir sürümünde aç.',
+          'Онови браузер або відкрий Verbuzo в актуальній версії Chrome, Edge, Firefox чи Safari.',
+          'ブラウザをアップデートするか、最新版のChrome、Edge、Firefox、Safariのいずれかで開いてください。',
+          'حدّث المتصفّح أو افتح Verbuzo في إصدار حديث من Chrome أو Edge أو Firefox أو Safari.']
+      };
+      // The language chosen in the app (1.0.0 knew only English) or, at the very first start, the first of the phone's
+      // that the app speaks: the same rule as in js/store.js, deviceLanguage().
+      var from;
+      try {
+        var kept = (JSON.parse(localStorage.getItem('lisan:v1')) || {}).settings;
+        if (kept) from = kept.from || 'en';
+      } catch (e) { /* storage blocked: as at a first start */ }
+      if (!from) [navigator.language].concat(navigator.languages || []).some(function (tag) {
+        var code = String(tag).toLowerCase().split(/[-_]/)[0];
+        return /^(en|tr|uk|ja|ar)$/.test(code) && (from = code);
+      });
+      var column = { tr: 0, uk: 1, ja: 2, ar: 3 }[from];
+      function say(text) { return column === undefined ? text : SAY[text][column]; }
+      $('boot').lang = column === undefined ? 'en' : from;
+      $('boot').dir = from === 'ar' ? 'rtl' : 'ltr';
+      $('boot-text').textContent = say('Loading…');
+      $('boot-retry').textContent = say('Try again');
+      $('boot-repair').textContent = say('Repair offline files');
+
       function show(title, text, slow) {
         if (window.__lisanBooted || !$('boot') || (slow && !$('boot-actions').hidden)) return;
         $('boot').className = slow ? 'boot delayed' : 'boot failed';
         $('boot-text').innerHTML = '';
         var b = document.createElement('b');
-        b.textContent = title;
+        b.textContent = say(title);
         $('boot-text').appendChild(b);
-        $('boot-text').appendChild(document.createTextNode(text));
+        $('boot-text').appendChild(document.createTextNode(say(text)));
         $('boot-actions').hidden = false;
         // Offline files that are broken or outdated can be fetched afresh.
         $('boot-repair').hidden = !(sw && sw.controller);

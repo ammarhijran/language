@@ -9,7 +9,6 @@ const messages = {
   'Situations': ['Durumlar', 'Ситуації', '場面', 'المواقف'],
   'Trip essentials': ['Seyahat ifadeleri', 'Для подорожі', '旅行の必須フレーズ', 'أساسيات السفر'],
   'Mine': ['Benimkiler', 'Мої', '自分の表現', 'عباراتي'],
-  'Find a phrase in {0} or {1}…': ['{0} veya {1} ifade ara…', 'Пошук фрази ({0} або {1})…', '{0}か{1}でフレーズを検索…', 'ابحث عن عبارة باللغة {0} أو {1}…'],
   'Search the phrasebook': ['İfade kitabında ara', 'Пошук у розмовнику', 'フレーズ集を検索', 'ابحث في دليل العبارات'],
   'Show the Egyptian / Standard Arabic form of each phrase': ['Her ifadenin Mısır lehçesini ve standart Arapçasını göster', 'Показати єгипетський і літературний варіанти кожної фрази', '各フレーズをエジプト方言と標準アラビア語で表示', 'اعرض كل عبارة بالمصرية والفصحى'],
   'Show the polite / everyday form of each phrase': ['Her ifadenin kibar ve günlük biçimini göster', 'Показати ввічливу й розмовну форми кожної фрази', '各フレーズの丁寧な表現と日常表現を表示', 'اعرض كل عبارة بصيغتها المهذبة واليومية'],

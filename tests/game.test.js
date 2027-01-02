@@ -176,9 +176,17 @@ test('speaking: counts from older builds are kept as a floor', () => {
   assert.equal(game.metrics().speakGreat, 7);
 });
 
-test('ear quiz: perfect score bonus and Golden Ear', () => {
-  assert.equal(game.earQuiz({ lang: 'tr', correct: 10, total: 10 }), 60);
-  assert.ok(rewards.some((r) => r.kind === 'achievement' && r.achievement.id === 'ear-perfect'));
+test('ear training: a right answer has its points at once, ten of ten earn a bonus and Golden Ear', () => {
+  const golden = () => rewards.some((r) => r.kind === 'achievement' && r.achievement.id === 'ear-perfect');
+  for (let i = 0; i < 9; i++) assert.equal(game.earAnswer({ lang: 'tr', right: true }), 4);
+  assert.equal(game.earAnswer({ lang: 'tr', right: false }), 0);
+  assert.equal(game.totalXp(), 36, 'nine right answers, and the round is not even finished');
+  assert.equal(game.counters().earQuizzes, 0);
+  assert.equal(game.earQuiz({ lang: 'tr', correct: 9, total: 10 }), 0, 'nothing is paid twice');
+  assert.equal(game.counters().earQuizzes, 1);
+  assert.ok(!golden());
+  assert.equal(game.earQuiz({ lang: 'tr', correct: 10, total: 10 }), 20);
+  assert.ok(golden());
 });
 
 test('alphabet achievement after hearing every letter', () => {

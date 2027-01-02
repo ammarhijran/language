@@ -9,10 +9,10 @@ import { initSfx } from './sfx.js';
 import { dueWords } from './stats.js';
 import { glyph } from './components.js';
 import { clearOldExports, onBackButton, backAction, leaveApp, systemBars, onAppPause, onAppResume, hasPlugin, isNative, plugin } from './native.js';
-import { bootDone, introGone, keepPageSize, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
+import { bootDone, introGone, keepPageSize, labelsAtStart, noStrayTouch, retryStorage, tabsAsideWhileTyping, textZoom, watchDay } from './boot.js';
 import { syncReminders, onReminderTap } from './reminders.js';
 import { sessionBack } from './session.js';
-import { applyTheme } from './themes.js';
+import { applyTheme, DARK_QUERY } from './themes.js';
 import home from './views/home.js';
 import learn from './views/learn.js';
 import review from './views/review.js';
@@ -53,6 +53,7 @@ startupPhase('storage');
 while (!(await store.init())) await retryStorage();
 if (store.erasurePending()) {
   startupPhase('erase');
+  await labelsAtStart(store.getSettings().from);
   await finishErasing(store);
 }
 void clearOldExports();
@@ -85,6 +86,8 @@ function applyDisplaySettings() {
   systemBars(s.theme); // the phone's clock and battery icons, when the app's theme differs from the phone's
 }
 applyDisplaySettings();
+// The phone turned dark or light: the page follows by itself (js/themes.js), the clock and battery icons have to be told.
+window.matchMedia?.(DARK_QUERY).addEventListener?.('change', () => systemBars(store.getSettings().theme, { again: true }));
 keepPageSize(document.querySelector('meta[name="viewport"]'));
 tabsAsideWhileTyping(document.body);
 
@@ -195,6 +198,7 @@ const ctx = {
   redraw,
   game,
   inSession: false,
+  inRound: false, // a round outside a lesson has its first answer: countedRound() in js/components.js
 };
 
 function shell() {

@@ -278,23 +278,61 @@ beforeEach(() => { store._resetAll(); rewards = []; });
 const unlocked = () => rewards.filter((r) => r.kind === 'achievement').map((r) => r.achievement.id);
 const nextDay = () => { game.state().spoken.day = '2000-01-01'; };
 
+/** The four questions after a text or a lesson, `correct` of them right, as the screen gives them: one by one, then the end. */
+const answerAll = (lang, id, correct, kind = 'text') => {
+  const each = [0, 1, 2, 3].map((question) => game.questionAnswered({ lang, kind, id, question, right: question < correct }));
+  const done = kind === 'text' ? game.textDone : game.grammarDone;
+  return each.reduce((a, b) => a + b, 0) + done({ lang, id, correct, total: 4 });
+};
+
 test('texts: first completion bonus, then XP per right answer once per text per day', () => {
   const id = ALL.tr[0].id;
   assert.equal(game.textBest('tr', id), null);
-  assert.equal(game.textDone({ lang: 'tr', id, correct: 3, total: 4 }), game.XP.textFirst + 3 * game.XP.textCorrect);
+  assert.equal(answerAll('tr', id, 3), game.XP.textFirst + 3 * game.XP.textCorrect);
   assert.equal(game.textBest('tr', id), 0.75);
-  assert.equal(game.textDone({ lang: 'tr', id, correct: 4, total: 4 }), 0, 'no more XP today');
+  assert.equal(answerAll('tr', id, 4), 0, 'no more XP today');
   assert.equal(game.textBest('tr', id), 1, 'the best score is kept');
-  assert.equal(game.textDone({ lang: 'tr', id, correct: 1, total: 4 }), 0);
+  assert.equal(answerAll('tr', id, 1), 0);
   assert.equal(game.textBest('tr', id), 1, 'a worse score never lowers it');
   nextDay();
-  assert.equal(game.textDone({ lang: 'tr', id, correct: 2, total: 4 }), 2 * game.XP.textCorrect, 'the next day: per answer, no first bonus');
+  assert.equal(answerAll('tr', id, 2), 2 * game.XP.textCorrect, 'the next day: per answer, no first bonus');
   // Another text the same day earns its own XP.
-  assert.equal(game.textDone({ lang: 'tr', id: ALL.tr[1].id, correct: 0, total: 4 }), game.XP.textFirst);
+  assert.equal(answerAll('tr', ALL.tr[1].id, 0), game.XP.textFirst);
   assert.equal(game.xpByLang().tr, game.totalXp());
   // Out-of-range answers can't inflate anything.
-  assert.equal(game.textDone({ lang: 'uk', id: ALL.uk[0].id, correct: 9, total: 4 }), game.XP.textFirst + 4 * game.XP.textCorrect);
+  assert.equal(game.textDone({ lang: 'uk', id: ALL.uk[0].id, correct: 9, total: 4 }), game.XP.textFirst);
   assert.equal(game.textBest('uk', ALL.uk[0].id), 1);
+});
+
+test('questions after a text or a lesson: what was answered keeps its points when the round is left, and none pays twice a day', () => {
+  for (const [kind, first] of [['text', game.XP.textFirst], ['grammar', 30]]) {
+    store._resetAll();
+    const id = 'some-id';
+    const ask = (question, right) => game.questionAnswered({ lang: 'tr', kind, id, question, right });
+    assert.deepEqual([ask(0, true), ask(1, false)], [5, 0], kind);
+    assert.equal(game.totalXp(), 5, `${kind}: two of four answered, and the point of it is there`);
+    // Left, and begun again the same day: what was paid is not paid again, and what was wrong can still be right.
+    assert.deepEqual([ask(0, true), ask(1, true), ask(2, true), ask(3, true)], [0, 5, 5, 5], kind);
+    assert.equal((kind === 'text' ? game.textDone : game.grammarDone)({ lang: 'tr', id, correct: 4, total: 4 }), first, kind);
+    assert.equal(game.totalXp(), 20 + first, `${kind}: as much as the one whole round of that day earned in 1.1.2, no less and no more`);
+    assert.equal(answerAll('tr', id, 4, kind), 0, `${kind}: a second whole round today`);
+    assert.equal(game.questionAnswered({ lang: 'tr', kind, id: 'another', question: 0, right: true }), 5, kind);
+    nextDay();
+    assert.equal(answerAll('tr', id, 4, kind), 20, `${kind}: the next day`);
+  }
+});
+
+test('questions: the day that 1.1.2 began goes on, and 1.1.2 can go on with the day begun here', () => {
+  // 1.1.2 knows one key for a whole round: it set it here this morning, and it has to find it.
+  game.questionAnswered({ lang: 'tr', kind: 'text', id: 'warm-up', question: 0, right: true });
+  game.state().spoken.ids.push('text:tr:by-1.1.2', 'grammar:tr:by-1.1.2');
+  assert.equal(answerAll('tr', 'by-1.1.2', 4), game.XP.textFirst, 'its answers were paid there');
+  assert.equal(answerAll('tr', 'by-1.1.2', 4, 'grammar'), 30);
+  answerAll('tr', 'by-this-one', 4);
+  answerAll('tr', 'by-this-one', 4, 'grammar');
+  const { ids } = sanitize(JSON.parse(store.exportData()), { device: 'me' }).game.spoken;
+  for (const key of ['text:tr:by-this-one', 'grammar:tr:by-this-one']) assert.equal(ids.filter((x) => x === key).length, 1, key);
+  assert.ok(ids.includes('text:tr:warm-up:0'), 'a question that was answered stays so after a restart');
 });
 
 test('texts: achievements for the first text, five texts and every text in a language', () => {

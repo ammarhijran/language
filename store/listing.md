@@ -166,3 +166,29 @@ On older iPhones with iOS 15 or 16, Verbuzo now opens and is easy to read.
 ```
 
 It speaks of iPhones only, so it is not in `play/release-notes.txt`. What it stands for: until this version the app did not start on iOS 15.0 to 15.3 and showed white text on white up to 16.1.
+
+## Version 1.1.3 (not in the stores)
+
+> **A draft.** 1.1.3 goes to a store only on a new yes of the owner, and only once both stores have 1.1.2. Everything but this field stays as it is.
+
+### What's New in This Version (App Store) and release notes (Google Play)
+_413 / 500 characters_
+
+```
+Every answer counts for your day as soon as you give it: in ear training, after texts and lessons, and when you practise a text.
+
+"Daily goal reached" waits for the end of a round and no longer covers the answer.
+
+Foreign words stay as you type them, in Search, My words and your own texts.
+
+If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields fit on every phone.
+```
+
+### One more paragraph at its end, Google Play only
+_72 characters; with it the text has 487 / 500_
+
+```
+The clock at the top stays readable when your phone turns dark or light.
+```
+
+On Android the clock kept its old colour every evening and every morning, when the phone changed while the app was open. On an iPhone it did so only after "Erase all data" or a backup of another course, so the App Store does not get this sentence.

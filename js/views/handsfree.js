@@ -4,7 +4,7 @@ import { sourceVoices } from '../languages/index.js';
 import { countOf } from '../labels.js';
 import { h, icon, set, shuffle } from '../ui.js';
 import * as speech from '../speech.js';
-import { readingLine, backLink } from '../components.js';
+import { readingLine, backLink, countedRound } from '../components.js';
 import { createHandsFree } from '../handsfree.js';
 import { keepScreenOn } from '../native.js';
 
@@ -35,6 +35,7 @@ export default function handsFree(ctx, pool) {
   const items = shuffle(pool).slice(0, COUNT);
   const prefs = loadPrefs();
   const heard = new Set();
+  const counted = countedRound(ctx);
   // Keep the screen on while it plays (the apps' KeepAwake plugin, or the browser's wake lock).
   const keepAwake = (on) => keepScreenOn(on);
 
@@ -83,7 +84,7 @@ export default function handsFree(ctx, pool) {
     onHeard: (i) => {
       if (heard.has(i)) return;
       heard.add(i);
-      ctx.store.logActivity(lang.code, { practiced: 1 });
+      counted.answered();
     },
     onState: (playing) => { paintPlay(playing); keepAwake(playing); if (!playing && !round.player.ended) step.textContent = tx('Paused'); },
     onFail: () => { step.textContent = speech.noVoiceMessage(lang); },
@@ -91,11 +92,10 @@ export default function handsFree(ctx, pool) {
       keepAwake(false);
       // A round counts once most of it was really played (not skipped through).
       if (heard.size >= Math.min(10, items.length)) ctx.game.count?.({ lang: lang.code, key: 'handsFree' });
-      // Keep going: another round of other words, by itself (the summary is shown after the last one).
+      // Keep going: another round of other words, by itself (the summary is shown after the last one, and so is what was won).
       if (prefs.loop && autoRounds < ROUNDS_MAX - 1 && pool.length > COUNT) {
         autoRounds++;
         autoStart = true;
-        ctx.flushRewards?.();
         ctx.rerender();
         return;
       }
@@ -113,7 +113,7 @@ export default function handsFree(ctx, pool) {
             h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round'), icon('arrow', 18)),
             h('a', { class: 'btn wide', href: '#/practice' }, tx('Change mode or topic')),
             h('a', { class: 'btn ghost wide', href: '#/' }, tx('Back home')))));
-      ctx.flushRewards?.();
+      counted.over();
     },
   });
   // A pause between prompts can outlive the utterance itself. Retire the
@@ -164,7 +164,7 @@ export default function handsFree(ctx, pool) {
   show(0);
   paintPlay(false);
   // A round that follows another by itself starts playing; a tap on play begins the count again.
-  if (autoStart) { autoStart = false; nextRound = setTimeout(() => round.player.play(), 900); ctx.onCleanup(() => clearTimeout(nextRound)); }
+  if (autoStart) { autoStart = false; counted.begin(); nextRound = setTimeout(() => round.player.play(), 900); ctx.onCleanup(() => clearTimeout(nextRound)); }
   else autoRounds = 0;
   count.textContent = txn(items.length, '{0} word', '{0} words');
   set(view,

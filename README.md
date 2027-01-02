@@ -70,7 +70,7 @@ The five courses contain **5,388 words and phrases**, **80 grammar lessons** and
 - **Lessons** introduce 5 words at a time (you can change this). Each word comes with audio, a pronunciation breakdown and an example, then a quick quiz checks you remember them.
 - **Placement check:** 24 quick questions over the first eight topics; the topics you clearly know can be marked as already learned in one tap.
 - **Already learned:** tick off words you already know, during a lesson, in bulk per topic, or on a word's page. Lessons skip them, and they come back once after about a month for a quick check.
-- **Spaced-repetition reviews** (an SM-2-style scheduler, like Anki) bring each word back just before you're likely to forget it. An answer counts as soon as you see whether it was right, also when you leave the round there.
+- **Spaced-repetition reviews** (an SM-2-style scheduler, like Anki) bring each word back just before you're likely to forget it. An answer counts as soon as you see whether it was right, also when you leave the round there. So does each answer in ear training, in the questions after a text or a lesson, and in practising a text.
 - **Exercises get harder as you learn:** listening → reading → choosing the word → flashcards → typing → speaking. The typing exercise has buttons for the language’s special letters (in Turkish, ç ğ ı ö ş ü). If you only get a special letter wrong, you're told exactly which one.
 - **Practice mode** gives you free rounds on any topic, in any mode. It doesn't change your review schedule. It can also drill your ★ saved phrases or your **tricky words** - the ones you keep forgetting in reviews.
 - **Read the script** (Japanese, Arabic, Ukrainian): see a word with no audio or reading and pick how it is read.

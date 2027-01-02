@@ -286,24 +286,28 @@ export async function keepScreenOn(on) {
   } catch { webLock = null; }
 }
 
-let barsStyle = 'DEFAULT'; // what the bars are set to: the device's own style until the app says otherwise
+// What the bars are set to; null while that is not known. A page that begins does not know it: the app may have run on
+// while the page opened anew ("Erase all data" in a dark theme left a white clock on the light page, 1.0.0 to 1.1.2).
+let barsStyle = null;
 /**
  * Match the system bars (clock and battery icons, the gesture bar) to the app
  * when Settings → Appearance → Theme is Light or Dark while the phone is the
  * other way round - otherwise the icons would be dark on a dark page, or
- * light on a light one. 'system' hands them back to the device.
+ * light on a light one. 'system' hands them back to the device. Android's part
+ * works out once what that means and keeps it: with `again` it is told anew,
+ * when the phone itself has turned dark or light.
  *
  * Capacitor's own SystemBars plugin does it. On Android the page is only
  * drawn under the bars from WebView 140 on; in older WebViews the strip
- * behind the icons keeps the phone's own colour, so the icons are left alone.
- * It never throws. Resolves to the style that was set, or null.
+ * behind the icons keeps the phone's own colour, so the icons stay the phone's
+ * in every theme. It never throws. Resolves to the style that was set, or null.
  */
-export async function systemBars(theme, userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
-  const style = theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'DEFAULT';
+export async function systemBars(theme, { again = false, userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '' } = {}) {
+  const ownStrip = nativePlatform() === 'android' && Number(/Chrome\/(\d+)/.exec(userAgent || '')?.[1] || 0) < 140;
+  const style = ownStrip ? 'DEFAULT' : theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'DEFAULT';
   try {
     if (!hasPlugin('SystemBars')) return null;
-    if (nativePlatform() === 'android' && Number(/Chrome\/(\d+)/.exec(userAgent || '')?.[1] || 0) < 140) return null;
-    if (style === barsStyle) return null;
+    if (style === barsStyle && !again) return null;
     barsStyle = style;
     await plugin('SystemBars').setStyle({ style });
     return style;

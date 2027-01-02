@@ -5,7 +5,7 @@ import { tx, fill, T } from '../moreLabels.js';
 // sentences, whose readings are written word by word - so a は on its own is
 // the particle, and one inside a word is not.
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
-import { backLink, playButton } from '../components.js';
+import { backLink, playButton, countedRound } from '../components.js';
 
 const COUNT = 10;
 const READ = { は: { particle: 'wa', word: 'ha', role: T('the topic particle') }, へ: { particle: 'e', word: 'he', role: T('the particle for “to, towards”') } };
@@ -54,6 +54,7 @@ export default function particles(ctx) {
       h('div', { class: 'summary' }, h('h1', null, tx('Not for this language')), h('a', { class: 'btn primary', href: '#/speak/alphabet' }, tx('See the letters'))));
     return view;
   }
+  const counted = countedRound(ctx);
   const missed = [];
   let i = 0;
   let right = 0;
@@ -80,7 +81,7 @@ export default function particles(ctx) {
       answered = true;
       const ok = order[k] === q.particle;
       if (ok) right++; else missed.push(q);
-      ctx.store.logActivity(lang.code, { practiced: 1 });
+      counted.answered();
       ctx.store.logSkill?.(lang.code, 'sounds', ok);
       if (ok) ctx.game?.count?.({ lang: lang.code, key: 'soundQuiz' });
       buttons.forEach((b, n) => {
@@ -134,7 +135,7 @@ export default function particles(ctx) {
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
-    ctx.flushRewards?.();
+    counted.over();
     window.scrollTo(0, 0);
   }
 

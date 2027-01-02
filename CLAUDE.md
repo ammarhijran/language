@@ -225,6 +225,15 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   `splash.png` files, which `icons.cjs` re-renders at their own sizes. The page hides the native
   splash once it has painted. `js/boot.js` `introWait` keeps it about a second, no wait for a
   deep link or a tap; the fade-out uses Web Animations so it still runs with motion off.
+  What it says when a start takes long or fails stands in the page itself in five languages (`SAY`):
+  the app's labels are not there yet. A message that comes later but before the course is loaded
+  calls `labelsAtStart()` first.
+- **A field for words of the course says `autocorrect: 'off'`.** Without it a phone may put a word it knows in the place of one it does
+  not know when the next space comes, and in My words the wrong one would be saved; `spellcheck: 'false'` only takes the red line away.
+  Typed on an English keyboard, Apple's correction on a Mac would change half of the Turkish, Japanese and Arabic words (2 January 2027).
+  `tests/typed-words.test.js` counts the fields. Notes are in the learner's own language and may be corrected.
+- A grey hint in a field is short: at 320 pixels it has 146 to 226 of them, and what is longer is cut
+  without a sign. `checkHints` in `scripts/smoke.cjs` measures them for all five readers.
 - Game feel (29 November 2026): `js/sfx.js` makes short Web Audio sounds (no files; off with
   `settings.sounds`), played by `session.js` (right, wrong, combo milestones 3/5/10/every 5, round
   done) and `celebrate.js`. Daily quests are `QUESTS` in `game.js`: three a day from the date
@@ -241,6 +250,15 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   is left forgets it, and `tests/session.test.js` gets a line for it. In general: save a thing in
   the moment it is certain, and do not wait for an event of the phone. Leaving, `pause` and
   `visibilitychange` do not come when the battery is empty or the phone ends the app.
+- Rounds outside a lesson count each answer as well (after 1.1.2, the owner's choice of 30 December
+  2026): ear training, the questions after a text and after a grammar lesson, practising a text.
+  Until then they added everything at the end, and a round that was left was worth nothing. They go
+  through `countedRound()` in `components.js`: `answered()` with every answer, `over()` at the end;
+  the windows about rewards wait in between. The small quizzes and hands-free listening go through it
+  as well (31 December 2026), because the window about the daily goal used to lie over the answer. The points for a right answer come with the answer
+  (`earAnswer`, and `questionAnswered`, which pays each question once a day), those for finishing from
+  `earQuiz`, `textDone`, `grammarDone` and `textPractised` in `game.js`. `checkRoundsLeft` in
+  `scripts/smoke.cjs` leaves each kind in the middle: a new kind of round gets a line there.
 - Shared design system (December 2026, the owner's choice): "Ammar Mahdi Apps", the Claude
   Design artifact https://claude.ai/artifact/VWCdnbms4HzmZfQyBswPaT (read with the
   claude-artifacts tools; `project/in-each-app.md` maps its tokens to ours). Verbuzo follows it in: Inter for Latin text
@@ -317,9 +335,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   divides by `--text-zoom` (`js/app.js` measures it): `.goal-ring`, `.tab-badge`. A test refuses a line height in pixels.
 - **An iPhone opens a list (a `select`) that gets the focus, whoever gives it.** So the focus goes back to a control only through `focusAgain()`
   in `js/ui.js`: there the field around a list gets it. Until 28 December 2026 the phone's list stood open again after a choice that drew the
-  page once more. A step that sets a list through the page does not show it: choose by hand, on the glass. `js/celebrate.js` and
-  `js/session.js` still give the focus back themselves (read on 2 January 2027, not tried on a phone yet). A test refuses a direct
-  `focus()` on the names `select`, `...Select`, `same`, `returnFocus` and `opener`; under another name nothing stops it.
+  page once more. A step that sets a list through the page does not show it: choose by hand, on the glass. Since 1.1.3 the windows for
+  rewards (`js/celebrate.js`) go through it, too: a lower daily goal chosen in Settings can be met at once, and then the list had the focus.
+  `js/session.js` gives the focus back itself after "Keep going"; no list stands in an exercise, and a test refuses one there. The test
+  also refuses a direct `focus()` on the names `select`, `...Select`, `same`, `returnFocus`, `prevFocus` and `opener`; under another name nothing stops it.
 - **After a choice on a page call `ctx.redraw()`: the page stays where it stands. `ctx.rerender()` begins at the top,** for another round or the
   next words. The browser check does this with the daily goal on Journey.
 - **A part that may be left out goes through `h()` or `set()` (`js/ui.js`): both skip null.** `set()` empties the element first, it fills and
@@ -335,10 +354,20 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - **What stands under an iPhone's clock cannot be touched.** The app's screens keep clear of it (`env(safe-area-inset-top)`),
   `support.html` and `privacy.html` did not until 834c85d: their only way back lay there, in 1.0.0 too, and an iPhone has no
   Back button. A page outside the app's own screens needs `viewport-fit=cover`, the inset and a way back that stays in view.
+- **The clock's colour** is set by `systemBars()` in `js/native.js` and kept by the phone, not by the page. A page that begins
+  does not know what it is set to (the app may have run on while the page opened anew), so it says it once. Capacitor's Android
+  part works out "as the phone has it" once and puts that back when the phone turns dark or light (8.6.2), so `js/app.js` tells
+  it again then. The three buttons at the bottom have a second master since Android 15: the system chooses their colour by the
+  window's background, and only when a new one is set (`MainActivity.java` sets one; `dumpsys window` says
+  FORCE_LIGHT_NAVIGATION_BARS). No browser shows any of it: turn a phone dark with the app open, and look at both bars.
 - **A field in focus on an iPhone:** the keyboard covers the lower half, and what is fixed to the bottom stands above the keys.
   `tabsAsideWhileTyping()` in `js/boot.js` takes the tabs away meanwhile. `visualViewport.offsetTop` is no guide there: it says
   193 or 390 while the page stands where its rectangles say. A simulator shows no keyboard until
   `xcrun simctl spawn <device> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false`.
+  iOS puts the field in the middle of what is left: the top bar goes up under the clock, and a page shorter than the screen
+  moves up beyond its end. What lies there has the colour of the scroll view, and the glass keyboard of newer systems lets it
+  through: it was the start screen's violet until 31 December 2026. Now it is that only while a page loads: once it stands,
+  `SceneDelegate.swift` takes the colour away, and WebKit uses the page's own. No browser shows any of this: look at a picture with the keyboard open, whole.
 - **A new language of the interface** needs an `InfoPlist.strings` under `ios/App/App/<code>.lproj` and its lines in the Xcode
   project (`tests/iphone-languages.test.js`), or the App Store does not list it and iOS asks for the microphone in English.
 - `overflow-wrap: anywhere` hides a squeeze: a tile too narrow for its longest word cuts it

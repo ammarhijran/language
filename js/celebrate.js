@@ -1,8 +1,9 @@
 import { tx } from './moreLabels.js';
 // Shows game rewards: small "+XP" toasts, and celebration overlays for level-ups,
-// achievements, challenges and goals. Overlays wait while a session is running
-// so they never interrupt an exercise; they appear on the summary screen.
-import { h, icon, dialogKey } from './ui.js';
+// achievements, challenges and goals. Overlays wait while a session is running, or a
+// round like ear training (countedRound() in js/components.js), so they never interrupt
+// an exercise; they appear on the summary screen.
+import { h, icon, dialogKey, focusAgain } from './ui.js';
 import { speakerAttrs, xpGain } from './labels.js';
 import { feedbackTap } from './native.js';
 import * as game from './game.js';
@@ -24,7 +25,7 @@ export function initCelebrations(ctx) {
       if (!on) return;
       const chip = document.querySelector('.session-xp');
       if (chip && ctx.inSession) bumpChip(chip, r.amount);
-      else if (r.reason === 'speak' || r.reason === 'ear') ctx.toast(xpGain(r.amount));
+      else if (r.reason === 'speak') ctx.toast(xpGain(r.amount));
       return;
     }
     if (r.kind === 'quest') {
@@ -56,7 +57,7 @@ export function initCelebrations(ctx) {
   // Everything that arrived together is shown on one card: the most important
   // reward on top, the rest listed underneath.
   function flush() {
-    if (showing || ctx.inSession || !queue.length) return;
+    if (showing || ctx.inSession || ctx.inRound || !queue.length) return;
     showing = true;
     const batch = queue.splice(0).sort(biggestFirst);
     show(batch, () => { showing = false; flush(); });
@@ -104,7 +105,8 @@ function show(batch, done) {
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.classList.add('leaving');
-    setTimeout(() => { overlay.remove(); prevFocus?.focus?.({ preventScroll: true }); done(); }, 180);
+    // A lower daily goal, chosen in the phone's list in Settings, can be met at once: then it is that list that had the focus.
+    setTimeout(() => { overlay.remove(); if (prevFocus?.isConnected) focusAgain(prevFocus); done(); }, 180);
     if (path) location.hash = path;
   };
   // Tab and Shift+Tab cycle through the dialog's buttons (wrapping around).

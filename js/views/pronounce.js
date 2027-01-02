@@ -1,7 +1,7 @@
 import { tx, fill, T } from '../moreLabels.js';
-import { IN_ENGLISH, countOf } from '../labels.js';
+import { IN_ENGLISH, countOf, xpGain } from '../labels.js';
 import { h, icon, shuffle, pick, bindKeys, set } from '../ui.js';
-import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, sayLater, quizAudio, audioControls, bottomSheet, englishForNow } from '../components.js';
+import { pronunciationPanel, speakPractice, voiceBanner, exampleBlock, readingLine, cleanupScope, countedRound, sayLater, quizAudio, audioControls, bottomSheet, englishForNow } from '../components.js';
 import { learnedWords, coursePairs } from '../stats.js';
 import { rich } from './grammar.js';
 import { exampleMeaning, soundWords } from '../sounddrill.js';
@@ -186,6 +186,7 @@ function sounds(ctx) {
 function ear(ctx) {
   const { lang } = ctx;
   const wrap = h('section', null);
+  const counted = countedRound(ctx);
   // Besides the pack's hand-picked pairs: words of the course itself that are
   // one sound apart, the learner's own first. They are said like any entry.
   const own = coursePairs(lang, ctx.store.getCards(lang.code));
@@ -220,6 +221,7 @@ function ear(ctx) {
     const rounds = shuffle(all).concat(shuffle(all)).slice(0, 10);
     let i = 0;
     let score = 0;
+    let earned = 0; // points: each right answer has had its own, a perfect round adds a bonus
     let unbind = () => {};
     ctx.onCleanup(() => unbind());
     // Each round's delayed autoplay is dropped when the next round starts.
@@ -229,15 +231,16 @@ function ear(ctx) {
       unbind();
       roundScope.cleanup();
       if (i >= rounds.length) {
-        ctx.store.logActivity(lang.code, { practiced: rounds.length });
-        ctx.game.earQuiz({ lang: lang.code, correct: score, total: rounds.length });
+        earned += ctx.game.earQuiz({ lang: lang.code, correct: score, total: rounds.length });
         set(wrap, h('div', { class: 'summary' },
           h('div', { class: 'summary-emoji', 'aria-hidden': 'true' }, score >= 8 ? '🎧' : '👂'),
           h('h2', null, tx('Ear training complete')),
           h('p', { class: 'big-number' }, `${score}/${rounds.length}`),
+          earned && ctx.settings.gameOn ? h('p', { class: 'muted' }, xpGain(earned)) : null,
           h('div', { class: 'actions stack' },
             h('button', { type: 'button', class: 'btn primary wide', onclick: quiz }, tx('Go again')),
             h('button', { type: 'button', class: 'btn ghost wide', onclick: list }, tx('Back to the pairs')))));
+        counted.over();
         return;
       }
       const { contrast, p } = rounds[i];
@@ -259,6 +262,7 @@ function ear(ctx) {
         roundScope.cleanup();
         ctx.speech.cancelSpeech();
         list();
+        counted.over();
       } }, tx('Back to the pairs'));
       const audio = quizAudio(roundScope.ctx, target, buttons, prompt, leave, 300);
 
@@ -267,6 +271,8 @@ function ear(ctx) {
         done = true;
         const ok = k === answer;
         if (ok) score++;
+        counted.answered();
+        earned += ctx.game.earAnswer({ lang: lang.code, right: ok });
         buttons.forEach((b, j) => {
           b.disabled = true;
           b.classList.add(j === answer ? 'correct' : j === k ? 'wrong' : 'dim');

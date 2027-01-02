@@ -64,7 +64,7 @@ export function pronunciationPanel(ctx, word, { compact = false } = {}) {
     syllableRow,
     h('dl', { class: 'pron-facts' },
       h('div', null, h('dt', null, uiText('Say it like')), h('dd', { class: 'respell' }, a.respell)),
-      h('div', { class: 'wide' }, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
+      h('div', null, h('dt', null, 'IPA'), h('dd', { class: 'ipa' }, ipaText(a.ipa))),
     ),
     !compact ? h('p', { class: 'hint', dir: 'auto' }, tx(lang.pronHint(a))) : null,
     !compact ? regionVoiceNote(ctx, word) : null,
@@ -213,6 +213,25 @@ export function cleanupScope(ctx) {
   const cleanup = () => { const run = fns; fns = []; run.forEach((f) => f()); };
   ctx.onCleanup(cleanup);
   return { ctx: Object.create(ctx, { onCleanup: { value: (fn) => fns.push(fn) } }), cleanup };
+}
+
+/**
+ * A round outside a lesson: ear training, the questions after a text or a grammar lesson, practising a text, the small
+ * quizzes about numbers, letters and endings, hands-free listening. Each answer counts for the day when it is given, so a
+ * round that is left loses none of them. (Up to 1.1.2 some added them all at the end: nine answers of ten were worth
+ * nothing.) An answer in the middle can reach the daily goal; the window that says so waits for `over()`, or until the
+ * screen is left, as it does in a lesson. (In the small quizzes it lay over the answer up to 1.1.2.) `begin()` holds the
+ * windows back before the first answer, for a round that follows another by itself.
+ */
+export function countedRound(ctx) {
+  const over = () => { ctx.inRound = false; ctx.flushRewards?.(); };
+  ctx.onCleanup(over);
+  const begin = () => { ctx.inRound = true; };
+  return {
+    begin,
+    answered() { begin(); ctx.store.logActivity(ctx.lang.code, { practiced: 1 }); },
+    over,
+  };
 }
 
 /** Speak `target` after a short pause, unless the card or screen has gone by then (autoplay: no "no voice" toast). */

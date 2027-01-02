@@ -29,6 +29,18 @@ test('the iOS view controller reports the controls to the page', () => {
   assert.match(swift, /#available\(iOS 26\.0, \*\), inResizableWindow/);
 });
 
+// Found on 31 December 2026: on a page shorter than the screen (numbers by ear, a text of one's own) iOS moves the
+// page up beyond its end while somebody types, and the violet of the start screen showed through the keyboard.
+test('beyond its end the page goes on in its own colour once it stands, not in the start screen’s violet', () => {
+  const swift = readFileSync(new URL('../ios/App/App/SceneDelegate.swift', import.meta.url), 'utf8');
+  const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  assert.equal(config.backgroundColor, '#4C1D95', 'violet while a page loads: at the start, and when the language is changed');
+  // Without a colour of its own (nil) WebKit gives the scroll view the page's: right in every theme, light and dark.
+  assert.match(swift, /func colourBeyondThePage\(stands: Bool\) \{\s*webView\?\.scrollView\.backgroundColor = stands \? nil : bridge\?\.config\.backgroundColor\s*\}/);
+  // Told at the beginning and at the end of every loading.
+  assert.match(swift, /observe\(\\\.isLoading[^\n]*\n\s*let stands = !view\.isLoading\s*DispatchQueue\.main\.async \{\s*self\?\.colourBeyondThePage\(stands: stands\)/);
+});
+
 // Review finding (December 2026): a narrow iPad window with the controls'
 // inset and xl text squeezed the lesson meter to nothing. The head's own
 // width decides how compact it is, and the meter keeps a minimum.

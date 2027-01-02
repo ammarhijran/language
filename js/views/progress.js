@@ -1,4 +1,4 @@
-import { tx, txn, courseName, dateLocale, lower } from '../moreLabels.js';
+import { tx, txn, dateLocale, lower } from '../moreLabels.js';
 import { percent } from '../labels.js';
 import { h, icon, meter, set, growList, debounce } from '../ui.js';
 import { computeStats, nextCategory, reviewForecast, activityCalendar } from '../stats.js';
@@ -88,7 +88,8 @@ export default function progress(ctx, catFilter) {
   ctx.onCleanup(() => { searchLater.cancel(); stopList(); });
 
   const search = h('input', {
-    type: 'search', class: 'search', placeholder: tx('Search {0} or {1}…', courseName(lang), lang.sourceName), 'aria-label': tx('Search words'),
+    type: 'search', class: 'search', placeholder: tx('Search words'), 'aria-label': tx('Search words'),
+    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
     oninput: (e) => { query = e.target.value.trim(); searchLater(); },
   });
   const statusSelect = h('select', { class: 'select', 'aria-label': tx('Filter by status'), onchange: (e) => { filter = e.target.value; renderList(); } },

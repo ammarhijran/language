@@ -579,15 +579,43 @@ export function spoke({ lang, wordId, score, inSession = false }) {
   return xp;
 }
 
+/** One answer in ear training. A right one earns its points at once: they stay when the round is left. */
+export function earAnswer({ lang, right }) {
+  if (!right) return 0;
+  const xp = addXp(lang, XP.earCorrect, 'ear');
+  evaluate(lang);
+  return xp;
+}
+
+/** A finished ear-training round: it counts for the week, and ten out of ten earns the badge and a bonus. */
 export function earQuiz({ lang, correct, total }) {
-  const s = g();
   c().earQuizzes++;
   bumpWeek('ear');
-  let xp = addXp(lang, XP.earCorrect * correct, 'ear');
+  let xp = 0;
   if (total >= 10 && correct === total) {
     c().earPerfect++;
-    xp += addXp(lang, XP.earPerfect, 'ear-perfect');
+    xp = addXp(lang, XP.earPerfect, 'ear-perfect');
   }
+  evaluate(lang);
+  return xp;
+}
+
+/** What a right answer to a question after a text or a grammar lesson earns. */
+const QUESTION_XP = { text: XP.textCorrect, grammar: 5 };
+
+/**
+ * One answered question after a text or a grammar lesson (`kind`: 'text' or 'grammar'). A right answer earns its points
+ * at once: they stay when the round is left. Each question pays once a day, and none any more once the whole round is
+ * finished, so a day never brings less than one whole round did, and never more. The key of the whole round is the one
+ * that versions up to 1.1.2 know, which paid all of it at the end.
+ */
+export function questionAnswered({ lang, kind, id, question, right }) {
+  const { ids } = spokenToday(g());
+  const round = `${kind}:${lang}:${id}`;
+  const key = `${round}:${question}`;
+  if (!right || ids.includes(round) || ids.includes(key)) return 0;
+  ids.push(key);
+  const xp = addXp(lang, QUESTION_XP[kind], kind);
   evaluate(lang);
   return xp;
 }
@@ -595,22 +623,16 @@ export function earQuiz({ lang, correct, total }) {
 export const grammarBest = (lang, id) => g().grammar[lang]?.[id] ?? null;
 
 /**
- * A finished grammar quiz. XP: +30 the first time a lesson is completed, and
- * +5 per right answer once per lesson per day.
+ * A finished grammar quiz: +30 XP the first time a lesson is completed. Its
+ * right answers have had their points already (questionAnswered).
  */
 export function grammarDone({ lang, id, correct, total }) {
   const s = g();
   const map = (s.grammar[lang] ||= {});
   const first = map[id] == null;
   map[id] = Math.max(map[id] ?? 0, total ? correct / total : 0);
-  const today = spokenToday(s);
-  const key = `grammar:${lang}:${id}`;
-  let xp = 0;
-  if (first) xp += addXp(lang, 30, 'grammar');
-  if (!today.ids.includes(key)) {
-    today.ids.push(key);
-    xp += addXp(lang, 5 * correct, 'grammar');
-  }
+  addOnce(spokenToday(s).ids, `grammar:${lang}:${id}`);
+  const xp = first ? addXp(lang, 30, 'grammar') : 0;
   evaluate(lang);
   return xp;
 }
@@ -638,23 +660,17 @@ export const textBest = (lang, id) => g().texts[lang]?.[id] ?? null;
 
 /**
  * A finished Read & Listen text (its comprehension questions answered).
- * Like grammarDone: +40 XP the first time a text is completed, and +5 per
- * right answer once per text per day, so re-reading is welcome but can't be
- * farmed. The best score is kept (and synced).
+ * Like grammarDone: +40 XP the first time a text is completed. Its right
+ * answers have had their points already (questionAnswered: once a day, so
+ * re-reading is welcome but can't be farmed). The best score is kept (and synced).
  */
 export function textDone({ lang, id, correct, total }) {
   const s = g();
   const map = (s.texts[lang] ||= {});
   const first = map[id] == null;
   map[id] = Math.max(map[id] ?? 0, total ? Math.min(correct, total) / total : 0);
-  const today = spokenToday(s);
-  const key = `text:${lang}:${id}`;
-  let xp = 0;
-  if (first) xp += addXp(lang, XP.textFirst, 'text');
-  if (!today.ids.includes(key)) {
-    today.ids.push(key);
-    xp += addXp(lang, XP.textCorrect * Math.max(0, Math.min(correct, total)), 'text');
-  }
+  addOnce(spokenToday(s).ids, `text:${lang}:${id}`);
+  const xp = first ? addXp(lang, XP.textFirst, 'text') : 0;
   evaluate(lang);
   return xp;
 }

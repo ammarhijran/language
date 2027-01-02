@@ -2,7 +2,8 @@
 // credentials or network required. Set PARITY_SHOTS to keep screenshots.
 const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
-const { mkdirSync, readFileSync, readdirSync, statSync } = require('node:fs');
+const { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { patientHand } = require('./smoke.cjs');
 const site = 'https://verbuzo.invalid';
@@ -160,11 +161,11 @@ function bridge({ os, locales, lockedStore }) {
   };
 }
 
-async function openPhone(browser, os, lockedStore) {
+async function openPhone(browser, os, lockedStore, locale = 'en-US') {
   const { width, height, ua } = phones[os];
   const ctx = await browser.newContext({
     viewport: { width, height }, userAgent: ua, isMobile: true, hasTouch: true,
-    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-US', timezoneId: 'UTC',
+    serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: 'light', locale, timezoneId: 'UTC',
   });
   const p = await ctx.newPage();
   const problems = [];
@@ -270,10 +271,13 @@ async function checkPhoneLanguage(browser, os) {
 
 async function checkInterruptedErase(browser, os) {
   for (const storage of ['Preferences', 'WebView']) {
-    const { p, ctx, problems } = await openPhone(browser, os, storage);
+    // Which language the learner reads cannot be read either when the WebView's storage is closed: then it is the phone's.
+    const inUkrainian = storage === 'WebView';
+    const { p, ctx, problems } = await openPhone(browser, os, storage, inUkrainian ? 'uk-UA' : 'en-US');
     try {
       await p.goto(site + '/');
-      await p.getByText(/couldn’t check your saved progress/).waitFor();
+      await p.getByText(inUkrainian ? /не вдалося перевірити збережений прогрес/ : /couldn’t check your saved progress/).waitFor();
+      assert.equal(await p.locator('#boot-retry').innerText(), inUkrainian ? 'Спробувати ще раз' : 'Try again');
       assert.equal(await p.locator('#view').count(), 0, os + ' exposed a stale profile');
       await p.evaluate(() => { mock.unlocked = true; sessionStorage.removeItem('denyRead'); });
       await p.locator('#boot-retry').click();
@@ -717,6 +721,36 @@ async function check(browser, os) {
   return { screens, paired, encrypted, receive };
 }
 
+/**
+ * Two pictures that should be the same and are not: where they differ, and both are kept beside the log. On 31 December
+ * 2026 the reminders differed in one run of 25, and nobody could say why, because the pictures were gone with the run.
+ */
+async function whereDifferent(browser, name, pair) {
+  const dir = process.env.CHECK_LOG_DIR || tmpdir();
+  for (const os of ['ios', 'android']) writeFileSync(path.join(dir, `different-${name}-${os}.png`), pair[os]);
+  const page = await browser.newPage();
+  try {
+    const said = await page.evaluate(async (pictures) => {
+      const [a, b] = await Promise.all(pictures.map(async (data) => {
+        const image = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+        await image.decode();
+        const pen = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d');
+        pen.drawImage(image, 0, 0);
+        return pen.getImageData(0, 0, image.width, image.height);
+      }));
+      if (a.width !== b.width || a.height !== b.height) return `${a.width}x${a.height} and ${b.width}x${b.height}`;
+      let count = 0, left = a.width, top = a.height, right = 0, bottom = 0;
+      for (let i = 0; i < a.data.length; i += 4) {
+        if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
+        const x = (i / 4) % a.width, y = Math.floor(i / 4 / a.width);
+        count++; left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      return `${count} pixels, from ${left},${top} to ${right},${bottom} of ${a.width}x${a.height}`;
+    }, [pair.ios.toString('base64'), pair.android.toString('base64')]);
+    return `different: ${name}, ${said}. Both are in ${dir}`;
+  } finally { await page.close(); }
+}
+
 (async () => {
   assert.ok(['chromium', 'webkit'].includes(engine), 'MOBILE_BROWSER must be chromium or webkit');
   if (output) mkdirSync(path.join(output, 'devices'), { recursive: true });
@@ -733,7 +767,8 @@ async function check(browser, os) {
     assert.deepEqual(ios.screens, android.screens);
     assert.deepEqual([...ios.paired.keys()], [...android.paired.keys()]);
     const different = [...ios.paired.keys()].filter(name => !ios.paired.get(name).equals(android.paired.get(name)));
-    assert.deepEqual(different, [], 'Different paired screenshots. Set PARITY_SHOTS to inspect both copies: ' + different.join(', '));
+    for (const name of different) console.log(await whereDifferent(browser, name, { ios: ios.paired.get(name), android: android.paired.get(name) }));
+    assert.deepEqual(different, [], 'Different paired screenshots: ' + different.join(', '));
     console.log(ios.paired.size, 'identical 390x844 screen pairs including setup and the merged phrasebook.');
     console.log('Matching screen titles, tab destinations and theme colors on both simulated bridges.');
   } finally { await browser.close(); }

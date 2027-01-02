@@ -80,7 +80,7 @@
 .read-bar {
   position: sticky; top: calc(var(--read-top, 56px) + 4px); z-index: 15;
   display: grid; gap: var(--sp-2); padding: .5rem .6rem;
-  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow);
 }
 /* Keep focus and scroll targets clear of the controls that remain pinned. */

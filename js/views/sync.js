@@ -125,7 +125,7 @@ export default function sync(ctx) {
   const { store } = ctx;
 
   // ---------- Send ----------
-  const sendPass = passField('send-pass', tx('Passphrase'), tx('Optional - at least {0} characters', MIN_PASSPHRASE));
+  const sendPass = passField('send-pass', tx('Passphrase')); // optional; how long it has to be stands under the field
   const passHint = h('p', { class: 'hint', id: 'send-pass-hint', 'aria-live': 'polite' });
   sendPass.input.setAttribute('aria-describedby', 'send-pass-hint');
   const sendOut = h('div', { class: 'sync-out', hidden: true });

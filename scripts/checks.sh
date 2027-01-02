@@ -14,6 +14,7 @@ parent=${CHECK_LOGS:-${TMPDIR:-/tmp}}
 mkdir -p -- "$parent" || exit 1
 logs=$(mktemp -d "$parent/verbuzo-checks.XXXXXXXX") || exit 1
 echo "Logs in $logs"
+export CHECK_LOG_DIR=$logs # what a check wants to keep besides its log: the phone imitation puts two pictures there that differ
 
 check() { # name, command...
   local name=$1; shift

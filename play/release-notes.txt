@@ -1,9 +1,11 @@
 <en-US>
-When you choose another of Verbuzo's five languages in your phone's settings, Verbuzo asks once, at its next start, whether to follow.
+Every answer counts for your day as soon as you give it: in ear training, after texts and lessons, and when you practise a text.
 
-Arabic: the dots and small marks of the letters are whole in every list and title.
+"Daily goal reached" waits for the end of a round and no longer covers the answer.
 
-After a choice, lists stay closed and pages stay where you were. Without a connection, Listen says why it is silent.
+Foreign words stay as you type them, in Search, My words and your own texts.
 
-In a review, an answer now counts even if you leave before tapping Continue.
+If the app starts slowly or cannot start, it tells you so in your own language. Hints in empty fields fit on every phone.
+
+The clock at the top stays readable when your phone turns dark or light.
 </en-US>

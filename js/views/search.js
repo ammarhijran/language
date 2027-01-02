@@ -306,8 +306,8 @@ export default function search(ctx, initial = '') {
   const tell = (q) => set(statusLine, !q ? '' : found ? txn(found, '{0} result for “{1}”', '{0} results for “{1}”', q) : tx('Nothing found for “{0}”', q));
   const input = h('input', {
     type: 'search', class: 'search search-big', value: query, enterkeyhint: 'search',
-    placeholder: tx('Search {0} or {1}…', courseName(lang), lang.sourceName), 'aria-label': tx('Search {0} words, phrases, grammar and texts', courseName(lang)),
-    autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    placeholder: tx('Search words'), 'aria-label': tx('Search {0} words, phrases, grammar and texts', courseName(lang)),
+    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
     ...searchEvents(
       value => { query = value; later(); },
       () => { later.cancel(); update(); rememberSearch(lang.code, query); },

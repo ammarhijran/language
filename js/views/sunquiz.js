@@ -5,7 +5,7 @@ import { tx } from '../moreLabels.js';
 // decides how every word with the article is pronounced.
 import { IN_ENGLISH } from '../labels.js';
 import { h, icon, set, shuffle, bindKeys } from '../ui.js';
-import { backLink, playButton } from '../components.js';
+import { backLink, playButton, countedRound } from '../components.js';
 
 const COUNT = 10;
 
@@ -66,6 +66,7 @@ export default function sunQuiz(ctx) {
     return [...real, ...shuffle(items.filter((x) => x.sun === sun && !used.has(x.glyph))).slice(0, COUNT / 2 - real.length)];
   };
   const qs = shuffle([...side(true), ...side(false)]);
+  const counted = countedRound(ctx);
   const missed = [];
   let i = 0;
   let right = 0;
@@ -88,7 +89,7 @@ export default function sunQuiz(ctx) {
       answered = true;
       const ok = (order[k] === 'sun') === q.sun;
       if (ok) right++; else missed.push(q);
-      ctx.store.logActivity(lang.code, { practiced: 1 });
+      counted.answered();
       ctx.store.logSkill?.(lang.code, 'letters', ok);
       if (ok) ctx.game?.count?.({ lang: lang.code, key: 'lettersRight' });
       buttons.forEach((b, n) => {
@@ -144,7 +145,7 @@ export default function sunQuiz(ctx) {
         h('div', { class: 'actions stack' },
           h('button', { type: 'button', class: 'btn primary wide', onclick: () => ctx.rerender() }, tx('Another round')),
           h('a', { class: 'btn ghost wide', href: '#/speak/alphabet' }, tx('Back to the chart')))));
-    ctx.flushRewards?.();
+    counted.over();
     window.scrollTo(0, 0);
   }
 
