@@ -141,9 +141,9 @@ Speech recognition may require a network connection and may send audio to Apple 
 | Support URL | `https://ammarhijran.github.io/language/support.html` (the [support page](../support.html); live on Pages since 13 December 2026) |
 | Copyright (App Store) | The year and the rights holder's legal name, for example `2026 Name`. Only the owner can confirm the name; it is not written here. |
 
-## Version 1.1.2 (sent to both stores on 2 January 2027)
+## Version 1.1.2 (on Google Play, sent to the App Store)
 
-> **Waiting for approval.** This text went to Google and Apple with version 1.1.2 (Android build 778, iPhone build 12), on the owner's yes of 2 January 2027. Until the stores have approved it, the field above is what they show, and then this one takes its place. Every other field stays as it is. 1.1.2 holds everything of 1.1.1, which went to no store.
+> **Waiting for Apple's approval.** Google Play shows this text since 2 January 2027, seen at 12:24 (UTC+3). The App Store shows the field above until Apple has approved version 1.1.2, and then this one takes its place. Every other field stays as it is. 1.1.2 holds everything of 1.1.1, which went to no store.
 
 ### What's New in This Version (App Store) and release notes (Google Play)
 _414 / 500 characters_

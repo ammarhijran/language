@@ -87,7 +87,7 @@ test('a round: different letters, four distinct options with the right one among
   }
   // both directions come up, and wrong answers are close to the right one where they can be
   const [hira] = letterSets(ja);
-  const many = Array.from({ length: 30 }, () => letterQuestions(hira, 10)).flat();
+  const many = Array.from({ length: 300 }, () => letterQuestions(hira, 10)).flat(); // with 30 rounds, one run in 1,562 has no か at all (so it failed on GitHub, 2 January 2027)
   assert.ok(many.some((q) => q.dir === 'read') && many.some((q) => q.dir === 'find') && many.some((q) => q.dir === 'hear'));
   assert.ok(!many.some((q) => q.dir === 'hear' && 'ぬらるれろをん'.includes(q.item.glyph)), 'not for kana no example word begins with');
   // sets without example words (the voiced kana, the joined shapes keep theirs) are never asked by ear unless the word fits
