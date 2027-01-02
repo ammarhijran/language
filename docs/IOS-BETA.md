@@ -19,7 +19,7 @@ The builds so far. This list is the only place that names them all and the next 
 | 11 | `6bf2d746` | 1.1.2 | `upload-store` | TestFlight since 30 December 2026, 00:08 (UTC+3); goes to no store, build 12 takes its place |
 | 12 | `3073869d` | 1.1.2 | `upload-store` | TestFlight since 31 December 2026, 15:51 (UTC+3), and since 2 January 2027, 12:19 (UTC+3) with Apple for the App Store; the first that also starts on iOS 15.0 to 15.3 and can be read up to 16.1 |
 
-**The next free number is 13.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
+**The next free number is 13.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Builds for internal testing (`upload`) come from `staging` since 2 January 2027, builds for the App Store (`upload-store`) from `main`. Any branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 
 ## On the Mac
 

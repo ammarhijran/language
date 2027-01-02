@@ -17,7 +17,8 @@ test('a one-word text on a new screen no longer takes an older table’s word fo
   assert.ok(read('js/views/known.js').includes(`tx('${own[0]}')`));
   assert.ok(read('js/wordlist.js').includes(`tx('${own[1]}')`));
   assert.ok(read('js/components.js').includes(`tx('${own[2]}')`));
-  assert.equal(read('js/views/sync.js').split(`tx('${own[3]}')`).length - 1, 2);
+  assert.ok(read('js/views/sync.js').includes(`tx('${own[3]}')`));
+  assert.ok(!read('js/views/sync.js').includes("tx('Show')"), 'the word of another screen');
   try {
     for (const from of READERS) {
       useLabels(from);
