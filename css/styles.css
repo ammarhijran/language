@@ -1303,7 +1303,7 @@ input[type="range"] { accent-color: var(--action); width: 100%; }
 .pass-box .select { display: block; width: 0; min-width: 100%; }
 .pass-box::before, .pass-row .btn::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
 .pass-box::before { padding: 0 calc(.75rem + 1px); } /* the field's own padding and border */
-.pass-row .btn { flex-direction: column; gap: 0; }
+.pass-row .btn { flex-direction: column; gap: 0; margin-bottom: 0; } /* not the margin of .form .btn, which would lift it */
 .code-box {
   width: 100%; min-height: 96px; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface-2); color: var(--text); font: var(--fs-xs)/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
