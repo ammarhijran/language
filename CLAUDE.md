@@ -1,5 +1,9 @@
 # Working notes for this repository
 
+> **Two branches since 2 January 2027: `main` is what is released, `staging` holds the test work, and no other branch lasts.** Start from `staging` and read this file there, it is the newer one.
+> Pull requests point at `staging`; the App coordinator on the Mac merges them and deletes the branch the same day. `staging` goes into `main` only for a release, after the walk on both phones and on the
+> owner's yes to it. What is put off becomes a tag `archive/<name>`. Where a line below says otherwise (a branch from `main`, merging the same day into `main`), this note counts.
+
 Notes for whoever (person or agent) picks up the next task. The README describes the product; this
 file is about how to work on it without repeating mistakes already made.
 
