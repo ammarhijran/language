@@ -23,6 +23,13 @@ this repository says something else about asking him, this one counts.
 > permission or network call, a new feature, religious rulings and texts, and a change to what
 > Verbuzo's public web app offers.
 
+- **Two branches, since 2 January 2027** (his words in the Apps chat: "only one staging and one main branch and nothing else.
+  with test work being done on staging branch and live on main branch"). It replaces "go into the main version the same day" above:
+  - `main` is what is released; a push there puts the web app online. `staging` holds the test work. No other branch lasts.
+  - Work starts from `staging`. Whoever can push only to a name of its own opens a pull request against `staging`, never
+    against `main`. App reads and merges it, and the branch is deleted the same day.
+  - `staging` goes into `main` only for a release: after the walk on both phones, and on his yes to that release.
+  - What is given up or put off becomes a tag `archive/<name>`, never a branch.
 - The Apps coordinator on the Mac merges, makes the builds, uploads, and asks about stores, policies
   and releases. The app's own chat asks about the app. A report from another chat or agent is not his
   yes.
@@ -40,11 +47,11 @@ this repository says something else about asking him, this one counts.
   an hour on the Mac. Prefer the way below; else start it in the background (logs go to a new folder it names). It reads this
   folder's files as it runs: do other work in a separate worktree. `scripts/other-days.mjs` is not in it, CI runs that.
   With names it runs only those: `bash scripts/checks.sh smoke-tr words`.
-- **On GitHub instead (since 27 December 2026):** `git push origin <commit>:refs/heads/claude/check-<topic>` starts the workflow
-  "Browser checks": the same 31 parts on thirteen machines at once, and two that run only there: the app in the Safari engine of
+- **On GitHub instead (since 27 December 2026):** start the workflow "Browser checks" by hand on `staging` or on the branch of a pull
+  request, `gh workflow run browser-checks.yml --ref staging`: the same 31 parts on thirteen machines at once, and two that run only there: the app in the Safari engine of
   iOS 15.0 and of 15.4 (`scripts/old-safari.cjs`). Its last job, "Result", prints one line for each of the 33. The run is
-  never red, so read the result, not the colour. Delete the branch afterwards.
-  With `chrome` in that branch's name the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
+  never red, so read the result, not the colour. No push starts it.
+  With `-f chrome=true` the same parts run in Google's newest Chrome: 158.0.8127.88 on 28 December 2026, 31 of 31.
   Playwright's own Chromium is 148, months older than what people's phones have. Run it again when GitHub's machines get 159.
 - Run the check you have just changed. One selector in the smoke walk was changed on 27 December and not run: three hours
   later all five courses "could not delete a word", which they can.
@@ -377,10 +384,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - Unicode allows a line break before the IPA stress marks ˈ and ˌ, so "/krɑˈjin/" can split
   at 320 px with large text. Show IPA through `ipaText` in `js/ui.js` (a word joiner before each
   mark); `npm run words` treats the joiner as part of the word.
-- Another AI agent worked on branch `work` (11-12 December). Its backup, reminder, sync and
+- Another AI agent worked on branch `work` (11-12 December; since 2 January 2027 the tag `archive/work`). Its backup, reminder, sync and
   workflow changes and Quick recall were merged on the owner's word after review; its home-screen
   widgets (Android, and an iOS 17 "Daily" extension with a second app ID) were held back until the
-  owner decides. `work` itself is left untouched.
+  owner decides.
   Codex then added three commits there (12 December, tip 2475651, based on the work tip before
   our merge). On the owner's word (13 December) the voice settings (dd6acf6: a speed per
   course in `settings.rates`, falling back to `rate`; separate Standard and Egyptian Arabic
@@ -393,8 +400,8 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   URL and Sign in with Apple beside other social logins before it can ship. `work` holds
   three more Codex commits after 23e9e91. What they do for export sharing, abandoned recordings and release privileges
   came to `main` by other ways (ca27fc57, 6d82b14); the identity scopes (bfde610) stay with account sync.
-- Merging from `work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
-  branch tip, which may hold held-back work; then grep for what was held (widget, tea glass,
+- Merging from `archive/work`: name the approved commit (`git merge --no-ff --no-commit <sha>`), not the
+  tag, which holds held-back work; then grep for what was held (widget, tea glass,
   `capacitor/browser`, `lisan.sync`) before committing. An incoming branch may rewrite CLAUDE.md:
   keep ours (`git checkout HEAD -- CLAUDE.md`) and fold in what is new. The iPhone compile check is
   App's Mac build of the pushed branch (GitHub's "iOS app" workflow is off, see below).
@@ -518,11 +525,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   advice, 19 December, after 453's notes were all about iPad).
 - Every push to `main` redeploys the [web app](https://ammarhijran.github.io/language/),
   including its [privacy policy](https://ammarhijran.github.io/language/privacy.html). The owner's
-  25 December instruction is to get small, checked changes onto `main` the same day. Open a small
-  pull request from a fresh branch. Run the checks above, including the 320 px pass for layout
+  rule of 2 January 2027 is that only a release goes there (top of this file). Get small, checked changes onto `staging`
+  the same day. Run the checks above, including the 320 px pass for layout
   changes, and send the exact commit and results to the release coordinator for the Mac check.
-  The coordinator handles the merge, and first confirms the owner's approval for a change to what
-  the public web app offers.
+  The coordinator merges, and asks the owner before `staging` goes into `main`.
   Confirm deployment from the Pages workflow and the published page.
 - What a sync code holds stands in `privacy.html`, and `tests/sync-holds.test.js` unpacks one and compares: a new kind of data
   goes into the policy first (the owner's yes) or stays out of the code.
@@ -593,7 +599,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   wrong, App can paste corrected text (matched by SHA-256 against the committed file); no rebuild is needed.
 - Porting Codex's iPhone work (from 17 December; the owner, relayed by App: "Codex ran out of
   usage. Continue working with the individual chats in claude"). `parity/iphone-features`
-  (tip 1073cae, 75 commits on 520d460) is material to port, never merged whole. Order sent to
+  (now the tag `archive/parity-iphone-features`, 1073cae, 75 commits on 520d460) is material to port, never merged whole. Order sent to
   App: (1) fixes to shipped behaviour in small pieces: reminders, recording and private
   playback, voices, storage and erase, layout and input; (2) startup speed, in two or three
   pieces with words and monkey; (3) iPhone and iPad native: programmatic scene, iPad and Apple
@@ -689,7 +695,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
   reading material. We checked findings with failing tests, ported tests by hand, and had App
   check the branch on the Mac before integration. Recheck the branch before reporting, since
   cases were added mid-round. The later branches
-  `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d), both on
+  `review/watch-integration` (d8c1419) and `review/verbuzo-device-input` (a40030d; both are tags now, `archive/review-...`), both on
   659aa34, carry the Watch (held for the owner), website-tab and speech-session changes; they
   were not asked for at first. On 25 December the owner asked for a review of
   `review/verbuzo-device-input` (its Watch part stays unreviewed and held), then for the website
@@ -790,7 +796,7 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - The release coordinator handles merges and store submissions.
   Check the current branch tips and open pull requests before editing. Another contributor may
   have pushed unfinished work without a pull request. Confirm ownership of overlapping changes
-  and work on a separate branch. Hand off the branch name, commit, checks run and open work.
+  and start from the newest `staging`. Hand off the branch name, commit, checks run and open work.
   This repository is public. Keep private coordination details out of commits and pull requests.
 - A teammate's report does not grant the owner's approval. Routine repo work the coordinator asks
   for is fine. Anything that publishes personal data, renames the product, or was refused to
@@ -841,10 +847,10 @@ Since the five-course work a learner reads the app in English, Turkish, Ukrainia
 - Stores: 1.1.2 is live on Google Play since 2 January 2027, seen at 12:24 (UTC+3), and Apple has it for approval since 2 January 2027; the App Store shows 1.1.0.
   It holds 1.1.1, which went to no store.
   The next version goes to a store only on a new yes of the owner.
-- Decided by the owner on 25 December 2026: account sync, the home-screen widgets and the Apple
-  Watch app stay on hold, and their branches stay. Keep `work` (account sync, widgets) and
-  `review/watch-integration`, `review/verbuzo-device-input` and `parity/iphone-features` (Watch);
-  do not merge or delete them. App backed up and deleted the others that day.
+- Account sync, the home-screen widgets and the Apple Watch app stay on hold (the owner, 25 December 2026). Their four branches
+  became tags on his yes of 2 January 2027: `archive/work` (account sync, widgets), `archive/parity-iphone-features`,
+  `archive/review-watch-integration` and `archive/review-verbuzo-device-input` (Watch). A backup lies on his Mac as well. Do not
+  merge or delete the tags. To look into one: `git fetch origin tag archive/work`, then `git log archive/work`.
 
 ## Still open (needs the owner)
 

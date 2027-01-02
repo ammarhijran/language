@@ -1,23 +1,26 @@
 name: Browser checks
 
 # scripts/checks.sh on GitHub, its parts side by side: about five minutes instead of the half hour they hold a Mac.
-# Start it by hand (Run workflow), or push the commit to a branch whose name begins with claude/check-:
-#   git push origin <commit>:refs/heads/claude/check-something
-# With "chrome" in the name of that branch the checks run in the newest Google Chrome instead of Playwright's own
-# Chromium, which is some months older than what people's phones have (148 against 159 in December 2026).
+# Only by hand, on staging or on the branch of a pull request (Actions tab, Run workflow, or):
+#   gh workflow run browser-checks.yml --ref staging
+# No push starts it. With "chrome" ticked (-f chrome=true) the checks run in the newest Google Chrome instead of Playwright's
+# own Chromium, which is some months older than what people's phones have (148 against 159 in December 2026).
 # The last job, "Result", prints one line for each check. A check that fails does not turn the run red, because GitHub
 # mails the owner about every red run: read the result, never the colour.
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/check-**']
+    inputs:
+      chrome:
+        description: In the newest Google Chrome
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: browser-checks-${{ github.ref }}
+  group: browser-checks-${{ github.ref }}-${{ inputs.chrome }} # the two browsers side by side on one branch
   cancel-in-progress: true
 
 jobs:
@@ -52,6 +55,8 @@ jobs:
           node-version: 22
           cache: npm
       - name: Packages, browser and fonts
+        env:
+          CHROME: ${{ inputs.chrome }}
         # The step takes half a minute. On 28 December 2026 one of the thirteen machines needed more than ten minutes, twice:
         # Azure's copy of Ubuntu's packages gave it 60 to 350 kB a second. A download is broken off after 100 seconds, and the
         # next try goes to Ubuntu itself.
@@ -70,14 +75,15 @@ jobs:
           again npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.60.0
           again "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           again sudo apt-get install -y --no-install-recommends fonts-noto-color-emoji fonts-noto-cjk fonts-noto-core
-          if [[ "$GITHUB_REF_NAME" == *chrome* ]]; then sudo apt-get install -y google-chrome-stable; google-chrome --version; fi
+          if [[ "$CHROME" == true ]]; then sudo apt-get install -y google-chrome-stable; google-chrome --version; fi
       - name: Run them
         env:
+          CHROME: ${{ inputs.chrome }}
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           CHECK_LOGS: ${{ runner.temp }}/logs
         run: |
           mkdir -p result/logs
-          if [[ "$GITHUB_REF_NAME" == *chrome* ]]; then export SMOKE_CHROMIUM=/usr/bin/google-chrome; google-chrome --version | tee result/logs/browser.txt; fi
+          if [[ "$CHROME" == true ]]; then export SMOKE_CHROMIUM=/usr/bin/google-chrome; google-chrome --version | tee result/logs/browser.txt; fi
           bash scripts/checks.sh ${{ matrix.checks }} 2>&1 | tee result/lines.txt || true
           grep -E '^(ok|FAILED) ' result/lines.txt || echo "FAILED  ${{ matrix.checks }} (nothing ran)" | tee -a result/lines.txt
           # An artifact takes no file with a colon in its name, and "words-en:uk" has one.

@@ -1,14 +1,12 @@
 name: Store pictures
 
 # Makes the pictures for the App Store and Google Play (scripts/store-screenshots.cjs) on Linux, so that every set has the
-# same fonts and Android's emoji, whoever starts it: on a Mac the script draws Apple's. Start it by hand (Run workflow), or
-# push a branch named claude/store-pictures-something. Nothing is published or committed: the pictures and one contact
-# sheet per set are an artifact, to be looked at and committed by hand.
+# same fonts and Android's emoji, whoever starts it: on a Mac the script draws Apple's. Only by hand, on staging or on
+# the branch of a pull request (Actions tab, Run workflow, or: gh workflow run store-pictures.yml --ref staging). Nothing is
+# published or committed: the pictures and one contact sheet per set are an artifact, to be looked at and committed by hand.
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/store-pictures**']
 
 permissions:
   contents: read
