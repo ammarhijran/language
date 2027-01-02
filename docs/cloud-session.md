@@ -8,7 +8,7 @@ Since 27 December 2026 the code is written on the owner's Mac, and [CLAUDE.md](.
 - **No Android build and no iPhone build.** For Android the run on GitHub is the check. For anything under `ios/`, a plugin or `capacitor.config.json` it is App's build on the Mac, of the exact commit.
 - **No artifacts.** `gh api .../artifacts/<id>/zip` leads to a storage host that the proxy refuses. The `.aab`'s SHA-256 stands in `build.txt` inside the artifact, so whoever can download it compares the two.
 - **Not the owner's browser,** and no store console. The proxy refuses the App Store's look-up and the published web app, too (2 January 2027): what a store shows is in STORE.md, and that `main` was deployed is in the run "Deploy to GitHub Pages".
-- **No merge.** It opens a draft pull request against `staging`, never against `main` (a push there puts the web app online), and names the commit. The coordinator on the Mac reads and merges it, and deletes the branch the same day.
+- **No merge.** It opens a draft pull request against `staging`, never against `main` (a push there puts the web app online), and names the commit. The coordinator on the Mac reads and merges it, and deletes the branch the same day. Only when the owner asks for it in the session's own chat does it merge itself: that works, but taking a pull request out of draft is refused (403, 2 January 2027) and is done on the Mac first.
 
 ## First steps
 

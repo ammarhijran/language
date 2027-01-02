@@ -480,6 +480,14 @@ async function checkHints(browser, lang, from, size = 'm', screens = SCREENS_WIT
           return [f.placeholder, Math.round(pen.measureText(f.placeholder).width), Math.round(parseFloat(hint.width))];
         });
       });
+      if (to === 'sync') {
+        // The button beside the passphrase stands at the height of its field: until 1.1.2 a margin meant for other forms lifted it 4 px.
+        const off = await page.evaluate(() => {
+          const [f, b] = ['.pass-box', '.btn'].map((part) => document.querySelector(`.pass-row ${part}`).getBoundingClientRect());
+          return b.top >= f.bottom ? 0 : Math.abs((f.top + f.bottom - b.top - b.bottom) / 2);
+        });
+        if (!(off <= 1)) throw new Error(`Sync, text size ${size}, ${lang} read in ${from}: the button stands ${off} px off the middle of the passphrase field.`);
+      }
       for (const [hint, need, room] of hints) { seen.add(hint); if (!(need <= room + 1)) cut.push(`#/${to}: “${hint}” needs ${need}, has ${room}`); }
     }
     if (seen.size < (screens === SCREENS_WITH_HINTS ? 5 : 1)) throw new Error(`Hints, ${lang} read in ${from}: only ${seen.size} seen (${[...seen].join(', ')}), so this check looks past them.`);
