@@ -1,6 +1,6 @@
 # Verbuzo on TestFlight and the App Store
 
-The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.1.0 is live since 1 January 2027, 22:26 (UTC+3). 1.1.2 is in TestFlight and in no store yet; it holds everything of 1.1.1, which is in no store either. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
+The iPhone app is `com.ammarmahdi.lisan`. Its version is the one in `package.json`, and Apple takes only a higher one than the last it has approved. 1.1.0 is live since 1 January 2027, 22:26 (UTC+3); 1.1.2 waits for review since 2 January 2027. It holds everything of 1.1.1, which went to no store. Use the existing Verbuzo record. Check the marketing version before attaching any later distribution build to a store version. Use only one upload path per build number. A pushed branch is available to developers. It becomes installable through TestFlight only after Apple processes a signed upload and enables the tester.
 
 The builds so far. This list is the only place that names them all and the next number: add a row after each upload, and other documents point here.
 
@@ -17,7 +17,7 @@ The builds so far. This list is the only place that names them all and the next 
 | 9 | `db4d0108` | 1.1.1 | `upload` | TestFlight since 28 December 2026 |
 | 10 | `53246505` | 1.1.1 | `upload` | TestFlight since 29 December 2026 |
 | 11 | `6bf2d746` | 1.1.2 | `upload-store` | TestFlight since 30 December 2026, 00:08 (UTC+3); goes to no store, build 12 takes its place |
-| 12 | `3073869d` | 1.1.2 | `upload-store` | TestFlight since 31 December 2026, 15:51 (UTC+3): 1.1.2 that also runs on iOS 15.0 to 16.1; it can go to the App Store as it is |
+| 12 | `3073869d` | 1.1.2 | `upload-store` | TestFlight since 31 December 2026, 15:51 (UTC+3), and since 2 January 2027, 12:19 (UTC+3) with Apple for the App Store; the first that also starts on iOS 15.0 to 15.3 and can be read up to 16.1 |
 
 **The next free number is 13.** Apple takes no more builds of a version it has approved. A build sent with `upload` cannot be submitted, so whatever goes to the App Store needs a new number and `upload-store`. Later candidates come from `main`. The branch can be built and tested locally without uploading. The existing group uses automatic distribution, so a later upload may reach testers.
 

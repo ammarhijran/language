@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-Version 1.1.2. In the web app and in TestFlight since 30 December 2026, in neither store yet. The first point below came a day later: it is in the web app since 31 December and in iPhone build 12. It holds everything of 1.1.1, which is in neither store either.
+## 1.1.2 on Google Play, sent to the App Store - 2027-01-02
+
+iPhone and iPad build 12 and Android build 778, both from 3073869d. Live on Google Play, waiting for Apple's approval. In the web app since 30 December 2026, the first point below since 31 December. It holds everything of 1.1.1, which went to neither store.
 
 New since 1.1.1:
 

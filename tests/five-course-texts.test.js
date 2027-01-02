@@ -8,7 +8,7 @@ import { loadLanguage } from '../js/languages/index.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const listing = read('store/listing.md');
-const [live, next = ''] = listing.split(/^## Version 1\.1\.2 .*$/m);
+const [live, ...waiting] = listing.split(/^## Version \d+\.\d+\.\d+ \(.*$/m); // a version that a store does not show yet has its own part at the end
 const field = (title, texts = live) => {
   const found = texts.match(new RegExp(`##+ ${title}[^\\n]*\\n_(\\d+) / (\\d+) characters_\\n\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
   assert.ok(found, `store/listing.md has no field "${title}"`);
@@ -44,11 +44,23 @@ test('each store text fits its field, and the description names five courses', a
   assert.ok(full.includes(`A phrasebook for ${Math.min(...others)} to ${Math.max(...others)} situations (nine in English)`));
 });
 
-test('the release notes are those of the next version, and say the same as its draft', () => {
-  assert.match(field('What.s New in This Version').text, /344 words and phrases[\s\S]*Update Verbuzo on both first/, 'what went out with 1.1.0 stays');
+test('the release notes in the bundle say the same as the newest What is New text', () => {
+  const title = 'What.s New in This Version';
   const notes = read('play/release-notes.txt').split('<en-US>\n')[1].split('\n</en-US>')[0];
-  const { said, text } = field('What.s New in This Version', next);
-  assert.equal(text, notes);
-  assert.equal(said, notes.length, 'the count beside it');
-  assert.ok(next.includes('**A draft.**'), 'nothing of it is in a store');
+  const newest = waiting.at(-1) ?? live;
+  const { said, limit, text } = field(title, newest);
+  assert.equal(said, text.length, 'the count beside it');
+  // One store may get a paragraph of its own behind the text for both. It has to fit, and the bundle holds Google Play's.
+  let bundle = text;
+  for (const [, store, count, sum, most, own] of newest.matchAll(/### One more paragraph at its end, (App Store|Google Play) only\n_(\d+) characters; with it the text has (\d+) \/ (\d+)_\n\n```\n([\s\S]*?)\n```/g)) {
+    const whole = `${text}\n\n${own}`;
+    assert.deepEqual([count, sum, most].map(Number), [own.length, whole.length, limit], `${store}: the counts beside it`);
+    assert.ok(whole.length <= limit, `${store}: ${whole.length} of ${limit}`);
+    if (store === 'Google Play') bundle = whole;
+  }
+  assert.equal(notes, bundle);
+  for (const part of waiting) {
+    assert.match(part, /^> \*\*(?:A draft|Waiting for (?:Apple's |Google's )?approval)\.\*\*/m, 'whoever reads it knows that a store does not show it yet');
+    assert.notEqual(field(title, part).text, field(title).text, 'the live text stays until both stores show the new one');
+  }
 });
