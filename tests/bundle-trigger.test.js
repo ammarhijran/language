@@ -18,6 +18,10 @@ test('every file build-web copies triggers a Play bundle', () => {
     const sample = /\.\w+$/.test(f) ? f : `${f}/example.js`;
     assert.ok(app.test(sample), `${sample} should trigger a Play bundle`);
   }
+  // What build-web.js itself is made of changes the app just as much: plain-colours.js writes into the stylesheets, and was missed until 2 January 2027.
+  const own = ['scripts/build-web.js', ...[...buildWeb.matchAll(/from '\.\/([\w-]+\.m?js)'/g)].map((m) => `scripts/${m[1]}`)];
+  assert.ok(own.length > 1, 'the scripts that build-web.js imports are found');
+  for (const f of own) assert.ok(app.test(f), `${f} should trigger a Play bundle`);
   assert.ok(!app.test('play/release-notes.txt'), 'release notes alone make no bundle');
   assert.ok(!app.test('CLAUDE.md'), 'notes alone make no bundle');
 });

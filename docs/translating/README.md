@@ -6,9 +6,9 @@ translations yet, and the store text says so.
 
 ## The loop
 
-1. **Find the texts.** `node scripts/label-keys.mjs` lists every text the app asks for (`tx()`, `T()`,
+1. **Find the texts.** `node scripts/label-keys.mjs --all` lists every text the app asks for (`tx()`, `T()`,
    `txn()` in the code, and the texts kept in data: badges, quests, What's new, the names of letter sets,
-   what the ear-training pairs mean) and says which lack a translation.
+   what the ear-training pairs mean) and says which lack a translation; without `--all` it lists only those.
 2. **Translate.** One translator per language gets the list with, for each text, the screen it is on and
    the line of code (`briefs/translate-common.md`). The translator's file is checked by
    `scripts/translating/check-translation.mjs`: every text present, placeholders kept, no dashes.
@@ -54,7 +54,7 @@ translated on Opus; the older tables came with pull request 7, from another assi
 - A meaning is looked up by the English sense of a course word. Where one English sense serves words
   that differ (a noun in one course, a cry in another; polite here, casual there), the meaning is set
   for the one course word (`forWord` in `js/languages/meanings/<reader>.js`).
-- One English word with two meanings gets two keys: `'moon ## the kind of Arabic letter'`.
+- One English word with two meanings gets two keys: `'moon ## the kind of Arabic letter, after its name'`.
 - Where the course word does not say whether a man or a woman speaks, Ukrainian and Arabic give both forms with a
   slash. The Arabic note for a polite form is `(صيغة الاحترام)`. Ukrainian counts beats in `доль`, not `долей`.
 - `هل` does not go with `أم`: a question that offers a choice begins with a hamza, or without a particle.

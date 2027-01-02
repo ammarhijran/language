@@ -1,6 +1,6 @@
 # Verbuzo: vocabulary & pronunciation
 
-*(Called Lisan, then Four Tongues, until 29 November 2026; the repository, the package ID `com.ammarmahdi.lisan` and internal names keep the old word, so existing installs keep updating.)*
+*(Called Lisan, then Four Tongues, until 29 November 2026; the package ID `com.ammarmahdi.lisan` and internal names keep the old word, so existing installs keep updating.)*
 
 Build vocabulary and practise pronunciation in **English 🇺🇸, Turkish 🇹🇷, Ukrainian 🇺🇦, Japanese 🇯🇵 and Arabic 🇸🇦**. Choose any two different languages for **20 learning directions**.
 
@@ -17,7 +17,7 @@ It runs as a website (works offline, installable as a PWA) and as native **Andro
 
 Verbuzo remembers progress for the language you **learn**. If you switch the meanings from Japanese to Arabic while studying English, *water* now shows *ماء* and keeps its review date. Swap to studying Arabic and you will see your separate Arabic progress. A full backup includes the active pair and all your courses.
 
-Everything on screen uses the language you speak: the whole interface, topic names, the meanings of words and phrases and the example sentences. The course's own teaching texts (grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage) are still in English, and say so in one line where they show. English readings use simpler English paraphrases. The translations are bundled with the app. They were written and cross-read with AI help and still need native-speaker review.
+Once the app has started, everything on screen uses the language you speak: the whole interface, topic names, the meanings of words and phrases and the example sentences. The course's own teaching texts (grammar lessons, the texts of Read & Listen and the notes on sounds, letters and usage) and the steps for adding a voice are still in English, and say so in one line where they show. The support page and the privacy policy are in English only. English readings use simpler English paraphrases. The translations are bundled with the app. They were written and cross-read with AI help and still need native-speaker review.
 
 ## Quick recall
 
@@ -38,7 +38,7 @@ After learning a word, open Home and scroll to Quick recall. Reveal a translatio
 - **Themes:** light or dark (or whatever the device uses), nine preset colours for buttons and links including the default violet, or any hue of your own - and five page backgrounds, including true black for OLED screens; eight ready-made themes set all three in one tap. Headings can be rounded or serif, corners round or square, and animations can be switched off. Every combination is checked for readable contrast.
 - **Game feel:** daily quests with a reward chest, stars and XP counting up at the end of each round, combo bursts, soft sounds for right answers and rewards (switchable), and topics laid out as a path to follow.
 - **Settings in a side panel:** the sliders icon in the top bar opens them over the current screen, in groups that fold and show their current value. A short start screen (the icon's V on violet, continuing Android's splash) greets every launch.
-- **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px.
+- **Shared design system** ("Ammar Mahdi Apps", with the developer's other apps): Inter for English text (bundled, Latin and Latin Extended), line icons for status and controls, cards with 20px corners, a 26px hero, and taps of at least 48px (the level on Home has 36).
 - **Motion:** screens come in block by block, rings and progress bars fill up, and buttons give a little when pressed; the device's reduce-motion setting turns it off.
 - **Display settings:** larger text for the whole app, and reading aids you can turn down as you learn the script - hide rōmaji (kana only) or all readings in Japanese, or the transliteration in Arabic. New words and answers always show the full reading.
 - **Daily reminder** (Android and iOS apps): one notification a day at the time you choose, saying what's waiting ("12 Turkish words are ready for review"), skipped once you've met your goal. The app schedules up to 14 days locally. It schedules a replacement before removing the current plan. If an update fails, review the warning in Settings and retry.
@@ -123,7 +123,7 @@ Import progress accepts complete version 1 exports up to 32 MiB. Check the cours
 
 Verbuzo has no backend. To copy progress to another phone, tablet or computer, go to **Me → Sync between devices**:
 1. **Create a sync code** on one device. Add a passphrase (8+ characters) to encrypt it end to end (PBKDF2-SHA-256, 600k iterations → AES-GCM-256, in the browser).
-2. **Move it yourself:** Copy, Share… (AirDrop, Nearby Share, messages) or Save as file to your own iCloud Drive or Google Drive.
+2. **Move it yourself:** Copy, Share… (AirDrop, Quick Share, messages) or Save as file to your own iCloud Drive or Google Drive.
 3. **Paste it or open the file** on the other device. Check the preview, then merge.
 
 New codes work without compression so older phones can read them. Choose **Compress code** for a shorter message when both devices support it. Encryption works either way. On Android, use **Save as file** for codes over 131,072 characters. Sync files are limited to 5 MiB. Codes are limited to 4,000,000 encoded characters and 16 MiB of uncompressed progress. Save a full backup if your progress is too large for a code.
@@ -174,7 +174,7 @@ npm test         # unit tests, including the iOS speech replay when swiftc is av
 npm run build    # copies the web app into www/ (used by the native apps)
 npm run parity   # compare both Capacitor bundles and exercise simulated phone flows
 npm run voices   # build an offline comparison page with ten clips and three speeds
-bash scripts/checks.sh   # all of the checks below and npm test, in groups side by side
+bash scripts/checks.sh   # npm test, npm run parity and the checks below without the WebKit run, in groups side by side
 npm run smoke    # browser smoke test: every topic and screen in all five courses (needs Playwright)
 node scripts/language-pairs.cjs  # all 20 directions on a shared test profile
 SMOKE_WIDTH=320 SMOKE_TEXT=xl npm run smoke -- ar  # Arabic as a small phone with extra-large text
@@ -287,7 +287,7 @@ tests/                         unit tests (npm test)
 
 Each course uses `makePack()` in `js/languages/common.js`. Create its folder, register it in `tests/all-languages.js` and run `node scripts/lang-meta.mjs`. The registry loads the target pack and, when needed, a dictionary for the selected teaching language. Give a new course a stable code and stable entry IDs. Include its files in the offline cache in `sw.js`.
 
-Call `loadCourse(target, from)` with two different registered codes. For English as the teaching language, the other packs already contain English meanings. For other teaching languages, `senseKey()` looks up the canonical English gloss, or the target spelling when learning English. Keep that key separate from the displayed translation. Add both directions of the new language to the dictionaries, voice locales, picker, labels and test matrix. See the [developer checks](CLAUDE.md#course-directions).
+Call `loadCourse(target, from)` with two different registered codes. For English as the teaching language, the other packs already contain English meanings. For other teaching languages, `senseKey()` looks up the canonical English gloss, or the target spelling when learning English. Keep that key separate from the displayed translation. Add both directions of the new language to the dictionaries, voice locales, picker, labels and test matrix. See the [developer notes](CLAUDE.md#learner-languages-the-interface-and-the-meanings-in-five-languages).
 
 A pack provides:
 - `categories` (each in a `group`: words, phrases or talk) and `vocab` (with optional `reg` and `pair` for register comparisons)

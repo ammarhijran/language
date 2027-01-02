@@ -9,10 +9,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
 const DASH = /[\u2013\u2014]/;
-const TEXT = /\.(js|cjs|mjs|css|html|md|json|webmanifest|txt|svg|xml)$/;
+const TEXT = /\.(js|cjs|mjs|css|html|md|json|webmanifest|txt|svg|xml|yml)$|^\.gitignore$/;
 const SKIP = new Set(['node_modules', 'www', 'dist', 'android', 'ios', '.git', '.claude', 'shots']);
-// Not yet: these wait for the owner's own word (CLAUDE.md, CI and git config).
-const LATER = new Set(['CLAUDE.md', '.github', '.gitignore']);
 const COURSE = /^js\/languages\/(tr|uk|ar)\/(more|texts|readings|grammar)\.js$/;
 // Example sentences for a pair of languages: each line is a course sentence, then its translation.
 // The sentence is the course's own text and keeps its dashes; the translation follows the rule.
@@ -20,7 +18,7 @@ const EXAMPLES = /^js\/languages\/examples\/[a-z]{2}-[a-z]{2}\.js$/;
 
 function* files(dir = '') {
   for (const name of readdirSync(new URL(dir || '.', ROOT))) {
-    if (SKIP.has(name) || LATER.has(name)) continue;
+    if (SKIP.has(name)) continue;
     const rel = dir + name;
     const st = statSync(new URL(rel, ROOT));
     if (st.isDirectory()) yield* files(`${rel}/`);
